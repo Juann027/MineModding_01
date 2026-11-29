@@ -61,6 +61,10 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   `DimensionType.getTeleportationScale` (coordinate_scale 3,33), exposição em `persistentData["respectcraft_time_warp"]`,
   avisos só por `HoloNotices`, peças de estrutura com seed próprio e sem acesso a `Level` na geração. Detalhes no
   `CLAUDE.md` e em `docs/handoffs/HANDOFF_STAGE4_15_TIME_WARP.md`.
+- **Anomalous (Etapa 4.15.6):** blocos/itens `respectcraft:anomalous_*` do Time Warp; texturas geradas no cliente a
+  partir do Programmer Art da instalação (nada de PNG da Mojang no repositório/jar); dados gerados por
+  `tools/anomalous/make_content.py` (`--check` no CI). A viagem usa o `respectcraft:anomalous_pocket_watch` (GeckoLib),
+  não o relógio vanilla. Handoff `HANDOFF_STAGE4_15_6_ANOMALOUS.md`.
 - **Inverted Realm (Etapa 4.9, MVP):** dimensão/bioma/features em dados (`data/respectcraft/dimension*`, `worldgen/`),
   código só em `dimension` (`/respectcraft realm enter|leave|check`) e `client.dimension` (céu). Sem portal. Madeira
   Retorcida em `block.wood` (`ModBlocks` + `ModItems`); agua-vivas passivas (`AguaVivaEntity`), sem combate inventado.

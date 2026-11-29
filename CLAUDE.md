@@ -311,16 +311,30 @@ sistema em que vai mexer; veja o fim deste arquivo).
 - **Mobs:** recursos `geo/entity/<nome>.geo.json`, `animations/entity/<nome>.animation.json`,
   `textures/entity/<nome>.png`; GeckoLib só anima, dano/alvo/IA no servidor. Registre em `ModEntities` + atributos,
   renderer em `client.render` registrado em `RespectCraftClient`.
+- **Expansão Anomalous (Etapa 4.15.6):** blocos/itens nativos do Time Warp `respectcraft:anomalous_*` (pacote
+  `anomalous`: `AnomalousBlocks`, `AnomalousItems`, `AnomalousFluids` (água própria na tag `minecraft:water`),
+  `AnomalousMaterials` (tiers/armaduras), `AnomalousBlockTypes` (o que o vanilla amarra a blocos vanilla), `AnomalousPalette`
+  (vanilla → Anomalous; construções e processador `respectcraft:anomalous_palette` para `.nbt` futuras)). **Texturas não vão
+  no jar:** `client.anomalous.AnomalousTexturePack` (pacote embutido obrigatório, no fundo) gera cada PNG na hora a partir
+  do Programmer Art da instalação do jogador (senão o vanilla) com `AnomalousPaint` (contas do script do dono + 10% de
+  dessaturação, aplicada uma vez); o mapa é o `assets/respectcraft/anomalous/asset-manifest.json` do dono. Nunca commite os
+  PNGs gerados nem ligue o Programmer Art para o jogo todo. Blockstates, modelos, loot, receitas, tags, combustíveis,
+  features do worldgen e o idioma são **gerados** por `tools/anomalous/make_content.py` a partir dos dados vanilla 1.21.1
+  (`--check` no CI; não edite os arquivos listados em `tools/anomalous/generated.json` à mão). Progressão: madeira=pedra,
+  pedra=ferro, ferro=diamante, diamante=netherite (ouro/netherite/armaduras pelo `progression-spec.json`); nunca mexa nos
+  equipamentos vanilla. **Relógio:** `respectcraft:anomalous_pocket_watch` (GeckoLib, assets do dono sem mudança; receita
+  no Overworld: relógio + 4 ametistas) substitui o relógio vanilla na viagem e na recuperação; animações por gatilho do
+  servidor (`activate` = open → temporal_error ~1,36x, `close`), efeitos só em `dimension.timewarp.TimeWarpFx`.
+  `/respectcraft warp anomalous` confere loot/receitas/extração/atributos (teste de fumaça). Handoff 4.15.6.
 - **Time Warp (Etapa 4.15):** `respectcraft:time_warp` (tipo, gerador e `noise_settings` com o mesmo id), dimensão
-  **separada** do Inverted Realm (não reaproveite blocos, céu, geometria nem a viagem dele). Mundo oceânico (≈94,5–95,7%
-  de água nas seeds medidas; mar até y 63, `sea_level` 64), ilhas 2D raras (sem ilhas flutuantes), blocos vanilla de
-  aparência antiga (grama/folhas com cor própria do bioma, areia, cascalho, pedregulho, carvalho); **sem** texturas
-  trocadas (limitação documentada). Mobs não nascem (solidão). Estruturas `respectcraft:time_warp_house` (casa de
+  **separada** do Inverted Realm (não reaproveite blocos, céu, geometria nem a viagem dele). Mundo oceânico (≈90–91%
+  de água nas seeds 1/42/20111118 desde a 4.15.6; mar até y 63, `sea_level` 64), ilhas 2D (ruído `time_warp_islands` +
+  `time_warp_islets`, sem ilhas flutuantes) feitas de blocos **Anomalous** (ver abaixo). Mobs não nascem (solidão). Estruturas `respectcraft:time_warp_house` (casa de
   madeira/pedregulho/abrigo de terra, às vezes plantação e doca) e `respectcraft:time_warp_settlement` (área comum, 3–6
   casas, obra inacabada, caminhos, plantações, docas) — tipo `respectcraft:time_warp_dwelling`, peças
   `time_warp_building`/`time_warp_path` (ids nos chunks; tipos novos de construção só no **fim** de `TimeWarpPiece.Kind`).
   Peças usam o `seed` próprio (iguais em todos os chunks); **nunca** acesse `Level` na geração (ex.: placa por codec, não
-  `setText`). Sem aldeões/NPCs/entidades. **Viagem:** segurar usar com um relógio na mão principal (`chargeSeconds`) no
+  `setText`). Sem aldeões/NPCs/entidades. **Viagem:** segurar usar com o **Anomalous Pocket Watch** (`chargeSeconds`, 60 ticks) no
   Overworld ↔ Time Warp; fator **só** por `DimensionType.getTeleportationScale` (coordinate_scale 3,33) aplicado uma vez
   em `TimeWarp.enter/exit`; saída na posição escalada (nunca volta ao ponto de entrada); borda com margem; chegada em
   terra num raio pequeno, senão na superfície do mar (cabeça fora d'água + respiração aquática 60 s), sem plataformas;
@@ -366,6 +380,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | finalizações `respectcraft:strawberry_crusher`, `fruit_punch`, `ground_smasher`, `shut_up`, `strawberry_blender`; som `respectcraft:entity.strawberry.music` | catálogo/estado de animação e `sounds.json` (Etapa 4.13.3) |
 | attachment `respectcraft:quests` (campos `version`, `quests`, e de cada missão `state`, `progress`, `discovered_at`, `accepted_at`, `finished_at`, `cooldown_until`, `completions`, `tracked`, `signature`), ids das missões (`respectcraft:journey/a_journey_begins`, `respectcraft:secret/a_fruitful_encounter`, `respectcraft:journey/beyond_the_unknown`) e ids dos objetivos delas | jogador (Etapa 4.14; `respectcraft:quest_requests` não é salvo) |
 | tipo de dano `respectcraft:finisher_execution` (mensagens `death.attack.respectcraft.finisher_execution*`), tag de entidade `respectcraft:bosses` | dados (Etapa 4.10.1) |
+| itens/blocos `respectcraft:anomalous_*` (incl. `anomalous_pocket_watch`), fluidos `respectcraft:anomalous_water`/`flowing_anomalous_water`, tipo de fluido `respectcraft:anomalous_water`, block entities `respectcraft:anomalous_chest|anomalous_bed|anomalous_sign`, materiais de armadura `respectcraft:anomalous_*`, `Boat.Type` `respectcraft:anomalous_oak` (enum `RESPECTCRAFT_ANOMALOUS_OAK`), processador `respectcraft:anomalous_palette` | registries, chunks e inventários (Etapa 4.15.6) |
 | dimensão `respectcraft:time_warp`, biomas `respectcraft:time_warp_ocean`/`time_warp_island`, estruturas `respectcraft:time_warp_house`/`time_warp_settlement`, tipo de estrutura `respectcraft:time_warp_dwelling`, peças `respectcraft:time_warp_building` (NBT `Kind`, `Seed`) e `respectcraft:time_warp_path`, conquistas `respectcraft:time_warp/*`, missão `respectcraft:secret/echoes_of_an_old_world`, `persistentData["respectcraft_time_warp"]` (`exposure`, `stage`, `last_travel`, `last_event`, `entered_at`, `anchor`) | pasta do mundo, chunks e jogador (Etapa 4.15); o attachment `respectcraft:time_warp_session` não é salvo |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
 
@@ -404,6 +419,8 @@ python3 tools/rigkit/validate_rig.py --repo  # famílias e bindings do repositó
 python3 tools/scenekit/strawberry_finishers.py --check  # clips das 5 cenas do morango == separação da fonte (CI)
 python3 tools/scenekit/test_scenekit.py     # kit de autoria de cenas: composição, separação, proteção (roda no CI)
 python3 tools/scenekit/make_templates.py --check  # templates, exemplos e clips da cena de teste em dia
+python3 tools/anomalous/make_content.py --check   # dados Anomalous (modelos, loot, receitas, tags, worldgen) em dia (roda no CI)
+bash tools/anomalous/check_paint.sh <pacote local>  # gerador de texturas x PNGs do script do dono (so local, PNGs fora do git)
 # Time Warp no servidor: /respectcraft warp survey [raio] [seed] (água/ilhas), census [raio] [seed] (estruturas),
 # check (chegada e blocos estranhos), status/exposure/happen <jogador> (exposição e atmosfera), enter|leave (admin)
 bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real (job do CI; precisa de github.com)
@@ -463,6 +480,7 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   música), política de seleção e finalizações do morango → 4.13.3 (`HANDOFF_STAGE4_13_3_STRAWBERRY_GAMEPLAY.md`); missões,
   Notification HUD V2, seção Quests e rastreador → 4.14 (`HANDOFF_STAGE4_14_QUEST_ENGINE.md`; formato `docs/QUESTS.md`);
   dimensão Time Warp (worldgen oceânico, casas/assentamentos, neblina, relógio 3,33:1, exposição, atmosfera, quest
-  secreta) → 4.15 (`HANDOFF_STAGE4_15_TIME_WARP.md`).
+  secreta) → 4.15 (`HANDOFF_STAGE4_15_TIME_WARP.md`); blocos/itens/armaduras Anomalous, texturas geradas da instalação,
+  ilhas a ~90% de mar e o Anomalous Pocket Watch → 4.15.6 (`HANDOFF_STAGE4_15_6_ANOMALOUS.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

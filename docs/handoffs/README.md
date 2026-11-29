@@ -81,3 +81,4 @@ Não há handoff da Etapa 4.3 neste repositório.
 - Política de seleção por categoria de vítima, pools de NPC, finalizações do morango, spawn/IA/XP/música das frutas → 4.13.3 (`HANDOFF_STAGE4_13_3_STRAWBERRY_GAMEPLAY.md`).
 - Missões (Quest Engine, formato JSON, recompensas e garantias), Notification HUD V2 (janela cinematográfica, fila, config) e rastreador → 4.14 (`HANDOFF_STAGE4_14_QUEST_ENGINE.md`, formato em `docs/QUESTS.md`).
 - Dimensão Time Warp (worldgen oceânico, casas e assentamentos, neblina, viagem pelo relógio 3,33:1, exposição, atmosfera, quest secreta, `/respectcraft warp`) → 4.15 (`HANDOFF_STAGE4_15_TIME_WARP.md`).
+- Expansão Anomalous do Time Warp (blocos/itens/armaduras, texturas geradas da instalação, `make_content.py`, ilhas a ~90% de mar, Anomalous Pocket Watch) → 4.15.6 (`HANDOFF_STAGE4_15_6_ANOMALOUS.md`).
