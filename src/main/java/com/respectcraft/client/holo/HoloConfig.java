@@ -35,6 +35,8 @@ public final class HoloConfig {
     public static final ModConfigSpec.DoubleValue TRACKER_X;
     public static final ModConfigSpec.DoubleValue TRACKER_Y;
     public static final ModConfigSpec.DoubleValue TRACKER_OPACITY;
+    // Etapa 4.16.1: Holographic UI Phenomena
+    public static final ModConfigSpec.DoubleValue PHENOMENA;
 
     /** Etapa 4.8.4-A: holograma no mundo (padrao) ou a tela da 4.8.1 (reserva temporaria de desenvolvimento). */
     public enum Mode { WORLD, SCREEN }
@@ -88,6 +90,10 @@ public final class HoloConfig {
         TRACKER_X = b.comment("Horizontal position of the quest tracker (0 = left, 1 = right).").defineInRange("trackerX", 1.0, 0.0, 1.0);
         TRACKER_Y = b.comment("Vertical position of the quest tracker (0 = top, 1 = bottom).").defineInRange("trackerY", 0.38, 0.0, 1.0);
         TRACKER_OPACITY = b.comment("Opacity of the quest tracker glass.").defineInRange("trackerOpacity", 0.75, 0.3, 1.0);
+        // Etapa 4.16.1
+        PHENOMENA = b.comment("Intensity of holographic phenomena (static, glitch, haunted, danger, low power, Time Warp interference).",
+                "0 = never distort the interface. Purely visual; reduced motion and high contrast are respected on top of this.")
+                .defineInRange("phenomenaIntensity", 1.0, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }
@@ -133,6 +139,8 @@ public final class HoloConfig {
     public static float trackerX() { return d(TRACKER_X, 1F); }
     public static float trackerY() { return d(TRACKER_Y, 0.38F); }
     public static float trackerOpacity() { return d(TRACKER_OPACITY, 0.75F); }
+    /** Etapa 4.16.1: intensidade dos fenomenos holograficos (0 = nenhum). */
+    public static float phenomenaIntensity() { return d(PHENOMENA, 1F); }
 
     private static float d(ModConfigSpec.DoubleValue v, float fallback) {
         return SPEC.isLoaded() ? (float) (double) v.get() : fallback;

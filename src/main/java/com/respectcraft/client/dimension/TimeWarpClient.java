@@ -226,4 +226,12 @@ public final class TimeWarpClient {
 
     /** Diagnostico/teste visual: estagio que o cliente acha que esta. */
     public static Stage stage() { return stage; }
+
+    /**
+     * Etapa 4.16.1: intensidade do fenomeno holografico {@code time_warp} pelo estagio de exposicao ja sincronizado
+     * (0 fora da dimensao, no logout ou em STABLE). Lido a cada quadro por {@code HoloPhenomena}: sem estado proprio.
+     */
+    public static float holoStrength() {
+        return inWarp && active() ? com.respectcraft.ui.HoloPhenomenaRules.stageStrength(stage.ordinal()) : 0F;
+    }
 }

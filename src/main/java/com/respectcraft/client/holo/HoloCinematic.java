@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
  * girando a camera, sem {@code Screen}, sem capturar o mouse, sem pausar e sem bloquear controle nenhum. Le so a
  * fila de {@link NoticeClientCache}; posicao, escala, opacidade, duracao padrao, volume, intensidade da animacao e
  * dos efeitos vem de {@link HoloConfig} (movimento reduzido = so esmaecer; alto contraste = vidro opaco sem
- * varredura). Desligada na config, a fila vira cartoes comuns ({@link HoloToasts}). Modificadores visuais futuros
+ * varredura). Desligada na config, a fila vira cartoes comuns ({@link HoloToasts}). Fenomenos visuais (Etapa 4.16.1)
  * passam por {@link HoloPhenomena}.
  */
 public final class HoloCinematic {
@@ -75,7 +75,8 @@ public final class HoloCinematic {
             titleScale = 0.85F;
             title = Ui.fit(font, title, (int) (inner / titleScale));
         }
-        List<String> body = Ui.wrap(font, look.text.apply(n.body().getString()), (int) inner, 4);
+        // quebra pelo texto original (layout estavel); a corrupcao visual e so na copia de cada linha
+        List<String> body = Ui.wrap(font, n.body().getString(), (int) inner, 4);
         boolean bar = seconds >= 1.2F;
         float h = 14F + 10F + 6F + 13F * titleScale + (subtitle == null ? 0F : 11F) + 6F + body.size() * 10F + 8F + (bar ? 4F : 0F);
 
@@ -147,14 +148,10 @@ public final class HoloCinematic {
             int sy = Math.round(y0 + t * (y1 - y0));
             g.fill(x0 + 1, sy, x1 - 1, sy + 1, Ui.alpha(col, 0.14F * fx * alpha));
         }
-        // interferencia (fenomenos futuros): faixas deslocadas
-        if (look.interference > 0F) {
-            int bands = 1 + Math.round(look.interference * 3);
-            for (int i = 0; i < bands; i++) {
-                int by = Math.round(y0 + ((age * 3.1F + i * 0.37F) % 1F) * (y1 - y0));
-                g.fill(x0, by, x1, by + 2, Ui.alpha(col, 0.25F * look.interference * alpha));
-            }
-        }
+        // Etapa 4.16.1: fenomenos holograficos (interferencia, neblina, escurecimento, blocos) por cima do vidro
+        final int ox = x0, oy = y0;
+        HoloPhenomena.overlay(look, x1 - x0, y1 - y0, alpha, col, (rx, ry, rw, rh, c) ->
+                g.fill(Math.round(ox + rx), Math.round(oy + ry), Math.round(ox + rx + rw), Math.round(oy + ry + rh), c));
 
         if (content > 0.01F) {
             float y = -h / 2F + 9F;
@@ -178,7 +175,8 @@ public final class HoloCinematic {
                 y += 11F;
             }
             y += 4F;
-            for (String line : body) {
+            for (String raw : body) {
+                String line = look.text.apply(raw);
                 g.drawString(font, line, -font.width(line) / 2, Math.round(y), (HoloStyle.muted(hc) & 0xFFFFFF) | textA, false);
                 y += 10F;
             }

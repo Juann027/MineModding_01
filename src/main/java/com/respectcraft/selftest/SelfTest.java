@@ -72,6 +72,7 @@ public final class SelfTest {
             QuestSelfTest.run(f);
             timeWarp(f);
             anomalous(f);
+            holoPhenomena(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }
@@ -218,6 +219,40 @@ public final class SelfTest {
     private static boolean sameTier(net.minecraft.world.item.Tier a, net.minecraft.world.item.Tier b) {
         return a.getUses() == b.getUses() && a.getSpeed() == b.getSpeed() && a.getAttackDamageBonus() == b.getAttackDamageBonus()
                 && a.getIncorrectBlocksForDrops() == b.getIncorrectBlocksForDrops();
+    }
+
+    /** Etapa 4.16.1: regras puras dos fenomenos holograficos. */
+    private static void holoPhenomena(List<String> f) {
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.IDS.size() == 6, "phenomena: seis ids");
+        var a = com.respectcraft.ui.HoloPhenomenaRules.parse("phenomenon:glitch@0.8/6");
+        check(f, a != null && a.id().equals("glitch") && Math.abs(a.intensity() - 0.8F) < 1e-6 && Math.abs(a.seconds() - 6F) < 1e-6 && !a.preview(),
+                "phenomena: le id, intensidade e segundos");
+        var b = com.respectcraft.ui.HoloPhenomenaRules.parse("preview:danger");
+        check(f, b != null && b.preview() && b.seconds() == 0F && b.intensity() == com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY,
+                "phenomena: preview com padroes");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.parse("phenomenon:none") == null && com.respectcraft.ui.HoloPhenomenaRules.parse("time_warp") != null
+                && com.respectcraft.ui.HoloPhenomenaRules.parse("static@9/999").intensity() == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.parse("static@x").intensity() == com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY,
+                "phenomena: ids desconhecidos ignorados, valores limitados");
+        var round = com.respectcraft.ui.HoloPhenomenaRules.parse(com.respectcraft.ui.HoloPhenomenaRules.spec(com.respectcraft.ui.HoloPhenomenaRules.PREVIEW_PREFIX, "low_power", 0.5F, 4F));
+        check(f, round != null && round.preview() && round.id().equals("low_power") && round.seconds() == 4F, "phenomena: spec ida e volta");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.stageStrength(0) == 0F && com.respectcraft.ui.HoloPhenomenaRules.stageStrength(3) == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.stageStrength(1) < com.respectcraft.ui.HoloPhenomenaRules.stageStrength(2),
+                "phenomena: exposicao do Time Warp crescente, zero em STABLE");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.envelope(0F, 5F) == 0F && com.respectcraft.ui.HoloPhenomenaRules.envelope(2F, 5F) == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.envelope(5F, 5F) == 0F && com.respectcraft.ui.HoloPhenomenaRules.envelope(100F, 0F) == 1F,
+                "phenomena: envelope de duracao");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.effective(1F, 0F, false) == 0F
+                && com.respectcraft.ui.HoloPhenomenaRules.effective(1F, 1F, true) <= com.respectcraft.ui.HoloPhenomenaRules.HIGH_CONTRAST_CAP,
+                "phenomena: intensidade do jogador e alto contraste");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.safeAlpha(5F) >= 1F - com.respectcraft.ui.HoloPhenomenaRules.MAX_ALPHA_DROP - 1e-6,
+                "phenomena: opacidade nunca cai demais (sem flash)");
+        String text = "Quest complete: §aStrawberry Field";
+        String c1 = com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0.5F, 42);
+        check(f, c1.length() == text.length() && c1.equals(com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0.5F, 42))
+                && c1.indexOf("§a") == text.indexOf("§a") && c1.charAt(5) == ' ' && !c1.equals(text)
+                && com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0F, 42) == text,
+                "phenomena: corrupcao visual deterministica, mesmo comprimento, espacos e formatos intactos");
     }
 
     private static void check(List<String> f, boolean ok, String what) {

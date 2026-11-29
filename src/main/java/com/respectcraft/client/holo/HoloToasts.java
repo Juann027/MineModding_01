@@ -22,6 +22,8 @@ public final class HoloToasts {
     private HoloToasts() {}
 
     static final int WIDTH = 176;
+    /** Reutilizado a cada cartao (sem alocacao por quadro); so a thread de render usa. */
+    private static final HoloPhenomena.Look LOOK = new HoloPhenomena.Look(0);
 
     public static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
@@ -60,16 +62,19 @@ public final class HoloToasts {
             int h = 30 + body.size() * 10;
             float slide = (1F - HoloAnim.smooth(vis)) * (w + 12);
             float x = 6 - slide;
-            draw(g, font, n, body, x, y, w, h, vis, age, seconds, time);
+            int base = n.style() != com.respectcraft.notice.NoticeStyle.SYSTEM_INFO ? n.style().color() : n.kind().color();
+            HoloPhenomena.Look look = HoloPhenomena.apply(LOOK.reset(base), n, age);
+            draw(g, font, n, body, x + look.offsetX, y + look.offsetY, w, h, vis, age, seconds, time, look);
             y += (h + 4) * Math.min(1F, vis * 1.5F);
             shown++;
         }
     }
 
     private static void draw(GuiGraphics g, Font font, HoloNotice n, List<String> body, float x, float y, int w, int h,
-                             float vis, float age, float seconds, float time) {
-        int col = n.style() != com.respectcraft.notice.NoticeStyle.SYSTEM_INFO ? n.style().color() : n.kind().color();
+                             float vis, float age, float seconds, float time, HoloPhenomena.Look look) {
+        int col = look.accent;
         boolean hc = HoloConfig.highContrast();
+        vis *= look.alpha;
         float a = vis * (hc ? 1F : HoloConfig.opacity());
         int ix = Math.round(x), iy = Math.round(y);
         g.pose().pushPose();
@@ -98,18 +103,21 @@ public final class HoloToasts {
             float p = 0.5F + 0.5F * (float) Math.sin(age * 12F);
             Ui.glow(g, ix + w / 2F, iy + h / 2F, w * 0.6F, Ui.alpha(col, 0.18F * p * vis));
         }
+        // Etapa 4.16.1: fenomenos holograficos por cima do vidro (mesmo referencial do cartao)
+        HoloPhenomena.overlay(look, w, h, vis, col, (rx, ry, rw, rh, c) ->
+                g.fill(Math.round(ix + rx), Math.round(iy + ry), Math.round(ix + rx + rw), Math.round(iy + ry + rh), c));
         Ui.glow(g, ix + 11, iy + 11, 11, Ui.alpha(col, 0.45F * vis));
         int textA = Math.max(4, Math.round(255 * vis)) << 24;
         String glyph = n.style() != com.respectcraft.notice.NoticeStyle.SYSTEM_INFO ? n.style().glyph() : n.kind().glyph();
         g.drawString(font, glyph, ix + 11 - font.width(glyph) / 2, iy + 7, (col & 0xFFFFFF) | textA, true);
-        String title = Ui.fit(font, n.title().getString(), w - 26);
+        String title = look.text.apply(Ui.fit(font, n.title().getString(), w - 26));
         g.drawString(font, title, ix + 21, iy + 4, (HoloStyle.text(hc) & 0xFFFFFF) | textA, true);
         String kind = Ui.fit(font, caption(n), w - 26);
         g.drawString(font, kind, ix + 21, iy + 14, (Ui.lerpColor(col, HoloStyle.muted(hc), 0.35F) & 0xFFFFFF) | textA, false);
         g.fill(ix + 21, iy + 24, ix + w - 6, iy + 25, Ui.alpha(col, 0.25F * vis));
         int ty = iy + 28;
         for (String line : body) {
-            g.drawString(font, line, ix + 21, ty, (HoloStyle.muted(hc) & 0xFFFFFF) | textA, false);
+            g.drawString(font, look.text.apply(line), ix + 21, ty, (HoloStyle.muted(hc) & 0xFFFFFF) | textA, false);
             ty += 10;
         }
         // tempo restante: linha fina no pe do cartao

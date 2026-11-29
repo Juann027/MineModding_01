@@ -19,7 +19,8 @@ import net.minecraft.server.level.ServerPlayer;
  * {@code test <kind> [players]} manda um aviso de exemplo (com farol do Calamidade no local de quem rodou, se for
  * categoria com farol). Sem jogadores: todos os online. Etapa 4.14.1: {@code cinematic <style> [seconds] [players]}
  * mostra a janela cinematografica de exemplo (0,5 a 20 s; sem segundos = duracao padrao de cada jogador) e
- * {@code styles} lista os estilos.
+ * {@code styles} lista os estilos. Etapa 4.16.1: {@code phenomenon <id> [seconds] [intensity] [players]} mostra um
+ * fenomeno holografico (aviso + menu K; sem jogadores = quem rodou) e {@code phenomena} lista os ids.
  */
 public final class NoticeCommands {
     private NoticeCommands() {}
@@ -43,6 +44,21 @@ public final class NoticeCommands {
                     c.getSource().sendSuccess(() -> Component.literal(sb + " (priority in parentheses)"), false);
                     return NoticeStyle.values().length;
                 }))
+                .then(Commands.literal("phenomena").executes(c -> {
+                    c.getSource().sendSuccess(() -> Component.literal("Holographic phenomena: "
+                            + String.join(" ", com.respectcraft.ui.HoloPhenomenaRules.IDS) + " (visual only)"), false);
+                    return com.respectcraft.ui.HoloPhenomenaRules.IDS.size();
+                }))
+                .then(Commands.literal("phenomenon").then(Commands.argument("id", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(com.respectcraft.ui.HoloPhenomenaRules.IDS, b))
+                        .executes(c -> phenomenon(c, 6F, com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY, null))
+                        .then(Commands.argument("seconds", FloatArgumentType.floatArg(0.5F, com.respectcraft.ui.HoloPhenomenaRules.MAX_SECONDS))
+                                .executes(c -> phenomenon(c, FloatArgumentType.getFloat(c, "seconds"), com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY, null))
+                                .then(Commands.argument("intensity", FloatArgumentType.floatArg(0F, 1F))
+                                        .executes(c -> phenomenon(c, FloatArgumentType.getFloat(c, "seconds"), FloatArgumentType.getFloat(c, "intensity"), null))
+                                        .then(Commands.argument("players", EntityArgument.players())
+                                                .executes(c -> phenomenon(c, FloatArgumentType.getFloat(c, "seconds"), FloatArgumentType.getFloat(c, "intensity"),
+                                                        EntityArgument.getPlayers(c, "players"))))))))
                 .then(Commands.literal("cinematic").then(Commands.argument("style", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(NoticeStyle.values()).map(NoticeStyle::id), b))
                         .executes(c -> cinematic(c, 0F, c.getSource().getServer().getPlayerList().getPlayers()))
@@ -63,6 +79,21 @@ public final class NoticeCommands {
         int n = HoloNotices.testCinematic(players, style, millis);
         c.getSource().sendSuccess(() -> Component.literal("Cinematic notice " + style.id() + " (" + (millis == 0 ? "default" : millis + " ms")
                 + ") sent to " + n + " players"), true);
+        return Math.max(1, n);
+    }
+
+    /** Sem jogadores: quem rodou (se for jogador), senao todos os online. */
+    private static int phenomenon(CommandContext<CommandSourceStack> c, float seconds, float intensity, Collection<ServerPlayer> players) {
+        String id = StringArgumentType.getString(c, "id");
+        if (!com.respectcraft.ui.HoloPhenomenaRules.known(id)) {
+            c.getSource().sendFailure(Component.literal("Unknown holographic phenomenon: " + id));
+            return 0;
+        }
+        if (players == null) players = c.getSource().getPlayer() != null ? java.util.List.of(c.getSource().getPlayer())
+                : c.getSource().getServer().getPlayerList().getPlayers();
+        int n = HoloNotices.testPhenomenon(players, id, intensity, seconds);
+        c.getSource().sendSuccess(() -> Component.literal("Holographic phenomenon " + id + " (" + intensity + ", " + seconds
+                + " s) shown to " + n + " players"), true);
         return Math.max(1, n);
     }
 

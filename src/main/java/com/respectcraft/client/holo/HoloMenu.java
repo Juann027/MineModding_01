@@ -772,9 +772,17 @@ final class HoloMenu {
         }
     }
 
+    /** Etapa 4.16.1: fenomenos do menu (um visual por quadro, reutilizado; sem aviso). */
+    private final HoloPhenomena.Look fxLook = new HoloPhenomena.Look(0);
+    private org.joml.Matrix4f fxMatrix;
+    private final HoloPhenomena.Sink fxSink = (x, y, w, h, c) -> r3d.rect(fxMatrix, x, y, w, h, c, c);
+
     private void draw3D() {
         float env = envelope();
         float motion = HoloConfig.motion();
+        // Fenomenos sao so por cima: o conteudo, as matrizes dos paineis e as regioes de clique nao mudam.
+        HoloPhenomena.Look fx = HoloPhenomena.apply(fxLook.reset(HoloStyle.CYAN), null, time);
+        boolean fxOn = fx.active() || fx.tintAmount > 0.001F || fx.alpha < 0.999F;
         backDecor(env, motion);
         drawPlayer(env);
 
@@ -783,7 +791,7 @@ final class HoloMenu {
         drawOrder.sort(Comparator.comparingDouble(p -> p.depth));
         for (HoloPanel p : drawOrder) {
             float u = p.surface.u(p.w), v0 = p.surface.vBottom(p.h);
-            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha);
+            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha * fx.alpha);
         }
 
         // contornos, varreduras, feixes, pedestal e mira
@@ -791,7 +799,12 @@ final class HoloMenu {
         for (HoloPanel p : drawOrder) {
             float glow = 0.55F + 0.45F * motion;
             if (p.hot) glow += 0.35F;
-            r3d.outline(p.modelView, p.w, p.h, p.outline * Math.min(1F, p.alpha * 1.5F), p.accent, glow * p.alpha);
+            int accent = fx.tintAmount > 0F ? Ui.lerpColor(p.accent, fx.tint, fx.tintAmount) : p.accent;
+            if (fxOn) {
+                fxMatrix = p.modelView;
+                HoloPhenomena.overlay(fx, p.w, p.h, p.alpha, accent, fxSink);
+            }
+            r3d.outline(p.modelView, p.w, p.h, p.outline * Math.min(1F, p.alpha * 1.5F), accent, glow * p.alpha * fx.alpha);
             if (p.sweep >= 0F && p.sweep < 1F) {
                 float y = p.h * p.sweep;
                 int c = Ui.alpha(p.accent, 0.75F * (1F - p.sweep * 0.6F));

@@ -173,6 +173,31 @@ public final class HoloNotices {
         return sent;
     }
 
+    /**
+     * Etapa 4.16.1 ({@code /respectcraft notice phenomenon}): mostra um fenomeno holografico. Manda um aviso de exemplo
+     * (janela + cartao) com o fenomeno nos modificadores e uma especificacao {@code preview:} que o cliente tambem liga
+     * no menu K pelo mesmo tempo. So visual: nada e gravado.
+     */
+    public static int testPhenomenon(Collection<ServerPlayer> players, String id, float intensity, float seconds) {
+        NoticeStyle style = switch (id) {
+            case com.respectcraft.ui.HoloPhenomenaRules.DANGER -> NoticeStyle.DANGER;
+            case com.respectcraft.ui.HoloPhenomenaRules.LOW_POWER -> NoticeStyle.WARNING;
+            case com.respectcraft.ui.HoloPhenomenaRules.HAUNTED, com.respectcraft.ui.HoloPhenomenaRules.TIME_WARP -> NoticeStyle.MYSTERIOUS;
+            default -> NoticeStyle.SYSTEM_ERROR;
+        };
+        int millis = Math.round(seconds * 1000F);
+        HoloNotice n = HoloNotice.of(NoticeKind.SYSTEM, Component.translatable("notice.respectcraft.test.phenomenon_title"),
+                        Component.translatable("notice.respectcraft.test.phenomenon_body"))
+                .present(NoticePresentation.BOTH).style(style)
+                .subtitle(Component.translatable("notice.respectcraft.phenomenon." + id)).duration(millis)
+                .modifiers(java.util.List.of(
+                        com.respectcraft.ui.HoloPhenomenaRules.spec(com.respectcraft.ui.HoloPhenomenaRules.PREFIX, id, intensity, 0F),
+                        com.respectcraft.ui.HoloPhenomenaRules.spec(com.respectcraft.ui.HoloPhenomenaRules.PREVIEW_PREFIX, id, intensity, seconds)));
+        int sent = send(players, n, null, null);
+        RespectCraft.LOGGER.info("RespectCraft holo phenomenon {} ({} for {} s) sent to {} players", id, intensity, seconds, sent);
+        return sent;
+    }
+
     /** Diagnostico ({@code /respectcraft notice test}): um aviso de exemplo da categoria. */
     public static int test(Collection<ServerPlayer> players, NoticeKind kind, ServerLevel level, BlockPos pos) {
         HoloNotice n = HoloNotice.of(kind, Component.translatable("notice.respectcraft.test.title", Component.translatable(kind.translationKey())),
