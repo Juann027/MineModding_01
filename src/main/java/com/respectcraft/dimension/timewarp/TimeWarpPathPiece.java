@@ -69,19 +69,21 @@ public final class TimeWarpPathPiece extends StructurePiece {
         if (top < TimeWarp.SEA_LEVEL - 1 || !level.getFluidState(pos.above()).isEmpty()) {
             // Agua: pontezinha de tabuas na superficie (cerca de apoio de vez em quando).
             pos.setY(TimeWarp.SEA_LEVEL);
-            if (level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            if (level.getBlockState(pos).isAir()) level.setBlock(pos, com.respectcraft.anomalous.AnomalousPalette.state(Blocks.OAK_PLANKS), 2);
             return;
         }
         // Nao pisa em construcao: so troca grama/terra/areia do topo.
-        if (!(ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.DIRT) || ground.is(Blocks.SAND))) return;
+        if (!(ground.is(com.respectcraft.anomalous.AnomalousBlocks.GRASS_BLOCK.get()) || ground.is(com.respectcraft.anomalous.AnomalousBlocks.DIRT.get())
+                || ground.is(com.respectcraft.anomalous.AnomalousBlocks.SAND.get()) || ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.DIRT) || ground.is(Blocks.SAND))) return;
         int roll = r.nextInt(10);
         if (roll == 0) return; // trecho gasto
-        level.setBlock(pos, roll <= 7 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState(), 2);
+        level.setBlock(pos, roll <= 7 ? com.respectcraft.anomalous.AnomalousPalette.state(Blocks.GRAVEL) : com.respectcraft.anomalous.AnomalousPalette.state(Blocks.COBBLESTONE), 2);
         BlockPos above = pos.above();
         BlockState up = level.getBlockState(above);
-        if (up.is(Blocks.SHORT_GRASS) || up.is(Blocks.DANDELION) || up.is(Blocks.POPPY)) level.setBlock(above, Blocks.AIR.defaultBlockState(), 2);
+        if (up.is(com.respectcraft.anomalous.AnomalousBlocks.SHORT_GRASS.get()) || up.is(com.respectcraft.anomalous.AnomalousBlocks.DANDELION.get())
+                || up.is(com.respectcraft.anomalous.AnomalousBlocks.POPPY.get()) || up.is(Blocks.SHORT_GRASS) || up.is(Blocks.DANDELION) || up.is(Blocks.POPPY)) level.setBlock(above, Blocks.AIR.defaultBlockState(), 2);
         // Cascalho sobre agua/ar desaba; segura com terra embaixo.
         BlockPos below = pos.below();
-        if (level.getBlockState(below).isAir() || !level.getFluidState(below).isEmpty()) level.setBlock(below, Blocks.DIRT.defaultBlockState(), 2);
+        if (level.getBlockState(below).isAir() || !level.getFluidState(below).isEmpty()) level.setBlock(below, com.respectcraft.anomalous.AnomalousPalette.state(Blocks.DIRT), 2);
     }
 }

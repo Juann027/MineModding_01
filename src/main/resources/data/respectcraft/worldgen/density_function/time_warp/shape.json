@@ -7,7 +7,11 @@
     "input": {
       "type": "minecraft:mul",
       "argument1": 2.5,
-      "argument2": {"type": "minecraft:add", "argument1": "respectcraft:time_warp/island_value", "argument2": -0.245}
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": "respectcraft:time_warp/island_value",
+        "argument2": -0.16
+      }
     }
   }
 }

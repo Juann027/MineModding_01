@@ -4,8 +4,8 @@
   "aquifers_enabled": false,
   "ore_veins_enabled": false,
   "legacy_random_source": true,
-  "default_block": {"Name": "minecraft:stone"},
-  "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
+  "default_block": {"Name": "respectcraft:anomalous_stone"},
+  "default_fluid": {"Name": "respectcraft:anomalous_water", "Properties": {"level": "0"}},
   "spawn_target": [],
   "noise": {"min_y": 0, "height": 256, "size_horizontal": 1, "size_vertical": 2},
   "noise_router": {
@@ -31,7 +31,7 @@
       {
         "type": "minecraft:condition",
         "if_true": {"type": "minecraft:vertical_gradient", "random_name": "respectcraft:time_warp_bedrock", "true_at_and_below": {"above_bottom": 0}, "false_at_and_above": {"above_bottom": 5}},
-        "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:bedrock"}}
+        "then_run": {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_bedrock"}}
       },
       {
         "type": "minecraft:condition",
@@ -48,23 +48,23 @@
                   {
                     "type": "minecraft:condition",
                     "if_true": {"type": "minecraft:noise_threshold", "noise": "minecraft:surface", "min_threshold": 0.18, "max_threshold": 1.0E10},
-                    "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:gravel"}}
+                    "then_run": {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_gravel"}}
                   },
-                  {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}
+                  {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_sand"}}
                 ]
               }
             },
             {
               "type": "minecraft:condition",
               "if_true": {"type": "minecraft:not", "invert": {"type": "minecraft:y_above", "anchor": {"absolute": 67}, "surface_depth_multiplier": 0, "add_stone_depth": false}},
-              "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:sand"}}
+              "then_run": {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_sand"}}
             },
             {
               "type": "minecraft:condition",
               "if_true": {"type": "minecraft:stone_depth", "offset": 0, "surface_type": "floor", "add_surface_depth": false, "secondary_depth_range": 0},
-              "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:grass_block", "Properties": {"snowy": "false"}}}
+              "then_run": {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_grass_block", "Properties": {"snowy": "false"}}}
             },
-            {"type": "minecraft:block", "result_state": {"Name": "minecraft:dirt"}}
+            {"type": "minecraft:block", "result_state": {"Name": "respectcraft:anomalous_dirt"}}
           ]
         }
       }

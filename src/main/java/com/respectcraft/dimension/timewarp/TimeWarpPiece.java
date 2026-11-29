@@ -143,7 +143,14 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
 
     // ============================================================================================= construcoes
 
-    private static BlockState st(Block b) { return b.defaultBlockState(); }
+    /** Etapa 4.15.6: o Time Warp constroi com os blocos Anomalous equivalentes (vanilla sem par fica vanilla). */
+    private static BlockState st(Block b) { return com.respectcraft.anomalous.AnomalousPalette.state(b); }
+
+    /** Bau Anomalous com o loot da casa/assentamento, virado como o vanilla vira o bau. */
+    private void chest(WorldGenLevel level, BoundingBox box, RandomSource r, int x, int y, int z, ResourceKey<LootTable> loot) {
+        createChest(level, box, r, getWorldPos(x, y, z), loot,
+                reorient(level, getWorldPos(x, y, z), com.respectcraft.anomalous.AnomalousBlocks.CHEST.get().defaultBlockState()));
+    }
 
     /** Piso nivelado: limpa o volume, poe o piso e completa a base para baixo (pedregulho/terra). */
     private void foundation(WorldGenLevel level, BoundingBox box, RandomSource r, BlockState floor, BlockState base, int clearHeight) {
@@ -195,7 +202,7 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
         bed(level, box, 1, 1, d - 3);
         placeBlock(level, st(Blocks.CRAFTING_TABLE), w - 2, 1, d - 2, box);
         furnace(level, box, r, w - 2, 1, d - 3);
-        createChest(level, box, r, 1, 1, 1 + (d > 6 ? 1 : 0), HOUSE_LOOT);
+        chest(level, box, r, 1, 1, 1 + (d > 6 ? 1 : 0), HOUSE_LOOT);
         torch(level, box, 1, 3, d / 2, Direction.EAST);
         if (r.nextBoolean()) torch(level, box, w - 2, 3, 1, Direction.WEST);
         // Fora: tocha ao lado da porta e, as vezes, uma placa.
@@ -219,7 +226,7 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
         placeBlock(level, Blocks.AIR.defaultBlockState(), w / 2, 2, 0, box);
         placeBlock(level, st(Blocks.CRAFTING_TABLE), 1, 1, d - 2, box);
         torch(level, box, 1, 2, 2, Direction.EAST);
-        if (r.nextBoolean()) createChest(level, box, r, w - 2, 1, d - 2, HOUSE_LOOT);
+        if (r.nextBoolean()) chest(level, box, r, w - 2, 1, d - 2, HOUSE_LOOT);
         if (r.nextInt(3) == 0) placeBlock(level, st(Blocks.GLASS), 0, 2, d / 2, box);
     }
 
@@ -237,7 +244,7 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
                     continue;
                 }
                 if (x == cx) {
-                    placeBlock(level, Blocks.WATER.defaultBlockState(), x, 0, z, box);
+                    placeBlock(level, st(Blocks.WATER), x, 0, z, box);
                     continue;
                 }
                 placeBlock(level, st(Blocks.FARMLAND).setValue(FarmBlock.MOISTURE, 7), x, 0, z, box);
@@ -277,7 +284,7 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
         // O pilar de terra de quem subiu para enxergar longe.
         for (int y = 1; y <= 4; y++) placeBlock(level, st(Blocks.DIRT), w - 2, y, 1, box);
         placeBlock(level, st(Blocks.CRAFTING_TABLE), 2, 1, d - 2, box);
-        createChest(level, box, r, 3, 1, d - 2, HOUSE_LOOT);
+        chest(level, box, r, 3, 1, d - 2, HOUSE_LOOT);
         if (r.nextBoolean()) sign(level, box, r, 1, 1, 1);
     }
 
@@ -287,14 +294,14 @@ public final class TimeWarpPiece extends ScatteredFeaturePiece {
         for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) if (r.nextInt(5) == 0) placeBlock(level, st(Blocks.GRAVEL), x, 0, z, box);
         // Poco no meio, fornalhas e bancada coletivas, bau e postes de cerca com tocha nos cantos.
         int cx = w / 2, cz = d / 2;
-        placeBlock(level, Blocks.WATER.defaultBlockState(), cx, 0, cz, box);
+        placeBlock(level, st(Blocks.WATER), cx, 0, cz, box);
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             placeBlock(level, st(Blocks.COBBLESTONE_SLAB), cx + dir.getStepX(), 1, cz + dir.getStepZ(), box);
         }
         placeBlock(level, st(Blocks.CRAFTING_TABLE), 1, 1, d - 2, box);
         furnace(level, box, r, 2, 1, d - 2);
         furnace(level, box, r, 3, 1, d - 2);
-        createChest(level, box, r, w - 2, 1, d - 2, SETTLEMENT_LOOT);
+        chest(level, box, r, w - 2, 1, d - 2, SETTLEMENT_LOOT);
         torchOnPost(level, box, 0, 0);
         torchOnPost(level, box, w - 1, 0);
         torchOnPost(level, box, 0, d - 1);

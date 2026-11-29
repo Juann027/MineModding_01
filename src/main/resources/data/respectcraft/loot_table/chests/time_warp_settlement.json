@@ -10,7 +10,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:bread",
+          "name": "respectcraft:anomalous_bread",
           "weight": 8,
           "functions": [
             {
@@ -25,7 +25,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:apple",
+          "name": "respectcraft:anomalous_apple",
           "weight": 8,
           "functions": [
             {
@@ -40,7 +40,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:wheat_seeds",
+          "name": "respectcraft:anomalous_wheat_seeds",
           "weight": 8,
           "functions": [
             {
@@ -55,7 +55,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:coal",
+          "name": "respectcraft:anomalous_coal",
           "weight": 7,
           "functions": [
             {
@@ -70,7 +70,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:torch",
+          "name": "respectcraft:anomalous_torch",
           "weight": 6,
           "functions": [
             {
@@ -85,7 +85,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:stick",
+          "name": "respectcraft:anomalous_stick",
           "weight": 6,
           "functions": [
             {
@@ -100,7 +100,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:cobblestone",
+          "name": "respectcraft:anomalous_cobblestone",
           "weight": 6,
           "functions": [
             {
@@ -115,7 +115,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:oak_planks",
+          "name": "respectcraft:anomalous_oak_planks",
           "weight": 5,
           "functions": [
             {
@@ -135,12 +135,12 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:string",
+          "name": "respectcraft:anomalous_string",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:wooden_pickaxe",
+          "name": "respectcraft:anomalous_wooden_pickaxe",
           "weight": 3,
           "functions": [
             {
@@ -155,7 +155,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:stone_sword",
+          "name": "respectcraft:anomalous_stone_sword",
           "weight": 2,
           "functions": [
             {
@@ -170,7 +170,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:iron_ingot",
+          "name": "respectcraft:anomalous_iron_ingot",
           "weight": 2,
           "functions": [
             {
@@ -195,7 +195,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:clock",
+          "name": "respectcraft:anomalous_pocket_watch",
           "weight": 1
         },
         {

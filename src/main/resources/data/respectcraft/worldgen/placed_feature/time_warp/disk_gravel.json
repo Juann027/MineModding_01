@@ -1,0 +1,26 @@
+{
+  "feature": "respectcraft:time_warp/disk_gravel",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 1
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_fluids",
+        "fluids": "respectcraft:anomalous_water"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

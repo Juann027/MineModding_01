@@ -83,7 +83,8 @@ public final class TimeWarpCommands {
                                 .then(Commands.argument("seed", LongArgumentType.longArg())
                                         .executes(c -> census(c, IntegerArgumentType.getInteger(c, "radius"), LongArgumentType.getLong(c, "seed"))))))
                 .then(Commands.literal("pieces").executes(c -> pieces(c, c.getSource().getPlayerOrException())))
-                .then(Commands.literal("check").executes(TimeWarpCommands::check));
+                .then(Commands.literal("check").executes(TimeWarpCommands::check))
+                .then(Commands.literal("anomalous").executes(TimeWarpCommands::anomalous));
     }
 
     private static int travel(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> players, boolean enter) {
@@ -289,7 +290,7 @@ public final class TimeWarpCommands {
             return 0;
         }
         TimeWarp.Arrival a = TimeWarp.findWarpArrival(warp, 0.5, 0.5, 16);
-        int foreign = 0, water = 0, columns = 0;
+        int foreign = 0, water = 0, columns = 0, native_ = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
@@ -300,16 +301,75 @@ public final class TimeWarpCommands {
                 for (int y = top; y >= Math.max(warp.getMinBuildHeight(), top - 12); y--) {
                     BlockState s = warp.getBlockState(pos.set(x, y, z));
                     var key = BuiltInRegistries.BLOCK.getKey(s.getBlock());
-                    if ("respectcraft".equals(key.getNamespace()) || s.is(Blocks.PURPLE_TERRACOTTA) || s.is(Blocks.MYCELIUM)
+                    // Etapa 4.15.6: os Anomalous (tag respectcraft:time_warp_native) sao do Time Warp; qualquer outro bloco do
+                    // mod (Inverted Realm: madeira retorcida...) ou os blocos de chao do Inverted Realm contam como estranhos.
+                    if (s.is(com.respectcraft.anomalous.AnomalousPalette.NATIVE)) native_++;
+                    else if ("respectcraft".equals(key.getNamespace()) || s.is(Blocks.PURPLE_TERRACOTTA) || s.is(Blocks.MYCELIUM)
                             || s.is(Blocks.AMETHYST_BLOCK)) foreign++;
                 }
                 if (!warp.getFluidState(pos.set(x, top, z)).isEmpty()) water++;
             }
         }
         String biome = warp.getBiome(a.block()).unwrapKey().map(k -> k.location().toString()).orElse("?");
-        String msg = String.format("Time Warp ready: arrival %s (%s), biome %s, scale %.2f | %d columns, %d with water on top, %d foreign blocks",
-                a.block().toShortString(), a.note(), biome, warp.dimensionType().coordinateScale(), columns, water, foreign);
+        String msg = String.format("Time Warp ready: arrival %s (%s), biome %s, scale %.2f | %d columns, %d with water on top, %d foreign blocks, %d anomalous blocks",
+                a.block().toShortString(), a.note(), biome, warp.dimensionType().coordinateScale(), columns, water, foreign, native_);
         c.getSource().sendSuccess(() -> Component.literal(msg), false);
-        return foreign == 0 ? 1 : 0;
+        return foreign == 0 && native_ > 0 ? 1 : 0;
+    }
+
+    /**
+     * Etapa 4.15.6: confere a expansao Anomalous no servidor — loot de cada bloco, receitas com resultado Anomalous,
+     * nivel de extracao (madeira=pedra ... diamante=netherite), drop real de minerio e dano das ferramentas contra o
+     * degrau vanilla equivalente. Usado no teste de fumaca.
+     */
+    private static int anomalous(CommandContext<CommandSourceStack> c) {
+        var server = c.getSource().getServer();
+        ServerLevel level = server.overworld();
+        int blocks = 0, noLoot = 0;
+        for (var b : com.respectcraft.anomalous.AnomalousBlocks.all()) {
+            blocks++;
+            var key = b.get().getLootTable();
+            if (key == net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY) continue;
+            if (server.reloadableRegistries().getLootTable(key) == net.minecraft.world.level.storage.loot.LootTable.EMPTY
+                    && !key.location().getPath().endsWith("anomalous_bedrock")) noLoot++;
+        }
+        long recipes = server.getRecipeManager().getRecipes().stream()
+                .filter(r -> {
+                    var id = BuiltInRegistries.ITEM.getKey(r.value().getResultItem(server.registryAccess()).getItem());
+                    return id.getNamespace().equals("respectcraft") && id.getPath().startsWith("anomalous_");
+                }).count();
+        var wood = com.respectcraft.anomalous.AnomalousItems.WOODEN_TOOLS.pickaxe().get().getDefaultInstance();
+        var stone = com.respectcraft.anomalous.AnomalousItems.STONE_TOOLS.pickaxe().get().getDefaultInstance();
+        var iron = com.respectcraft.anomalous.AnomalousItems.IRON_TOOLS.pickaxe().get().getDefaultInstance();
+        var diamondOre = com.respectcraft.anomalous.AnomalousBlocks.DIAMOND_ORE.get().defaultBlockState();
+        var ironOre = com.respectcraft.anomalous.AnomalousBlocks.IRON_ORE.get().defaultBlockState();
+        var obsidian = com.respectcraft.anomalous.AnomalousBlocks.OBSIDIAN.get().defaultBlockState();
+        String harvest = String.format("wood->iron_ore %s, wood->diamond_ore %s, stone->diamond_ore %s, iron->obsidian %s",
+                wood.isCorrectToolForDrops(ironOre), wood.isCorrectToolForDrops(diamondOre), stone.isCorrectToolForDrops(diamondOre),
+                iron.isCorrectToolForDrops(obsidian));
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, stone);
+        var drops = diamondOre.getDrops(params);
+        String dropText = drops.stream().map(st -> st.getCount() + "x " + BuiltInRegistries.ITEM.getKey(st.getItem()))
+                .reduce((a, b) -> a + "," + b).orElse("nothing");
+        double sword = damage(com.respectcraft.anomalous.AnomalousItems.DIAMOND_TOOLS.sword().get().getDefaultInstance());
+        double vanillaSword = damage(net.minecraft.world.item.Items.NETHERITE_SWORD.getDefaultInstance());
+        int uses = com.respectcraft.anomalous.AnomalousItems.IRON_TOOLS.pickaxe().get().getDefaultInstance().getMaxDamage();
+        String msg = String.format("Anomalous content: %d blocks, %d without loot, %d recipes | harvest %s | stone pickaxe on diamond ore drops %s"
+                        + " | diamond sword %.1f (vanilla netherite %.1f) | iron pickaxe uses %d (vanilla diamond %d)",
+                blocks, noLoot, recipes, harvest, dropText, sword, vanillaSword, uses,
+                net.minecraft.world.item.Items.DIAMOND_PICKAXE.getDefaultInstance().getMaxDamage());
+        c.getSource().sendSuccess(() -> Component.literal(msg), false);
+        com.respectcraft.RespectCraft.LOGGER.info(msg);
+        return noLoot == 0 ? 1 : 0;
+    }
+
+    private static double damage(net.minecraft.world.item.ItemStack stack) {
+        double[] d = {1.0};
+        stack.getAttributeModifiers().forEach(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attr, mod) -> {
+            if (attr.is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) d[0] += mod.amount();
+        });
+        return d[0];
     }
 }

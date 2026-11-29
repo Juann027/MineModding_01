@@ -26,6 +26,12 @@ public final class TimeWarpStructures {
     public static final Supplier<StructurePieceType> PATH_PIECE =
             PIECES.register("time_warp_path", () -> (StructurePieceType) TimeWarpPathPiece::new);
 
+    /** Etapa 4.15.6: processador das estruturas .nbt futuras (vanilla -> Anomalous). */
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?>> PROCESSORS =
+            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, RespectCraft.MOD_ID);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<TimeWarpAnomalousProcessor>>
+            ANOMALOUS_PROCESSOR = PROCESSORS.register("anomalous_palette", () -> () -> TimeWarpAnomalousProcessor.CODEC);
+
     public static final ResourceKey<Structure> HOUSE = ResourceKey.create(Registries.STRUCTURE, RespectCraft.id("time_warp_house"));
     public static final ResourceKey<Structure> SETTLEMENT = ResourceKey.create(Registries.STRUCTURE, RespectCraft.id("time_warp_settlement"));
 
@@ -34,5 +40,6 @@ public final class TimeWarpStructures {
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         PIECES.register(modBus);
+        PROCESSORS.register(modBus);
     }
 }
