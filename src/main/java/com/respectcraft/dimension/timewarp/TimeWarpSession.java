@@ -18,6 +18,8 @@ public final class TimeWarpSession {
     /** Ultimo estagio enviado ao cliente (-1 = nada enviado). */
     int sentStage = -1;
     boolean sentInWarp;
+    /** Efeito de carga do relogio de bolso no Calamidade ({@code Effects.Handle}; Object para nao prender a API aqui). */
+    Object chargeFx;
     /** Viagem em andamento (impede ativacao dupla no mesmo tick). */
     boolean travelling;
 

@@ -71,6 +71,7 @@ public final class SelfTest {
             RigSelfTest.run(f);
             QuestSelfTest.run(f);
             timeWarp(f);
+            anomalous(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }
@@ -162,6 +163,61 @@ public final class SelfTest {
         }
         check(f, com.respectcraft.dimension.timewarp.TimeWarpExposure.Happening.byId("steps_behind")
                 == com.respectcraft.dimension.timewarp.TimeWarpExposure.Happening.STEPS_BEHIND, "time warp: ids dos acontecimentos");
+    }
+
+    /** Etapa 4.15.6: gerador de texturas Anomalous (contas do script do dono), relogio de bolso e progressao. */
+    private static void anomalous(List<String> f) {
+        int[] px = {0xFFFF0000, 0x00FFFFFF, 0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.anomalyFilter(px, 10);
+        check(f, px[0] == 0xFFEB0505 && px[1] == 0x00FFFFFF && px[2] == 0xFFFFFFFF, "anomalous: 10% de dessaturacao Rec.709, alfa 0 intocado");
+        int[] g = {0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.paint(g, 1, com.respectcraft.anomalous.AnomalousPaint.Op.GRASS_TINT);
+        int[] w = {0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.paint(w, 1, com.respectcraft.anomalous.AnomalousPaint.Op.WATER_STILL_BETA);
+        check(f, g[0] == 0xFF91BD59 && w[0] == 0xD63F63F5, "anomalous: grass_tint e water_still_beta como no script");
+        int[] base = {0xFF102030}, over = {0x00FFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.grassSideComposite(base, over);
+        check(f, base[0] == 0xFF102030, "anomalous: sobreposicao transparente nao muda a lateral");
+        double sp = com.respectcraft.dimension.timewarp.TimeWarpRules.temporalErrorSpeed(60, 0.8, 3.0);
+        check(f, Math.abs(sp - 3.0 / 2.2) < 1e-9 && com.respectcraft.dimension.timewarp.TimeWarpRules.temporalErrorSpeed(10, 0.8, 3.0) == 1.0
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chargeProgress(100, 130, 60) == 0.5F
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chargeProgress(-1, 130, 60) == 0F,
+                "anomalous: relogio de bolso (open 0,8 s + temporal_error ~1,36x = 60 ticks)");
+        boolean tiers = sameTier(com.respectcraft.anomalous.AnomalousMaterials.WOODEN, net.minecraft.world.item.Tiers.STONE)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.STONE, net.minecraft.world.item.Tiers.IRON)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.IRON, net.minecraft.world.item.Tiers.DIAMOND)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.DIAMOND, net.minecraft.world.item.Tiers.NETHERITE);
+        check(f, tiers, "anomalous: madeira=pedra, pedra=ferro, ferro=diamante, diamante=netherite (durabilidade, velocidade, dano, extracao)");
+        var nether = com.respectcraft.anomalous.AnomalousMaterials.NETHERITE;
+        check(f, nether.getUses() > net.minecraft.world.item.Tiers.NETHERITE.getUses() && nether.getAttackDamageBonus() > net.minecraft.world.item.Tiers.NETHERITE.getAttackDamageBonus()
+                && com.respectcraft.anomalous.AnomalousMaterials.GOLDEN.getSpeed() > net.minecraft.world.item.Tiers.GOLD.getSpeed(),
+                "anomalous: netherite acima do vanilla, ouro rapido (progression-spec)");
+        var types = net.minecraft.world.item.ArmorItem.Type.values();
+        boolean armor = true;
+        String[][] pairs = {{"LEATHER_SPEC", "CHAINMAIL"}, {"CHAINMAIL_SPEC", "IRON"}, {"IRON_SPEC", "DIAMOND"}, {"DIAMOND_SPEC", "NETHERITE"}};
+        com.respectcraft.anomalous.AnomalousMaterials.ArmorSpec[] specs = {com.respectcraft.anomalous.AnomalousMaterials.LEATHER_SPEC,
+                com.respectcraft.anomalous.AnomalousMaterials.CHAINMAIL_SPEC, com.respectcraft.anomalous.AnomalousMaterials.IRON_SPEC,
+                com.respectcraft.anomalous.AnomalousMaterials.DIAMOND_SPEC};
+        net.minecraft.world.item.ArmorMaterial[] vanilla = {net.minecraft.world.item.ArmorMaterials.CHAIN.value(),
+                net.minecraft.world.item.ArmorMaterials.IRON.value(), net.minecraft.world.item.ArmorMaterials.DIAMOND.value(),
+                net.minecraft.world.item.ArmorMaterials.NETHERITE.value()};
+        for (int i = 0; i < specs.length; i++) {
+            var s = specs[i];
+            var v = vanilla[i];
+            armor &= s.helmet() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.HELMET)
+                    && s.chest() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE)
+                    && s.legs() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.LEGGINGS)
+                    && s.boots() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.BOOTS)
+                    && s.toughness() == v.toughness() && s.knockback() == v.knockbackResistance();
+        }
+        var ns = com.respectcraft.anomalous.AnomalousMaterials.NETHERITE_SPEC;
+        check(f, armor && types.length > 0 && pairs.length == 4 && ns.toughness() == 4.0F && ns.knockback() == 0.15F && ns.durabilityFactor() == 44,
+                "anomalous: armaduras um degrau acima (couro=malha ... diamante=netherite; netherite +20%, 4,0, 0,15)");
+    }
+
+    private static boolean sameTier(net.minecraft.world.item.Tier a, net.minecraft.world.item.Tier b) {
+        return a.getUses() == b.getUses() && a.getSpeed() == b.getSpeed() && a.getAttackDamageBonus() == b.getAttackDamageBonus()
+                && a.getIncorrectBlocksForDrops() == b.getIncorrectBlocksForDrops();
     }
 
     private static void check(List<String> f, boolean ok, String what) {

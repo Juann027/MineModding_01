@@ -22,13 +22,13 @@ public final class TimeWarpConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Time Warp: travel with the clock").push("travel");
-        CLOCK_TRAVEL = b.comment("Hold right-click with a clock (main hand) to enter the Time Warp from the Overworld and to leave it.")
+        CLOCK_TRAVEL = b.comment("Hold use with the Anomalous Pocket Watch to enter the Time Warp from the Overworld and to leave it.")
                 .define("clockTravel", true);
-        CHARGE_SECONDS = b.comment("Seconds the use button must be held with the clock.").defineInRange("chargeSeconds", 3, 1, 20);
+        CHARGE_SECONDS = b.comment("Seconds the use button must be held with the pocket watch (server ticks; the watch animation follows this).").defineInRange("chargeSeconds", 3, 1, 20);
         COOLDOWN_SECONDS = b.comment("Seconds between two clock trips (per player, survives relog).").defineInRange("cooldownSeconds", 30, 0, 3600);
         LAND_SEARCH_RADIUS = b.comment("Blocks around the scaled point searched for dry land before arriving on the water surface.")
                 .defineInRange("landSearchRadius", 16, 0, 48);
-        DRIFT_RECOVERY = b.comment("A player in the Time Warp without a clock can stay still looking straight up for 15 s to drift back to the point where they entered (no 3.33 scaling, so it is never a free fast trip).")
+        DRIFT_RECOVERY = b.comment("A player in the Time Warp without a pocket watch can stay still looking straight up for 15 s to drift back to the point where they entered (no 3.33 scaling, so it is never a free fast trip).")
                 .define("driftRecovery", true);
         b.pop();
         b.comment("Time Warp: exposure").push("exposure");

@@ -87,6 +87,22 @@ public final class TimeWarpRules {
         return chargeStart >= 0 && now - chargeStart >= chargeTicks;
     }
 
+    /**
+     * Anomalous Pocket Watch (Etapa 4.15.6): velocidade do {@code temporal_error} tocado logo depois do {@code open}
+     * para que os dois juntos durem a carga inteira ({@code chargeTicks}, nunca prolongada). Ex.: 60 ticks, open 0,8 s,
+     * clip 3,0 s -> 3,0 / 2,2 = ~1,36x. Carga curta demais (sobra <= 0,1 s) fica em 1x.
+     */
+    public static double temporalErrorSpeed(int chargeTicks, double openSeconds, double clipSeconds) {
+        double rest = chargeTicks / (double) TICKS_PER_SECOND - openSeconds;
+        return rest <= 0.1 ? 1.0 : clipSeconds / rest;
+    }
+
+    /** Progresso (0..1) da carga do relogio de bolso. */
+    public static float chargeProgress(long chargeStart, long now, int chargeTicks) {
+        if (chargeStart < 0 || now < chargeStart) return 0F;
+        return Math.min(1F, (now - chargeStart) / (float) Math.max(1, chargeTicks));
+    }
+
     /** Cooldown entre viagens (relogio do mundo, sobrevive a logout). */
     public static boolean cooldownOver(long lastTravelTick, long now, int cooldownTicks) {
         return lastTravelTick < 0 || now < lastTravelTick || now - lastTravelTick >= cooldownTicks;
