@@ -281,7 +281,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   subtítulo, duração (0,5–20 s), grupo e `modifiers`. Janela `client.holo.HoloCinematic` = camada da GUI (nunca
   `Screen`, nunca captura o mouse); fila pura `NoticeQueue` + regras em `NoticeRules` (no `SelfTest`). Janela desligada
   na config vira cartão; nada do jogo depende das preferências de exibição. Fenômenos visuais só por
-  `client.holo.HoloPhenomena` (hoje vazio); efeito real de gameplay é decidido no servidor.
+  `client.holo.HoloPhenomena` (Etapa 4.16.1, contrato em `docs/HOLO_PHENOMENA.md`); efeito real de gameplay é decidido no servidor.
 - **Quest Engine (Etapa 4.14.2):** servidor autoritativo em `QuestService`; o cliente só pede Accept/Abandon/Claim/
   Track/Untrack/Refresh. Condições de **estado** (`advancement`, `quest`, `in_dimension`) × **acontecimento**
   (`advancement_earned`, `entered_dimension`, `kill`, `finisher`, `boss_defeat`); `requires` só estado. Eventos
@@ -345,7 +345,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   0–60–120–180 s (`stageSeconds`); nunca mata. Acontecimentos raros pelo servidor (individuais: porta/passos/neblina/
   silêncio/mensagens; compartilhado: ruído numa construção próxima para todos por perto); nunca mudam blocos nem criam
   entidades. Avisos só por `HoloNotices` (`NoticeKind.TIME_WARP`, estilos existentes + `SYSTEM_ERROR`; modificadores
-  `time_warp`/`phenomenon:*` = ganchos do Holographic UI Phenomena). Nunca contador regressivo na tela. Quests: conquistas
+  `time_warp`/`phenomenon:*`, desenhados pelo Holographic UI Phenomena da 4.16.1). Nunca contador regressivo na tela. Quests: conquistas
   ocultas `respectcraft:time_warp/{entered,found_island,found_house,explored_settlement,lingered,returned}` (sem display;
   `QuestService.onAdvancementProgress` as entrega ao motor) e a secreta `respectcraft:secret/echoes_of_an_old_world`. Não
   implemente Herobrine, criatura observadora, chefe, perseguição, jumpscare, invasões nem instâncias privadas sem pedido.

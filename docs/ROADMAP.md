@@ -148,13 +148,15 @@ restrição de posição, eventos de mundo, avisos (`HoloNotices.bossAppeared`/`
 `boss.Bosses`/`BossProfile`, `BossDefeats` e os avisos. **Condição de invocar ≠ condição de executar** (`BossCondition`
 só vale para a finalização exclusiva).
 
-## 10. Holographic UI Phenomena — **ponto de extensão preparado na Etapa 4.14.1**
+## 10. Holographic UI Phenomena — **MVP visual na Etapa 4.16.1**
 
-`client.holo.HoloPhenomena` (`Look`, `Modifier`, registro por id, globais) já é aplicado pela janela cinematográfica e
-pelo rastreador de missões; avisos carregam ids em `HoloNotice.modifiers`. Nenhum fenômeno existe ainda. Planejado:
-interferências, glitches, distorções, cores temporárias, aparência assombrada, "bateria fraca", informação
-visualmente corrompida, mensagens misteriosas, reações a dimensões e chefes. **Separar sempre** o fenômeno puramente
-estético (cliente, `HoloPhenomena`) do efeito real de gameplay (decidido no servidor e só então refletido na UI).
+Feito (só cliente, só visual): `client.holo.HoloPhenomena` registra `static`, `glitch`, `haunted`, `danger`,
+`low_power` e `time_warp` (regras puras em `ui.HoloPhenomenaRules`, no `SelfTest`), compostos com intensidade e duração,
+aplicados à janela cinematográfica, aos cartões, ao rastreador e ao menu K (WORLD e SCREEN, só por cima dos painéis).
+O Time Warp liga `time_warp` pelo estágio de exposição já sincronizado. Comando `/respectcraft notice phenomenon`.
+Contrato em `docs/HOLO_PHENOMENA.md`. Falta: chefes/eventos usarem os fenômenos (via `HoloNotice.modifiers` ou uma
+fonte ambiente como a do Time Warp), mensagens misteriosas com conteúdo próprio e uma "bateria" de verdade (gameplay,
+decidida no servidor). **Separar sempre** o fenômeno puramente estético (cliente) do efeito real de gameplay.
 
 A interface holográfica reage a mundo, dimensões, eventos, chefes e segredos: cores temporárias, tom vermelho/escuro
 em perigo, interferência, glitches, distorção, aparência assombrada, "bateria fraca", instabilidade em certas
@@ -199,8 +201,8 @@ missão secreta *Echoes of an Old World*.
 Futuro (não implementar sem pedido):
 - **Texturas antigas só no Time Warp** (Alpha/Beta): hoje é aproximação por cores de bioma, luz e neblina; trocar o
   atlas por dimensão exige mudança no renderer (ou pacote de recursos opcional do jogador).
-- **Fenômenos holográficos** (item 10) dentro do Time Warp: os avisos já levam os modificadores `time_warp` e
-  `phenomenon:*`; `client.holo.HoloPhenomena` é quem os desenharia.
+- **Fenômenos holográficos** (item 10) dentro do Time Warp: feito na Etapa 4.16.1 (interferência pelo estágio de
+  exposição); falta reação a acontecimentos raros específicos.
 - **Missões secretas avançadas** usando as conquistas ocultas já existentes (`explored_settlement`, `lingered`) e
   acontecimentos que só ocorrem em estágios altos; portais de missão (item 13) com destino ao Time Warp.
 - **Acontecimentos desconhecidos** maiores (eventos de mundo compartilhados, mudanças físicas em construções), sempre
