@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_diamond_shovel",
+    "respectcraft:anomalous_stone_shovel",
+    "respectcraft:anomalous_golden_shovel",
+    "respectcraft:anomalous_netherite_shovel",
+    "respectcraft:anomalous_wooden_shovel",
+    "respectcraft:anomalous_iron_shovel"
+  ]
+}

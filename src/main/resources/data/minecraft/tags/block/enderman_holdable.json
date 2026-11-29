@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_sand",
+    "respectcraft:anomalous_gravel",
+    "respectcraft:anomalous_brown_mushroom",
+    "respectcraft:anomalous_red_mushroom",
+    "respectcraft:anomalous_cactus",
+    "respectcraft:anomalous_clay"
+  ]
+}

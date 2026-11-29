@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_oak_door_bottom",
+    "particle": "#bottom",
+    "top": "respectcraft:block/time_warp/anomalous_oak_door_top"
+  },
+  "render_type": "minecraft:cutout"
+}

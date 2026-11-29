@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "respectcraft:anomalous_cobblestone"
+  },
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_cobblestone_wall"
+  }
+}

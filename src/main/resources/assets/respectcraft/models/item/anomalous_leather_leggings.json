@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "respectcraft:item/time_warp/anomalous_leather_leggings",
+    "layer1": "respectcraft:item/time_warp/anomalous_leather_leggings_overlay"
+  }
+}

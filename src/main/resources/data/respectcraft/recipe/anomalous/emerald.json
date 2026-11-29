@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_emerald_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "respectcraft:anomalous_emerald"
+  }
+}

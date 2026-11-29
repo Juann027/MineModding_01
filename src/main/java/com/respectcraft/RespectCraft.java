@@ -55,6 +55,8 @@ public final class RespectCraft {
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
         TwistedWood.register(modBus);
+        // Etapa 4.15.6: expansao Anomalous do Time Warp (blocos/itens/agua/armaduras; texturas geradas no cliente).
+        com.respectcraft.anomalous.Anomalous.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -140,7 +142,7 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onCanSleep);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onSetSpawn);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onPortalSpawn);
-        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpTravel::onRightClickItem);
+        com.respectcraft.dimension.timewarp.TimeWarpFx.register();
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onLogin);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onRespawn);

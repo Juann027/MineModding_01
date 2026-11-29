@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "respectcraft_anomalous_planks",
+  "ingredients": [
+    [
+      {
+        "item": "respectcraft:anomalous_oak_log"
+      },
+      {
+        "item": "respectcraft:anomalous_oak_wood"
+      }
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "respectcraft:anomalous_oak_planks"
+  }
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_boat"
+    "respectcraft:twisted_boat",
+    "respectcraft:anomalous_oak_boat"
   ]
 }

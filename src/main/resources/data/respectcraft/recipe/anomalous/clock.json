@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_gold_ingot"
+    },
+    "X": {
+      "item": "respectcraft:anomalous_redstone"
+    }
+  },
+  "pattern": [
+    " # ",
+    "#X#",
+    " # "
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_clock"
+  }
+}

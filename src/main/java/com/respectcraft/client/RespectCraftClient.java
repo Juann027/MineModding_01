@@ -55,6 +55,8 @@ public final class RespectCraftClient {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.client.dimension.TimeWarpClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.client.dimension.TimeWarpClient::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.client.dimension.TimeWarpClient::onPlaySound);
+        // Etapa 4.15.6: expansao Anomalous (texturas geradas da instalacao local, renderizadores, predicados).
+        com.respectcraft.client.anomalous.AnomalousClient.register(modBus);
         // Etapa 4.8.1: menu holografico da tecla K (config de cliente, fundo do Rimulib, limpeza no logout).
         HoloClient.register(modBus, container);
         modBus.addListener(CharacterCreatorKeybinds::register);

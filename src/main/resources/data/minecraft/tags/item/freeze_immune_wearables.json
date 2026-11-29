@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_leather_boots",
+    "respectcraft:anomalous_leather_leggings",
+    "respectcraft:anomalous_leather_chestplate",
+    "respectcraft:anomalous_leather_helmet"
+  ]
+}

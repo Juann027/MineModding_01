@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": [
+      {
+        "item": "respectcraft:anomalous_iron_ingot"
+      },
+      {
+        "item": "respectcraft:anomalous_string"
+      }
+    ]
+  },
+  "pattern": [
+    "CCC",
+    "C C",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_chainmail_leggings"
+  }
+}

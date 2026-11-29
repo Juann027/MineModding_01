@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_diamond"
+    },
+    {
+      "item": "respectcraft:anomalous_diamond"
+    },
+    {
+      "item": "respectcraft:anomalous_diamond"
+    },
+    {
+      "item": "respectcraft:anomalous_diamond"
+    },
+    {
+      "item": "respectcraft:anomalous_gold_ingot"
+    },
+    {
+      "item": "respectcraft:anomalous_gold_ingot"
+    },
+    {
+      "item": "respectcraft:anomalous_gold_ingot"
+    },
+    {
+      "item": "respectcraft:anomalous_gold_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_netherite_ingot"
+  }
+}

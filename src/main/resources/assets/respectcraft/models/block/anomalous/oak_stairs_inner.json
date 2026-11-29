@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_oak_planks",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_oak_planks",
+    "top": "respectcraft:block/time_warp/anomalous_oak_planks"
+  }
+}

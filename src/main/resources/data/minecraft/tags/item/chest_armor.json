@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_leather_chestplate",
+    "respectcraft:anomalous_chainmail_chestplate",
+    "respectcraft:anomalous_golden_chestplate",
+    "respectcraft:anomalous_iron_chestplate",
+    "respectcraft:anomalous_diamond_chestplate",
+    "respectcraft:anomalous_netherite_chestplate"
+  ]
+}

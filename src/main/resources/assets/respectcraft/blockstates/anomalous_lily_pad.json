@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "respectcraft:block/anomalous/lily_pad"
+      },
+      {
+        "model": "respectcraft:block/anomalous/lily_pad",
+        "y": 90
+      },
+      {
+        "model": "respectcraft:block/anomalous/lily_pad",
+        "y": 180
+      },
+      {
+        "model": "respectcraft:block/anomalous/lily_pad",
+        "y": 270
+      }
+    ]
+  }
+}

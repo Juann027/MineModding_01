@@ -1,0 +1,29 @@
+{
+  "dimension": "respectcraft:time_warp",
+  "native_registry_prefix": "respectcraft:anomalous_",
+  "tool_tiers_required": {
+    "anomalous_wooden": "minecraft:stone",
+    "anomalous_stone": "minecraft:iron",
+    "anomalous_iron": "minecraft:diamond",
+    "anomalous_diamond": "minecraft:netherite"
+  },
+  "additional_tool_tiers_recommended": {
+    "anomalous_golden": {"durability": 128, "mining_speed": 14.0, "attack_damage_bonus": 1.0, "enchantability": 24, "harvest_tier": "minecraft:iron", "notes": "Special fast but fragile branch; stronger than vanilla gold."},
+    "anomalous_netherite": {"durability": 2539, "mining_speed": 11.0, "attack_damage_bonus": 5.0, "enchantability": 17, "harvest_tier": "minecraft:netherite", "fire_resistant": true, "notes": "Above vanilla netherite; keep mining tags and repair materials consistent."}
+  },
+  "armor_progression_recommended": {
+    "anomalous_leather": "minecraft:chainmail",
+    "anomalous_chainmail": "minecraft:iron",
+    "anomalous_iron": "minecraft:diamond",
+    "anomalous_diamond": "minecraft:netherite",
+    "anomalous_gold": "minecraft:iron defense/durability, retain high gold enchantability",
+    "anomalous_netherite": "minecraft:netherite + about 20% durability, toughness 4.0, knockback resistance 0.15 per piece",
+    "anomalous_turtle": "optional vanilla turtle shell behavior with improved durability"
+  },
+  "notes": [
+    "Required equivalents apply to durability, mining speed, harvest level and base damage, not only appearance.",
+    "Use custom tiers and armor materials with anomalous repair ingredients; do not globally replace vanilla tier enums, vanilla items or their stats.",
+    "Anomalous Ores yield Anomalous materials; use localized recipes and loot tables so the superior progression requires their own resources.",
+    "Gold, netherite, and armor values are recommendations, not yet approved by the user."
+  ]
+}

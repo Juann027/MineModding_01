@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "respectcraft_anomalous_bed",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_red_wool"
+    },
+    "X": {
+      "item": "respectcraft:anomalous_oak_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_red_bed"
+  }
+}

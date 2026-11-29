@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_sandstone_bottom",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_sandstone",
+    "top": "respectcraft:block/time_warp/anomalous_sandstone_top"
+  }
+}

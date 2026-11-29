@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "X": {
+      "item": "respectcraft:anomalous_netherite_ingot"
+    },
+    "#": {
+      "item": "respectcraft:anomalous_stick"
+    }
+  },
+  "pattern": [
+    "XX ",
+    "X# ",
+    " # "
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_netherite_axe"
+  }
+}

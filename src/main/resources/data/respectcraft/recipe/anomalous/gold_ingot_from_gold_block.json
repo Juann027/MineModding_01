@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "respectcraft_anomalous_gold_ingot",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_gold_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "respectcraft:anomalous_gold_ingot"
+  }
+}

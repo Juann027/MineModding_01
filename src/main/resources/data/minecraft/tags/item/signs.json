@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_sign"
+    "respectcraft:twisted_sign",
+    "respectcraft:anomalous_oak_sign"
   ]
 }

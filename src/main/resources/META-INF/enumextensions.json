@@ -8,6 +8,15 @@
         "class": "com/respectcraft/block/wood/TwistedEnumParams",
         "field": "TWISTED_BOAT"
       }
+    },
+    {
+      "enum": "net/minecraft/world/entity/vehicle/Boat$Type",
+      "name": "RESPECTCRAFT_ANOMALOUS_OAK",
+      "constructor": "(Ljava/util/function/Supplier;Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Z)V",
+      "parameters": {
+        "class": "com/respectcraft/anomalous/AnomalousEnumParams",
+        "field": "BOAT"
+      }
     }
   ]
 }

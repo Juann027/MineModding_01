@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "respectcraft:block/anomalous/bedrock"
+      },
+      {
+        "model": "respectcraft:block/anomalous/bedrock_mirrored"
+      },
+      {
+        "model": "respectcraft:block/anomalous/bedrock",
+        "y": 180
+      },
+      {
+        "model": "respectcraft:block/anomalous/bedrock_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

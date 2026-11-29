@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_diamond_pickaxe",
+    "respectcraft:anomalous_stone_pickaxe",
+    "respectcraft:anomalous_golden_pickaxe",
+    "respectcraft:anomalous_netherite_pickaxe",
+    "respectcraft:anomalous_wooden_pickaxe",
+    "respectcraft:anomalous_iron_pickaxe"
+  ]
+}

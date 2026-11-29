@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside",
+  "textures": {
+    "pane": "respectcraft:block/time_warp/anomalous_glass",
+    "particle": "#pane"
+  },
+  "render_type": "minecraft:cutout"
+}

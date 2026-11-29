@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "respectcraft_anomalous_coal",
+  "ingredient": {
+    "item": "respectcraft:anomalous_coal_ore"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_coal"
+  }
+}

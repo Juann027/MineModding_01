@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "respectcraft:item/time_warp/anomalous_raw_gold"
+  }
+}

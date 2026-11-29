@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_wall_sign"
+    "respectcraft:twisted_wall_sign",
+    "respectcraft:anomalous_oak_wall_sign"
   ]
 }

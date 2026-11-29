@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "respectcraft:entity/time_warp/chest/anomalous_chest_normal"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "respectcraft:entity/time_warp/chest/anomalous_chest_normal_left"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "respectcraft:entity/time_warp/chest/anomalous_chest_normal_right"
+    }
+  ]
+}

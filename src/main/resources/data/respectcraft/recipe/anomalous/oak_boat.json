@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "respectcraft_anomalous_boat",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_oak_planks"
+    }
+  },
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_oak_boat"
+  }
+}

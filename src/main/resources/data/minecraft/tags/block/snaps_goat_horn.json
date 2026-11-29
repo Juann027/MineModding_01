@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_stone",
+    "respectcraft:anomalous_iron_ore",
+    "respectcraft:anomalous_coal_ore",
+    "respectcraft:anomalous_copper_ore",
+    "respectcraft:anomalous_emerald_ore"
+  ]
+}
