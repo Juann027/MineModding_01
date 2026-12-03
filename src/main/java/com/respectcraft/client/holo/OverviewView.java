@@ -1,8 +1,6 @@
 package com.respectcraft.client.holo;
 
 import com.respectcraft.client.ui.Ui;
-import com.respectcraft.needs.Need;
-import com.respectcraft.needs.Needs;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
 import com.respectcraft.profile.CharacterAttribute;
@@ -14,8 +12,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Secao 01, a de entrada: identidade (Element e raridade, ou origem legada), traco de nascimento, os seis
- * atributos, pontos de habilidade e um resumo das quatro necessidades ativas. Os numeros sao exatos desde o
+ * Secao 01, a de entrada: identidade (Element e raridade, ou origem legada), os seis atributos, pontos de
+ * habilidade e um resumo do estado mecanico (as primeiras linhas da secao Body & Status, Etapa 4.16.1). Os numeros sao exatos desde o
  * primeiro quadro; so as barras crescem na revelacao.
  */
 final class OverviewView extends HoloView {
@@ -102,25 +100,35 @@ final class OverviewView extends HoloView {
         i += attrs.length;
         y += twoColumns ? 3 * 18F + 2F : attrs.length * 17F + 1F;
 
-        // ---- resumo das necessidades ativas (detalhes na secao Body & Traits)
+        // ---- resumo do estado mecanico (detalhes na secao Body & Status; Etapa 4.16.1, no lugar da Emocao)
         c.stage(since, i++);
         c.divider(x, y, iw, accent());
         y += 5F;
-        c.caption(tr("gui.respectcraft.hub.needs"), x, y + 1F, c.muted());
+        c.caption(tr("gui.respectcraft.hub.status"), x, y + 1F, c.muted());
         y += 12F;
-        Needs n = ProfileClientCache.needs();
-        float cell = (iw - 3 * 6F) / 4F;
-        for (int k = 0; k < Need.ACTIVE.length; k++) {
-            Need need = Need.ACTIVE[k];
-            float nx = x + k * (cell + 6F);
-            boolean critical = BodyView.critical(need, n.get(need));
-            String label = Ui.fit(c.font, tr("need.respectcraft." + need.id()), (int) cell);
-            c.text(label, nx, y, critical ? HoloStyle.RED : c.muted(), false);
-            c.bar(nx, y + 10F, cell, 3F, n.get(need) / (float) Needs.MAX, need.color(), 5, critical);
-            if (c.over(nx, y - 1, cell, 15)) c.tooltip(BodyView.needTooltip(need, n));
+        float top = y;
+        java.util.List<com.respectcraft.status.StatusEntry> status = BodyView.entries();
+        int shown = 0;
+        for (com.respectcraft.status.StatusEntry e : status) {
+            if (e.category() == com.respectcraft.status.StatusCategory.MODIFIER) continue;
+            if (shown == 3) break;
+            String value = e.ticksLeft() == com.respectcraft.status.StatusEntry.NO_DURATION ? e.value().getString()
+                    : com.respectcraft.status.StatusRules.duration(e.ticksLeft());
+            float vw = c.font.width(value);
+            int col = e.harmful() ? HoloStyle.RED : e.color();
+            c.fill(x, y + 1F, 2F, 7F, col);
+            c.text(Ui.fit(c.font, e.label().getString(), (int) (iw - vw - 14)), x + 6F, y, c.text(), false);
+            c.textRight(value, x + iw, y, col, false);
+            if (c.over(x, y - 1, iw, 11)) c.tooltip(BodyView.tooltip(e));
+            y += 11F;
+            shown++;
         }
-        y += 18F;
-        HoloZone link = c.zone(x, y - 30F, iw, 30F);
+        if (shown == 0) {
+            c.text(Ui.fit(c.font, tr("gui.respectcraft.status.none.all"), (int) iw), x, y, c.dim(), false);
+            y += 11F;
+        }
+        y += 4F;
+        HoloZone link = c.zone(x, top - 12F, iw, y - top + 12F);
         link.click = () -> menu.select(HoloCharacterScreen.Section.BODY);
         return y + 2F;
     }

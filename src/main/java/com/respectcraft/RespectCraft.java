@@ -8,7 +8,7 @@ import com.respectcraft.registry.ModBlocks;
 import com.respectcraft.command.RespectCraftCommands;
 import com.respectcraft.finisher.BossDefeats;
 import com.respectcraft.finisher.Finishers;
-import com.respectcraft.needs.NeedsService;
+import com.respectcraft.consumable.ConsumableService;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.profile.ProfileService;
 import com.respectcraft.registry.ModSounds;
@@ -125,10 +125,9 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(ProfileService::onLogin);
         NeoForge.EVENT_BUS.addListener(ProfileService::onRespawn);
         NeoForge.EVENT_BUS.addListener(ProfileService::onChangedDimension);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onItemFinished);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onLogin);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onRespawn);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onLogin);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onRespawn);
         // Etapa 4.16: passivas condicionais (orientadas a eventos) e motor de habilidades ativas elementais.
         NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.passive.PassiveService::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.passive.PassiveService::onLogout);

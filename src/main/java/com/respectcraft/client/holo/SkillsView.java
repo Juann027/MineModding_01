@@ -495,7 +495,6 @@ final class SkillsView extends HoloView {
                     Component.translatable("attribute.name." + attributePath(e.target()))).withStyle(ChatFormatting.BLUE);
             case ATTRIBUTE_MULTIPLY -> Component.translatable("skilleffect.respectcraft.multiply", Math.round(e.amount() * 100),
                     Component.translatable("attribute.name." + attributePath(e.target()))).withStyle(ChatFormatting.BLUE);
-            case MOOD_BONUS -> Component.translatable("skilleffect.respectcraft.mood", Math.round(e.amount() / 100)).withStyle(ChatFormatting.AQUA);
             case FINISHER -> Component.translatable("skilleffect.respectcraft.finisher",
                     Component.translatable("finisher." + e.target().replace(':', '.'))).withStyle(ChatFormatting.LIGHT_PURPLE);
             case VISUAL_FX -> Component.translatable("skilleffect.respectcraft.visual_fx").withStyle(ChatFormatting.DARK_AQUA);

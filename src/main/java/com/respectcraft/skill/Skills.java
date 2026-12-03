@@ -29,7 +29,7 @@ public final class Skills {
     // ------------------------------------------------------------- Combate
     public static final SkillDef PUNHOS = register("combate/punhos_de_aco", SkillBranch.COMBATE, 1, 0, 0, "estadio",
             List.of(), SkillEffect.add(ATTACK, 1));
-    public static final SkillDef PELE_GROSSA = register("combate/pele_grossa", SkillBranch.COMBATE, 1, 1, -1, "caveira",
+    public static final SkillDef PELE_GROSSA = register("combate/pele_grossa", SkillBranch.COMBATE, 1, 1, -1, "shield",
             List.of(PUNHOS), SkillEffect.add(ARMOR, 2));
     public static final SkillDef FOLEGO = register("combate/folego", SkillBranch.COMBATE, 1, 1, 1, "picanha",
             List.of(PUNHOS), SkillEffect.add(HEALTH, 4));
@@ -51,22 +51,24 @@ public final class Skills {
             List.of(CANTIL));
     public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "vacina",
             List.of(REDE), SkillEffect.add(HEALTH, 4));
-    public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "montanha",
+    public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "mountain",
             List.of(VACINADO), SkillEffect.multiply(SPEED, 0.05));
 
     // ---------------------------------------------------------- Malandragem
-    public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "pix",
+    public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "mask",
             List.of(), SkillEffect.add(LUCK, 1));
     public static final SkillDef GINGA = register("malandragem/ginga", SkillBranch.MALANDRAGEM, 1, 1, -1, "estadio",
             List.of(JEITINHO), SkillEffect.multiply(SPEED, 0.05));
+    // Etapa 4.16.1: labia ficou SEM efeito (so mexia na Emocao, removida) e niobio perdeu so a parte da Emocao;
+    // labia continua como degrau da arvore ate o dono aprovar um efeito novo.
     public static final SkillDef LABIA = register("malandragem/labia", SkillBranch.MALANDRAGEM, 1, 1, 1, "cafezinho",
-            List.of(JEITINHO), SkillEffect.mood(800));
+            List.of(JEITINHO));
     public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "favela",
             List.of(GINGA), SkillEffect.multiply(SPEED, 0.05));
-    public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "tigrinho",
+    public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "dice",
             List.of(LABIA), SkillEffect.add(LUCK, 2));
     public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "niobio",
-            List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2), SkillEffect.mood(500));
+            List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2));
 
     private Skills() {}
 

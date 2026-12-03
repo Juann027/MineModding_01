@@ -1,9 +1,9 @@
 package com.respectcraft.registry;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.needs.ConsumableItem;
-import com.respectcraft.needs.NeedEffectDef;
-import com.respectcraft.needs.NeedEffects;
+import com.respectcraft.consumable.ConsumableEffect;
+import com.respectcraft.consumable.ConsumableEffects;
+import com.respectcraft.consumable.ConsumableItem;
 import java.util.List;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -26,32 +26,32 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.STRAWBERRY, 0xD8232F, 0x3F9A2E, new Item.Properties()));
 
 
-    // Consumiveis das necessidades (efeitos em NeedEffects; unidades: 100 = 1%).
-    public static final DeferredItem<ConsumableItem> AGUA_DE_COCO = drink("agua_de_coco", NeedEffects.AGUA_DE_COCO);
-    public static final DeferredItem<ConsumableItem> CAFEZINHO = drink("cafezinho", NeedEffects.CAFEZINHO);
-    public static final DeferredItem<ConsumableItem> GUARANA = drink("guarana", NeedEffects.GUARANA);
-    public static final DeferredItem<ConsumableItem> PAO_DE_QUEIJO = food("pao_de_queijo", NeedEffects.PAO_DE_QUEIJO,
+    // Consumiveis (efeitos em ConsumableEffects; os seis da Etapa 3 so mexiam na Emocao e estao inertes desde a 4.16.1).
+    public static final DeferredItem<ConsumableItem> AGUA_DE_COCO = drink("agua_de_coco", ConsumableEffects.AGUA_DE_COCO);
+    public static final DeferredItem<ConsumableItem> CAFEZINHO = drink("cafezinho", ConsumableEffects.CAFEZINHO);
+    public static final DeferredItem<ConsumableItem> GUARANA = drink("guarana", ConsumableEffects.GUARANA);
+    public static final DeferredItem<ConsumableItem> PAO_DE_QUEIJO = food("pao_de_queijo", ConsumableEffects.PAO_DE_QUEIJO,
             new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build());
-    public static final DeferredItem<ConsumableItem> COXINHA = food("coxinha", NeedEffects.COXINHA,
+    public static final DeferredItem<ConsumableItem> COXINHA = food("coxinha", ConsumableEffects.COXINHA,
             new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build());
-    public static final DeferredItem<ConsumableItem> BRIGADEIRO = food("brigadeiro", NeedEffects.BRIGADEIRO,
+    public static final DeferredItem<ConsumableItem> BRIGADEIRO = food("brigadeiro", ConsumableEffects.BRIGADEIRO,
             new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).alwaysEdible().fast().build());
 
-    // Etapa 3.1: consumiveis ficticios das necessidades (Core Rebirth, Etapa 4.14).
-    public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", NeedEffects.CAFE_EXTRAFORTE);
-    public static final DeferredItem<ConsumableItem> CHA_CALMANTE = drink("cha_calmante", NeedEffects.CHA_CALMANTE);
-    public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", NeedEffects.ENERGETICO_DO_TIGRINHO);
+    // Etapa 3.1: consumiveis ficticios com buffs/debuffs vanilla.
+    public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", ConsumableEffects.CAFE_EXTRAFORTE);
+    public static final DeferredItem<ConsumableItem> CHA_CALMANTE = drink("cha_calmante", ConsumableEffects.CHA_CALMANTE);
+    public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", ConsumableEffects.ENERGETICO_DO_TIGRINHO);
 
     public static List<DeferredItem<? extends Item>> consumables() {
         return List.of(AGUA_DE_COCO, CAFEZINHO, GUARANA, PAO_DE_QUEIJO, COXINHA, BRIGADEIRO, CAFE_EXTRAFORTE,
                 CHA_CALMANTE, ENERGETICO_DO_TIGRINHO);
     }
 
-    private static DeferredItem<ConsumableItem> drink(String name, NeedEffectDef effect) {
+    private static DeferredItem<ConsumableItem> drink(String name, ConsumableEffect effect) {
         return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().stacksTo(16), effect, ConsumableItem.Kind.DRINK));
     }
 
-    private static DeferredItem<ConsumableItem> food(String name, NeedEffectDef effect, FoodProperties food) {
+    private static DeferredItem<ConsumableItem> food(String name, ConsumableEffect effect, FoodProperties food) {
         return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().food(food), effect, ConsumableItem.Kind.FOOD));
     }
 

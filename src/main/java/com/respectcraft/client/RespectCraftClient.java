@@ -10,8 +10,6 @@ import com.respectcraft.client.dimension.InvertedRealmEffects;
 import com.respectcraft.client.holo.HoloClient;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.client.playergeo.PlayerRigController;
-import com.respectcraft.client.hud.BodyStatusInventoryPanel;
-import com.respectcraft.client.hud.EmotionOrbOverlay;
 import com.respectcraft.client.render.AguaVivaRenderer;
 import com.respectcraft.client.render.TwistedWoodRenderers;
 import com.respectcraft.client.testgame.DefeatCounterNameplate;
@@ -30,7 +28,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Renderização GeckoLib isolada do servidor dedicado. */
@@ -64,7 +61,6 @@ public final class RespectCraftClient {
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onTimedEvent);
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onComputeFov);
         modBus.addListener(RespectCraftClient::registerGuiLayers);
-        NeoForge.EVENT_BUS.addListener(BodyStatusInventoryPanel::onInventoryForeground);
         // LOWEST: decide depois dos outros mods, respeitando quem escondeu o nick pelo RenderNameTagEvent.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, DefeatCounterNameplate::render);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
@@ -87,9 +83,8 @@ public final class RespectCraftClient {
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, RespectCraft.id("emotion_orb"),
-                (graphics, deltaTracker) -> EmotionOrbOverlay.render(graphics));
-        // Etapa 3.1: sem grade permanente de necessidades na tela; os medidores ficam no painel Body & Traits.
+        // Etapa 4.16.1: o orbe da Emocao (acima da hotbar) e o painel Body & Status ao lado do inventario sairam; o
+        // HUD e o inventario sao os vanilla. O estado mecanico do personagem fica na secao Body & Status do menu K.
         event.registerAboveAll(RespectCraft.id("cinematic_letterbox"),
                 (graphics, deltaTracker) -> CinematicCamera.renderLetterbox(graphics, deltaTracker.getGameTimeDeltaPartialTick(false)));
     }
@@ -98,7 +93,7 @@ public final class RespectCraftClient {
         BodyLayers.registerDefaults();
         for (PlayerSkin.Model model : event.getSkins()) {
             if (event.getSkin(model) instanceof PlayerRenderer renderer) {
-                // O rig entra como primeira camada; as Body Layers (busto, cabelo...) por ultimo.
+                // O rig entra como primeira camada; as Body Layers (busto...) por ultimo.
                 PlayerRigController.addLayer(renderer);
                 renderer.addLayer(new BodyLayersRenderLayer(renderer));
             }

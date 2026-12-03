@@ -81,14 +81,23 @@ public final class PassiveRules {
                                                       double absorptionRatio, boolean absorptionReady) {
         if (incomingDamage <= 0F) return new FireDamageOutcome(0F, 0F, false);
         if (absorptionRatio > 0.0) {
-            float heal = absorptionReady ? (float) (incomingDamage * Math.min(2.0, absorptionRatio)) : 0F;
+            float heal = absorptionReady ? (float) (incomingDamage * absorptionHealRatio(absorptionRatio)) : 0F;
             return new FireDamageOutcome(0F, heal, true);
         }
         if (resistanceRatio > 0.0) {
-            double clamped = Math.max(0.0, Math.min(1.0, resistanceRatio));
-            float reduced = (float) (incomingDamage * (1.0 - clamped));
+            float reduced = (float) (incomingDamage * (1.0 - resistanceReduction(resistanceRatio)));
             return new FireDamageOutcome(reduced, 0F, reduced <= 0F);
         }
         return new FireDamageOutcome(incomingDamage, 0F, false);
+    }
+
+    /** Fracao do dano retirada por uma resistencia de intensidade {@code ratio} (0..1). A mesma no dano e no painel. */
+    public static double resistanceReduction(double ratio) {
+        return Math.max(0.0, Math.min(1.0, ratio));
+    }
+
+    /** Fracao do dano absorvido que vira cura (0..2). A mesma no dano e no painel. */
+    public static double absorptionHealRatio(double ratio) {
+        return Math.max(0.0, Math.min(2.0, ratio));
     }
 }

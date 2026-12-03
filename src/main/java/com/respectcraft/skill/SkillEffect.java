@@ -3,13 +3,13 @@ package com.respectcraft.skill;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Efeito de uma habilidade. So dados; quem aplica e o servidor ({@link SkillService}, {@code NeedsService} pela
- * Emocao).
+ * Efeito de uma habilidade. So dados; quem aplica e o servidor ({@link SkillService}, {@code PassiveService},
+ * {@code ActiveSkillService}). Etapa 4.16.1: {@code MOOD_BONUS} saiu com a Emocao.
  *
  * @param kind   o que o efeito altera
- * @param target id do atributo vanilla ({@code minecraft:generic.attack_damage}), da necessidade, da finalizacao ou
- *               do efeito do Calamidade_Awakening
- * @param amount valor (soma para atributo/humor)
+ * @param target id do atributo vanilla ({@code minecraft:generic.attack_damage}), da finalizacao, da passiva, da
+ *               ativa ou do efeito do Calamidade_Awakening
+ * @param amount valor (soma para atributo, intensidade para passiva)
  */
 public record SkillEffect(Kind kind, String target, double amount) {
     public enum Kind {
@@ -17,14 +17,12 @@ public record SkillEffect(Kind kind, String target, double amount) {
         ATTRIBUTE_ADD,
         /** Multiplica a base do atributo vanilla ({@code +0.05} = +5%). */
         ATTRIBUTE_MULTIPLY,
-        /** Soma ao alvo do humor (unidades de Needs). */
-        MOOD_BONUS,
         /** Libera uma finalizacao (target = id da finalizacao). */
         FINISHER,
         /**
          * Etapa 4.10, so infraestrutura: efeito visual do Calamidade_Awakening ligado a habilidade (target = id do
          * efeito registrado com {@code Effects.register}). Nenhuma habilidade usa ainda e {@code SkillService} nao o
-         * aplica (sem atributo, necessidade ou humor); quem o comecar no futuro passa por {@code fx}.
+         * aplica (sem atributo); quem o comecar no futuro passa por {@code fx}.
          */
         VISUAL_FX,
         /**
@@ -44,10 +42,6 @@ public record SkillEffect(Kind kind, String target, double amount) {
 
     public static SkillEffect multiply(ResourceLocation attribute, double amount) {
         return new SkillEffect(Kind.ATTRIBUTE_MULTIPLY, attribute.toString(), amount);
-    }
-
-    public static SkillEffect mood(int bonus) {
-        return new SkillEffect(Kind.MOOD_BONUS, "humor", bonus);
     }
 
     public static SkillEffect finisher(ResourceLocation finisher) {

@@ -8,8 +8,6 @@ import com.respectcraft.animation.PlayerAnimations;
 import com.respectcraft.finisher.CameraTrack;
 import com.respectcraft.finisher.FinisherDef;
 import com.respectcraft.finisher.Finishers;
-import com.respectcraft.needs.Needs;
-import com.respectcraft.needs.NeedsRules;
 import com.respectcraft.profile.BirthOrigin;
 import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterAttribute;
@@ -50,8 +48,9 @@ public final class SelfTest {
             rouletteMachine(f);
             rouletteRandom(f);
             creatorOptions(f);
-            needs(f);
+            emotionRemoved(f);
             consumableEffects(f);
+            StatusSelfTest.run(f);
             skills(f);
             finishers(f);
             codecs(f);
@@ -154,65 +153,48 @@ public final class SelfTest {
         check(f, mythic == Elements.VOID || mythic == Elements.TIME, "roleta: MYTHIC forçado = Void ou Time (" + mythic.id() + ")");
     }
 
-    private static void needs(List<String> f) {
-        Needs n = Needs.DEFAULT;
-        NeedsRules.Context neutral = NeedsRules.Context.neutral();
-        for (int i = 0; i < 60; i++) n = NeedsRules.tickSecond(n, neutral);
-        check(f, n.mood() == NeedsRules.moodTarget(Needs.DEFAULT, neutral), "necessidades: emoção estável no alvo neutro");
-        // Core Rebirth (Etapas 4.14 e 4.14.1): a Emocao e a unica necessidade; Hidratacao/Energia sairam do codigo.
-        check(f, com.respectcraft.needs.Need.values().length == 1 && com.respectcraft.needs.Need.ACTIVE.length == 1
-                && com.respectcraft.needs.Need.ACTIVE[0] == com.respectcraft.needs.Need.MOOD
-                && com.respectcraft.needs.Need.byId("hidratacao") == null && com.respectcraft.needs.Need.byId("energia") == null,
-                "necessidades: só a Emoção");
-        check(f, NeedsRules.moodTarget(Needs.DEFAULT, neutral) == 6_000
-                && NeedsRules.moodTarget(Needs.DEFAULT, new NeedsRules.Context(false, false, false, false, false, 3, 7, 500)) == 7_500,
-                "necessidades: alvo da emoção (base + carisma + bônus)");
-        Needs low = NeedsRules.tickSecond(new Needs(2_000), neutral);
-        check(f, low.mood() == 2_000 + NeedsRules.MOOD_STEP_PER_SECOND, "necessidades: emoção sobe em direção ao alvo");
-        check(f, NeedsRules.critical(com.respectcraft.needs.Need.MOOD, NeedsRules.LOW - 1)
-                && !NeedsRules.critical(com.respectcraft.needs.Need.MOOD, NeedsRules.LOW), "necessidades: limite crítico");
-        check(f, new Needs(-5).mood() == 0 && new Needs(99_999).mood() == Needs.MAX, "necessidades: clamp");
+    /**
+     * Etapa 4.16.1: a Emocao saiu. O attachment {@code respectcraft:needs} de saves antigos continua registrado so como
+     * lapide (lido e descartado, nunca regravado) e nenhuma habilidade concede mais bonus de humor.
+     */
+    private static void emotionRemoved(List<String> f) {
+        CompoundTag old = new CompoundTag();
+        old.putInt("humor", 4_000);
+        old.putInt("hidratacao", 5_000);
+        var retired = com.respectcraft.registry.ModAttachments.RETIRED;
+        check(f, retired.read(null, old, null) == net.minecraft.util.Unit.INSTANCE
+                && retired.write(net.minecraft.util.Unit.INSTANCE, null) == null,
+                "emoção: save antigo é lido e o valor nunca volta a ser gravado");
+        for (com.respectcraft.skill.SkillDef def : Skills.all()) {
+            for (com.respectcraft.skill.SkillEffect e : def.effects()) {
+                check(f, !"humor".equals(e.target()), "emoção: habilidade ainda mexe no humor " + def.id());
+            }
+        }
+        check(f, java.util.Arrays.stream(com.respectcraft.skill.SkillEffect.Kind.values()).noneMatch(k -> k.name().equals("MOOD_BONUS")),
+                "emoção: SkillEffect MOOD_BONUS removido");
     }
 
-    /** Etapa 3.1: efeitos de consumiveis e regra do unico novo giro; Core Rebirth: saves antigos de necessidades. */
+    /** Etapa 3.1: efeitos de consumiveis (sem a Emocao desde a 4.16.1) e regra do unico novo giro. */
     private static void consumableEffects(List<String> f) {
-        // Save antigo com os campos removidos no Core Rebirth: carrega sem erro, so com o que existe.
-        CompoundTag old = new CompoundTag();
-        old.putInt("hidratacao", 5_000);
-        old.putInt("energia", 1_000);
-        old.putInt("bexiga", 9_000);
-        old.putInt("intestino", 9_000);
-        old.putInt("coom", 9_000);
-        old.putInt("humor", 4_000);
-        Needs loaded = Needs.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        check(f, loaded.mood() == 4_000, "necessidades: save antigo");
-        Tag rewritten = Needs.CODEC.encodeStart(NbtOps.INSTANCE, loaded).getOrThrow();
-        check(f, rewritten instanceof CompoundTag ct && !ct.contains("coom") && !ct.contains("bexiga") && !ct.contains("intestino")
-                && !ct.contains("hidratacao") && !ct.contains("energia") && ct.getInt("humor") == 4_000,
-                "necessidades: campos removidos não voltam ao save");
-
-        for (com.respectcraft.needs.NeedEffectDef def : com.respectcraft.needs.NeedEffects.all()) {
-            if (def.durationSeconds() > 0 && !def.gradual().isZero()) {
-                com.respectcraft.needs.NeedsDelta sum = com.respectcraft.needs.NeedsDelta.NONE;
-                for (int s = -2; s < def.durationSeconds() + 5; s++) sum = sum.plus(com.respectcraft.needs.NeedEffectTimeline.gradualStep(def, s));
-                check(f, sum.equals(def.gradual()), "efeitos: gradual não fecha o total " + def.id());
-            }
+        for (com.respectcraft.consumable.ConsumableEffect def : com.respectcraft.consumable.ConsumableEffects.all()) {
             int fired = 0;
-            for (int s = 0; s < def.lifetimeSeconds() + 5; s++) if (com.respectcraft.needs.NeedEffectTimeline.delayedFires(def, s)) fired++;
+            for (int s = 0; s < def.lifetimeSeconds() + 5; s++) if (com.respectcraft.consumable.ConsumableTimeline.delayedFires(def, s)) fired++;
             check(f, fired == (def.delaySeconds() > 0 ? 1 : 0), "efeitos: estágio atrasado " + def.id());
-            check(f, com.respectcraft.needs.NeedEffectTimeline.expired(def, def.lifetimeSeconds()), "efeitos: não expira " + def.id());
+            check(f, com.respectcraft.consumable.ConsumableTimeline.expired(def, def.lifetimeSeconds()), "efeitos: não expira " + def.id());
         }
-        var calm = com.respectcraft.needs.NeedEffects.CHA_CALMANTE;
-        check(f, calm.immediate().mood() > 0 && calm.gradual().mood() > 0, "efeitos: chá calmante");
-        var tiger = com.respectcraft.needs.NeedEffects.ENERGETICO_DO_TIGRINHO;
-        check(f, tiger.delaySeconds() == 60 && tiger.delayed().mood() < 0, "efeitos: energético atrasado");
-        check(f, com.respectcraft.needs.NeedEffects.all().size() == 9
-                && com.respectcraft.needs.NeedEffects.get("pilula_azul") == null
-                && com.respectcraft.needs.NeedEffects.get("laxante_industrial") == null, "efeitos: catálogo do Core");
-        var active = com.respectcraft.needs.ActiveNeedEffects.EMPTY.start("cha_calmante").start("cha_calmante");
+        var calm = com.respectcraft.consumable.ConsumableEffects.CHA_CALMANTE;
+        check(f, !calm.effects().isEmpty() && !calm.persistent(), "efeitos: chá calmante (só regeneração)");
+        var tiger = com.respectcraft.consumable.ConsumableEffects.ENERGETICO_DO_TIGRINHO;
+        check(f, tiger.delaySeconds() == 60 && tiger.persistent() && !tiger.delayedEffects().isEmpty(), "efeitos: energético atrasado");
+        check(f, com.respectcraft.consumable.ConsumableEffects.COXINHA.inert() && com.respectcraft.consumable.ConsumableEffects.GUARANA.inert(),
+                "efeitos: consumíveis só de Emoção ficaram inertes");
+        check(f, com.respectcraft.consumable.ConsumableEffects.all().size() == 9
+                && com.respectcraft.consumable.ConsumableEffects.get("pilula_azul") == null
+                && com.respectcraft.consumable.ConsumableEffects.get("laxante_industrial") == null, "efeitos: catálogo do Core");
+        var active = com.respectcraft.consumable.ActiveConsumableEffects.EMPTY.start("cha_calmante").start("cha_calmante");
         check(f, active.entries().size() == 1, "efeitos: repetir reinicia em vez de acumular");
-        Tag at = com.respectcraft.needs.ActiveNeedEffects.CODEC.encodeStart(NbtOps.INSTANCE, active).getOrThrow();
-        check(f, com.respectcraft.needs.ActiveNeedEffects.CODEC.parse(NbtOps.INSTANCE, at).getOrThrow().equals(active), "efeitos: codec");
+        Tag at = com.respectcraft.consumable.ActiveConsumableEffects.CODEC.encodeStart(NbtOps.INSTANCE, active).getOrThrow();
+        check(f, com.respectcraft.consumable.ActiveConsumableEffects.CODEC.parse(NbtOps.INSTANCE, at).getOrThrow().equals(active), "efeitos: codec");
 
         // Roleta: um unico novo giro, so depois do nascimento; fichas antigas com mais giros sao corrigidas.
         CharacterProfile born = CharacterProfile.DEFAULT.withBirth(BirthRoulette.roll(BirthRoulette.newRandom()), BirthRoulette.FREE_REROLLS);
@@ -364,15 +346,24 @@ public final class SelfTest {
 
     /** Etapa 4.8.4-C: Skin e Face sairam do criador; aparencias antigas continuam validas e passam a usar a skin da conta. */
     private static void creatorOptions(List<String> f) {
-        var old = new com.respectcraft.character.CharacterAppearance(true, 1, 3, 2, 0, 1);
+        var old = new com.respectcraft.character.CharacterAppearance(true, 1, 0, 1);
         var back = com.respectcraft.character.CharacterAppearance.fromPacked(old.pack());
         check(f, back != null && back.equals(old), "criador: aparência antiga com pele/rosto continua válida");
         check(f, !old.customSkinTone() && !old.customFace(), "criador: pele e rosto antigos não aparecem mais");
         var norm = old.withAccountSkinAndFace();
-        check(f, norm.bodyType() == 1 && norm.hairStyle() == 3 && norm.hairColor() == 2 && norm.created()
+        check(f, norm.bodyType() == 1 && norm.created()
                 && norm.skinTone() == com.respectcraft.character.CharacterAppearance.SKIN_FROM_ACCOUNT
                 && norm.face() == com.respectcraft.character.CharacterAppearance.FACE_FROM_ACCOUNT && norm.valid(),
-                "criador: salvar mantém corpo e cabelo e usa a pele/rosto da conta");
+                "criador: salvar mantém o corpo e usa a pele/rosto da conta");
+        // Etapa 4.16.1: cabelo aposentado. Pacote antigo (corpo feminino, moicano azul, pele/rosto da conta) continua
+        // valido; os bits do cabelo sao descartados e nao voltam na proxima gravacao.
+        int legacy = (1 << 20) | (1 << 16) | (6 << 12) | (5 << 8) | (3 << 4) | 3;
+        var migrated = com.respectcraft.character.CharacterAppearance.fromPacked(legacy);
+        check(f, migrated != null && migrated.created() && migrated.bodyType() == 1 && migrated.valid()
+                && (migrated.pack() & 0xFF00) == 0 && migrated.pack() == (legacy & ~0xFF00),
+                "criador: dados de cabelo antigos são ignorados sem perder a aparência");
+        check(f, com.respectcraft.character.CharacterAppearance.fromPacked((1 << 20) | (15 << 12) | (15 << 8)) != null,
+                "criador: qualquer valor antigo de cabelo é aceito (e descartado)");
     }
 
     private static void skills(List<String> f) {
@@ -431,8 +422,6 @@ public final class SelfTest {
         check(f, back.equals(p), "codec: ficha ida e volta");
         CharacterProfile empty = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
         check(f, empty.equals(CharacterProfile.DEFAULT), "codec: ficha vazia = padrão");
-        Needs n = new Needs(5);
-        check(f, Needs.CODEC.parse(NbtOps.INSTANCE, Needs.CODEC.encodeStart(NbtOps.INSTANCE, n).getOrThrow()).getOrThrow().equals(n), "codec: necessidades");
         // Save da v0.5.7 com a origem aposentada: vira Familia Artistica sem perder nascimento, atributos e habilidades.
         CompoundTag legacy = (CompoundTag) tag.copy();
         legacy.putString("origin", "familia_politica");
@@ -1615,7 +1604,7 @@ public final class SelfTest {
             var vfx = com.respectcraft.skill.SkillEffect.visualFx(com.respectcraft.RespectCraft.id("finisher_fx/takedown_scene"));
             check(f, vfx.kind() == com.respectcraft.skill.SkillEffect.Kind.VISUAL_FX
                     && vfx.visualFxId().equals(Optional.of(com.respectcraft.RespectCraft.id("finisher_fx/takedown_scene")))
-                    && com.respectcraft.skill.SkillEffect.mood(1).visualFxId().isEmpty(), "fx: SkillEffect referencia um efeito");
+                    && com.respectcraft.skill.SkillEffect.add(net.minecraft.resources.ResourceLocation.withDefaultNamespace("generic.luck"), 1).visualFxId().isEmpty(), "fx: SkillEffect referencia um efeito");
             check(f, Skills.all().stream().flatMap(d -> d.effects().stream())
                     .noneMatch(e -> e.kind() == com.respectcraft.skill.SkillEffect.Kind.VISUAL_FX),
                     "fx: nenhuma habilidade aplica efeito visual ainda");

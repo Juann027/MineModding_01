@@ -73,6 +73,8 @@ public final class PassiveDef {
     private final Predicate<ServerPlayer> environment;
     private final IncomingDamageHook incomingHook;
     private final OutgoingDamageHook outgoingHook;
+    private final PassiveStatus status;
+    private final String conditionKey;
 
     private PassiveDef(Builder b) {
         this.id = Objects.requireNonNull(b.id, "id");
@@ -82,6 +84,8 @@ public final class PassiveDef {
         this.environment = b.environment;
         this.incomingHook = b.incomingHook;
         this.outgoingHook = b.outgoingHook;
+        this.status = b.status;
+        this.conditionKey = b.conditionKey;
     }
 
     public ResourceLocation id() { return id; }
@@ -91,6 +95,12 @@ public final class PassiveDef {
     public boolean environmentApplies(ServerPlayer player) { return environment == null || environment.test(player); }
     public IncomingDamageHook incomingHook() { return incomingHook; }
     public OutgoingDamageHook outgoingHook() { return outgoingHook; }
+    /** Etapa 4.16.1: como a passiva aparece no painel Body & Status (null = so a linha generica da passiva). */
+    public PassiveStatus status() { return status; }
+    /** Passiva condicional (tem {@code environment})? O painel a marca como condicional. */
+    public boolean conditional() { return environment != null; }
+    /** Chave de traducao da condicao (opcional) mostrada no painel para passivas condicionais. */
+    public String conditionKey() { return conditionKey; }
 
     public String translationKey() { return "passive." + id.getNamespace() + "." + id.getPath().replace('/', '.'); }
 
@@ -104,6 +114,8 @@ public final class PassiveDef {
         private Predicate<ServerPlayer> environment;
         private IncomingDamageHook incomingHook;
         private OutgoingDamageHook outgoingHook;
+        private PassiveStatus status;
+        private String conditionKey;
 
         private Builder(ResourceLocation id) { this.id = id; }
 
@@ -113,6 +125,10 @@ public final class PassiveDef {
         public Builder environment(Predicate<ServerPlayer> env) { this.environment = env; return this; }
         public Builder onIncomingDamage(IncomingDamageHook hook) { this.incomingHook = hook; return this; }
         public Builder onOutgoingDamage(OutgoingDamageHook hook) { this.outgoingHook = hook; return this; }
+        /** Etapa 4.16.1: linhas do painel de status a partir da intensidade efetiva (a mesma que o gancho recebe). */
+        public Builder status(PassiveStatus status) { this.status = status; return this; }
+        /** Etapa 4.16.1: texto da condicao de uma passiva com {@code environment}. */
+        public Builder condition(String translationKey) { this.conditionKey = translationKey; return this; }
 
         public PassiveDef build() { return new PassiveDef(this); }
     }

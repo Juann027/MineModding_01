@@ -5,6 +5,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.respectcraft.status.StatusCategory;
+import com.respectcraft.status.StatusEntry;
+import com.respectcraft.status.StatusRules;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 
@@ -18,12 +22,19 @@ public final class PassiveEffects {
 
     public static final ResourceLocation FIRE_RESISTANCE_ID = RespectCraft.id("fire_damage_resistance");
     public static final ResourceLocation FIRE_ABSORPTION_ID = RespectCraft.id("fire_damage_absorption");
+    private static final int FIRE_COLOR = com.respectcraft.profile.Elements.FIRE.color();
 
     /** Passiva inicial de Fire: reduz em {@code amount} (50%) o dano de fontes de fogo aplicaveis. */
     public static final PassiveDef FIRE_RESISTANCE = register(PassiveDef.builder(FIRE_RESISTANCE_ID)
             .stacking(PassiveStacking.MULTIPLICATIVE)
             .priority(10)
             .maxAmount(0.9)
+            .status((def, amount, source, out) -> out.add(StatusEntry.mitigation(StatusCategory.RESISTANCE, "fire",
+                            Component.literal("-" + StatusRules.percent(PassiveRules.resistanceReduction(amount))))
+                    .source(source).color(FIRE_COLOR)
+                    .detail(Component.translatable("status.respectcraft.detail.fire_resistance",
+                            StatusRules.percent(PassiveRules.resistanceReduction(amount))))
+                    .build()))
             .onIncomingDamage(ctx -> {
                 if (!ctx.source.is(DamageTypeTags.IS_FIRE)) return;
                 if (ctx.source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
@@ -40,6 +51,15 @@ public final class PassiveEffects {
             .stacking(PassiveStacking.HIGHEST)
             .priority(50)
             .maxAmount(1.5)
+            .status((def, amount, source, out) -> out.add(StatusEntry.mitigation(StatusCategory.ABSORPTION, "fire",
+                            Component.translatable("status.respectcraft.value.absorbs_heals",
+                                    StatusRules.percent(PassiveRules.absorptionHealRatio(amount))))
+                    .source(source).color(FIRE_COLOR)
+                    .detail(Component.translatable("status.respectcraft.detail.fire_absorption",
+                            StatusRules.percent(PassiveRules.absorptionHealRatio(amount))))
+                    .detail(Component.translatable("status.respectcraft.detail.absorption_cadence",
+                            PassiveRules.ABSORPTION_COOLDOWN_TICKS / 20.0))
+                    .build()))
             .onIncomingDamage(ctx -> {
                 if (!ctx.source.is(DamageTypeTags.IS_FIRE)) return;
                 if (ctx.source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;

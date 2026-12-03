@@ -8,8 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.respectcraft.animation.PlayerAnimationCommands;
 import com.respectcraft.finisher.FinisherDef;
 import com.respectcraft.finisher.Finishers;
-import com.respectcraft.needs.Need;
-import com.respectcraft.needs.NeedsService;
+import com.respectcraft.consumable.ConsumableService;
 import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
@@ -48,6 +47,10 @@ public final class RespectCraftCommands {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("respectcraft")
                 .then(Commands.literal("profile").executes(c -> profile(c, c.getSource().getPlayerOrException())))
+                // Etapa 4.16.1: as mesmas linhas do painel Body & Status (diagnostico; o proprio jogador ou, com permissao 2, outro).
+                .then(Commands.literal("status").executes(c -> status(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+                                .executes(c -> status(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("skills").then(Commands.literal("list").executes(RespectCraftCommands::listSkills)))
                 .then(Commands.literal("finishers").executes(RespectCraftCommands::listFinishers)
                         .then(Commands.argument("target", EntityArgument.entity())
@@ -106,14 +109,8 @@ public final class RespectCraftCommands {
                         .then(Commands.literal("effect").then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                                                com.respectcraft.needs.NeedEffects.all().stream().map(com.respectcraft.needs.NeedEffectDef::id), b))
-                                        .executes(RespectCraftCommands::applyNeedEffect))))
-                        .then(Commands.literal("need").then(Commands.argument("player", EntityArgument.player())
-                                .then(Commands.argument("type", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                                                java.util.Arrays.stream(Need.ACTIVE).map(Need::id), b))
-                                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
-                                                .executes(RespectCraftCommands::setNeed)))))
+                                                com.respectcraft.consumable.ConsumableEffects.all().stream().map(com.respectcraft.consumable.ConsumableEffect::id), b))
+                                        .executes(RespectCraftCommands::applyConsumableEffect))))
                         .then(Commands.literal("element")
                                 .then(Commands.literal("replace").then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("slot", StringArgumentType.word())
@@ -138,13 +135,32 @@ public final class RespectCraftCommands {
                 .then(com.respectcraft.rig.RigCommands.node()));
     }
 
+    /** Linhas do painel Body & Status do jogador, calculadas no servidor pelos mesmos provedores do cliente. */
+    private static int status(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        java.util.List<com.respectcraft.status.StatusContext.Pending> pending = new java.util.ArrayList<>();
+        for (var e : ConsumableService.activeEffects(player).entries()) {
+            var def = com.respectcraft.consumable.ConsumableEffects.get(e.id());
+            if (def != null) pending.add(new com.respectcraft.status.StatusContext.Pending(def, def.lifetimeSeconds() - e.elapsed()));
+        }
+        var entries = com.respectcraft.status.StatusProviders.collect(
+                new com.respectcraft.status.StatusContext(ProfileService.get(player), player, pending));
+        StringBuilder sb = new StringBuilder("Status of " + player.getGameProfile().getName() + ": " + entries.size() + " line(s)");
+        for (var e : entries) {
+            sb.append("\n[").append(e.category().name().toLowerCase(java.util.Locale.ROOT))
+                    .append(e.group().isEmpty() ? "" : ":" + e.group()).append("] ")
+                    .append(e.label().getString()).append(" = ").append(e.value().getString());
+            if (!e.source().getString().isEmpty()) sb.append(" (").append(e.source().getString()).append(")");
+            if (e.conditional()) sb.append(" *conditional");
+        }
+        String text = sb.toString();
+        c.getSource().sendSuccess(() -> Component.literal(text), false);
+        return entries.size();
+    }
+
     private static int profile(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         CharacterProfile p = ProfileService.get(player);
         String attrs = java.util.Arrays.stream(CharacterAttribute.values())
                 .map(a -> a.id() + "=" + p.attribute(a)).collect(Collectors.joining(", "));
-        var n = NeedsService.get(player);
-        String needs = java.util.Arrays.stream(Need.ACTIVE)
-                .map(need -> need.id() + "=" + n.percent(need) + "%").collect(Collectors.joining(", "));
         String sec = p.elemental().secondaryUnlocked()
                 ? " secondary=" + (p.elemental().secondary().isEmpty() ? "-" : p.elemental().secondary().element())
                 : "";
@@ -154,7 +170,7 @@ public final class RespectCraftCommands {
                 + " legacy_origin=" + (p.origin().isEmpty() ? "-" : p.origin()) + " rerolls=" + p.rerolls()
                 + " points=" + p.skillPoints() + " skills=" + p.skills().size()
                 + " elemental_skills=" + p.elemental().allSkills().size()
-                + "\n" + attrs + "\n" + needs + "\neffects=" + NeedsService.activeEffects(player).entries()), false);
+                + "\n" + attrs + "\neffects=" + ConsumableService.activeEffects(player).entries()), false);
         return 1;
     }
 
@@ -252,9 +268,7 @@ public final class RespectCraftCommands {
     private static int reset(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         ProfileService.set(player, CharacterProfile.DEFAULT);
-        NeedsService.set(player, com.respectcraft.needs.Needs.DEFAULT);
-        NeedsService.clearEffects(player);
-        NeedsService.sync(player);
+        ConsumableService.clearEffects(player);
         c.getSource().sendSuccess(() -> Component.literal("Character sheet of " + player.getGameProfile().getName() + " reset."), true);
         return 1;
     }
@@ -322,32 +336,18 @@ public final class RespectCraftCommands {
         return eligible;
     }
 
-    private static int setNeed(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(c, "player");
-        Need need = Need.byId(StringArgumentType.getString(c, "type"));
-        if (need == null) {
-            c.getSource().sendFailure(Component.literal("Unknown need."));
-            return 0;
-        }
-        int value = IntegerArgumentType.getInteger(c, "value");
-        NeedsService.set(player, NeedsService.get(player).with(need, value * 100));
-        NeedsService.sync(player);
-        c.getSource().sendSuccess(() -> Component.literal(need.id() + " = " + value + "%"), true);
-        return 1;
-    }
-
     /** Aplica o efeito de um consumivel como se o jogador o tivesse consumido (teste). */
-    private static int applyNeedEffect(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+    private static int applyConsumableEffect(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         String id = StringArgumentType.getString(c, "id");
-        var def = com.respectcraft.needs.NeedEffects.get(id);
+        var def = com.respectcraft.consumable.ConsumableEffects.get(id);
         if (def == null) {
             c.getSource().sendFailure(Component.literal("Unknown effect: " + id));
             return 0;
         }
-        NeedsService.consume(player, def);
+        ConsumableService.consume(player, def);
         c.getSource().sendSuccess(() -> Component.literal("Effect applied: " + id + " (active: "
-                + NeedsService.activeEffects(player).entries().size() + ")"), true);
+                + ConsumableService.activeEffects(player).entries().size() + ")"), true);
         return 1;
     }
 

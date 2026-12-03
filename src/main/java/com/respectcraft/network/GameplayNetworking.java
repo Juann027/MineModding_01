@@ -1,8 +1,7 @@
 package com.respectcraft.network;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.needs.ActiveNeedEffects;
-import com.respectcraft.needs.Needs;
+import com.respectcraft.consumable.ActiveConsumableEffects;
 import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
@@ -32,19 +31,11 @@ public final class GameplayNetworking {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Servidor -> dono: necessidades (so quando alguma porcentagem muda). */
-    public record NeedsSync(Needs needs) implements CustomPacketPayload {
-        public static final Type<NeedsSync> TYPE = new Type<>(RespectCraft.id("needs_sync"));
-        public static final StreamCodec<ByteBuf, NeedsSync> STREAM_CODEC =
-                Needs.STREAM_CODEC.map(NeedsSync::new, NeedsSync::needs);
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
-
     /** Servidor -> dono: efeitos de consumiveis em andamento (ao comecar/terminar um, login e respawn). */
-    public record NeedEffectsSync(ActiveNeedEffects effects) implements CustomPacketPayload {
-        public static final Type<NeedEffectsSync> TYPE = new Type<>(RespectCraft.id("need_effects_sync"));
-        public static final StreamCodec<ByteBuf, NeedEffectsSync> STREAM_CODEC =
-                ActiveNeedEffects.STREAM_CODEC.map(NeedEffectsSync::new, NeedEffectsSync::effects);
+    public record ConsumableEffectsSync(ActiveConsumableEffects effects) implements CustomPacketPayload {
+        public static final Type<ConsumableEffectsSync> TYPE = new Type<>(RespectCraft.id("need_effects_sync"));
+        public static final StreamCodec<ByteBuf, ConsumableEffectsSync> STREAM_CODEC =
+                ActiveConsumableEffects.STREAM_CODEC.map(ConsumableEffectsSync::new, ConsumableEffectsSync::effects);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -190,12 +181,11 @@ public final class GameplayNetworking {
         // "4": mod id respectcraft e chances de raridade sincronizadas para a roleta (Etapa 4.7.1).
         // "5": pedido/resposta da roleta com requestId e resposta de erro do servidor (Etapa 4.8.2).
         // "6": habilidades elementais, espaco secundario, ativas, cooldowns e finalizacao elemental (Etapa 4.16).
-        var registrar = event.registrar("6");
+        // "7": sem o needs_sync da Emocao, removida (Etapa 4.16.1).
+        var registrar = event.registrar("7");
         registrar.playToClient(ProfileSync.TYPE, ProfileSync.STREAM_CODEC,
                 (payload, context) -> ProfileClientCache.receive(payload.profile()));
-        registrar.playToClient(NeedsSync.TYPE, NeedsSync.STREAM_CODEC,
-                (payload, context) -> ProfileClientCache.receive(payload.needs()));
-        registrar.playToClient(NeedEffectsSync.TYPE, NeedEffectsSync.STREAM_CODEC,
+        registrar.playToClient(ConsumableEffectsSync.TYPE, ConsumableEffectsSync.STREAM_CODEC,
                 (payload, context) -> ProfileClientCache.receive(payload.effects()));
         registrar.playToClient(BirthRollReply.TYPE, BirthRollReply.STREAM_CODEC,
                 (payload, context) -> ProfileClientCache.receive(payload));

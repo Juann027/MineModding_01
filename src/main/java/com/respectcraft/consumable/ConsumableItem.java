@@ -1,4 +1,4 @@
-package com.respectcraft.needs;
+package com.respectcraft.consumable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
@@ -17,22 +17,22 @@ import net.minecraft.world.level.Level;
 
 /**
  * Comida, bebida ou pilula do mod: alem da fome vanilla (se tiver {@code food}), aplica no servidor o
- * {@link NeedEffectDef} (imediato, gradual, atrasado, ritmos, buffs, particulas, som e recarga).
+ * {@link ConsumableEffect} (buffs, estagio atrasado, particulas, som e recarga).
  * Bebidas e pilulas podem ser consumidas de barriga cheia.
  */
 public class ConsumableItem extends Item {
     public enum Kind { FOOD, DRINK, PILL }
 
-    private final NeedEffectDef effect;
+    private final ConsumableEffect effect;
     private final Kind kind;
 
-    public ConsumableItem(Properties properties, NeedEffectDef effect, Kind kind) {
+    public ConsumableItem(Properties properties, ConsumableEffect effect, Kind kind) {
         super(properties);
         this.effect = effect;
         this.kind = kind;
     }
 
-    public NeedEffectDef effect() { return effect; }
+    public ConsumableEffect effect() { return effect; }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -61,7 +61,7 @@ public class ConsumableItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
-            NeedsService.consume(player, effect);
+            ConsumableService.consume(player, effect);
             if (effect.cooldownTicks() > 0) player.getCooldowns().addCooldown(this, effect.cooldownTicks());
         }
         if (kind != Kind.FOOD) {
@@ -73,7 +73,6 @@ public class ConsumableItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> tooltip, TooltipFlag flag) {
-        for (Need need : Need.ACTIVE) line(tooltip, need, effect.immediate().get(need));
         String desc = "effect.respectcraft.need." + effect.id() + ".desc";
         if (Language.getInstance().has(desc)) tooltip.add(Component.translatable(desc).withStyle(ChatFormatting.GRAY));
         if (effect.cooldownTicks() > 0) {
@@ -81,15 +80,5 @@ public class ConsumableItem extends Item {
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
         tooltip.add(Component.translatable("tooltip.respectcraft.fictional").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-    }
-
-    private static void line(java.util.List<Component> tooltip, Need need, int value) {
-        if (value == 0) return;
-        int percent = Math.round(value / 100F);
-        // Cheio e bom em todas as necessidades (a Emocao): subir e bom.
-        boolean good = percent > 0;
-        tooltip.add(Component.translatable("tooltip.respectcraft.need_delta",
-                Component.translatable("need.respectcraft." + need.id()), (percent > 0 ? "+" : "") + percent)
-                .withStyle(good ? ChatFormatting.BLUE : ChatFormatting.RED));
     }
 }
