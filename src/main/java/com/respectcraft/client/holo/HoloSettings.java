@@ -60,12 +60,12 @@ final class HoloSettings {
         float ty = y + 12F;
         boolean hot = c.over(x - 2, ty - 4, w + 4, 10);
         float k = c.hoverAnim("slider." + id, hot);
-        c.fill(x, ty, w, 2F, 0x60FFFFFF);
-        c.fill(x, ty, w * value, 2F, HoloStyle.VIOLET);
+        c.fill(x, ty, w, 2F, Ui.alpha(HoloStyle.IRON, 0.9F));
+        c.fill(x, ty, w * value, 2F, HoloStyle.AGED_GOLD);
         float kx = x + w * value;
         c.glow(kx, ty + 1F, 6F + 3F * k, Ui.alpha(HoloStyle.VIOLET, 0.6F + 0.3F * k));
-        c.fill(kx - 2F, ty - 3F, 4F, 8F, Ui.lerpColor(0xFFE6DAFF, 0xFFFFFFFF, k));
-        for (int i = 0; i <= 4; i++) c.fill(x + w * i / 4F, ty + 4F, 1F, 2F, 0x50FFFFFF);
+        c.fill(kx - 2F, ty - 3F, 4F, 8F, Ui.lerpColor(HoloStyle.SILVER, HoloStyle.BRIGHT_GOLD, k));
+        for (int i = 0; i <= 4; i++) c.fill(x + w * i / 4F, ty + 4F, 1F, 2F, Ui.alpha(HoloStyle.AGED_GOLD, 0.35F));
         HoloZone z = c.zone(x - 3F, ty - 5F, w + 6F, 12F);
         float zx = c.panelX(x);
         z.drag = new HoloZone.Drag() {
@@ -91,7 +91,7 @@ final class HoloSettings {
         if (k > 0.01F) c.fill(x - 2, y - 2, w + 4, 13, Ui.alpha(HoloStyle.VIOLET, 0.12F * k));
         c.text(HoloView.tr(KEY + id), x, y + 1, Ui.lerpColor(c.muted(), c.text(), k), false);
         String state = HoloView.tr(KEY + (on ? "on" : "off"));
-        c.pillRight(state, x + w, y - 1F, on ? HoloStyle.GREEN : 0xFF3A4654);
+        c.pillRight(state, x + w, y - 1F, on ? HoloStyle.GREEN : HoloStyle.PLAQUE);
         HoloZone z = c.zone(x - 2, y - 2, w + 4, 13);
         z.click = () -> {
             flip.run();

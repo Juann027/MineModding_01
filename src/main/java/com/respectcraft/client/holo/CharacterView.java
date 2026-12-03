@@ -47,11 +47,11 @@ final class CharacterView extends HoloView {
         // ---- palco: janela com grade; o jogador 3D e desenhado na passada em perspectiva, na frente daqui
         c.stage(since, i++);
         float sh = viewportHeight - 6F;
-        c.fill(x, y, sw, sh, 0x50020A14);
+        c.fill(x, y, sw, sh, 0x5007060A);
         c.frame(x, y, sw, sh, Ui.alpha(accent(), 0.3F));
         c.g.drawManaged(() -> {
-            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0C8FEFFF);
-            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0C8FEFFF);
+            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0CF1D58E);
+            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0CF1D58E);
         });
         c.brackets(x + 3, y + 3, sw - 6, sh - 6, 6F, Ui.alpha(accent(), 0.8F));
         c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + 6F, c.muted());

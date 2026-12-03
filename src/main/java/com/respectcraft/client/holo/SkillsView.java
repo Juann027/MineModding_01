@@ -119,7 +119,7 @@ final class SkillsView extends HoloView {
         CharacterProfile p = ProfileClientCache.profile();
         String pts = tr(KEY + "points", p.skillPoints());
         float pw = c.font.width(pts) + 8F;
-        c.pill(pts, w - 10F - pw, 7F, p.skillPoints() > 0 ? HoloStyle.GOLD : 0xFF3A4654);
+        c.pill(pts, w - 10F - pw, 7F, p.skillPoints() > 0 ? HoloStyle.GOLD : HoloStyle.PLAQUE);
         return w - 14F - pw;
     }
 
@@ -152,11 +152,11 @@ final class SkillsView extends HoloView {
             centerTree();
             centerPending = false;
         }
-        c.fill(canvasX, canvasY, canvasW, canvasH, 0x90020810);
+        c.fill(canvasX, canvasY, canvasW, canvasH, 0x9007060A);
         c.surface.scissor(c.panelX(canvasX), c.panelY(canvasY), canvasW, canvasH);
         tile(c, branch.background(), canvasX, canvasY, canvasW, canvasH, 64, -panX * 0.5F, -panY * 0.5F);
-        c.gradient(canvasX, canvasY, canvasW, 18F, 0xB0020810, 0x00020810);
-        c.gradient(canvasX, canvasY + canvasH - 18F, canvasW, 18F, 0x00020810, 0xB0020810);
+        c.gradient(canvasX, canvasY, canvasW, 18F, 0xB007060A, 0x0007060A);
+        c.gradient(canvasX, canvasY + canvasH - 18F, canvasW, 18F, 0x0007060A, 0xB007060A);
         if (branchFlash > 0F) c.glow(canvasX + canvasW / 2F, canvasY + canvasH / 2F, canvasW * 0.45F, Ui.alpha(branch.accent(), 0.35F * branchFlash));
 
         List<SkillDef> defs = Skills.of(branch);
@@ -168,7 +168,7 @@ final class SkillsView extends HoloView {
                 SkillDef parent = Skills.get(parentId);
                 if (parent == null) continue;
                 boolean parentOwned = p.hasSkill(parentId.toString());
-                int color = s == State.OWNED ? branch.accent() : parentOwned ? 0xFFC9D6E2 : 0xFF3B4048;
+                int color = s == State.OWNED ? branch.accent() : parentOwned ? 0xFFD8CFBE : 0xFF3B4048;
                 float x1 = nodeX(parent), y1 = nodeY(parent), x2 = nodeX(def), y2 = nodeY(def);
                 float mx = (x1 + x2) / 2F;
                 line(c, x1, y1, mx, y1, 4, 0xFF06080A);
@@ -198,7 +198,7 @@ final class SkillsView extends HoloView {
             if (s == State.AVAILABLE) {
                 boolean affordable = p.skillPoints() >= def.cost() && p.born();
                 float pulse = 0.5F + 0.5F * Mth.sin(time * 3F);
-                c.glow(nx, ny, 20F + pulse * 6F, Ui.alpha(affordable ? branch.accent() : 0xFFC9D6E2, 0.3F + 0.3F * pulse));
+                c.glow(nx, ny, 20F + pulse * 6F, Ui.alpha(affordable ? branch.accent() : 0xFFD8CFBE, 0.3F + 0.3F * pulse));
             } else if (s == State.OWNED) {
                 c.glow(nx, ny, 22F, Ui.alpha(branch.accent(), 0.45F));
             }

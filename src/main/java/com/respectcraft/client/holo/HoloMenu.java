@@ -875,7 +875,7 @@ final class HoloMenu {
         float x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, z = a.z + (b.z - a.z) * f;
         float fade = Mth.sin(f * Mth.PI);
         r3d.glowAt(viewLayout, x, y, z, 5F * unit, Ui.alpha(color, 0.8F * fade * k));
-        r3d.glowAt(viewLayout, x, y, z, 1.6F * unit, Ui.alpha(0xFFFFFFFF, 0.9F * fade * k));
+        r3d.glowAt(viewLayout, x, y, z, 1.6F * unit, Ui.alpha(HoloStyle.ICE, 0.9F * fade * k));
     }
 
     /** Anel e arcos de fundo, bem atras das placas, e grade de chao: profundidade e paralaxe do cenario. */
@@ -920,7 +920,7 @@ final class HoloMenu {
             Vector3f target = p.toLayout(p.w * 0.5F, p.h * 0.5F, r3d.scratchB());
             viewLayout.transformPosition(target);
             float a = k * HoloAnim.window(time, 0.04F, 0.08F);
-            r3d.beam(core, target, 1.4F * unit, Ui.alpha(0xFFFFFFFF, 0.7F * a), Ui.alpha(p.accent, 0.35F * a));
+            r3d.beam(core, target, 1.4F * unit, Ui.alpha(HoloStyle.ICE, 0.7F * a), Ui.alpha(p.accent, 0.35F * a));
         }
     }
 
@@ -932,7 +932,7 @@ final class HoloMenu {
         if (k <= 0F) return;
         float r = (HoloConfig.reducedMotion() ? 18F : 6F + 70F * HoloAnim.outCubic(HoloAnim.window(t, 0F, 0.3F))) * unit;
         r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r, Ui.alpha(HoloStyle.CYAN, 0.8F * k));
-        r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r * 0.25F, Ui.alpha(0xFFFFFFFF, k));
+        r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r * 0.25F, Ui.alpha(HoloStyle.ICE, k));
     }
 
     // ================================================================ holograma do jogador

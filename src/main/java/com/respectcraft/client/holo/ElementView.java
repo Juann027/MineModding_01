@@ -53,7 +53,7 @@ final class ElementView extends HoloView {
             c.brackets(x - 2F, y - 2F, iw + 4F, cardH + 4F, 7F, col);
             c.glow(x + iw * 0.3F, y + 20F + nameH / 2F, iw * 0.35F, Ui.alpha(col, 0.16F * pulse));
             float pw = c.pill(rarityName, x + 6F, y + 5F, col);
-            c.pill(chance, x + 6F + pw + 3F, y + 5F, 0xFF2A3644);
+            c.pill(chance, x + 6F + pw + 3F, y + 5F, HoloStyle.PLAQUE_DARK);
             c.caption(tr("gui.respectcraft.holo.current_element"), x + iw - 6F
                     - c.measure(HoloCanvas.Type.LABEL, tr("gui.respectcraft.holo.current_element").toUpperCase(), 1F), y + 8F, c.muted());
             float ny = y + 20F;

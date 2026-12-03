@@ -76,11 +76,11 @@ final class CreatorView extends HoloPopup {
         // ---- palco do holograma (o jogador 3D e desenhado na passada em perspectiva, na frente daqui)
         c.stage(since, i++);
         float x = STAGE_X, y = STAGE_Y, sw = STAGE_W, sh = STAGE_H;
-        c.fill(x, y, sw, sh, 0x50020A14);
+        c.fill(x, y, sw, sh, 0x5007060A);
         c.frame(x, y, sw, sh, Ui.alpha(accent(), 0.3F));
         c.g.drawManaged(() -> {
-            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0C8FEFFF);
-            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0C8FEFFF);
+            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0CF1D58E);
+            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0CF1D58E);
         });
         c.brackets(x + 3, y + 3, sw - 6, sh - 6, 6F, Ui.alpha(accent(), 0.8F));
         c.caption(HoloView.tr("gui.respectcraft.holo.preview"), x + 7F, y + 6F, c.muted());
@@ -88,7 +88,7 @@ final class CreatorView extends HoloPopup {
         String hint = HoloView.tr("gui.respectcraft.holo.drag_rotate");
         c.text(Ui.fit(c.font, hint, (int) (sw - 14)), x + 7F, y + 17F, c.dim(), false);
         c.stage(since, i++);
-        boolean randHot = c.button("cr.random", HoloView.tr(K + "random"), x + 8F, y + sh - 25F, sw - 16F, 17F, null, 0xFF8FB3C9,
+        boolean randHot = c.button("cr.random", HoloView.tr(K + "random"), x + 8F, y + sh - 25F, sw - 16F, 17F, null, HoloStyle.SILVER,
                 !draft.saving(), false, "", () -> {
                     draft.randomize();
                     menu.burstOnPopup(feetX(), feetY() - hologramHeight() * 0.5F, HoloStyle.GOLD, 22, 55F);
@@ -195,7 +195,7 @@ final class CreatorView extends HoloPopup {
             float k = c.hoverAnim("cr.color." + i, hot);
             float sel = c.hoverAnim("cr.color.sel." + i, selected);
             int argb = CharacterAppearance.COLOR_ARGB[i] | 0xFF000000;
-            c.fill(sx, y, s, h, 0xC0040A12);
+            c.fill(sx, y, s, h, 0xC007060A);
             c.fill(sx + 3F, y + 3F, s - 6F, h - 6F, argb);
             c.frame(sx, y, s, h, Ui.alpha(selected ? 0xFFFFFFFF : accent(), 0.25F + 0.45F * Math.max(k, sel)));
             if (sel > 0.01F) {

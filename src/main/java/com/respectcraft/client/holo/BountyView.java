@@ -63,7 +63,7 @@ final class BountyView extends HoloView {
     float headerRight(HoloCanvas c, float w) {
         String s = tr("gui.respectcraft.holo.bounty.open_count", BountyClientCache.entries().size());
         float pw = c.font.width(s) + 8F;
-        c.pill(s, w - 10F - pw, 7F, BountyClientCache.entries().isEmpty() ? 0xFF3A4654 : accent());
+        c.pill(s, w - 10F - pw, 7F, BountyClientCache.entries().isEmpty() ? HoloStyle.PLAQUE : accent());
         return w - 14F - pw;
     }
 

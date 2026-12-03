@@ -74,21 +74,34 @@ abstract class HoloView {
             float barH = Math.max(14F, viewportHeight * viewportHeight / contentHeight);
             float barY = top + (viewportHeight - barH) * (scroll / max);
             c.alpha = c.panel.contentAlpha;
-            c.fill(w - 4F, top, 1F, viewportHeight, Ui.alpha(accent(), 0.15F));
-            c.fill(w - 5F, barY, 3F, barH, Ui.alpha(accent(), 0.7F));
+            // trilho de ferro com cabeca de losango (Etapa 4.15)
+            c.fill(w - 4F, top, 1F, viewportHeight, Ui.alpha(HoloStyle.IRON, 0.7F));
+            c.plate(w - 5.5F, barY, 4F, barH, 1F, Ui.alpha(accent(), 0.55F), Ui.alpha(accent(), 0.9F));
+            c.diamond(w - 3.5F, barY + barH / 2F, 1, Ui.alpha(HoloStyle.BRIGHT_GOLD, 0.9F));
         }
     }
 
-    /** Numero da secao (fonte MONO), titulo (LABEL) e uma informacao opcional a direita. */
+    /**
+     * Numeral romano da secao num selo de losango, titulo (LABEL), faixa de runas apagada e uma informacao opcional
+     * a direita (Etapa 4.15).
+     */
     void header(HoloCanvas c, float w, float since) {
         float k = c.reveal(since, 0, 0F);
         c.alpha = c.panel.contentAlpha * k;
-        String index = String.format(Locale.ROOT, "%02d", section.ordinal() + 1);
+        String index = HoloStyle.roman(section.ordinal() + 1);
         float x = 10F;
-        x += c.type(HoloCanvas.Type.MONO, index, x, 10F, 1.15F, accent()) + 7F;
-        c.fill(x - 4F, 8F, 1F, 11F, Ui.alpha(accent(), 0.5F));
+        float iw = c.measure(HoloCanvas.Type.MONO, index, 1.0F);
+        c.plate(x - 2F, 6F, iw + 6F, 14F, HoloStyle.CHAMFER, Ui.alpha(HoloStyle.WELL, 0.85F), Ui.alpha(accent(), 0.7F));
+        c.type(HoloCanvas.Type.MONO, index, x + 1F, 10F, 1.0F, accent());
+        x += iw + 10F;
+        c.diamond(x - 2F, 13F, 1, Ui.alpha(accent(), 0.6F));
+        x += 3F;
         String title = Component.translatable(section.key()).getString().toUpperCase(Locale.ROOT);
         float right = headerRight(c, w);
+        // runas decorativas entre o titulo e a direita (somem se nao couberem)
+        float titleW = c.measure(HoloCanvas.Type.LABEL, title, 1.3F);
+        float runeX = x + titleW + 10F, runeW = right - runeX - 6F;
+        if (runeW > 24F) c.runes(runeX, 10F, runeW, section.ordinal() * 5 + 3, Ui.alpha(accent(), 0.22F));
         float size = c.fitSize(HoloCanvas.Type.LABEL, title, 1.3F, 0.8F, right - x - 8F);
         c.type(HoloCanvas.Type.LABEL, title, x, 10F, size, c.text());
         c.alpha = c.panel.contentAlpha;

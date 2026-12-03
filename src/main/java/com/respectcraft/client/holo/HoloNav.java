@@ -89,14 +89,16 @@ final class HoloNav {
         z.click = run;
         boolean hot = c.over(x, y, s, s);
         float k = c.hoverAnim(key, hot);
-        c.fill(x, y, s, s, Ui.alpha(accent, 0.08F + 0.2F * k));
-        c.frame(x, y, s, s, Ui.alpha(accent, 0.35F + 0.5F * k));
-        if (k > 0.01F) c.glow(x + s / 2F, y + s / 2F, s, Ui.alpha(accent, 0.4F * k));
+        // soquete de metal chanfrado (Etapa 4.15): face escura tingida, borda que esquenta no hover
+        c.plate(x, y, s, s, HoloStyle.CHAMFER, Ui.lerpColor(HoloStyle.WELL, accent, 0.08F + 0.16F * k),
+                Ui.lerpColor(HoloStyle.IRON, accent, 0.45F + 0.5F * k));
+        c.fill(x + 2F, y + 1F, s - 4F, 1F, Ui.alpha(accent, 0.12F + 0.2F * k));
+        if (k > 0.01F) c.glow(x + s / 2F, y + s / 2F, s, Ui.alpha(accent, 0.35F * k));
         if (icon != null) c.icon(icon, x + (s - 12F) / 2F, y + (s - 12F) / 2F, 12F, 1F);
         if (glyph != null) c.textCentered(glyph, x + s / 2F + 0.5F, y + (s - 8F) / 2F, Ui.lerpColor(accent, 0xFFFFFFFF, 0.3F + 0.5F * k), false);
         if (!badge.isEmpty()) {
-            c.fill(x + s - 5F, y - 1F, 6F, 6F, accent);
-            c.text(badge, x + s - 3.5F, y - 1F, 0xFF101317, false);
+            c.plate(x + s - 5F, y - 1F, 6F, 7F, 1F, accent, Ui.lerpColor(accent, HoloStyle.WELL, 0.4F));
+            c.text(badge, x + s - 3.5F, y - 1F, Ui.readableOn(accent), false);
         }
         menu.hoverSound(key, hot);
         if (hot) c.tooltip(List.of(Component.translatable(labelKey)));
@@ -119,12 +121,15 @@ final class HoloNav {
         float k = c.hoverAnim("chip." + s.id, hot);
         float on = c.hoverAnim("chip.on." + s.id, active);
         float o = c.hc ? 1F : c.opacity;
-        c.fill(0, 0, w, h, Ui.alpha(c.hc ? HoloStyle.GLASS_HC : HoloStyle.GLASS_TOP, 0.82F * o));
-        c.fill(0, 0, w, h, Ui.alpha(s.accent, 0.06F + 0.14F * k + 0.22F * on));
-        c.frame(0, 0, w, h, Ui.alpha(s.accent, 0.3F + 0.35F * k + 0.35F * on));
+        // placa chanfrada de grafite com filete na cor da secao; a ativa ganha losango e sublinhado (Etapa 4.15)
+        int face = Ui.lerpColor(c.hc ? HoloStyle.GLASS_HC : HoloStyle.GLASS_TOP, s.accent, 0.05F + 0.10F * k + 0.14F * on);
+        c.plate(0, 0, w, h, HoloStyle.CHAMFER + 1F, Ui.alpha(face, 0.86F * o),
+                Ui.lerpColor(HoloStyle.IRON, s.accent, 0.35F + 0.3F * k + 0.35F * on));
+        c.fill(3F, 1F, w - 6F, 1F, Ui.alpha(s.accent, 0.10F + 0.15F * k + 0.2F * on));
         if (on > 0.01F) {
-            c.fill(0, h - 2F, w, 2F, Ui.alpha(s.accent, on));
-            c.glow(w / 2F, h, w * 0.5F, Ui.alpha(s.accent, 0.5F * on));
+            c.fill(w * 0.2F, h - 2F, w * 0.6F, 1F, Ui.alpha(s.accent, on));
+            c.diamond(w / 2F, h - 2F, 2, Ui.alpha(s.accent, on));
+            c.glow(w / 2F, h, w * 0.5F, Ui.alpha(s.accent, 0.45F * on));
         }
         c.stage(since, s.ordinal());
         float size = Math.min(12F, h - 4F);
@@ -136,13 +141,13 @@ final class HoloNav {
         } else {
             c.icon(s.icon, 4F, (h - size) / 2F, size, 1F);
             String shown = Ui.fit(c.font, label, (int) (w - size - 10F));
-            c.text(shown, 6F + size, (h - 8F) / 2F, active ? 0xFFFFFFFF : Ui.lerpColor(c.muted(), c.text(), k), false);
+            c.text(shown, 6F + size, (h - 8F) / 2F, active ? HoloStyle.ICE : Ui.lerpColor(c.muted(), c.text(), k), false);
         }
         int badge = badge(s);
         if (badge > 0) {
             int col = s == HoloCharacterScreen.Section.BOUNTY ? HoloStyle.RED : s.accent;
             float pulse = 0.75F + 0.25F * (float) Math.sin(c.time * 5F);
-            c.fill(w - 7F, 1F, 6F, 6F, Ui.alpha(col, pulse));
+            c.diamond(w - 5F, 4F, 2, Ui.alpha(col, pulse));
             c.glow(w - 4F, 4F, 6F, Ui.alpha(col, 0.5F * pulse));
         }
         HoloZone z = c.zone(0, 0, w, h);

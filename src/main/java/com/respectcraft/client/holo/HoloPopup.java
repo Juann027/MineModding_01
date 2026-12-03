@@ -53,8 +53,13 @@ abstract class HoloPopup {
         if (HoloConfig.motion() > 0F) c.scan(w, c.panel.h, ((c.time * 0.16F) % 1.4F) / 1.2F, accent());
         c.alpha = c.panel.contentAlpha * c.reveal(since, 0, 0F);
         float x = 10F;
-        x += c.type(HoloCanvas.Type.MONO, kind == Kind.CREATOR ? "A" : "B", x, 10F, 1.15F, accent()) + 7F;
-        c.fill(x - 4F, 8F, 1F, 11F, Ui.alpha(accent(), 0.5F));
+        String mark = kind == Kind.CREATOR ? "I" : "II";
+        float iw = c.measure(HoloCanvas.Type.MONO, mark, 1.0F);
+        c.plate(x - 2F, 6F, iw + 6F, 14F, HoloStyle.CHAMFER, Ui.alpha(HoloStyle.WELL, 0.85F), Ui.alpha(accent(), 0.7F));
+        c.type(HoloCanvas.Type.MONO, mark, x + 1F, 10F, 1.0F, accent());
+        x += iw + 10F;
+        c.diamond(x - 2F, 13F, 1, Ui.alpha(accent(), 0.6F));
+        x += 3F;
         float closeX = w - 22F;
         float right = closeX - 6F;
         if (step > 0) {
@@ -69,9 +74,9 @@ abstract class HoloPopup {
         // fechar: dispensa os paineis inteiros (como K); Back volta para onde a janela foi aberta
         boolean hot = c.over(closeX, 5F, 16F, 16F);
         float k = c.hoverAnim("popup.close", hot);
-        c.fill(closeX, 5F, 16F, 16F, Ui.alpha(HoloStyle.RED, 0.08F + 0.2F * k));
-        c.frame(closeX, 5F, 16F, 16F, Ui.alpha(HoloStyle.RED, 0.35F + 0.5F * k));
-        c.textCentered("✕", closeX + 8.5F, 9F, Ui.lerpColor(HoloStyle.RED, 0xFFFFFFFF, 0.3F + 0.5F * k), false);
+        c.plate(closeX, 5F, 16F, 16F, HoloStyle.CHAMFER, Ui.lerpColor(HoloStyle.WELL, HoloStyle.RED, 0.08F + 0.18F * k),
+                Ui.lerpColor(HoloStyle.IRON, HoloStyle.RED, 0.45F + 0.5F * k));
+        c.textCentered("✕", closeX + 8.5F, 9F, Ui.lerpColor(HoloStyle.RED, HoloStyle.ICE, 0.3F + 0.5F * k), false);
         c.zone(closeX, 5F, 16F, 16F).click = menu::requestClose;
         menu.hoverSound("popup.close", hot);
         if (hot) c.tooltip(List.of(Component.translatable(KEY + "close").withStyle(ChatFormatting.BOLD),
