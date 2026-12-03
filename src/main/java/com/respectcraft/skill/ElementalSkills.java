@@ -30,7 +30,7 @@ public final class ElementalSkills {
      */
     public static final SkillDef FIRE_FLAME_ABSORPTION = Skills.register(
             SkillDef.elemental(RespectCraft.id("element/fire/flame_absorption"), Elements.FIRE, SkillKind.PASSIVE)
-                    .cost(2).pos(1, -1).iconName("montanha")
+                    .cost(2).pos(1, -1).iconName("mountain")
                     .parent(FIRE_HEAT_RESISTANCE)
                     .replaces(FIRE_HEAT_RESISTANCE)
                     .effect(SkillEffect.passive(PassiveEffects.FIRE_ABSORPTION_ID, 0.50))
@@ -47,7 +47,7 @@ public final class ElementalSkills {
     /** Finalizacao demonstrativa exclusiva de Fire. */
     public static final SkillDef FIRE_INFERNO_VERDICT = Skills.register(
             SkillDef.elemental(RespectCraft.id("element/fire/inferno_verdict"), Elements.FIRE, SkillKind.FINISHER)
-                    .cost(3).pos(2, 0).iconName("caveira")
+                    .cost(3).pos(2, 0).iconName("skull")
                     .parent(FIRE_FLAME_ABSORPTION)
                     .parent(FIRE_FLAME_BURST)
                     .effect(SkillEffect.finisher(Finishers.INFERNO_VERDICT_ID))

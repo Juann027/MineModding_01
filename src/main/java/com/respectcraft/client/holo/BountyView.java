@@ -265,8 +265,8 @@ final class BountyView extends HoloView {
         return (s / 60) + ":" + String.format(java.util.Locale.ROOT, "%02d", s % 60);
     }
 
-    /** Icone do botao (a caveira das habilidades). */
+    /** Icone do botao (o cranio). */
     private static final class SkillDefIcon {
-        static final net.minecraft.resources.ResourceLocation SKULL = com.respectcraft.skill.SkillDef.iconTexture("caveira");
+        static final net.minecraft.resources.ResourceLocation SKULL = com.respectcraft.skill.SkillDef.iconTexture("skull");
     }
 }

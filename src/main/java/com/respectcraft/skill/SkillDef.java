@@ -126,7 +126,7 @@ public record SkillDef(ResourceLocation id, SkillBranch branch, String elementId
         private final List<SkillEffect> effects = new ArrayList<>();
         private int cost = 1;
         private int x, y;
-        private ResourceLocation icon = iconTexture("caveira");
+        private ResourceLocation icon = iconTexture("skull");
 
         private Builder(ResourceLocation id, String elementId, SkillKind kind) {
             this.id = id;

@@ -41,15 +41,15 @@ import org.lwjgl.glfw.GLFW;
 public final class HoloCharacterScreen extends RespectScreen {
     /** Secoes do menu, na ordem do arco. */
     public enum Section {
-        OVERVIEW("overview", "carteira_trabalho", HoloStyle.CYAN, false),
-        CHARACTER("character", "identidade_dinheiro", HoloStyle.CYAN_SOFT, true),
+        OVERVIEW("overview", "tome", HoloStyle.CYAN, false),
+        CHARACTER("character", "scroll", HoloStyle.CYAN_SOFT, true),
         BODY("body", "vacina", HoloStyle.GREEN, false),
-        ELEMENT("element", "moeda_real", HoloStyle.VIOLET, false),
+        ELEMENT("element", "prism", HoloStyle.VIOLET, false),
         SKILLS("skills", "niobio", HoloStyle.BRONZE, true),
         /** Etapa 4.11: historico dos avisos holograficos automaticos. */
         ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),
         /** Etapa 4.11: caca a recompensa contra outros jogadores. */
-        BOUNTY("bounty", "caveira", HoloStyle.EMBER, false);
+        BOUNTY("bounty", "skull", HoloStyle.EMBER, false);
 
         final String id;
         final ResourceLocation icon;

@@ -43,7 +43,7 @@ final class HoloNav {
         float bs = h - 6F;
         float bx = w - pt - 4F - 5 * (bs + 1F);
         boolean born = p.born();
-        action(c, "act.edit", bx, 3F, bs, SkillDef.iconTexture("identidade_dinheiro"), null, HoloStyle.CYAN_SOFT,
+        action(c, "act.edit", bx, 3F, bs, SkillDef.iconTexture("scroll"), null, HoloStyle.CYAN_SOFT,
                 "gui.respectcraft.hub.edit", "", menu::openCreator);
         action(c, "act.birth", bx + (bs + 1F), 3F, bs, SkillDef.iconTexture("trevo"), null, born ? HoloStyle.GOLD : HoloStyle.GREEN,
                 born ? "gui.respectcraft.hub.birth_done" : "gui.respectcraft.hub.birth", born ? "" : "!", menu::openRoulette);
