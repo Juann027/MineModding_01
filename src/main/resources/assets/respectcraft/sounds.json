@@ -88,34 +88,6 @@
     ],
     "subtitle": "subtitles.respectcraft.roulette.win"
   },
-  "needs.accident": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.generic.splash",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 1.0
-      },
-      {
-        "name": "minecraft:block.honey_block.slide",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 1.0
-      }
-    ],
-    "subtitle": "subtitles.respectcraft.needs.accident"
-  },
-  "needs.relief": {
-    "sounds": [
-      {
-        "name": "minecraft:block.bubble_column.upwards_ambient",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.0
-      }
-    ],
-    "subtitle": "subtitles.respectcraft.needs.relief"
-  },
   "ui.click": {
     "sounds": [
       {

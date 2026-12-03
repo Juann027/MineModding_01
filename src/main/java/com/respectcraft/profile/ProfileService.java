@@ -131,18 +131,18 @@ public final class ProfileService {
     }
 
     /**
-     * Mesmo giro, com a raridade da Speciality forcada. {@code forcedRarity} nao nulo so vem do teste
+     * Mesmo giro, com a raridade da Element forcada. {@code forcedRarity} nao nulo so vem do teste
      * administrativo ({@code /respectcraft admin roulette <player> <rarity>}, permissao 2); o jogador nunca escolhe.
      */
-    public static BirthRoulette.Result roll(ServerPlayer player, int rerollsLeft, SpecialityRarity forcedRarity) {
+    public static BirthRoulette.Result roll(ServerPlayer player, int rerollsLeft, ElementRarity forcedRarity) {
         RandomGenerator random = BirthRoulette.newRandom();
-        BirthRoulette.Result result = BirthRoulette.roll(random, body(player), SpecialityConfig.odds(), forcedRarity);
+        BirthRoulette.Result result = BirthRoulette.roll(random, body(player), ElementConfig.odds(), forcedRarity);
         CharacterProfile next = get(player).withBirth(result, rerollsLeft);
         player.getPersistentData().remove(LEGACY_LAST_ROLL_KEY);
         set(player, next);
         celebrate(player);
         RespectCraft.LOGGER.info("Roleta de nascimento: {} nasceu {} ({}{}) {} tracos={}", player.getGameProfile().getName(),
-                result.speciality().id(), result.rarity().id(), forcedRarity == null ? "" : ", raridade forcada pelo admin",
+                result.element().id(), result.rarity().id(), forcedRarity == null ? "" : ", raridade forcada pelo admin",
                 java.util.Arrays.toString(result.attributes()), next.traits());
         return result;
     }
@@ -181,12 +181,12 @@ public final class ProfileService {
 
     /** Chances de raridade ativas (config do servidor) para a roleta exibir; o cliente nunca as escolhe. */
     public static void syncOdds(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, GameplayNetworking.SpecialityOddsSync.of(SpecialityConfig.odds()));
+        PacketDistributor.sendToPlayer(player, GameplayNetworking.ElementOddsSync.of(ElementConfig.odds()));
     }
 
-    /** Config das Specialities recarregada (arquivo editado com o servidor aberto): reenvia as chances a todos. */
+    /** Config das Elements recarregada (arquivo editado com o servidor aberto): reenvia as chances a todos. */
     public static void onConfigReload(net.neoforged.fml.event.config.ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() != SpecialityConfig.SPEC) return;
+        if (event.getConfig().getSpec() != ElementConfig.SPEC) return;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         server.execute(() -> {
@@ -194,8 +194,41 @@ public final class ProfileService {
         });
     }
 
+    /**
+     * Core Rebirth (Etapa 4.14): conclui a migracao de uma ficha com Speciality antiga. Sorteia no servidor um Element
+     * da <b>mesma raridade</b> (raridade desconhecida = chances normais da config), elegivel para o corpo, e grava so
+     * isso ({@link CharacterProfile#withMigratedElement}). Sem Element registrado na raridade, a migracao continua
+     * pendente (nunca redistribui) e o erro vai para o log. Chamado no login, antes de sincronizar a ficha.
+     */
+    public static void resolveElementMigration(ServerPlayer player) {
+        CharacterProfile profile = get(player);
+        if (!profile.hasPendingElementMigration()) return;
+        try {
+            RandomGenerator random = BirthRoulette.newRandom();
+            ElementRarity rarity = CoreRebirthMigration.rarityOf(profile.elementMigration());
+            ElementRoll.Result picked = rarity == null
+                    ? ElementRoll.roll(random, ElementConfig.odds(), Elements.catalog(), body(player))
+                    : ElementRoll.pickWithin(random, rarity, Elements.catalog(), body(player));
+            if (!picked.hasElement()) {
+                RespectCraft.LOGGER.error("Element migration for {} kept pending: no element registered for rarity {}",
+                        player.getGameProfile().getName(), picked.rarity().id());
+                return;
+            }
+            set(player, profile.withMigratedElement(picked.element()));
+            RespectCraft.LOGGER.info("Core Rebirth: {} migrated to element {} ({}; pending was {})",
+                    player.getGameProfile().getName(), picked.element().id(), picked.rarity().id(), profile.elementMigration());
+            player.sendSystemMessage(Component.translatable("msg.respectcraft.element.migrated",
+                    Component.translatable(picked.element().translationKey()),
+                    Component.translatable(picked.rarity().translationKey())));
+        } catch (RuntimeException e) {
+            // Nunca derruba o login por causa de dado legado: a migracao fica pendente para o proximo login.
+            RespectCraft.LOGGER.error("Element migration for {} failed; kept pending", player.getGameProfile().getName(), e);
+        }
+    }
+
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            resolveElementMigration(player);
             SkillService.refreshModifiers(player);
             syncOdds(player);
             sync(player);

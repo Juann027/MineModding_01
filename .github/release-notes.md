@@ -12,11 +12,11 @@ RPG de humor para **Minecraft Java 1.21.1** com **NeoForge 21.1.x**: criador de 
 - **Finalizações cinematográficas:** motor de finalizações com coreografia sincronizada entre dois personagens.
 - **Câmera dinâmica:** câmera cinematográfica que acompanha as finalizações e restaura a perspectiva ao sair.
 - **Character Creator** (tecla **K**) com prévia 3D, pele, rosto, cabelos e cores.
-- **Roleta de nascimento:** sorteio inicial de origem e atributos, com **um** novo giro opcional (decidido no servidor).
+- **Roleta de nascimento:** sorteio inicial de Element e atributos, com **um** novo giro opcional (decidido no servidor).
 - **Skill Trees:** três categorias com 18 habilidades.
-- **Necessidades e consumíveis:** Coom, Bexiga, Intestino, Emoção, Hidratação e Energia; consumíveis com efeitos
+- **Necessidades e consumíveis:** Emoção (Hidratação e Energia como dados legados); consumíveis com efeitos
   temporários e atrasados; Emotion Orb na tela de jogo e painel Body & Traits no inventário.
-- **Contador de derrotas** acima do nickname, com ícones próprios em pixel art 🍆💦.
+- **Contador de derrotas** acima do nickname, com ícones próprios em pixel art.
 
 ## Melhorias
 

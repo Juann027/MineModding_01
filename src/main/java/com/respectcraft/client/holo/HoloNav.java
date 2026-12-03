@@ -5,14 +5,14 @@ import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
 import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterProfile;
-import com.respectcraft.profile.Speciality;
+import com.respectcraft.profile.Element;
 import com.respectcraft.skill.SkillDef;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Elementos de navegacao que flutuam no espaco: a fita de identidade acima do arco (nome, Speciality, traco,
+ * Elementos de navegacao que flutuam no espaco: a fita de identidade acima do arco (nome, Element, traco,
  * pontos e as acoes que o menu antigo tinha: aparencia, roleta, Display, fechar) e os chips de secao numa fileira
  * curva abaixo dele. So exibicao das caches e atalhos para telas que ja existiam.
  */
@@ -21,7 +21,7 @@ final class HoloNav {
 
     HoloNav(HoloMenu menu) { this.menu = menu; }
 
-    /** Fita de identidade: marca e nome a esquerda, Speciality e traco no meio, pontos e acoes a direita. */
+    /** Fita de identidade: marca e nome a esquerda, Element e traco no meio, pontos e acoes a direita. */
     void drawHeader(HoloCanvas c, float w, float h) {
         c.glass(w, h, HoloStyle.CYAN);
         CharacterProfile p = ProfileClientCache.profile();
@@ -60,10 +60,10 @@ final class HoloNav {
                 HoloView.tr("gui.respectcraft.holo.points_short").toUpperCase(), 1F) - 4F, mid - 3F, c.dim());
         if (c.over(px - 30F, 0, ptsW + 34F, h)) c.tooltip(List.of(Component.translatable("gui.respectcraft.hub.points", p.skillPoints())));
 
-        // Speciality e traco no meio
+        // Element e traco no meio
         float sx = 86F, sw = px - 40F - sx;
         c.stage(since, 1);
-        Speciality sp = p.specialityOrNull();
+        Element sp = p.elementOrNull();
         BirthOrigin origin = p.originOrNull();
         if (sw > 30F) {
             if (sp != null) {

@@ -5,8 +5,8 @@ import com.respectcraft.client.ui.Ui;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.CharacterProfile;
-import com.respectcraft.profile.Speciality;
-import com.respectcraft.profile.SpecialityRarity;
+import com.respectcraft.profile.Element;
+import com.respectcraft.profile.ElementRarity;
 import com.respectcraft.registry.ModSounds;
 import com.respectcraft.ui.RouletteMachine;
 import net.minecraft.network.chat.Component;
@@ -24,12 +24,12 @@ public final class RouletteSession {
 
     private final RouletteMachine machine = new RouletteMachine(ProfileClientCache.profile());
     private long requestRevision;
-    /** Ticks desde a revelacao de um resultado BONER (efeito especial so visual; -1 = nenhum). */
-    private int bonerTick = -1;
+    /** Ticks desde a revelacao de um resultado MYTHIC (efeito especial so visual; -1 = nenhum). */
+    private int mythicTick = -1;
 
     public RouletteMachine machine() { return machine; }
     public CharacterProfile profile() { return ProfileClientCache.profile(); }
-    public int bonerTick() { return bonerTick; }
+    public int mythicTick() { return mythicTick; }
 
     public boolean canSpin() { return machine.canSpin(profile()); }
     public boolean canContinue() { return machine.canContinue(profile()); }
@@ -66,7 +66,7 @@ public final class RouletteSession {
 
     /** Um tick do cliente; {@code effects} recebe os mesmos momentos para os efeitos visuais da casca (pode ser null). */
     public void tick(RouletteMachine.Listener effects) {
-        if (bonerTick >= 0 && ++bonerTick > 40) bonerTick = -1;
+        if (mythicTick >= 0 && ++mythicTick > 40) mythicTick = -1;
         GameplayNetworking.BirthRollReply reply = ProfileClientCache.rollReplyRevision() != requestRevision
                 ? ProfileClientCache.lastRollReply() : null;
         machine.tick(profile(), reply, new RouletteMachine.Listener() {
@@ -76,9 +76,9 @@ public final class RouletteSession {
             }
             @Override public void revealed(CharacterProfile profile) {
                 Ui.playUi(ModSounds.ROULETTE_WIN.get(), 1F, 0.8F);
-                Speciality won = profile.specialityOrNull();
-                bonerTick = won != null && won.rarity() == SpecialityRarity.BONER ? 0 : -1;
-                if (bonerTick == 0) Ui.playUi(ModSounds.ROULETTE_WIN.get(), 1.5F, 1F);
+                Element won = profile.elementOrNull();
+                mythicTick = won != null && won.rarity() == ElementRarity.MYTHIC ? 0 : -1;
+                if (mythicTick == 0) Ui.playUi(ModSounds.ROULETTE_WIN.get(), 1.5F, 1F);
                 if (effects != null) effects.revealed(profile);
             }
             @Override public void revealStep(int step) {

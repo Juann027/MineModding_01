@@ -2,7 +2,7 @@ package com.respectcraft.testgame;
 
 /** Regras sem dependencias do jogo: validaveis mesmo sem iniciar o Minecraft. */
 public final class FinisherRules {
-    public static final int ANIMATION_TICKS = 60;          // 3 segundos: placeholder, nao conteudo adulto
+    public static final int ANIMATION_TICKS = 60;          // 3 segundos (placeholder)
     public static final int INCAPACITATED_TICKS = 200;     // 10 segundos
     public static final int INVITE_TICKS = 300;           // 15 segundos
     public static final int SAME_PAIR_COOLDOWN_TICKS = 1200; // 60 segundos
@@ -26,7 +26,7 @@ public final class FinisherRules {
     public static final double MAX_SESSION_DISTANCE_SQUARED = 16.0D;
 
     /**
-     * Etapa 4.8: o contador de derrotas (🍆💦) e so de JOGADOR. Mob ou chefe vencido nunca ganha contador,
+     * Etapa 4.8: o contador de derrotas (caveira) e so de JOGADOR. Mob ou chefe vencido nunca ganha contador,
      * estatistica nem plaqueta; jogador vencido por mob continua contando, como antes.
      */
     public static boolean countsDefeat(com.respectcraft.finisher.FinisherParticipants.Kind victim) {

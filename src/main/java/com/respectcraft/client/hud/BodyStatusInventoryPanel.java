@@ -6,7 +6,6 @@ import com.respectcraft.needs.NeedEffectDef;
 import com.respectcraft.needs.Needs;
 import com.respectcraft.needs.NeedsRules;
 import com.respectcraft.network.ProfileClientCache;
-import com.respectcraft.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +24,8 @@ import net.neoforged.neoforge.client.event.ContainerScreenEvent;
  * Painel Body & Traits ao lado do inventario normal (somente leitura). E o unico lugar com os medidores
  * detalhados (a tela de jogo so tem o orbe de emocao): nome, icone, valor, barra, dica e estado critico.
  *
- * <p>Mostra so as quatro necessidades ativas (Coom, Bexiga, Intestino, Emocao); Hidratacao e Energia sao dados
- * legados inativos e nao aparecem. Embaixo, a Speciality (com a raridade) e o traco de nascimento (com a polaridade),
+ * <p>Mostra so as necessidades ativas (hoje so a Emocao); Hidratacao e Energia sao dados
+ * legados inativos e nao aparecem. Embaixo, a Element (com a raridade) e o traco de nascimento (com a polaridade),
  * sistemas separados, cada um com o nome inteiro quebrado em ate duas linhas; a altura do painel acompanha.
  * Os valores vem da copia sincronizada pelo servidor; nada e calculado aqui.
  * Usa o lado livre do inventario; em GUIs pequenas, estreita e omite rotulos, sem cobrir os slots; a dica sempre
@@ -47,12 +46,12 @@ public final class BodyStatusInventoryPanel {
 
     private BodyStatusInventoryPanel() {}
 
-    /** Linhas de nome por bloco (Speciality, traco); a ultima recebe "..." se o nome nao couber e a dica mostra tudo. */
+    /** Linhas de nome por bloco (Element, traco); a ultima recebe "..." se o nome nao couber e a dica mostra tudo. */
     private static final int MAX_NAME_LINES = 2;
     private static final int LINE = 9;
 
     /**
-     * Bloco "rotulo + nome" (Speciality/origem ou traco): o rotulo e a raridade/polaridade dividem a primeira linha,
+     * Bloco "rotulo + nome" (Element/origem ou traco): o rotulo e a raridade/polaridade dividem a primeira linha,
      * o nome vem embaixo, quebrado na largura do painel.
      */
     private record Block(String label, String badge, int badgeColor, List<String> name, int nameColor,
@@ -60,8 +59,8 @@ public final class BodyStatusInventoryPanel {
         int height() { return LINE + 1 + name.size() * LINE; }
     }
 
-    private static int panelHeight(Block speciality, Block trait) {
-        return 23 + MAIN.length * ROW + 5 + speciality.height() + 4 + trait.height() + 4 + LINE + 6;
+    private static int panelHeight(Block element, Block trait) {
+        return 23 + MAIN.length * ROW + 5 + element.height() + 4 + trait.height() + 4 + LINE + 6;
     }
 
     public static void onInventoryForeground(ContainerScreenEvent.Render.Foreground event) {
@@ -83,9 +82,9 @@ public final class BodyStatusInventoryPanel {
         int width = Math.min(PANEL_WIDTH, available);
         Font font = Minecraft.getInstance().font;
         int inner = width - 2 * padding(width);
-        Block speciality = specialityBlock(font, inner, compact(width));
+        Block element = elementBlock(font, inner, compact(width));
         Block trait = traitBlock(font, inner, compact(width));
-        int height = panelHeight(speciality, trait);
+        int height = panelHeight(element, trait);
         int x = right ? inventory.getGuiLeft() + inventory.getXSize() + SPACING
                 : inventory.getGuiLeft() - SPACING - width;
         int y = Math.min(inventory.getGuiTop() + 2, graphics.guiHeight() - height - 2);
@@ -95,7 +94,7 @@ public final class BodyStatusInventoryPanel {
         // coordenadas de tela.
         graphics.pose().pushPose();
         graphics.pose().translate(-inventory.getGuiLeft(), -inventory.getGuiTop(), 0F);
-        List<Component> tooltip = drawPanel(graphics, x, y, width, height, speciality, trait, event.getMouseX(), event.getMouseY());
+        List<Component> tooltip = drawPanel(graphics, x, y, width, height, element, trait, event.getMouseX(), event.getMouseY());
         if (tooltip != null) {
             graphics.pose().translate(0, 0, 300F);
             graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, event.getMouseX(), event.getMouseY());
@@ -107,7 +106,7 @@ public final class BodyStatusInventoryPanel {
 
     private static int padding(int width) { return compact(width) ? 5 : 8; }
 
-    private static List<Component> drawPanel(GuiGraphics graphics, int x, int y, int width, int height, Block speciality,
+    private static List<Component> drawPanel(GuiGraphics graphics, int x, int y, int width, int height, Block element,
                                              Block trait, int mouseX, int mouseY) {
         Font font = Minecraft.getInstance().font;
         Needs needs = ProfileClientCache.needs();
@@ -132,8 +131,8 @@ public final class BodyStatusInventoryPanel {
         }
         rect(graphics, x + padding, rowY + 1, inner, 1, BORDER);
         rowY += 5;
-        // Speciality ativa (ficha antiga sem Speciality mostra a origem social legada) e, separado, o traco de nascimento.
-        for (Block block : List.of(speciality, trait)) {
+        // Element ativa (ficha antiga sem Element mostra a origem social legada) e, separado, o traco de nascimento.
+        for (Block block : List.of(element, trait)) {
             drawBlock(graphics, font, block, x + padding, rowY, inner);
             if (block.tooltip() != null && inside(mouseX, mouseY, x + padding, rowY - 1, inner, block.height())) {
                 tooltip = block.tooltip();
@@ -168,21 +167,21 @@ public final class BodyStatusInventoryPanel {
         }
     }
 
-    private static Block specialityBlock(Font font, int width, boolean compact) {
+    private static Block elementBlock(Font font, int width, boolean compact) {
         var profile = ProfileClientCache.profile();
-        var speciality = profile.specialityOrNull();
+        var element = profile.elementOrNull();
         var origin = profile.originOrNull();
-        if (speciality != null) {
-            Component name = Component.translatable(speciality.translationKey());
-            Component rarity = Component.translatable(speciality.rarity().translationKey());
+        if (element != null) {
+            Component name = Component.translatable(element.translationKey());
+            Component rarity = Component.translatable(element.rarity().translationKey());
             List<Component> tooltip = List.of(name.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
                     rarity.copy().withStyle(ChatFormatting.GRAY),
-                    Component.translatable(speciality.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
-            return new Block(compact ? "" : Component.translatable("gui.respectcraft.speciality").getString(),
-                    rarity.getString(), speciality.rarity().color(), Ui.wrap(font, name.getString(), width, MAX_NAME_LINES),
-                    speciality.rarity().color(), tooltip);
+                    Component.translatable(element.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
+            return new Block(compact ? "" : Component.translatable("gui.respectcraft.element").getString(),
+                    rarity.getString(), element.rarity().color(), Ui.wrap(font, name.getString(), width, MAX_NAME_LINES),
+                    element.rarity().color(), tooltip);
         }
-        String label = Component.translatable(origin != null ? "gui.respectcraft.origin" : "gui.respectcraft.speciality").getString();
+        String label = Component.translatable(origin != null ? "gui.respectcraft.origin" : "gui.respectcraft.element").getString();
         String name = origin == null ? "--" : Component.translatable("origin.respectcraft." + origin.id()).getString();
         List<Component> tooltip = origin == null ? null : List.of(Component.literal(name).withStyle(ChatFormatting.WHITE));
         return new Block(label, "", TEXT, Ui.wrap(font, name, width, MAX_NAME_LINES), TEXT, tooltip);
@@ -234,7 +233,7 @@ public final class BodyStatusInventoryPanel {
 
     /** Mesmo limite usado pelo servidor nos avisos e efeitos. */
     private static boolean critical(Need need, int raw) {
-        return need.highIsGood() ? raw < NeedsRules.LOW : raw > NeedsRules.URGENT;
+        return NeedsRules.critical(need, raw);
     }
 
     private static List<Component> needTooltip(Need need, Needs needs, List<Map.Entry<NeedEffectDef, Integer>> effects) {
@@ -268,9 +267,6 @@ public final class BodyStatusInventoryPanel {
 
     private static ItemStack icon(Need need) {
         return switch (need) {
-            case COOM -> new ItemStack(ModItems.AFRODISIACO_MISTERIOSO.get());
-            case BLADDER -> new ItemStack(ModItems.CHA_DIURETICO.get());
-            case BOWEL -> new ItemStack(ModItems.PENICO.get());
             case MOOD -> new ItemStack(Items.SUNFLOWER);
             case HYDRATION, ENERGY -> ItemStack.EMPTY; // legadas: nunca exibidas
         };

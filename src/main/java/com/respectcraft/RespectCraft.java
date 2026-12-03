@@ -47,10 +47,8 @@ public final class RespectCraft {
     public static final RimuMod RIMULIB = RimulibApi.connect(MOD_ID, RespectCraft.class, RIMULIB_MINIMUM);
 
     public RespectCraft(IEventBus modBus, ModContainer container) {
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.respectcraft.needs.NeedsConfig.SPEC,
-                "respectcraft-needs-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
-                com.respectcraft.profile.SpecialityConfig.SPEC, "respectcraft-speciality-server.toml");
+                com.respectcraft.profile.ElementConfig.SPEC, "respectcraft-element-server.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).

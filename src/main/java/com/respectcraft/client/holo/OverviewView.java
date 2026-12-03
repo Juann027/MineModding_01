@@ -8,14 +8,14 @@ import com.respectcraft.profile.BirthOrigin;
 import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
-import com.respectcraft.profile.Speciality;
+import com.respectcraft.profile.Element;
 import com.respectcraft.skill.SkillDef;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Secao 01, a de entrada: identidade (Speciality e raridade, ou origem legada), traco de nascimento, os seis
+ * Secao 01, a de entrada: identidade (Element e raridade, ou origem legada), traco de nascimento, os seis
  * atributos, pontos de habilidade e um resumo das quatro necessidades ativas. Os numeros sao exatos desde o
  * primeiro quadro; so as barras crescem na revelacao.
  */
@@ -39,13 +39,13 @@ final class OverviewView extends HoloView {
 
         // ---- identidade
         c.stage(since, i++);
-        Speciality sp = p.specialityOrNull();
+        Element sp = p.elementOrNull();
         BirthOrigin origin = p.originOrNull();
         if (sp != null) {
             int col = sp.rarity().color();
             String rarity = tr(sp.rarity().translationKey());
             float pillW = c.font.width(rarity) + 8F;
-            c.caption(tr("gui.respectcraft.speciality"), x, y + 2F, c.muted());
+            c.caption(tr("gui.respectcraft.element"), x, y + 2F, c.muted());
             c.pill(rarity, x + iw - pillW, y, col);
             y += 14F;
             String name = tr(sp.translationKey());
@@ -66,9 +66,9 @@ final class OverviewView extends HoloView {
             c.icon(SkillDef.iconTexture(origin.icon()), x, y - 1F, 12F, 1F);
             c.text(tr("origin.respectcraft." + origin.id()), x + 16F, y + 1F, origin.color(), true);
             y += 13F;
-            y += c.wrap(Component.translatable("gui.respectcraft.speciality.legacy_origin"), x, y, iw, 2, c.dim()) + 4F;
+            y += c.wrap(Component.translatable("gui.respectcraft.element.legacy_origin"), x, y, iw, 2, c.dim()) + 4F;
         } else {
-            c.caption(tr("gui.respectcraft.speciality"), x, y + 2F, c.muted());
+            c.caption(tr("gui.respectcraft.element"), x, y + 2F, c.muted());
             y += 13F;
             y += c.wrap(Component.translatable("gui.respectcraft.hub.unborn"), x, y, iw, 2, HoloStyle.GOLD) + 3F;
             c.button("ov.birth", tr("gui.respectcraft.hub.birth"), x, y, Math.min(iw, 120F), 14F,

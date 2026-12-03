@@ -58,7 +58,7 @@ import java.util.UUID;
  * FINISHER DE COMBATE NAO EXPLICITO PARA TESTES DE SINCRONIZACAO.
  * A vitima jogador deve aceitar CADA convite; para teste com mob, opt-in e revogavel.
  * Shift desmonta/cancela; /stopitstopnow funciona durante a cena e recuperacao.
- * Apenas servidor modifica estado e pontuacao. Nenhuma animacao sexual implementada.
+ * Apenas servidor modifica estado e pontuacao.
  *
  * <p>Etapa 4.8 (varios rigs): cada participante resolve o proprio clip por {@link FinisherParticipants} — rig do
  * jogador, rig GeckoLib proprio da entidade ({@code triggerAnim} no controlador dela) ou parado. Combinacoes sem

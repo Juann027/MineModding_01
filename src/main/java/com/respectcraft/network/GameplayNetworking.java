@@ -6,8 +6,8 @@ import com.respectcraft.needs.Needs;
 import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
-import com.respectcraft.profile.SpecialityOdds;
-import com.respectcraft.profile.SpecialityRarity;
+import com.respectcraft.profile.ElementOdds;
+import com.respectcraft.profile.ElementRarity;
 import com.respectcraft.skill.SkillService;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -96,22 +96,22 @@ public final class GameplayNetworking {
     }
 
     /**
-     * Servidor -> dono: chances de raridade das Specialities ativas no servidor (config), em milesimos na ordem de
-     * {@link SpecialityRarity}. So exibicao: a roleta mostra as chances reais; o sorteio continua so no servidor e
+     * Servidor -> dono: chances de raridade das Elements ativas no servidor (config), em milesimos na ordem de
+     * {@link ElementRarity}. So exibicao: a roleta mostra as chances reais; o sorteio continua so no servidor e
      * o cliente nunca envia chances. Mandado no login, antes de cada resposta de giro e quando a config recarrega.
      */
-    public record SpecialityOddsSync(java.util.List<Integer> permille) implements CustomPacketPayload {
-        public static final Type<SpecialityOddsSync> TYPE = new Type<>(RespectCraft.id("speciality_odds_sync"));
-        public static final StreamCodec<ByteBuf, SpecialityOddsSync> STREAM_CODEC =
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(SpecialityRarity.values().length))
-                        .map(SpecialityOddsSync::new, SpecialityOddsSync::permille);
+    public record ElementOddsSync(java.util.List<Integer> permille) implements CustomPacketPayload {
+        public static final Type<ElementOddsSync> TYPE = new Type<>(RespectCraft.id("element_odds_sync"));
+        public static final StreamCodec<ByteBuf, ElementOddsSync> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(ElementRarity.values().length))
+                        .map(ElementOddsSync::new, ElementOddsSync::permille);
 
-        public static SpecialityOddsSync of(SpecialityOdds odds) {
-            return new SpecialityOddsSync(java.util.Arrays.stream(odds.toPermilleArray()).boxed().toList());
+        public static ElementOddsSync of(ElementOdds odds) {
+            return new ElementOddsSync(java.util.Arrays.stream(odds.toPermilleArray()).boxed().toList());
         }
 
-        public SpecialityOdds odds() {
-            return SpecialityOdds.ofOrDefault(permille.stream().mapToInt(Integer::intValue).toArray());
+        public ElementOdds odds() {
+            return ElementOdds.ofOrDefault(permille.stream().mapToInt(Integer::intValue).toArray());
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
@@ -139,7 +139,7 @@ public final class GameplayNetworking {
                 (payload, context) -> ProfileClientCache.receive(payload.effects()));
         registrar.playToClient(BirthRollReply.TYPE, BirthRollReply.STREAM_CODEC,
                 (payload, context) -> ProfileClientCache.receive(payload));
-        registrar.playToClient(SpecialityOddsSync.TYPE, SpecialityOddsSync.STREAM_CODEC,
+        registrar.playToClient(ElementOddsSync.TYPE, ElementOddsSync.STREAM_CODEC,
                 (payload, context) -> ProfileClientCache.receive(payload.odds()));
         registrar.playToServer(BirthRollRequest.TYPE, BirthRollRequest.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) ProfileService.requestRoll(player, payload.reroll(), payload.expectedRollCount(), payload.requestId());

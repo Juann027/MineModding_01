@@ -43,8 +43,8 @@ public final class HoloCharacterScreen extends RespectScreen {
     public enum Section {
         OVERVIEW("overview", "carteira_trabalho", HoloStyle.CYAN, false),
         CHARACTER("character", "identidade_dinheiro", HoloStyle.CYAN_SOFT, true),
-        BODY("body", "penico", HoloStyle.GREEN, false),
-        SPECIALITY("speciality", "moeda_real", HoloStyle.VIOLET, false),
+        BODY("body", "vacina", HoloStyle.GREEN, false),
+        ELEMENT("element", "moeda_real", HoloStyle.VIOLET, false),
         SKILLS("skills", "niobio", HoloStyle.GOLD, true),
         /** Etapa 4.11: historico dos avisos holograficos automaticos. */
         ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),

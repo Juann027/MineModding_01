@@ -14,12 +14,12 @@ import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
-import com.respectcraft.profile.Specialities;
-import com.respectcraft.profile.Speciality;
-import com.respectcraft.profile.SpecialityConfig;
-import com.respectcraft.profile.SpecialityOdds;
-import com.respectcraft.profile.SpecialityRarity;
-import com.respectcraft.profile.SpecialityRoll;
+import com.respectcraft.profile.Elements;
+import com.respectcraft.profile.Element;
+import com.respectcraft.profile.ElementConfig;
+import com.respectcraft.profile.ElementOdds;
+import com.respectcraft.profile.ElementRarity;
+import com.respectcraft.profile.ElementRoll;
 import com.respectcraft.selftest.SelfTest;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.skill.SkillService;
@@ -54,11 +54,11 @@ public final class RespectCraftCommands {
                                 .requires(source -> source.hasPermission(2))
                                 .executes(RespectCraftCommands::finisherEligibility)))
                 .then(Commands.literal("selftest").requires(s -> s.hasPermission(2)).executes(RespectCraftCommands::selfTest))
-                .then(Commands.literal("speciality").requires(s -> s.hasPermission(2))
-                        .then(Commands.literal("list").executes(RespectCraftCommands::listSpecialities))
-                        .then(Commands.literal("odds").executes(RespectCraftCommands::specialityOdds))
+                .then(Commands.literal("element").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("list").executes(RespectCraftCommands::listElements))
+                        .then(Commands.literal("odds").executes(RespectCraftCommands::elementOdds))
                         .then(Commands.literal("simulate").then(Commands.argument("rolls", IntegerArgumentType.integer(1, 1_000_000))
-                                .executes(RespectCraftCommands::specialitySimulate))))
+                                .executes(RespectCraftCommands::elementSimulate))))
                 .then(Commands.literal("admin").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("profile").then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> profile(c, EntityArgument.getPlayer(c, "player")))))
@@ -67,13 +67,13 @@ public final class RespectCraftCommands {
                                         .executes(RespectCraftCommands::setPoints))))
                         .then(Commands.literal("roulette").then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> forceRoll(c, null))
-                                // Teste administrativo: forca so a raridade (a Speciality sai dentro dela).
+                                // Teste administrativo: forca so a raridade (a Element sai dentro dela).
                                 .then(Commands.argument("rarity", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(
-                                                SpecialityRarity.values()).map(SpecialityRarity::id), b))
+                                                ElementRarity.values()).map(ElementRarity::id), b))
                                         .executes(c -> {
                                             String id = StringArgumentType.getString(c, "rarity");
-                                            SpecialityRarity rarity = SpecialityRarity.byId(id);
+                                            ElementRarity rarity = ElementRarity.byId(id);
                                             if (rarity == null) {
                                                 c.getSource().sendFailure(Component.literal("Unknown rarity: " + id));
                                                 return 0;
@@ -133,8 +133,8 @@ public final class RespectCraftCommands {
         String needs = java.util.Arrays.stream(Need.ACTIVE)
                 .map(need -> need.id() + "=" + n.percent(need) + "%").collect(Collectors.joining(", "));
         c.getSource().sendSuccess(() -> Component.literal(player.getGameProfile().getName() + ": born=" + p.born()
-                + " speciality=" + (p.birthSpeciality().isEmpty() ? "-" : p.birthSpeciality())
-                + " current=" + (p.currentSpeciality().isEmpty() ? "-" : p.currentSpeciality())
+                + " element=" + (p.birthElement().isEmpty() ? "-" : p.birthElement())
+                + " current=" + (p.currentElement().isEmpty() ? "-" : p.currentElement())
                 + " legacy_origin=" + (p.origin().isEmpty() ? "-" : p.origin()) + " rerolls=" + p.rerolls()
                 + " points=" + p.skillPoints() + " skills=" + p.skills().size()
                 + " traits=" + (p.traits().isEmpty() ? "-" : String.join(",", p.traits()))
@@ -154,51 +154,51 @@ public final class RespectCraftCommands {
         return Finishers.all().size();
     }
 
-    /** Catalogo de Specialities por raridade (ids). */
-    private static int listSpecialities(CommandContext<CommandSourceStack> c) {
-        StringBuilder sb = new StringBuilder("Specialities (" + Speciality.values().length + "):");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
-            sb.append("\n ").append(rarity.id()).append(": ").append(Specialities.CATALOG.inRarity(rarity).stream()
-                    .map(Speciality::id).collect(Collectors.joining(", ")));
+    /** Catalogo de Elements por raridade (ids). */
+    private static int listElements(CommandContext<CommandSourceStack> c) {
+        StringBuilder sb = new StringBuilder("Elements (" + Elements.all().size() + "):");
+        for (ElementRarity rarity : ElementRarity.values()) {
+            sb.append("\n ").append(rarity.id()).append(": ").append(Elements.catalog().inRarity(rarity).stream()
+                    .map(Element::id).collect(Collectors.joining(", ")));
         }
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
-        return Speciality.values().length;
+        return Elements.all().size();
     }
 
-    /** Chances de raridade ativas (config do servidor) e quantas Specialities ha em cada raridade. */
-    private static int specialityOdds(CommandContext<CommandSourceStack> c) {
-        SpecialityOdds odds = SpecialityConfig.odds();
-        String error = SpecialityConfig.error();
-        StringBuilder sb = new StringBuilder("Speciality rarity odds"
+    /** Chances de raridade ativas (config do servidor) e quantas Elements ha em cada raridade. */
+    private static int elementOdds(CommandContext<CommandSourceStack> c) {
+        ElementOdds odds = ElementConfig.odds();
+        String error = ElementConfig.error();
+        StringBuilder sb = new StringBuilder("Element rarity odds"
                 + (error == null ? "" : " (config invalid: " + error + "; using defaults)") + ":");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
-            sb.append("\n ").append(rarity.id()).append(" = ").append(SpecialityOdds.formatPercent(odds.permille(rarity)))
-                    .append(" (specialities: ").append(Specialities.CATALOG.inRarity(rarity).size()).append(")");
+        for (ElementRarity rarity : ElementRarity.values()) {
+            sb.append("\n ").append(rarity.id()).append(" = ").append(ElementOdds.formatPercent(odds.permille(rarity)))
+                    .append(" (elements: ").append(Elements.catalog().inRarity(rarity).size()).append(")");
         }
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
         return 1;
     }
 
-    /** Simula sorteios de Speciality no servidor (nao grava nada na ficha). */
-    private static int specialitySimulate(CommandContext<CommandSourceStack> c) {
+    /** Simula sorteios de Element no servidor (nao grava nada na ficha). */
+    private static int elementSimulate(CommandContext<CommandSourceStack> c) {
         int rolls = IntegerArgumentType.getInteger(c, "rolls");
-        SpecialityOdds odds = SpecialityConfig.odds();
+        ElementOdds odds = ElementConfig.odds();
         java.util.random.RandomGenerator random = com.respectcraft.profile.BirthRoulette.newRandom();
-        int[] counts = new int[SpecialityRarity.values().length];
+        int[] counts = new int[ElementRarity.values().length];
         int empty = 0;
         for (int i = 0; i < rolls; i++) {
-            SpecialityRoll.Result result = SpecialityRoll.roll(random, odds, Specialities.CATALOG,
+            ElementRoll.Result result = ElementRoll.roll(random, odds, Elements.catalog(),
                     com.respectcraft.profile.BirthTrait.Body.MALE);
             counts[result.rarity().ordinal()]++;
-            if (!result.hasSpeciality()) empty++;
+            if (!result.hasElement()) empty++;
         }
-        StringBuilder sb = new StringBuilder("Speciality simulation (" + rolls + " rolls):");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
+        StringBuilder sb = new StringBuilder("Element simulation (" + rolls + " rolls):");
+        for (ElementRarity rarity : ElementRarity.values()) {
             sb.append("\n ").append(rarity.id()).append(" = ").append(counts[rarity.ordinal()])
                     .append(String.format(java.util.Locale.ROOT, " (%.2f%%, expected %s)",
-                            100.0 * counts[rarity.ordinal()] / rolls, SpecialityOdds.formatPercent(odds.permille(rarity))));
+                            100.0 * counts[rarity.ordinal()] / rolls, ElementOdds.formatPercent(odds.permille(rarity))));
         }
-        sb.append("\nRolls with no Speciality in the rolled rarity: ").append(empty);
+        sb.append("\nRolls with no Element in the rolled rarity: ").append(empty);
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
         return rolls;
     }
@@ -222,13 +222,13 @@ public final class RespectCraftCommands {
         return 1;
     }
 
-    private static int forceRoll(CommandContext<CommandSourceStack> c, SpecialityRarity forcedRarity) throws CommandSyntaxException {
+    private static int forceRoll(CommandContext<CommandSourceStack> c, ElementRarity forcedRarity) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         // Giro forcado pelo admin: nao concede novo giro ao jogador (mantem o que ele tinha; antes do nascimento, 1).
         CharacterProfile before = ProfileService.get(player);
         BirthRoulette.Result result = ProfileService.roll(player,
                 before.born() ? before.rerolls() : BirthRoulette.FREE_REROLLS, forcedRarity);
-        c.getSource().sendSuccess(() -> Component.literal("Roulette: " + result.speciality().id() + " ("
+        c.getSource().sendSuccess(() -> Component.literal("Roulette: " + result.element().id() + " ("
                 + result.rarity().id() + (forcedRarity == null ? "" : ", forced by admin") + ") "
                 + java.util.Arrays.toString(result.attributes())), true);
         return 1;

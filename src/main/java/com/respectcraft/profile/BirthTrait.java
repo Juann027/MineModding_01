@@ -16,27 +16,22 @@ import java.util.random.RandomGenerator;
  * esses efeitos do mesmo jeito que os das habilidades (modificadores transitorios).
  *
  * <p><b>Elegibilidade (Etapa 4.6).</b> {@link Eligibility} diz so quem pode <i>receber o traco num sorteio novo</i>:
- * {@code ALL} (universal) ou {@code MALE_ONLY} (exclusivo do sorteio masculino). Um traco ja gravado na ficha nunca
- * e apagado por causa da elegibilidade: personagens antigos e quem mudou a aparencia depois de confirmar o
- * nascimento continuam com o traco. Fertile/Infertile sao so classificacao (sem efeito, sem gravidez).
+ * {@code ALL} (universal), {@code MALE_ONLY} ou {@code FEMALE_ONLY} (infraestrutura generica; hoje todos os tracos sao
+ * universais). Um traco ja gravado na ficha nunca e apagado por causa da elegibilidade.
+ *
+ * <p><b>Core Rebirth (Etapa 4.14).</b> Tracos fora do escopo do Core sairam; fichas antigas que os tinham
+ * recebem Perfectly Average na leitura ({@link CoreRebirthMigration}). Nao reutilize os ids removidos.
  */
 public enum BirthTrait {
     //                    id                 categoria            polaridade       peso  elegibilidade
     HIGH_ENDURANCE("high_endurance", Category.ENDURANCE, Polarity.BUFF, 10, Eligibility.ALL),
     LIMP("limp", Category.ENDURANCE, Polarity.DEBUFF, 10, Eligibility.ALL),
-    HEAVY_LOADER("heavy_loader", Category.LOAD, Polarity.BUFF, 10, Eligibility.MALE_ONLY),
-    LOADLESS("loadless", Category.LOAD, Polarity.DEBUFF, 10, Eligibility.MALE_ONLY),
-    HUNG("hung", Category.ENDOWMENT, Polarity.BUFF, 10, Eligibility.MALE_ONLY),
-    TINY_DICK("tiny_dick", Category.ENDOWMENT, Polarity.DEBUFF, 10, Eligibility.MALE_ONLY),
-    AVERAGE("average", Category.GENERAL, Polarity.NEUTRAL, 20, Eligibility.ALL),
-    // Etapa 4.6: universais, so classificados e gravados (sem efeito; nada de gravidez ainda).
-    FERTILE("fertile", Category.FERTILITY, Polarity.BUFF, 10, Eligibility.ALL),
-    INFERTILE("infertile", Category.FERTILITY, Polarity.DEBUFF, 10, Eligibility.ALL);
+    AVERAGE("average", Category.GENERAL, Polarity.NEUTRAL, 20, Eligibility.ALL);
 
     /** Quantos tracos cada nascimento sorteia. */
     public static final int PER_BIRTH = 1;
 
-    public enum Category { ENDURANCE, LOAD, ENDOWMENT, GENERAL, FERTILITY }
+    public enum Category { ENDURANCE, GENERAL }
 
     /** Corpo escolhido no Character Creator, visto pelo sorteio (indice {@code CharacterAppearance.BODY_IDS}). */
     public enum Body {
@@ -48,9 +43,15 @@ public enum BirthTrait {
 
     /** Quem pode receber o traco num sorteio novo (nao afeta tracos ja gravados). */
     public enum Eligibility {
-        ALL, MALE_ONLY;
+        ALL, MALE_ONLY, FEMALE_ONLY;
 
-        public boolean allows(Body body) { return this == ALL || body == Body.MALE; }
+        public boolean allows(Body body) {
+            return switch (this) {
+                case ALL -> true;
+                case MALE_ONLY -> body == Body.MALE;
+                case FEMALE_ONLY -> body == Body.FEMALE;
+            };
+        }
     }
 
     public enum Polarity {

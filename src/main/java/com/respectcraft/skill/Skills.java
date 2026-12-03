@@ -41,18 +41,16 @@ public final class Skills {
             List.of(RASTEIRA, RACA), SkillEffect.add(ATTACK, 2), SkillEffect.add(HEALTH, 4));
 
     // ------------------------------------------------------- Sobrevivencia
+    // Core Rebirth (Etapa 4.14): bexiga_de_aco e intestino_preso sairam com as necessidades fisiologicas; quem as
+    // tinha recebe os pontos de volta na leitura da ficha (profile.CoreRebirthMigration). Nao reutilize os ids.
     public static final SkillDef CANTIL = register("sobrevivencia/cantil", SkillBranch.SOBREVIVENCIA, 1, 0, 0, "chimarrao",
             List.of(), SkillEffect.needRate("hidratacao", 0.8));
     public static final SkillDef REDE = register("sobrevivencia/rede", SkillBranch.SOBREVIVENCIA, 1, 1, -1, "sertao",
             List.of(CANTIL), SkillEffect.needRate("energia", 0.8));
-    public static final SkillDef BEXIGA = register("sobrevivencia/bexiga_de_aco", SkillBranch.SOBREVIVENCIA, 1, 1, 1, "penico",
-            List.of(CANTIL), SkillEffect.needRate("bexiga", 0.7));
     public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "vacina",
             List.of(REDE), SkillEffect.add(HEALTH, 4));
-    public static final SkillDef SUS = register("sobrevivencia/intestino_preso", SkillBranch.SOBREVIVENCIA, 2, 2, 1, "cus",
-            List.of(BEXIGA), SkillEffect.needRate("intestino", 0.7));
     public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "montanha",
-            List.of(VACINADO, SUS), SkillEffect.needRate("hidratacao", 0.85), SkillEffect.needRate("energia", 0.85),
+            List.of(VACINADO), SkillEffect.needRate("hidratacao", 0.85), SkillEffect.needRate("energia", 0.85),
             SkillEffect.multiply(SPEED, 0.05));
 
     // ---------------------------------------------------------- Malandragem

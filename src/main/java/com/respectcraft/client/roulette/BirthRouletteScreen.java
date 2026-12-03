@@ -10,9 +10,9 @@ import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.RouletteLayout;
-import com.respectcraft.profile.Speciality;
-import com.respectcraft.profile.SpecialityOdds;
-import com.respectcraft.profile.SpecialityRarity;
+import com.respectcraft.profile.Element;
+import com.respectcraft.profile.ElementOdds;
+import com.respectcraft.profile.ElementRarity;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.ui.RouletteMachine;
 import java.util.function.IntUnaryOperator;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Roleta de nascimento. O sorteio e do servidor: a tela gira enquanto espera a resposta e depois desacelera ate
- * parar na raridade sorteada, mostra a Speciality (nome, raridade, descricao) e revela os atributos um a um, com
+ * parar na raridade sorteada, mostra a Element (nome, raridade, descricao) e revela os atributos um a um, com
  * som e VFX. Etapa 4.7.1: a roda tem seis fatias <b>iguais</b>, uma por raridade ({@link RouletteLayout}); o
  * tamanho da fatia nao e a chance. As chances reais sao as do servidor ({@link ProfileClientCache#odds()},
  * sincronizadas da config) e aparecem em numeros em cada fatia, na dica da roda e no selo do resultado. A roda
@@ -92,8 +92,8 @@ public final class BirthRouletteScreen extends RespectScreen {
     }
 
     private static int resultColor(CharacterProfile p) {
-        Speciality speciality = p.specialityOrNull();
-        if (speciality != null) return speciality.rarity().color();
+        Element element = p.elementOrNull();
+        if (element != null) return element.rarity().color();
         BirthOrigin origin = p.originOrNull();
         return origin == null ? Ui.GOLD : origin.color();
     }
@@ -117,7 +117,7 @@ public final class BirthRouletteScreen extends RespectScreen {
     public void tick() {
         super.tick();
         session.tick(effects);
-        tickBonerReveal();
+        tickMythicReveal();
         RouletteMachine.Phase phase = machine.phase();
         if ((phase == RouletteMachine.Phase.IDLE || phase == RouletteMachine.Phase.DONE) && ticks % 6 == 0
                 && session.profile().born()) {
@@ -127,20 +127,20 @@ public final class BirthRouletteScreen extends RespectScreen {
     }
 
     /**
-     * BONER: chuva de faiscas rosa e brilho pulsante por ~2 s depois da revelacao. Puramente visual (particulas da
+     * MYTHIC: chuva de faiscas rosa e brilho pulsante por ~2 s depois da revelacao. Puramente visual (particulas da
      * propria tela, sem texturas novas) e fora da maquina de estados: nao muda fase, botoes nem tempo da revelacao.
      */
-    private void tickBonerReveal() {
-        int bonerTick = session.bonerTick();
-        if (bonerTick < 0) return;
-        int pink = SpecialityRarity.BONER.color();
-        if (bonerTick % 4 == 0) {
+    private void tickMythicReveal() {
+        int mythicTick = session.mythicTick();
+        if (mythicTick < 0) return;
+        int pink = ElementRarity.MYTHIC.color();
+        if (mythicTick % 4 == 0) {
             float a = (float) (Math.random() * Math.PI * 2);
             float d = radius * (0.5F + (float) Math.random() * 0.7F);
-            vfx.burst(cx + Mth.cos(a) * d, cy + Mth.sin(a) * d, 14, bonerTick % 8 == 0 ? pink : Ui.GOLD, 2.6F);
+            vfx.burst(cx + Mth.cos(a) * d, cy + Mth.sin(a) * d, 14, mythicTick % 8 == 0 ? pink : Ui.GOLD, 2.6F);
         }
-        if (bonerTick % 10 == 0) vfx.ring(cx, cy, radius + 22 + bonerTick / 2F, pink, 16);
-        if (bonerTick % 2 == 0) vfx.ember(attrX() + (float) Math.random() * attrW(), top + 40, Ui.alpha(pink, 0.9F));
+        if (mythicTick % 10 == 0) vfx.ring(cx, cy, radius + 22 + mythicTick / 2F, pink, 16);
+        if (mythicTick % 2 == 0) vfx.ember(attrX() + (float) Math.random() * attrW(), top + 40, Ui.alpha(pink, 0.9F));
     }
 
     private int attrX() { return cx + radius + 26; }
@@ -153,41 +153,41 @@ public final class BirthRouletteScreen extends RespectScreen {
         drawWheel(g, a, partialTick);
         CharacterProfile p = session.profile();
         RouletteMachine.Phase phase = machine.phase();
-        int bonerTick = session.bonerTick();
-        Speciality speciality = p.specialityOrNull();
-        // Origem social so em ficha antiga (sem Speciality): o bonus dela continua nos atributos.
-        BirthOrigin origin = speciality == null ? p.originOrNull() : null;
+        int mythicTick = session.mythicTick();
+        Element element = p.elementOrNull();
+        // Origem social so em ficha antiga (sem Element): o bonus dela continua nos atributos.
+        BirthOrigin origin = element == null ? p.originOrNull() : null;
         int x = attrX();
         boolean showResult = machine.showsResult(p);
-        if (showResult && speciality != null) {
-            SpecialityRarity rarity = speciality.rarity();
-            boolean boner = rarity == SpecialityRarity.BONER;
+        if (showResult && element != null) {
+            ElementRarity rarity = element.rarity();
+            boolean mythic = rarity == ElementRarity.MYTHIC;
             // Selo da raridade com a chance real do servidor (o tamanho da fatia nao e a chance).
             Component badge = Component.translatable(rarity.translationKey()).append(" · "
-                    + SpecialityOdds.formatPercent(ProfileClientCache.odds().permille(rarity)));
+                    + ElementOdds.formatPercent(ProfileClientCache.odds().permille(rarity)));
             int bw = font.width(badge) + 8, bx = x + attrW() - bw;
             // Fundo escuro tingido + borda e texto na cor da raridade: contraste alto em todas (inclusive Common).
             int badgeBg = Ui.lerpColor(rarity.color(), 0xFF000000, 0.72F);
-            int border = boner ? Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.2F + 0.2F * Mth.sin((ticks + partialTick) * 0.35F))
+            int border = mythic ? Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.2F + 0.2F * Mth.sin((ticks + partialTick) * 0.35F))
                     : rarity.color();
             g.fill(bx - 1, top + 27, bx + bw + 1, top + 40, border);
             g.fill(bx, top + 28, bx + bw, top + 39, badgeBg);
             g.drawString(font, badge, bx + 4, top + 30, Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.3F), false);
-            int nameColor = boner ? Ui.lerpColor(rarity.color(), 0xFFFFE27A, 0.5F + 0.5F * Mth.sin((ticks + partialTick) * 0.35F))
+            int nameColor = mythic ? Ui.lerpColor(rarity.color(), 0xFFFFE27A, 0.5F + 0.5F * Mth.sin((ticks + partialTick) * 0.35F))
                     : Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.25F);
-            Component name = Component.translatable(speciality.translationKey());
+            Component name = Component.translatable(element.translationKey());
             if (font.width(name) > bx - x - 4) {
                 // Nome longo: desce para baixo do selo (cabe em qualquer escala de GUI).
                 g.drawString(font, name, x, top + 42, nameColor, true);
-                drawWrapped(g, Component.translatable(speciality.translationKey() + ".desc"), x, top + 52, attrW(), 1);
+                drawWrapped(g, Component.translatable(element.translationKey() + ".desc"), x, top + 52, attrW(), 1);
             } else {
                 g.drawString(font, name, x, top + 30, nameColor, true);
-                drawWrapped(g, Component.translatable(speciality.translationKey() + ".desc"), x, top + 42, attrW(), 2);
+                drawWrapped(g, Component.translatable(element.translationKey() + ".desc"), x, top + 42, attrW(), 2);
             }
         } else if (showResult && origin != null) {
             Ui.icon(g, SkillDef.iconTexture(origin.icon()), x, top + 29, 20);
             g.drawString(font, Component.translatable("origin.respectcraft." + origin.id()), x + 24, top + 30, origin.color(), true);
-            g.drawString(font, Component.translatable("gui.respectcraft.speciality.legacy_origin"), x + 24, top + 41, Ui.MUTED, false);
+            g.drawString(font, Component.translatable("gui.respectcraft.element.legacy_origin"), x + 24, top + 41, Ui.MUTED, false);
         } else {
             g.drawWordWrap(font, Component.translatable(KEY + "intro"), x, top + 28, attrW(), Ui.MUTED);
         }
@@ -223,7 +223,7 @@ public final class BirthRouletteScreen extends RespectScreen {
         }
     }
 
-    /** Ate {@code maxLines} linhas de texto quebrado (a descricao curta da Speciality). */
+    /** Ate {@code maxLines} linhas de texto quebrado (a descricao curta da Element). */
     private void drawWrapped(GuiGraphics g, Component text, int x, int y, int width, int maxLines) {
         var lines = font.split(text, width);
         for (int i = 0; i < Math.min(maxLines, lines.size()); i++) {
@@ -231,7 +231,7 @@ public final class BirthRouletteScreen extends RespectScreen {
         }
     }
 
-    /** Traco de nascimento sorteado junto (separado da Speciality): nome e Buff/Debuff/Neutro; descricao na dica. */
+    /** Traco de nascimento sorteado junto (separado da Element): nome e Buff/Debuff/Neutro; descricao na dica. */
     private void drawTraits(GuiGraphics g, CharacterProfile p, int x, int y, int mouseX, int mouseY) {
         java.util.List<BirthTrait> traits = p.birthTraits();
         String label = Component.translatable("gui.respectcraft.traits").getString() + ": ";
@@ -257,23 +257,23 @@ public final class BirthRouletteScreen extends RespectScreen {
     }
 
     private void drawWheel(GuiGraphics g, float rotation, float partialTick) {
-        boolean boner = session.bonerTick() >= 0;
+        boolean mythic = session.mythicTick() >= 0;
         CharacterProfile p = session.profile();
         RouletteMachine.Phase phase = machine.phase();
-        SpecialityRarity winner = (phase == RouletteMachine.Phase.REVEAL || phase == RouletteMachine.Phase.DONE)
-                && p.specialityOrNull() != null ? RouletteLayout.rarityAtPointer(rotation) : null;
+        ElementRarity winner = (phase == RouletteMachine.Phase.REVEAL || phase == RouletteMachine.Phase.DONE)
+                && p.elementOrNull() != null ? RouletteLayout.rarityAtPointer(rotation) : null;
         PrizeWheel.Mode mode = winner != null ? PrizeWheel.Mode.WINNER
                 : phase == RouletteMachine.Phase.SPINNING || phase == RouletteMachine.Phase.WAITING ? PrizeWheel.Mode.SPINNING
                 : PrizeWheel.Mode.IDLE;
-        int glow = boner ? Ui.alpha(SpecialityRarity.BONER.color(), 0.35F + 0.25F * Mth.sin(ticks * 0.5F))
+        int glow = mythic ? Ui.alpha(ElementRarity.MYTHIC.color(), 0.35F + 0.25F * Mth.sin(ticks * 0.5F))
                 : winner != null ? Ui.alpha(winner.color(), 0.4F) : 0x40FFE27A;
-        Ui.glow(g, cx, cy, radius + (boner ? 34 : 26), glow);
-        SpecialityOdds odds = ProfileClientCache.odds();
+        Ui.glow(g, cx, cy, radius + (mythic ? 34 : 26), glow);
+        ElementOdds odds = ProfileClientCache.odds();
         // Fatias iguais (so visual): a chance real de cada raridade vem escrita na fatia.
         wheel.draw(g, IntUnaryOperator.identity(), cx, cy, radius + 4, rotation, (ticks + partialTick) / 20F, mode, winner,
-                boner, 1F, (r, lx, ly, text, shadow) -> {
+                mythic, 1F, (r, lx, ly, text, shadow) -> {
                     String label = Component.translatable(r.translationKey()).getString();
-                    String chance = SpecialityOdds.formatPercent(odds.permille(r));
+                    String chance = ElementOdds.formatPercent(odds.permille(r));
                     float scale = crispScale(Math.min(0.75F, radius * 0.58F / Math.max(1, font.width(label))));
                     g.pose().pushPose();
                     g.pose().translate(Math.round(lx), Math.round(ly), 0);
@@ -308,12 +308,12 @@ public final class BirthRouletteScreen extends RespectScreen {
         super.renderOverlay(g, mouseX, mouseY, partialTick);
         float dx = mouseX - cx, dy = mouseY - cy;
         if (dx * dx + dy * dy > (radius + 5) * (radius + 5)) return;
-        SpecialityOdds odds = ProfileClientCache.odds();
+        ElementOdds odds = ProfileClientCache.odds();
         java.util.List<Component> lines = new java.util.ArrayList<>();
         lines.add(Component.translatable(KEY + "odds_title"));
-        for (SpecialityRarity r : SpecialityRarity.values()) {
+        for (ElementRarity r : ElementRarity.values()) {
             lines.add(Component.translatable(r.translationKey()).withColor(r.color() & 0xFFFFFF)
-                    .append(Component.literal("  " + SpecialityOdds.formatPercent(odds.permille(r)))
+                    .append(Component.literal("  " + ElementOdds.formatPercent(odds.permille(r)))
                             .withStyle(net.minecraft.ChatFormatting.WHITE)));
         }
         lines.add(Component.translatable(KEY + "odds_hint").withStyle(net.minecraft.ChatFormatting.GRAY));

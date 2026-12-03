@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.respectcraft.client.ui.Ui;
 import com.respectcraft.profile.RouletteLayout;
-import com.respectcraft.profile.SpecialityRarity;
+import com.respectcraft.profile.ElementRarity;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
@@ -27,7 +27,7 @@ import org.joml.Matrix4f;
 public final class PrizeWheel {
     /** Texto de uma fatia: a casca desenha nome e chance centrados em (x, y), na cor e sombra indicadas. */
     public interface Labeler {
-        void label(SpecialityRarity rarity, float x, float y, int textColor, boolean shadow);
+        void label(ElementRarity rarity, float x, float y, int textColor, boolean shadow);
     }
 
     /** Estado visual do quadro. */
@@ -60,11 +60,11 @@ public final class PrizeWheel {
      * @param rotation rotacao da roda em graus ({@code RouletteMachine.angle})
      * @param time     relogio em segundos (pulsos e lampadas)
      * @param winner   raridade sob o ponteiro quando o resultado esta exposto, ou {@code null}
-     * @param boner    efeito especial da raridade BONER em curso
+     * @param mythic    efeito especial da raridade MYTHIC em curso
      * @param motion   0..1: intensidade das animacoes (0 = parado, so cores)
      */
     public void draw(GuiGraphics g, IntUnaryOperator tint, float cx, float cy, float r, float rotation, float time,
-                     Mode mode, SpecialityRarity winner, boolean boner, float motion, Labeler labeler) {
+                     Mode mode, ElementRarity winner, boolean mythic, float motion, Labeler labeler) {
         float dt = Float.isNaN(lastTime) ? 0F : Mth.clamp(time - lastTime, 0F, 0.25F);
         lastTime = time;
         float want = mode == Mode.WINNER && winner != null ? 1F : 0F;
@@ -78,20 +78,20 @@ public final class PrizeWheel {
         bezel(p, cx, cy, rs, r);
         // fatias
         int win = winner == null ? -1 : winner.ordinal();
-        for (SpecialityRarity rarity : SpecialityRarity.values()) slice(p, cx, cy, rs, rotation, rarity, t, win, boner);
+        for (ElementRarity rarity : ElementRarity.values()) slice(p, cx, cy, rs, rotation, rarity, t, win, mythic);
         sheen(p, cx, cy, rs);
         // contorno da vencedora por baixo das divisorias
         if (win >= 0 && focus > 0.01F) winnerOutline(p, cx, cy, rs, rotation, winner, t);
         dividers(p, cx, cy, rs, rotation);
-        bulbs(p, cx, cy, rs, r, rotation, t, mode, winner, boner);
+        bulbs(p, cx, cy, rs, r, rotation, t, mode, winner, mythic);
         g.flush();
 
         // textos: na cor que contrasta com a fatia no raio do texto
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
+        for (ElementRarity rarity : ElementRarity.values()) {
             float mid = rotation + RouletteLayout.sliceStart(rarity) + RouletteLayout.SLICE / 2F;
             float lr = rs * 0.62F;
             float a = rad(mid);
-            int bg = sliceColor(rarity, 0.62F, 0.5F, abs(mid), t, win, boner);
+            int bg = sliceColor(rarity, 0.62F, 0.5F, abs(mid), t, win, mythic);
             // como o giz colorido da roda de referencia: texto na cor da raridade (clareada) sobre o preto
             int text = readableOn(bg) == WHITE ? Ui.lerpColor(rarity.color(), WHITE, rarity.ordinal() == win ? 0.3F + 0.55F * focus : 0.3F)
                     : readableOn(bg);
@@ -102,7 +102,7 @@ public final class PrizeWheel {
         g.flush();
 
         p = new Painter(g, tint);
-        hub(p, cx, cy, rs * HUB, rotation, winner, boner, t);
+        hub(p, cx, cy, rs * HUB, rotation, winner, mythic, t);
         pointer(p, cx, cy, rs, r, rotation, mode, winner, t);
         g.flush();
     }
@@ -127,8 +127,8 @@ public final class PrizeWheel {
     }
 
     /** Fatia em malha (anel x passo de angulo) com cor por vertice. */
-    private void slice(Painter p, float cx, float cy, float rs, float rotation, SpecialityRarity rarity, float t,
-                       int win, boolean boner) {
+    private void slice(Painter p, float cx, float cy, float rs, float rotation, ElementRarity rarity, float t,
+                       int win, boolean mythic) {
         float start = rotation + RouletteLayout.sliceStart(rarity);
         float[] ts = {0F, 0.3F, 0.55F, 0.75F, 0.88F, 0.95F, 1F};
         int steps = 12;
@@ -137,7 +137,7 @@ public final class PrizeWheel {
             float u = i / (float) steps;
             float ang = start + RouletteLayout.SLICE * u;
             int[] cur = new int[ts.length];
-            for (int k = 0; k < ts.length; k++) cur[k] = sliceColor(rarity, ts[k], u, abs(ang), t, win, boner);
+            for (int k = 0; k < ts.length; k++) cur[k] = sliceColor(rarity, ts[k], u, abs(ang), t, win, mythic);
             if (i > 0) {
                 float a0 = start + RouletteLayout.SLICE * (i - 1) / steps;
                 for (int k = 0; k < ts.length - 1; k++) {
@@ -146,27 +146,27 @@ public final class PrizeWheel {
             }
             prev = cur;
         }
-        if (rarity == SpecialityRarity.BONER) sparkles(p, cx, cy, rs, start, t, boner);
+        if (rarity == ElementRarity.MYTHIC) sparkles(p, cx, cy, rs, start, t, mythic);
     }
 
     /**
      * Cor da fatia no raio relativo {@code tr} (0 = centro, 1 = borda), posicao {@code u} dentro da fatia (0..1) e
      * angulo absoluto na tela (luz fixa).
      */
-    private int sliceColor(SpecialityRarity rarity, float tr, float u, float absAngle, float t, int win, boolean boner) {
+    private int sliceColor(ElementRarity rarity, float tr, float u, float absAngle, float t, int win, boolean mythic) {
         // Roda preta: a raridade e so luz colorida que nasce perto do aro e some no preto (nunca cor chapada).
         int light = rarity.color();
         float e = 2F * u - 1F;
         float across = 1F - 0.75F * e * e;                       // laterais da fatia ficam pretas
         float glow = (0.04F + 0.4F * (float) Math.pow(smooth((tr - 0.3F) / 0.65F), 1.6F)) * across;
         if (tr > 0.9F) glow += 0.22F * bell(tr, 0.955F, 0.03F) * (0.5F + 0.5F * across); // fio de luz junto do aro
-        // Legendary e BONER: onda de luz que corre do centro pra borda (BONER mais viva no efeito especial)
-        if (rarity == SpecialityRarity.LEGENDARY || rarity == SpecialityRarity.BONER) {
-            boolean pink = rarity == SpecialityRarity.BONER;
-            float speed = pink ? (boner ? 1.4F : 0.55F) : 0.35F;
+        // Legendary e MYTHIC: onda de luz que corre do centro pra borda (MYTHIC mais viva no efeito especial)
+        if (rarity == ElementRarity.LEGENDARY || rarity == ElementRarity.MYTHIC) {
+            boolean pink = rarity == ElementRarity.MYTHIC;
+            float speed = pink ? (mythic ? 1.4F : 0.55F) : 0.35F;
             float phase = frac(t * speed + u * 0.35F) * 1.4F - 0.2F;
             float band = (float) Math.exp(-sq(tr - phase) / 0.01F) * across;
-            glow += (pink ? (boner ? 0.4F : 0.22F) : 0.16F) * band;
+            glow += (pink ? (mythic ? 0.4F : 0.22F) : 0.16F) * band;
             if (pink) light = Ui.lerpColor(light, 0xFFB65CFF, 0.25F * (1F - tr) * (0.5F + 0.5F * Mth.sin(t * 2F)));
         }
         if (win >= 0 && focus > 0F) {
@@ -212,7 +212,7 @@ public final class PrizeWheel {
         }
     }
 
-    private void winnerOutline(Painter p, float cx, float cy, float rs, float rotation, SpecialityRarity winner, float t) {
+    private void winnerOutline(Painter p, float cx, float cy, float rs, float rotation, ElementRarity winner, float t) {
         float start = rotation + RouletteLayout.sliceStart(winner), end = start + RouletteLayout.SLICE;
         float pulse = focus * (0.75F + 0.25F * Mth.sin(t * 6F));
         int hot = Ui.lerpColor(winner.color(), WHITE, 0.55F);
@@ -232,7 +232,7 @@ public final class PrizeWheel {
 
     /** Lampadas fixas no aro: brilho lento parado, perseguicao no giro, pisca na cor da vencedora. */
     private void bulbs(Painter p, float cx, float cy, float rs, float r, float rotation, float t, Mode mode,
-                       SpecialityRarity winner, boolean boner) {
+                       ElementRarity winner, boolean mythic) {
         float br = (r - rs) * 0.5F + rs;
         float size = Math.max(1.2F, (r - rs) * 0.28F);
         int chase = Math.floorMod((int) Math.floor(rotation / (360F / BULBS)), 3);
@@ -252,8 +252,8 @@ public final class PrizeWheel {
                 }
                 default -> on = 0.55F + 0.45F * Mth.sin(t * 1.5F + i * 0.6F);
             }
-            if (boner) {
-                color = Ui.lerpColor(color, SpecialityRarity.BONER.color(), 0.7F);
+            if (mythic) {
+                color = Ui.lerpColor(color, ElementRarity.MYTHIC.color(), 0.7F);
                 on = Math.max(on, ((int) Math.floor(t * 8F) + i) % 2 == 0 ? 1F : 0.4F);
             }
             p.disc(x, y, size + 0.7F, INK, INK);
@@ -263,16 +263,16 @@ public final class PrizeWheel {
         }
     }
 
-    /** Faiscas da fatia BONER: (posicao na fatia, raio relativo), longe do texto do meio. */
+    /** Faiscas da fatia MYTHIC: (posicao na fatia, raio relativo), longe do texto do meio. */
     private static final float[][] SPARKLES = {{0.24F, 0.36F}, {0.76F, 0.42F}, {0.5F, 0.3F}, {0.3F, 0.86F}, {0.7F, 0.84F}, {0.5F, 0.9F}};
 
-    private static void sparkles(Painter p, float cx, float cy, float rs, float start, float t, boolean boner) {
+    private static void sparkles(Painter p, float cx, float cy, float rs, float start, float t, boolean mythic) {
         for (int i = 0; i < SPARKLES.length; i++) {
-            float tw = 0.5F + 0.5F * Mth.sin(t * (boner ? 9F : 3.2F) + i * 2.1F);
+            float tw = 0.5F + 0.5F * Mth.sin(t * (mythic ? 9F : 3.2F) + i * 2.1F);
             if (tw < 0.15F) continue;
             float a = rad(start + RouletteLayout.SLICE * SPARKLES[i][0]);
             float x = cx + Mth.cos(a) * rs * SPARKLES[i][1], y = cy + Mth.sin(a) * rs * SPARKLES[i][1];
-            float s = (1.4F + 1.4F * tw) * (boner ? 1.4F : 1F);
+            float s = (1.4F + 1.4F * tw) * (mythic ? 1.4F : 1F);
             int core = Ui.alpha(WHITE, 0.95F * tw), tip = Ui.alpha(0xFFFFC6E6, 0F);
             p.disc(x, y, s * 0.9F, Ui.alpha(0xFFFFC6E6, 0.35F * tw), Ui.alpha(0xFFFFC6E6, 0F));
             p.line(x - s, y, x, y, 0.7F, tip, core);
@@ -283,7 +283,7 @@ public final class PrizeWheel {
     }
 
     /** Miolo: sombra, anel de metal com rebites (giram com a roda), face de onix e joia na cor da vencedora. */
-    private void hub(Painter p, float cx, float cy, float h, float rotation, SpecialityRarity winner, boolean boner, float t) {
+    private void hub(Painter p, float cx, float cy, float h, float rotation, ElementRarity winner, boolean mythic, float t) {
         p.disc(cx + 1F, cy + 1.5F, h + 4F, Ui.alpha(BLACK, 0.55F), Ui.alpha(BLACK, 0F));
         p.disc(cx, cy, h + 0.8F, INK, INK);
         int steps = 48;
@@ -301,7 +301,7 @@ public final class PrizeWheel {
         }
         int gem = GOLD;
         if (winner != null) gem = Ui.lerpColor(gem, winner.color(), focus);
-        if (boner) gem = Ui.lerpColor(SpecialityRarity.BONER.color(), WHITE, 0.15F + 0.15F * Mth.sin(t * 10F));
+        if (mythic) gem = Ui.lerpColor(ElementRarity.MYTHIC.color(), WHITE, 0.15F + 0.15F * Mth.sin(t * 10F));
         float gr = h * 0.4F;
         p.disc(cx, cy, gr * 2.4F, Ui.alpha(gem, 0.3F + 0.25F * focus), Ui.alpha(gem, 0F));
         p.discLit(cx, cy, gr, Ui.lerpColor(gem, WHITE, 0.55F), Ui.lerpColor(gem, BLACK, 0.55F));
@@ -313,7 +313,7 @@ public final class PrizeWheel {
      * passa (a roda gira no sentido horario: o pino empurra a ponta pra direita e solta).
      */
     private void pointer(Painter p, float cx, float cy, float rs, float r, float rotation, Mode mode,
-                         SpecialityRarity winner, float t) {
+                         ElementRarity winner, float t) {
         float px = cx, py = cy - r - 1F;
         float scale = r / 92F;
         float since = positiveModulo(rotation, RouletteLayout.SLICE);

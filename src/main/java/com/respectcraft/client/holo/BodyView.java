@@ -17,7 +17,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 
 /**
- * Secao 03 "Body & Traits": as quatro necessidades ativas (Coom, Bexiga, Intestino, Emocao) com o mesmo limite
+ * Secao 03 "Body & Traits": as necessidades ativas (hoje so a Emocao) com o mesmo limite
  * critico do servidor, os efeitos de consumiveis em andamento e o traco de nascimento com polaridade,
  * classificacao, elegibilidade, descricao e situacao do efeito. Hidratacao e Energia (legadas) nao aparecem.
  */
@@ -29,7 +29,7 @@ final class BodyView extends HoloView {
 
     /** Mesmo limite usado pelo servidor nos avisos e efeitos (e pelo painel do inventario). */
     static boolean critical(Need need, int raw) {
-        return need.highIsGood() ? raw < NeedsRules.LOW : raw > NeedsRules.URGENT;
+        return NeedsRules.critical(need, raw);
     }
 
     static List<Component> needTooltip(Need need, Needs needs) {
