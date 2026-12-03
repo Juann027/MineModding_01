@@ -47,14 +47,12 @@ final class CharacterView extends HoloView {
         // ---- palco: janela com grade; o jogador 3D e desenhado na passada em perspectiva, na frente daqui
         c.stage(since, i++);
         float sh = viewportHeight - 6F;
-        c.fill(x, y, sw, sh, 0x5007060A);
-        c.frame(x, y, sw, sh, Ui.alpha(accent(), 0.3F));
-        c.g.drawManaged(() -> {
-            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0CF1D58E);
-            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0CF1D58E);
-        });
-        c.brackets(x + 3, y + 3, sw - 6, sh - 6, 6F, Ui.alpha(accent(), 0.8F));
-        c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + 6F, c.muted());
+        // Etapa 4.15.1: palco em janela de arco gotico, com grade gravada so dentro do arco e o sigilo do espelho ao fundo
+        var arch = c.card(com.respectcraft.ui.HoloSilhouette.Kind.ARCH, x, y, sw, sh, Ui.alpha(HoloStyle.WELL, 0.55F),
+                Ui.alpha(Ui.lerpColor(HoloStyle.WELL, accent(), 0.15F), 0.6F), Ui.alpha(accent(), 0.45F), Ui.alpha(accent(), 0.9F));
+        c.gridIn(arch, x + 4F, y + 4F, 16F, 0x0CF1D58E);
+        c.sprite(HoloStyle.RUNE_RING, x + sw / 2F, y + sh - 22F, Math.min(sw * 0.9F, 70F), 0F, Ui.alpha(accent(), 0.28F), true);
+        c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + sh * 0.22F + 4F, c.muted());
         String hint = tr("gui.respectcraft.holo.drag_rotate");
         c.text(Ui.fit(c.font, hint, (int) (sw - 12)), x + 6F, y + sh - 12F, c.dim(), false);
         // arrastar no palco gira o holograma (no mundo nao ha caixa de tela em volta dele; na tela a caixa vem antes)

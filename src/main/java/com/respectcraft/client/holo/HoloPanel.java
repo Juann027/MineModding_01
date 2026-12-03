@@ -1,6 +1,7 @@
 package com.respectcraft.client.holo;
 
 import com.respectcraft.ui.HoloGeometry;
+import com.respectcraft.ui.HoloSilhouette;
 import java.util.ArrayList;
 import java.util.List;
 import org.joml.Matrix4f;
@@ -28,6 +29,28 @@ final class HoloPanel {
     int accent = HoloStyle.CYAN;
     boolean visible;
     boolean interactive;
+
+    /**
+     * Silhueta desenhada na superficie (Etapa 4.15.1): forma, poligono local, filete interno e faixas de
+     * preenchimento. Recalculada so quando a forma ou o tamanho mudam; o contorno 3D segue o mesmo poligono.
+     * {@code null} = retangulo (contorno classico).
+     */
+    HoloSilhouette.Kind shapeKind;
+    float shapeW, shapeH;
+    float[] shape, inner;
+    List<float[]> spans, innerSpans;
+
+    /** Garante a silhueta {@code kind} para {@code w x h} (cache por tamanho). */
+    void silhouette(HoloSilhouette.Kind kind, float w, float h) {
+        if (kind == shapeKind && shape != null && Math.abs(w - shapeW) < 0.01F && Math.abs(h - shapeH) < 0.01F) return;
+        shapeKind = kind;
+        shapeW = w;
+        shapeH = h;
+        shape = HoloSilhouette.polygon(kind, w, h, 0F);
+        inner = HoloSilhouette.polygon(kind, w, h, 3F);
+        spans = HoloSilhouette.spans(shape, h);
+        innerSpans = HoloSilhouette.spans(inner, h);
+    }
 
     /** Matrizes do quadro: modelo em layout, PVM e inversa (clique), e visao*modelo (desenho). */
     final Matrix4f model = new Matrix4f();

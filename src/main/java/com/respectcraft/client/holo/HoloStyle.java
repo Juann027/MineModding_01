@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import com.respectcraft.RespectCraft;
+import com.respectcraft.ui.HoloSilhouette;
 
 /**
  * Tema visual do menu da tecla K (Etapa 4.15, "Arcane Interface"): um sistema sobrenatural de uma civilizacao
@@ -84,6 +86,31 @@ final class HoloStyle {
         int len = RUNES.length();
         for (int i = 0; i < n; i++) sb.append(RUNES.charAt(Math.floorMod(seed + i * 7, len)));
         return sb.toString();
+    }
+
+    // ------------------------------------------------------------------ identidade das secoes (Etapa 4.15.1)
+    /** Sprites proprios (gerados por {@code tools/holo/make_sigils.py}; brancos, tingidos no desenho). */
+    static final ResourceLocation RUNE_RING = RespectCraft.id("textures/gui/holo/rune_ring.png");
+    static final ResourceLocation ORB = RespectCraft.id("textures/gui/holo/orb.png");
+
+    /**
+     * Identidade de uma placa: silhueta, sigilo ao fundo (centro em fracoes da placa, tamanho em fracao da altura,
+     * giro em graus por segundo) e o lema curto ao lado do titulo.
+     */
+    record Theme(HoloSilhouette.Kind shape, ResourceLocation sigil, float sx, float sy, float size, float spin, String motto) {}
+
+    static Theme theme(HoloCharacterScreen.Section s) {
+        ResourceLocation sigil = RespectCraft.id("textures/gui/holo/sigil_" + s.id + ".png");
+        String motto = "gui.respectcraft.holo.motto." + s.id;
+        return switch (s) {
+            case OVERVIEW -> new Theme(HoloSilhouette.Kind.CODEX, sigil, 0.80F, 0.60F, 1.00F, 2.0F, motto);
+            case CHARACTER -> new Theme(HoloSilhouette.Kind.MIRROR, sigil, 0.27F, 0.52F, 0.92F, -1.2F, motto);
+            case BODY -> new Theme(HoloSilhouette.Kind.VESSEL, sigil, 0.80F, 0.55F, 0.95F, 0F, motto);
+            case ELEMENT -> new Theme(HoloSilhouette.Kind.PRISM, sigil, 0.84F, 0.66F, 1.05F, 3.0F, motto);
+            case SKILLS -> new Theme(HoloSilhouette.Kind.TOME, sigil, 0.50F, 0.56F, 0.95F, -0.8F, motto);
+            case ALERTS -> new Theme(HoloSilhouette.Kind.BEACON, sigil, 0.86F, 0.30F, 1.10F, 0F, motto);
+            case BOUNTY -> new Theme(HoloSilhouette.Kind.WARRANT, sigil, 0.84F, 0.78F, 1.00F, 1.5F, motto);
+        };
     }
 
     /** Numeral romano das secoes (1..39); o menu tem sete. */

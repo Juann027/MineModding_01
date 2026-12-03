@@ -1299,6 +1299,7 @@ public final class SelfTest {
         check(f, hitNear && hitFlat && a.z < b.z, "holo: painel mais perto vence a sobreposicao");
         holoWorld(f);
         holoInput(f);
+        holoSilhouette(f);
     }
 
     /**
@@ -1311,6 +1312,34 @@ public final class SelfTest {
      * Etapa 4.8.4-B: dono da entrada do holograma no mundo (decidido no aperto, segurado ate soltar) e o raio da mira
      * fora do olho (olhos do jogador != camera, ex.: terceira pessoa) caindo no mesmo ponto local pela face da frente.
      */
+    /** Etapa 4.15.1: silhuetas das placas (faixas cobrem a forma, recuo dentro, altura minima cobre a mira). */
+    private static void holoSilhouette(List<String> f) {
+        for (var kind : com.respectcraft.ui.HoloSilhouette.Kind.values()) {
+            for (float[] wh : new float[][]{{320F, 220F}, {74F, 18F}, {420F, 28F}, {236F, 196F}}) {
+                float w = wh[0], h = wh[1];
+                float[] poly = com.respectcraft.ui.HoloSilhouette.polygon(kind, w, h, 0F);
+                boolean inside = poly.length >= 6 && poly.length % 2 == 0;
+                for (int i = 0; i < poly.length; i += 2) {
+                    inside &= poly[i] >= -0.01F && poly[i] <= w + 0.01F && poly[i + 1] >= -0.01F && poly[i + 1] <= h + 0.01F;
+                }
+                check(f, inside, "holo silhueta: " + kind + " dentro do retangulo " + w + "x" + h);
+                float area = com.respectcraft.ui.HoloSilhouette.area(poly);
+                check(f, area > w * h * 0.6F && area <= w * h + 0.5F, "holo silhueta: " + kind + " ocupa a maior parte da placa");
+                float covered = 0F;
+                for (float[] sp : com.respectcraft.ui.HoloSilhouette.spans(poly, h)) covered += (sp[1] - sp[0]) * (sp[3] - sp[2]);
+                check(f, Math.abs(covered - area) <= Math.max(2F, 0.03F * area) + 2F * h,
+                        "holo silhueta: faixas de " + kind + " cobrem a forma (" + covered + " ~ " + area + ")");
+                float[] in = com.respectcraft.ui.HoloSilhouette.polygon(kind, w, h, 3F);
+                check(f, com.respectcraft.ui.HoloSilhouette.area(in) < area, "holo silhueta: recuo de " + kind + " fica dentro");
+                check(f, com.respectcraft.ui.HoloSilhouette.perimeter(poly) >= 2F * (Math.min(w, h)), "holo silhueta: perimetro de " + kind);
+            }
+        }
+        // a secao Bounty Hunt so era alcancavel pela roda se a placa da frente cobrisse a mira (centro da vista)
+        float min = com.respectcraft.ui.HoloSilhouette.minPlateHeight(360F, 48F, 260F, 36F);
+        check(f, 48F + min >= 180F + 30F && min <= 260F, "holo silhueta: placa curta ainda cobre a mira (" + min + ")");
+        check(f, com.respectcraft.ui.HoloSilhouette.minPlateHeight(360F, 48F, 100F, 36F) == 100F, "holo silhueta: minimo nunca passa do maximo");
+    }
+
     private static void holoInput(List<String> f) {
         double inf = Double.POSITIVE_INFINITY;
         check(f, com.respectcraft.ui.HoloInputArbiter.hologramWins(true, 2.0, inf, 6.0), "holo entrada: placa sem nada atras ganha");

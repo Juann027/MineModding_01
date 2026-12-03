@@ -18,9 +18,9 @@ final class HoloSettings {
     HoloSettings(HoloMenu menu) { this.menu = menu; }
 
     void draw(HoloCanvas c, float w, float h) {
-        c.glass(w, h, HoloStyle.VIOLET);
+        c.body(com.respectcraft.ui.HoloSilhouette.Kind.SEAL, w, h, HoloStyle.VIOLET, null, 0);
         c.alpha = c.panel.contentAlpha;
-        c.type(HoloCanvas.Type.LABEL, HoloView.tr(KEY + "title").toUpperCase(Locale.ROOT), 10F, 9F, 1.25F, c.text());
+        c.type(HoloCanvas.Type.LABEL, HoloView.tr(KEY + "title").toUpperCase(Locale.ROOT), 14F, 9F, 1.25F, c.text());
         c.divider(8F, 22F, w - 16F, HoloStyle.VIOLET);
         float y = 28F;
         float x = 12F, sw = w - 24F;
@@ -60,12 +60,11 @@ final class HoloSettings {
         float ty = y + 12F;
         boolean hot = c.over(x - 2, ty - 4, w + 4, 10);
         float k = c.hoverAnim("slider." + id, hot);
-        c.fill(x, ty, w, 2F, Ui.alpha(HoloStyle.IRON, 0.9F));
-        c.fill(x, ty, w * value, 2F, HoloStyle.AGED_GOLD);
+        // trilho de cristal e cursor de gema (Etapa 4.15.1)
+        c.bar(x, ty - 1F, w, 3F, value, HoloStyle.VIOLET, 4, false);
         float kx = x + w * value;
-        c.glow(kx, ty + 1F, 6F + 3F * k, Ui.alpha(HoloStyle.VIOLET, 0.6F + 0.3F * k));
-        c.fill(kx - 2F, ty - 3F, 4F, 8F, Ui.lerpColor(HoloStyle.SILVER, HoloStyle.BRIGHT_GOLD, k));
-        for (int i = 0; i <= 4; i++) c.fill(x + w * i / 4F, ty + 4F, 1F, 2F, Ui.alpha(HoloStyle.AGED_GOLD, 0.35F));
+        c.glow(kx, ty + 0.5F, 6F + 3F * k, Ui.alpha(HoloStyle.VIOLET, 0.6F + 0.3F * k));
+        c.rhombus(kx, ty + 0.5F, 3F + k, 4.5F + k, Ui.lerpColor(HoloStyle.SILVER, HoloStyle.BRIGHT_GOLD, k), Ui.alpha(HoloStyle.WELL, 0.9F));
         HoloZone z = c.zone(x - 3F, ty - 5F, w + 6F, 12F);
         float zx = c.panelX(x);
         z.drag = new HoloZone.Drag() {

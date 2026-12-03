@@ -25,7 +25,7 @@ final class OverviewView extends HoloView {
     float headerRight(HoloCanvas c, float w) {
         CharacterProfile p = ProfileClientCache.profile();
         String pts = tr("gui.respectcraft.hub.points", p.skillPoints());
-        float pw = c.font.width(pts) + 8F;
+        float pw = c.font.width(pts) + 10F;
         c.pill(pts, w - 10F - pw, 7F, p.skillPoints() > 0 ? HoloStyle.GOLD : HoloStyle.PLAQUE);
         return w - 14F - pw;
     }

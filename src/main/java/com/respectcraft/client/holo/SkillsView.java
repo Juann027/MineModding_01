@@ -118,7 +118,7 @@ final class SkillsView extends HoloView {
     float headerRight(HoloCanvas c, float w) {
         CharacterProfile p = ProfileClientCache.profile();
         String pts = tr(KEY + "points", p.skillPoints());
-        float pw = c.font.width(pts) + 8F;
+        float pw = c.font.width(pts) + 10F;
         c.pill(pts, w - 10F - pw, 7F, p.skillPoints() > 0 ? HoloStyle.GOLD : HoloStyle.PLAQUE);
         return w - 14F - pw;
     }
@@ -222,8 +222,8 @@ final class SkillsView extends HoloView {
         }
         c.surface.unscissor();
         c.surface.scissor(1F, HEADER + 3F, w - 2F, viewportHeight);
-        c.frame(canvasX, canvasY, canvasW, canvasH, Ui.alpha(branch.accent(), 0.35F));
-        c.brackets(canvasX, canvasY, canvasW, canvasH, 8F, branch.accent());
+        // quadro da arvore em selo octogonal (Etapa 4.15.1): so o contorno, o fundo ja foi desenhado
+        c.card(com.respectcraft.ui.HoloSilhouette.Kind.SEAL, canvasX, canvasY, canvasW, canvasH, 0, 0, Ui.alpha(branch.accent(), 0.45F), branch.accent());
 
         // regiao do quadro: arrastar move, clicar compra
         HoloZone zone = c.zone(canvasX, canvasY, canvasW, canvasH);

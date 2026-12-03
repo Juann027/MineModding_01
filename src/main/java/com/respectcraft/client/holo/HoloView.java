@@ -48,8 +48,12 @@ abstract class HoloView {
         return true;
     }
 
+    /** Cor do sigilo do fundo (Element pinta com a cor do Element da ficha). */
+    int motifColor() { return accent(); }
+
     void draw(HoloCanvas c, float w, float h, float since) {
-        c.glass(w, h, accent());
+        HoloStyle.Theme theme = HoloStyle.theme(section);
+        c.body(theme.shape(), w, h, accent(), theme, motifColor());
         if (HoloConfig.motion() > 0F) c.scan(w, h, ((c.time * 0.16F) % 1.4F) / 1.2F, accent());
         c.alpha = c.panel.contentAlpha;
         header(c, w, since);
@@ -74,38 +78,35 @@ abstract class HoloView {
             float barH = Math.max(14F, viewportHeight * viewportHeight / contentHeight);
             float barY = top + (viewportHeight - barH) * (scroll / max);
             c.alpha = c.panel.contentAlpha;
-            // trilho de ferro com cabeca de losango (Etapa 4.15)
-            c.fill(w - 4F, top, 1F, viewportHeight, Ui.alpha(HoloStyle.IRON, 0.7F));
-            c.plate(w - 5.5F, barY, 4F, barH, 1F, Ui.alpha(accent(), 0.55F), Ui.alpha(accent(), 0.9F));
-            c.diamond(w - 3.5F, barY + barH / 2F, 1, Ui.alpha(HoloStyle.BRIGHT_GOLD, 0.9F));
+            // trilho pontilhado e cursor de lamina com gema (Etapa 4.15.1)
+            float tx = w - 5F;
+            c.managed(() -> {
+                for (float yy = top; yy < top + viewportHeight; yy += 4F) c.fill(tx, yy, 1F, 1F, Ui.alpha(HoloStyle.IRON, 0.9F));
+            });
+            c.blade(tx - 2F, barY, 5F, barH, 2F, Ui.alpha(accent(), 0.75F), Ui.alpha(accent(), 0.35F), 0);
+            c.rhombus(tx + 0.5F, barY + barH / 2F, 2F, 3F, Ui.alpha(HoloStyle.ICE, 0.9F), 0);
         }
     }
 
     /**
-     * Numeral romano da secao num selo de losango, titulo (LABEL), faixa de runas apagada e uma informacao opcional
-     * a direita (Etapa 4.15).
+     * Cabecalho (Etapa 4.15.1): medalhao com o numeral romano saindo do canto da silhueta, titulo (LABEL) com o lema
+     * da secao embaixo e uma informacao opcional a direita; a divisoria de inscricao fecha o bloco.
      */
     void header(HoloCanvas c, float w, float since) {
         float k = c.reveal(since, 0, 0F);
         c.alpha = c.panel.contentAlpha * k;
-        String index = HoloStyle.roman(section.ordinal() + 1);
-        float x = 10F;
-        float iw = c.measure(HoloCanvas.Type.MONO, index, 1.0F);
-        c.plate(x - 2F, 6F, iw + 6F, 14F, HoloStyle.CHAMFER, Ui.alpha(HoloStyle.WELL, 0.85F), Ui.alpha(accent(), 0.7F));
-        c.type(HoloCanvas.Type.MONO, index, x + 1F, 10F, 1.0F, accent());
-        x += iw + 10F;
-        c.diamond(x - 2F, 13F, 1, Ui.alpha(accent(), 0.6F));
-        x += 3F;
+        float x = 31F;
         String title = Component.translatable(section.key()).getString().toUpperCase(Locale.ROOT);
         float right = headerRight(c, w);
-        // runas decorativas entre o titulo e a direita (somem se nao couberem)
-        float titleW = c.measure(HoloCanvas.Type.LABEL, title, 1.3F);
-        float runeX = x + titleW + 10F, runeW = right - runeX - 6F;
-        if (runeW > 24F) c.runes(runeX, 10F, runeW, section.ordinal() * 5 + 3, Ui.alpha(accent(), 0.22F));
         float size = c.fitSize(HoloCanvas.Type.LABEL, title, 1.3F, 0.8F, right - x - 8F);
-        c.type(HoloCanvas.Type.LABEL, title, x, 10F, size, c.text());
+        c.titleTab(x + c.measure(HoloCanvas.Type.LABEL, title, size) + 10F, HEADER - 3F, accent());
+        c.medallion(15F, 13F, 23F, accent(), HoloStyle.roman(section.ordinal() + 1));
+        c.type(HoloCanvas.Type.LABEL, title, x, 6F, size, c.text());
+        String motto = tr(HoloStyle.theme(section).motto()).toUpperCase(Locale.ROOT);
+        float mw = c.measure(HoloCanvas.Type.LABEL, motto, 0.7F);
+        if (mw <= right - x - 6F) c.type(HoloCanvas.Type.LABEL, motto, x + 0.5F, 16.5F, 0.7F, Ui.lerpColor(c.dim(), accent(), 0.35F));
         c.alpha = c.panel.contentAlpha;
-        c.divider(8F, HEADER - 2F, w - 16F, accent());
+        c.divider(30F, HEADER - 2F, w - 40F, accent());
     }
 
     /** Desenha algo no canto direito do cabecalho e devolve a borda esquerda ocupada. */

@@ -80,9 +80,9 @@ final class BodyView extends HoloView {
             boolean critical = critical(need, n.get(need));
             boolean hot = c.over(cx, cy, cardW, cardH);
             float hk = c.hoverAnim("need." + need.id(), hot);
-            c.fill(cx, cy, cardW, cardH, Ui.alpha(need.color(), 0.06F + 0.06F * hk));
-            c.frame(cx, cy, cardW, cardH, Ui.alpha(critical ? HoloStyle.RED : need.color(), 0.25F + 0.4F * hk));
-            c.fill(cx, cy, 2F, cardH, Ui.alpha(need.color(), 0.9F));
+            // cartao em vaso (Etapa 4.15.1): entalhe no alto, base recolhida
+            c.card(com.respectcraft.ui.HoloSilhouette.Kind.VESSEL, cx, cy, cardW, cardH, Ui.alpha(need.color(), 0.10F + 0.06F * hk), Ui.alpha(need.color(), 0.02F),
+                    Ui.alpha(critical ? HoloStyle.RED : need.color(), 0.3F + 0.4F * hk), Ui.alpha(need.color(), 0.9F));
             String name = tr("need.respectcraft." + need.id());
             String pct = n.percent(need) + "%";
             float pctW = c.measure(HoloCanvas.Type.MONO, pct, 1.35F);

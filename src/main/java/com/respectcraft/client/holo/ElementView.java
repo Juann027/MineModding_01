@@ -26,6 +26,13 @@ final class ElementView extends HoloView {
         return sp == null ? super.accent() : sp.rarity().color();
     }
 
+    /** O prisma do fundo brilha na cor do proprio Element (a moldura fica na cor da raridade). */
+    @Override
+    int motifColor() {
+        Element sp = ProfileClientCache.profile().elementOrNull();
+        return sp == null ? super.motifColor() : sp.color();
+    }
+
     @Override
     float body(HoloCanvas c, float w, float viewportHeight, float since) {
         CharacterProfile p = ProfileClientCache.profile();
@@ -48,9 +55,11 @@ final class ElementView extends HoloView {
             int descLines = Math.min(6, c.lineCount(desc, iw - 16F));
             float cardH = 16F + nameH + 6F + descLines * 10F + 8F;
             float pulse = 0.8F + 0.2F * (float) Math.sin(c.time * 2.2F);
-            c.fill(x, y, iw, cardH, Ui.alpha(col, 0.08F));
-            c.frame(x, y, iw, cardH, Ui.alpha(col, 0.55F * pulse));
-            c.brackets(x - 2F, y - 2F, iw + 4F, cardH + 4F, 7F, col);
+            // cartao em prisma (Etapa 4.15.1) com o cristal do Element girando no canto
+            c.card(com.respectcraft.ui.HoloSilhouette.Kind.PRISM, x, y, iw, cardH, Ui.alpha(col, 0.12F), Ui.alpha(col, 0.03F),
+                    Ui.alpha(col, 0.55F * pulse), Ui.alpha(Ui.lerpColor(col, HoloStyle.ICE, 0.3F), 0.95F));
+            c.sprite(com.respectcraft.RespectCraft.id("textures/gui/holo/sigil_element.png"), x + iw - 26F, y + cardH - 18F, 44F,
+                    HoloConfig.motion() > 0F ? c.time * 12F : 0F, Ui.alpha(sp.color(), 0.35F), true);
             c.glow(x + iw * 0.3F, y + 20F + nameH / 2F, iw * 0.35F, Ui.alpha(col, 0.16F * pulse));
             float pw = c.pill(rarityName, x + 6F, y + 5F, col);
             c.pill(chance, x + 6F + pw + 3F, y + 5F, HoloStyle.PLAQUE_DARK);
@@ -59,8 +68,8 @@ final class ElementView extends HoloView {
             float ny = y + 20F;
             // Icone provisorio neutro (sem arte definitiva ainda): quadrado na cor do Element.
             float sw = Math.max(6F, nameH - 6F);
-            c.fill(x + 8F, ny, sw, sw, Ui.alpha(sp.color(), 0.95F));
-            c.frame(x + 8F, ny, sw, sw, Ui.alpha(0xFFFFFFFF, 0.5F));
+            c.rhombus(x + 8F + sw / 2F, ny + sw / 2F, sw / 2F + 1F, sw / 2F + 1F, Ui.alpha(sp.color(), 0.95F), Ui.alpha(HoloStyle.ICE, 0.6F));
+            c.rhombus(x + 8F + sw / 2F, ny + sw * 0.3F, sw * 0.22F, sw * 0.14F, Ui.alpha(0xFFFFFFFF, 0.35F), 0);
             c.type(HoloCanvas.Type.DISPLAY, name, x + 8F + sw + 5F, ny, size, col);
             c.stage(since, i++);
             c.wrap(desc, x + 8F, ny + nameH + 5F, iw - 16F, 6, c.text());

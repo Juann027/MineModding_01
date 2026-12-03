@@ -49,6 +49,7 @@ Intestino, Specialities, traços adultos): é só histórico.
 | 4.14 | **Core Rebirth**: Core sem conteúdo adulto (Coom/Bexiga/Intestino, penico e consumíveis ligados, Specialities de fetiche, traços adultos, ícones 🍆💦 removidos), Specialities → **Elements** (18, registro aberto a addons), BONER → Mythic, migração de fichas | [HANDOFF_STAGE4_14_CORE_REBIRTH.md](HANDOFF_STAGE4_14_CORE_REBIRTH.md) | Implementada (branch, aguardando aprovação) | Elements sem habilidades/arte; ícones provisórios por cor; addon adulto não existe ainda |
 | 4.14.1 | **Core Rebirth — Final Cleanup**: Birth Traits (todos), elegibilidade por corpo e Hidratação/Energia removidos; roleta só com Element + atributos; `birth_traits` de saves antigos descartado sem novo sorteio; guia de extração do addon adulto | [HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md](HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md) | Implementada (branch, aguardando aprovação) | Canteen e Porch Hammock sem efeito; addon adulto não existe |
 | 4.15 | **Arcane Interface**: reforma só estética do menu K (grafite + ouro envelhecido, runas, losangos, placas chanfradas); paleta e componentes centralizados em `HoloStyle`/`HoloCanvas`; sem lógica, asset ou shader novos | [HANDOFF_STAGE4_15_ARCANE_INTERFACE.md](HANDOFF_STAGE4_15_ARCANE_INTERFACE.md) | Implementada (branch, aguardando aprovação) | Bounty Hunt sem captura frontal; telas de reserva `client.ui` com o visual antigo |
+| 4.15.1 | **Arcane Interface Redesign**: silhueta própria por seção (`ui.HoloSilhouette`), abas em pedra-chave, ações em gemas, botões em lâmina, barras de cristal, sigilos projetados por seção (sprites gerados por `tools/holo/make_sigils.py`), contorno 3D na forma e heptagrama; roda volta a alcançar a Bounty Hunt (placa mínima cobre a mira) | [HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md](HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md) | Implementada (branch, aguardando aprovação) | Clique pelo retângulo; criador não capturado |
 
 Não há handoff da Etapa 4.3 neste repositório.
 
@@ -64,6 +65,7 @@ Não há handoff da Etapa 4.3 neste repositório.
 - Core Rebirth: conteúdo removido, Elements (registro, raridades, addons), migração de fichas antigas → 4.14 (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`).
 - Birth Traits removidos, corpo fora do sorteio, Hidratação/Energia removidas, guia de extração do addon → 4.14.1 (`HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`).
 - Visual do menu K (tema arcano, paleta e componentes centralizados) → 4.15 (`HANDOFF_STAGE4_15_ARCANE_INTERFACE.md`).
+- Silhuetas por seção, sigilos, formas dos componentes e a rolagem até a Bounty Hunt → 4.15.1 (`HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md`).
 - Identidade do mod (ids, pacote, comandos, configs) e roda da roleta (fatias, chances sincronizadas) → 4.7.1.
 - Layout de texto do Character Hub e do painel Body & Traits (`Ui.fit`/`Ui.wrap`), GUI 3 real em Xvfb → 4.7.2.
 - Contador de derrotas → Etapa 4.2.
