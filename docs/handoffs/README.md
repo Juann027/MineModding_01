@@ -3,7 +3,8 @@
 Documentos de continuidade de cada etapa, em ordem. São **históricos**: descrevem o código na época (o nome público
 mudou para RespectCraft na Etapa 4.5; os ids internos — mod id, pacote, namespace, comandos `/tupini*` e configs —
 só mudaram na Etapa 4.7.1, então os handoffs anteriores citam `tupinicraft`). Quando contradizem o código ou o [`CLAUDE.md`](../../CLAUDE.md), valem o código
-e o `CLAUDE.md`.
+e o `CLAUDE.md`. Handoffs anteriores à Etapa 4.14 descrevem conteúdo adulto que saiu do Core (Coom, Bexiga,
+Intestino, Specialities, traços adultos): é só histórico.
 
 **Não leia todos.** Abra só o handoff do sistema em que você vai mexer. Caminhos citados dentro deles (como
 `docs/evidencias/...`) são relativos à raiz do repositório.
@@ -45,6 +46,7 @@ e o `CLAUDE.md`.
 | 4.12 | **Custom Rig Framework** (`rig`: famílias por manifesto, bindings, `CustomRigRegistry`, partes `RigVisuals`, sockets), `FinisherRigs`/`FinisherEligibility`, família `respectcraft:fruit_humanoid_v1`, manequins de teste, **kit Blockbench** (`rigkit/`, template `.bbmodel`, contrato, prompt BbForge) e validador `tools/rigkit` | [HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md](HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md) | Integrada (PR #52) | Template aberto e testado no Blockbench Web pelo dono (4.13.1); sockets no servidor só em pose de repouso |
 | 4.13.1 | **Morango** `respectcraft:strawberry`: primeiro mob de gameplay da família `fruit_humanoid_v1` com assets externos (geo/png/binding do artista sem regeneração), vítima do Takedown e da cena `demo_peel`, expressões/casca/polpa/rachaduras por partes do binding, ovo sem spawn natural, base `entity.rig.CustomRigMob` | [HANDOFF_STAGE4_13_1_STRAWBERRY.md](HANDOFF_STAGE4_13_1_STRAWBERRY.md) | Integrada (PR #53) | Sem animação de andar (a família só tem `idle`); comportamento/atributos provisórios; casca única cabeça+torso |
 | 4.13.2 | **Finisher Scene Authoring Kit** (`scenekit/`, `tools/scenekit`): projeto conjunto jogador × CustomRig (ou PvP) no palco do Finisher Engine, separação em um clip por participante, timeline com dono por evento, templates morango e manequim, cena de teste `dev/authoring_demo` (manequim B), ZIP no CI | [HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md](HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md) | Implementada (branch, aguardando aprovação) | Coreografia só técnica; morango sem clip no jogo (binding do artista intocado); palco com `yaw_offset` ≠ 0 conferido só na posição |
+| 4.14 | **Core Rebirth**: Core sem conteúdo adulto (Coom/Bexiga/Intestino, penico e consumíveis ligados, Specialities de fetiche, traços adultos, ícones 🍆💦 removidos), Specialities → **Elements** (18, registro aberto a addons), BONER → Mythic, migração de fichas | [HANDOFF_STAGE4_14_CORE_REBIRTH.md](HANDOFF_STAGE4_14_CORE_REBIRTH.md) | Implementada (branch, aguardando aprovação) | Elements sem habilidades/arte; ícones provisórios por cor; addon adulto não existe ainda |
 
 Não há handoff da Etapa 4.3 neste repositório.
 
@@ -56,7 +58,8 @@ Não há handoff da Etapa 4.3 neste repositório.
   estruturado e `requestId` → 4.8.2).
 - Atributos × necessidades × traços de nascimento, criador atual, Hidratação/Energia → 4.5 revisada.
 - Elegibilidade de traços por corpo, Fertile/Infertile, idioma inglês → 4.6.
-- Specialities (raridades, chances, catálogo, roleta, origens legadas) → 4.7.
+- Specialities (raridades, chances, catálogo, roleta, origens legadas) → 4.7 (histórico: viraram Elements na 4.14).
+- Core Rebirth: conteúdo removido, Elements (registro, raridades, addons), migração de fichas antigas → 4.14 (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`).
 - Identidade do mod (ids, pacote, comandos, configs) e roda da roleta (fatias, chances sincronizadas) → 4.7.1.
 - Layout de texto do Character Hub e do painel Body & Traits (`Ui.fit`/`Ui.wrap`), GUI 3 real em Xvfb → 4.7.2.
 - Contador de derrotas → Etapa 4.2.

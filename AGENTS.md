@@ -14,12 +14,15 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Servidor autoritativo:** o cliente envia intenções; cada dado tem um único serviço dono (`ProfileService`,
   `NeedsService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
 - **Separação de lado:** `net.minecraft.client.*` só dentro de `com.respectcraft.client`.
-- **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Specialities, atributos,
+- **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Elements, atributos,
   necessidades, habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
-- **Personagem:** atributos (`CharacterAttribute`), necessidades (`Need`; ativas = Coom, Bexiga, Intestino, Emoção;
-  Hidratação/Energia são legadas e inativas) e traços de nascimento (`BirthTrait`) são sistemas separados. Origem/Speciality não
-  é traço; Specialities não têm efeito (Etapa 4.7). A roda da roleta tem fatias iguais (só visual) e mostra as chances reais
-  do servidor (`SpecialityOddsSync`, Etapa 4.7.1). Traço sem efeito aprovado não ganha bônus. Elegibilidade (`BirthTrait.Eligibility`) só filtra sorteios novos
+- **Core Rebirth (Etapa 4.14):** o Core não tem conteúdo adulto (nem oculto ou desativado); isso será um addon
+  opcional separado. Não reintroduza Coom/Bexiga/Intestino, Specialities de fetiche, traços adultos ou ícones 🍆💦.
+- **Personagem:** atributos (`CharacterAttribute`), necessidades (`Need`; ativa = Emoção; Hidratação/Energia são
+  legadas e inativas) e traços de nascimento (`BirthTrait`) são sistemas separados. A roleta sorteia um `Element`
+  (registro `Elements`, aberto a addons; 18 no Core; raridade Mythic = antiga BONER); Elements não têm efeito ainda.
+  Fichas antigas migram por `profile.CoreRebirthMigration` (raridade preservada). A roda tem fatias iguais (só
+  visual) e mostra as chances reais do servidor (`ElementOddsSync`). Traço sem efeito aprovado não ganha bônus. Elegibilidade (`BirthTrait.Eligibility`) só filtra sorteios novos
   pelo corpo do criador; traço gravado nunca é apagado (Etapa 4.6).
 - **Idioma:** texto visível ao jogador em inglês, só em `en_us.json` (não recrie `pt_br.json`). Código, comentários,
   docs e ids continuam como estão.

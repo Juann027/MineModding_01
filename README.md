@@ -14,7 +14,7 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   mundo** na frente de onde o jogador olhava (ele continua andando, pulando e olhando em volta; dá para dar a volta
   nelas). **K** invoca e dispensa; **R** (*Recall*, configurável em Controles) traz as placas para a frente da mira
   atual. A posição evita paredes (em sala pequena as placas chegam mais perto, com o mesmo tamanho aparente). Seções
-  Overview, Character, Body & Traits, Speciality e Skills, o próprio jogador em 3D, partículas e animações de
+  Overview, Character, Body & Traits, Element e Skills, o próprio jogador em 3D, partículas e animações de
   abertura/fechamento. **Mire e clique** (botão esquerdo ou direito) para navegar, comprar habilidades, arrastar a
   árvore e os controles do Display; a roda sobre uma placa gira o arco. Clicar numa placa nunca ataca, minera ou usa o
   que está atrás dela, e fora das placas os controles do Minecraft continuam normais. Segurar **Alt esquerdo** (modo
@@ -25,24 +25,24 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   gira) e só **Body**, **Hairstyle** e **Hair Color** (setas, clique no valor ou a roda do mouse sobre a opção; botão
   Random). A pele e o rosto são sempre os da skin da conta. Save só termina com a confirmação do servidor; o primeiro
   personagem segue direto para a roleta (Character Creator → Birth Roulette → Hub, tudo no mundo).
-- **Roleta de nascimento:** sorteio no servidor de uma **Speciality** (15, em seis raridades: Common 41,5%,
-  Uncommon 25%, Rare 20%, Epic 10%, Legendary 3%, BONER 0,5% — a raridade sai primeiro, depois a Speciality dela), dos
+- **Roleta de nascimento:** sorteio no servidor de um **Element** (18, em seis raridades: Common 41,5% — Fire, Water,
+  Earth, Ice; Uncommon 25% — Lightning, Crystal, Poison; Rare 20% — Blood, Redstone, Light; Epic 10% — Sculk, Wither,
+  Ender; Legendary 3% — Shadow, Gravity, Dragon; Mythic 0,5% — Void, Time — a raridade sai primeiro, depois o Element), dos
   6 atributos (Força, Agilidade, Vigor, Inteligência, Carisma, Sorte) e de um **traço de nascimento** (buff, debuff ou
   neutro), com **um** novo giro opcional. Continuar confirma o resultado. A roda tem seis fatias iguais (o tamanho
-  não é a chance) e mostra em números as chances reais configuradas no servidor. Specialities ainda não têm perks nem efeitos.
+  não é a chance) e mostra em números as chances reais configuradas no servidor. Elements ainda não têm habilidades nem
+  efeitos (ícones provisórios na cor de cada um); addons podem registrar Elements próprios (`Elements.register`).
   Personagens criados antes da 4.7 mantêm a origem social antiga (Favela, Sertão etc.) até usarem o novo giro.
-- **Traços de nascimento:** características individuais separadas da Speciality e dos atributos. O sorteio usa o corpo
-  escolhido no criador. **Universais** (masculino e feminino): High Endurance (buff), Limp (debuff), Fertile (buff),
-  Infertile (debuff), Perfectly Average (neutro). **Só no sorteio masculino:** Heavy Loader, Loadless, Hung, Tiny Dick.
-  Traço já gravado nunca é apagado ao mudar a aparência. Por enquanto são só descrição: nenhum tem efeito de jogo.
+- **Traços de nascimento:** características individuais separadas do Element e dos atributos: High Endurance (buff),
+  Short of Breath (debuff) e Perfectly Average (neutro). Traço já gravado nunca é apagado ao mudar a aparência. Por enquanto são só descrição: nenhum tem efeito de jogo.
 - **Idioma:** todo texto visível do mod está em inglês (`en_us.json` é o único arquivo de idioma; outros idiomas do
   jogo caem no inglês).
-- **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 18 habilidades compradas com pontos ganhos por nível
+- **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 16 habilidades compradas com pontos ganhos por nível
   de XP.
-- **Necessidades:** Coom, Bexiga, Intestino e Emoção, com orbe de Emoção na tela e painel Body & Traits no
+- **Necessidades:** Emoção, com orbe na tela e painel Body & Traits no
   inventário. (Hidratação e Energia foram desativadas na Etapa 4.5; os valores antigos ficam guardados no save.)
-- **Consumíveis:** Água de Coco, Cafezinho, Guaraná, Pão de Queijo, Coxinha, Brigadeiro, Penico e itens fictícios
-  (laxante, antidiarreico, chás, café extraforte, energético, pílula azul, afrodisíaco) com efeitos temporários.
+- **Consumíveis:** Água de Coco, Cafezinho, Guaraná, Pão de Queijo, Coxinha, Brigadeiro, Café Extraforte, Chá
+  Calmante e Energético do Tigrinho, com efeitos temporários e atrasados.
 - **Animações do jogador com GeckoLib:** o jogador é desenhado por um rig integrado ao `PlayerRenderer` vanilla
   (skins, armaduras e itens preservados), com biblioteca de combate e sequências sincronizadas pelo servidor.
 - **Finalizações cinematográficas** entre dois personagens, com câmera dinâmica. Desde a Etapa 4.8 o motor aceita
@@ -58,7 +58,7 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   (médio) e cúpula de pressão no Combo (o mais intenso) —, luz e anel no chão a cada golpe, impact frame no golpe de
   força 3, onda de poeira nas quedas e céu escurecido contra chefes. Respeitam as opções de acessibilidade do
   Calamidade (intensidade dos efeitos de tela, ocultar clarões, efeitos de movimento). A câmera continua a do RespectCraft.
-- **Contador de derrotas** acima do nick, com ícones próprios 🍆💦.
+- **Contador de derrotas** acima do nick, com ícones próprios em pixel art (caveira e espadas).
 - **Avisos holográficos automáticos (Etapa 4.11):** cartões no canto da tela com o visual do menu K quando um chefe
   aparece ou é derrotado, um portal do Nether é aceso, você chega ao Inverted Realm ou algo acontece na caça a
   recompensa — com distância e direção até o evento e um farol de luz do Calamidade_Awakening no local. Todos ficam na
@@ -93,10 +93,17 @@ UI Lib e Architectury **não** são mais necessários.
 **Leão do Fim removido (Etapa 4.9.1):** o mob de teste Leão do Fim, o ovo e o comando `/leaodofim` saíram do mod.
 Leões que existiam em mundos salvos **somem** ao carregar o mundo com esta versão (e o ovo some dos inventários).
 
+**Core Rebirth (Etapa 4.14):** o RespectCraft agora é um RPG sem conteúdo adulto (que virá, no futuro, só como addon
+opcional separado). Coom, Bexiga, Intestino, o Penico e os consumíveis ligados a eles saíram; os itens removidos
+**somem** de mundos salvos. Personagens antigos são migrados no primeiro login: a Speciality vira um Element sorteado
+pelo servidor **da mesma raridade** (BONER → Mythic), habilidades removidas devolvem os pontos e traços removidos viram
+Perfectly Average; atributos, demais habilidades, pontos e progresso ficam como estavam.
+
 **Faça backup dos mundos antes de atualizar.** Desde a Etapa 4.7.1 o namespace mudou para `respectcraft`: mundos
 anteriores perdem os itens, entidades e dados do mod. As chances da roleta ficam em
-`config/respectcraft-speciality-server.toml` (gerado com os padrões aprovados; uma cópia em
-`<mundo>/serverconfig/` vale só para aquele mundo) e as necessidades em `config/respectcraft-needs-server.toml`.
+`config/respectcraft-element-server.toml` (gerado com os padrões aprovados; uma cópia em
+`<mundo>/serverconfig/` vale só para aquele mundo). Os antigos `respectcraft-speciality-server.toml` e
+`respectcraft-needs-server.toml` não são mais lidos (podem ser apagados).
 
 ## Compilar e testar
 
@@ -113,10 +120,10 @@ O `./gradlew build` baixa o Calamidade_Awakening do release do GitHub para `libs
 O CI do GitHub roda os quatro primeiros em cada push e PR. Comandos úteis no jogo (árvore única `/respectcraft`):
 `/respectcraft profile`, `/respectcraft skills list`, `/respectcraft finishers` (admins: `/respectcraft finishers <alvo>`
 mostra quais finalizações podem executar aquele alvo),
-`/respectcraft test finisher accept|deny` e, para admins, `/respectcraft selftest`, `/respectcraft speciality list|odds|simulate <rolls>`,
+`/respectcraft test finisher accept|deny` e, para admins, `/respectcraft selftest`, `/respectcraft element list|odds|simulate <rolls>`,
 `/respectcraft anim list|play|together|sequence|next|stop`, `/respectcraft realm enter|leave [players]|check [radius]`
 e `/respectcraft admin profile|points|roulette|reset|skill|finisher|effect|need ...`
-(ex.: `/respectcraft admin roulette <player> boner`). `/stopitstopnow` continua como está.
+(ex.: `/respectcraft admin roulette <player> mythic`). `/stopitstopnow` continua como está.
 
 ## Animações no Blockbench
 

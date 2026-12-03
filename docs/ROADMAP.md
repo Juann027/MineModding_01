@@ -152,3 +152,12 @@ Regras a definir. Interage com a caça a recompensa (ex.: membro da party como a
 - **Numeração "4.11":** mantida a histórica; as duas etapas são "4.11 (finisher)" e "4.11 (avisos)".
 - **Recompensa × crédito de morte:** mantido o crédito vanilla (`getKillCredit`) em `BountyService.onDeath`, inclusive
   quando a morte final é `/kill` (também durante uma cena).
+
+## Habilidades elementais e addon adulto (depois do Core Rebirth, Etapa 4.14)
+
+- **Habilidades elementais:** os 18 Elements já são sorteados e gravados (`profile.Elements`), mas não têm
+  habilidades, perks nem arte. As habilidades devem usar a infraestrutura existente (`Skills`/`SkillEffect`,
+  `SkillService`), com ícones definitivos no lugar do quadrado colorido.
+- **Addon adulto opcional:** projeto separado, que registra o próprio conteúdo pelas APIs do Core
+  (`Elements.register`, `Skills.register`, eventos). O Core nunca depende dele. Ponto de partida do código antigo:
+  commit `b05530f`.
