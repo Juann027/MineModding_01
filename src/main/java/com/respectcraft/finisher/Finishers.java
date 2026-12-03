@@ -152,6 +152,38 @@ public final class Finishers {
                     FinisherFxDef.Look.COMBO_PRESSURE, FinisherFxDef.Tier.INTENSE,
                     FinisherFxDef.Orientation.ARRIVING_FROM_ATTACKER)));
 
+    public static final ResourceLocation INFERNO_VERDICT_ID = RespectCraft.id("inferno_verdict");
+
+    /**
+     * Etapa 4.16: finalizacao demonstrativa de Fire. Exige o Element {@code respectcraft:fire} equipado e a
+     * habilidade {@code respectcraft:element/fire/inferno_verdict} desbloqueada. Reutiliza os clips existentes da
+     * biblioteca do jogador com efeitos visuais intensos no Calamidade_Awakening.
+     */
+    public static final FinisherDef INFERNO_VERDICT = register(new FinisherDef(INFERNO_VERDICT_ID,
+            PlayerAnimations.register(PlayerAnimationDef
+                    .builder(RespectCraft.id("finisher/inferno_verdict_attacker"), PlayerAnimations.PLAYER_FILE,
+                            "animation.respectcraft.player.finisher.rasteira_attacker", 40)
+                    .priority(50).transitionTicks(2).blend(PlayerAnimationDef.Blend.FULL_BODY)
+                    .event(0, PlayerAnimations.EVENT_SEQUENCE_START, "inferno_verdict")
+                    .event(6, PlayerAnimations.EVENT_SOUND, "minecraft:item.firecharge.use")
+                    .event(14, EVENT_HIT, "3").event(14, PlayerAnimations.EVENT_CAMERA_SHAKE, "1.0,12")
+                    .event(14, PlayerAnimations.EVENT_CAMERA_FOV, "0.82,10")
+                    .event(39, PlayerAnimations.EVENT_SEQUENCE_END, "inferno_verdict").build()),
+            PlayerAnimations.register(PlayerAnimationDef
+                    .builder(RespectCraft.id("finisher/inferno_verdict_victim"), PlayerAnimations.PLAYER_FILE,
+                            "animation.respectcraft.player.finisher.rasteira_victim", 40)
+                    .priority(50).transitionTicks(2).blend(PlayerAnimationDef.Blend.FULL_BODY)
+                    .event(14, PlayerAnimations.EVENT_CAMERA_SHAKE, "1.2,14").build()),
+            CameraTrack.of(
+                    new CameraTrack.Key(0, 100, 4.1, 1.1, 0.9, 1.0, 0),
+                    new CameraTrack.Key(14, 58, 2.7, 0.6, 0.5, 0.84, 5),
+                    new CameraTrack.Key(40, 22, 4.3, 2.1, 0.3, 1.0, 0)),
+            RespectCraft.id("element/fire/inferno_verdict"), 3)
+            .withElement(com.respectcraft.profile.Elements.FIRE)
+            .withFx(new FinisherFxDef(RespectCraft.id("finisher_fx/inferno_verdict_scene"),
+                    FinisherFxDef.Look.RASTEIRA_SWEEP, FinisherFxDef.Tier.INTENSE,
+                    FinisherFxDef.Orientation.ARRIVING_FROM_ATTACKER)));
+
     private Finishers() {}
 
     public static synchronized FinisherDef register(FinisherDef def) {
@@ -171,6 +203,14 @@ public final class Finishers {
         return null;
     }
 
+    /** Verifica se o executor cumpre os requisitos de habilidade e Element da finalizacao (puro). */
+    public static boolean meetsRequirements(FinisherDef def, Predicate<ResourceLocation> hasSkill,
+                                            Predicate<String> hasElement) {
+        if (def == null) return false;
+        if (def.isElemental() && !hasElement.test(def.requiredElement())) return false;
+        return def.requiresSkill() == null || hasSkill.test(def.requiresSkill());
+    }
+
     /** Sorteio ponderado entre as finalizacoes COMUNS liberadas (alvo jogador ou mob; nunca exclusivas de chefe). */
     public static FinisherDef pick(Predicate<ResourceLocation> hasSkill, RandomGenerator random) {
         return pickFor(REGISTRY.values(), FinisherParticipants.Kind.MOB, null, hasSkill, random).orElse(TAKEDOWN);
@@ -185,8 +225,7 @@ public final class Finishers {
     /**
      * Regra pura (coberta pelo {@code SelfTest} com catalogos de teste nao registrados): so entram as finalizacoes
      * cuja {@link FinisherTargeting} aceita o alvo e cuja habilidade exigida o executor tem. Chefe sem finalizacao
-     * exclusiva liberada = vazio (a cena e recusada antes de comecar). A habilidade exigida ({@code requiresSkill}) e
-     * o unico desbloqueio que existe hoje; o desbloqueio por progressao dos chefes e de uma etapa futura.
+     * exclusiva liberada = vazio (a cena e recusada antes de comecar).
      */
     public static Optional<FinisherDef> pickFor(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
                                                 ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
@@ -195,21 +234,35 @@ public final class Finishers {
     }
 
     /**
-     * Igual, com um filtro extra (Etapa 4.12: {@code FinisherEligibility} — requisitos e clips de rig dos dois lados),
-     * para o sorteio nunca escolher uma cena que seria recusada.
+     * Igual, com um filtro extra (Etapa 4.12: {@code FinisherEligibility} — requisitos e clips de rig dos dois lados).
+     * Sem {@code hasElement}, finalizacoes elementais nao entram no sorteio.
      */
     public static Optional<FinisherDef> pickFor(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
                                                 ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
+                                                RandomGenerator random, Predicate<FinisherDef> supported) {
+        return pickFor(catalog, victimKind, victimType, hasSkill, e -> false, null, random, supported);
+    }
+
+    /**
+     * Etapa 4.16: sorteio com suporte a Elements equipados e finalizacao elemental preferida.
+     * Se {@code preferredFinisherId} for elegivel contra este alvo, ela e escolhida diretamente; caso contrario,
+     * sorteia entre todas as opcoes elegiveis (convencionais + elementais liberadas).
+     */
+    public static Optional<FinisherDef> pickFor(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
+                                                ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
+                                                Predicate<String> hasElement, ResourceLocation preferredFinisherId,
                                                 RandomGenerator random, Predicate<FinisherDef> supported) {
         List<FinisherDef> options = new ArrayList<>();
         int total = 0;
         for (FinisherDef def : catalog) {
             if (!def.targeting().check(victimKind, victimType).eligible()) continue;
             if (!supported.test(def)) continue;
-            if (def.requiresSkill() == null || hasSkill.test(def.requiresSkill())) {
-                options.add(def);
-                total += def.weight();
+            if (!meetsRequirements(def, hasSkill, hasElement)) continue;
+            if (preferredFinisherId != null && preferredFinisherId.equals(def.id())) {
+                return Optional.of(def);
             }
+            options.add(def);
+            total += def.weight();
         }
         if (options.isEmpty()) return Optional.empty();
         int roll = random.nextInt(Math.max(1, total));

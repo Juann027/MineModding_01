@@ -210,6 +210,46 @@ public final class ProfileService {
         }
     }
 
+    /**
+     * Etapa 4.16: substituicao atomica e autoritativa de um Element no espaco indicado.
+     * Remove todos os desbloqueios da arvore substituida, devolve 100% dos Skill Points investidos nela,
+     * cancela habilidades ativas em andamento/cooldowns da arvore substituida, recalcula modificadores de atributo
+     * e sincroniza a ficha. Preserva atributos, XP, nivel, habilidades convencionais e o outro espaco elemental.
+     * Pedidos repetidos ou com o mesmo Element nao alteram nada (zero duplicacao de pontos).
+     */
+    public static CharacterProfile.ReplaceResult replaceElement(ServerPlayer player, ElementSlot slot, String newElementId) {
+        if (newElementId != null && !newElementId.isEmpty() && Elements.get(newElementId) == null) {
+            return new CharacterProfile.ReplaceResult(CharacterProfile.ReplaceOutcome.INVALID_ELEMENT, get(player), 0, java.util.List.of());
+        }
+        CharacterProfile current = get(player);
+        CharacterProfile.ReplaceResult result = current.replaceElement(slot, newElementId);
+        if (!result.succeeded()) {
+            sync(player);
+            return result;
+        }
+        com.respectcraft.skill.active.ActiveSkillService.onElementReplaced(player, result.removedSkills());
+        set(player, result.profile());
+        RespectCraft.LOGGER.info("Element replaced for {} ({}): -> {} (refunded {} SP, removed {} skills)",
+                player.getGameProfile().getName(), slot.id(),
+                newElementId == null || newElementId.isEmpty() ? "<empty>" : newElementId,
+                result.refundedPoints(), result.removedSkills().size());
+        return result;
+    }
+
+    /**
+     * Etapa 4.16: libera ou tranca o espaco secundario (preparacao para progressao de fim de jogo e comandos de teste).
+     * Trancar o espaco devolve integralmente os pontos investidos nele e cancela suas ativas.
+     */
+    public static void setSecondaryUnlocked(ServerPlayer player, boolean unlocked) {
+        CharacterProfile current = get(player);
+        if (unlocked == current.elemental().secondaryUnlocked()) return;
+        java.util.List<String> removed = unlocked ? java.util.List.of() : current.elemental().secondary().skills();
+        if (!removed.isEmpty()) {
+            com.respectcraft.skill.active.ActiveSkillService.onElementReplaced(player, removed);
+        }
+        set(player, current.withSecondaryUnlocked(unlocked));
+    }
+
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             resolveElementMigration(player);

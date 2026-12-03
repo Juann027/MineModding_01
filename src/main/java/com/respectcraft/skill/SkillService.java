@@ -39,17 +39,41 @@ public final class SkillService {
         SkillDef def = Skills.get(id);
         if (def == null) return false;
         CharacterProfile profile = ProfileService.get(player);
-        String blocker = Skills.purchaseBlocker(def, profile.skillSet(), profile.skillPoints(), profile.born());
+        String blocker = Skills.purchaseBlocker(def, profile, player.experienceLevel);
         if (blocker != null) {
             player.displayClientMessage(Component.translatable("msg.respectcraft.skill_blocked." + blocker), true);
             ProfileService.sync(player);
             return false;
         }
-        List<String> skills = new ArrayList<>(profile.skills());
-        skills.add(def.id().toString());
-        ProfileService.set(player, profile.withSkills(skills, profile.skillPoints() - def.cost()));
+        CharacterProfile next;
+        if (def.isElemental()) {
+            var slot = profile.elemental().slotOfElement(def.elementId());
+            if (slot == null) {
+                player.displayClientMessage(Component.translatable("msg.respectcraft.skill_blocked.element"), true);
+                ProfileService.sync(player);
+                return false;
+            }
+            next = profile.withElementalSkill(slot, def.id().toString(), def.cost());
+            // Qualidade de vida: equipa ativa no primeiro espaco livre e seleciona finalizacao se nenhuma estiver escolhida.
+            if (def.activeSkillId().isPresent()) {
+                var equipped = next.elemental().equipped();
+                for (int i = 0; i < equipped.size(); i++) {
+                    if (equipped.get(i).isEmpty()) {
+                        next = next.withElementalLoadout(next.elemental().withEquipped(i, def.id().toString()));
+                        break;
+                    }
+                }
+            } else if (def.finisherId().isPresent() && next.elemental().finisher().isEmpty()) {
+                next = next.withElementalLoadout(next.elemental().withFinisher(def.id().toString()));
+            }
+        } else {
+            List<String> skills = new ArrayList<>(profile.skills());
+            skills.add(def.id().toString());
+            next = profile.withSkills(skills, profile.skillPoints() - def.cost());
+        }
+        ProfileService.set(player, next);
         // VFX no mundo, visto por todos por perto.
-        int rgb = def.branch().accent() & 0xFFFFFF;
+        int rgb = def.accent() & 0xFFFFFF;
         var dust = new DustParticleOptions(new Vector3f(((rgb >> 16) & 255) / 255F, ((rgb >> 8) & 255) / 255F,
                 (rgb & 255) / 255F), 1.4F);
         var level = player.serverLevel();
@@ -65,7 +89,7 @@ public final class SkillService {
         return true;
     }
 
-    /** Remove os modificadores antigos e aplica os atuais (atributos + habilidades). */
+    /** Remove os modificadores antigos e aplica os atuais (atributos + habilidades convencionais e elementais). */
     public static void refreshModifiers(ServerPlayer player) {
         // Sem estado estatico: remove todos os ids que o catalogo pode ter gerado e recoloca os atuais.
         for (Applied applied : possible()) {
@@ -114,12 +138,15 @@ public final class SkillService {
         list.add(new Applied(attribute, id));
     }
 
-    /** Habilidades compradas da ficha (ids desconhecidos sao ignorados sem apagar o dado). */
+    private static String sourcePath(SkillDef def) {
+        return "skill/" + def.id().getNamespace() + "/" + def.id().getPath();
+    }
+
+    /** Habilidades efetivamente ativas da ficha (convencionais + elementais, respeitando evolucoes). */
     private static List<Source> sources(CharacterProfile profile) {
         List<Source> list = new ArrayList<>();
-        for (String skillId : profile.skills()) {
-            SkillDef def = Skills.get(skillId);
-            if (def != null) list.add(new Source("skill/" + def.id().getPath(), def.effects()));
+        for (SkillDef def : Skills.effectiveSkills(profile)) {
+            list.add(new Source(sourcePath(def), def.effects()));
         }
         return list;
     }
@@ -127,7 +154,7 @@ public final class SkillService {
     /** Todas as fontes de efeito que esta versao conhece (para remover modificadores antigos). */
     private static List<Source> allSources() {
         List<Source> list = new ArrayList<>();
-        for (SkillDef def : Skills.all()) list.add(new Source("skill/" + def.id().getPath(), def.effects()));
+        for (SkillDef def : Skills.all()) list.add(new Source(sourcePath(def), def.effects()));
         return list;
     }
 
@@ -150,7 +177,9 @@ public final class SkillService {
         all.add(new Applied(Attributes.LUCK, RespectCraft.id(PREFIX + "attr/sorte")));
         for (Source source : allSources()) {
             for (int i = 0; i < source.effects().size(); i++) {
-                ResourceLocation attributeId = ResourceLocation.tryParse(source.effects().get(i).target());
+                SkillEffect effect = source.effects().get(i);
+                if (effect.kind() != SkillEffect.Kind.ATTRIBUTE_ADD && effect.kind() != SkillEffect.Kind.ATTRIBUTE_MULTIPLY) continue;
+                ResourceLocation attributeId = ResourceLocation.tryParse(effect.target());
                 if (attributeId == null) continue;
                 int index = i;
                 BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).ifPresent(holder -> all.add(

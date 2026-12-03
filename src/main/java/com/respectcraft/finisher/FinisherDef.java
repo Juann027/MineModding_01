@@ -31,11 +31,18 @@ import net.minecraft.resources.ResourceLocation;
 public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, PlayerAnimationDef victim,
                           CameraTrack camera, ResourceLocation requiresSkill, int weight, boolean recoveryInScene,
                           List<EntityFinisherClip> entityClips, FinisherFxDef fxDef, FinisherTargeting targeting,
-                          FinisherRigs rigs) {
+                          FinisherRigs rigs, String requiredElement) {
     public FinisherDef {
         entityClips = List.copyOf(entityClips);
         if (targeting == null) targeting = FinisherTargeting.REGULAR;
         if (rigs == null) rigs = FinisherRigs.NONE;
+        if (requiredElement == null || requiredElement.isEmpty()) {
+            requiredElement = "";
+        } else {
+            String norm = com.respectcraft.profile.Element.normalizeId(requiredElement);
+            if (norm == null) throw new IllegalArgumentException("Element id invalido na finalizacao " + id + ": " + requiredElement);
+            requiredElement = norm;
+        }
         int scene = Math.max(attacker.durationTicks(), victim.durationTicks());
         Set<String> seen = new HashSet<>();
         for (EntityFinisherClip clip : entityClips) {
@@ -51,8 +58,15 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
 
     public FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, PlayerAnimationDef victim,
                        CameraTrack camera, ResourceLocation requiresSkill, int weight, boolean recoveryInScene,
+                       List<EntityFinisherClip> entityClips, FinisherFxDef fxDef, FinisherTargeting targeting,
+                       FinisherRigs rigs) {
+        this(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, rigs, "");
+    }
+
+    public FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, PlayerAnimationDef victim,
+                       CameraTrack camera, ResourceLocation requiresSkill, int weight, boolean recoveryInScene,
                        List<EntityFinisherClip> entityClips, FinisherFxDef fxDef, FinisherTargeting targeting) {
-        this(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, FinisherRigs.NONE);
+        this(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, FinisherRigs.NONE, "");
     }
 
     public FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, PlayerAnimationDef victim,
@@ -80,6 +94,9 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
 
     public int durationTicks() { return Math.max(attacker.durationTicks(), victim.durationTicks()); }
 
+    /** Esta finalizacao e exclusiva de um Element (Etapa 4.16)? */
+    public boolean isElemental() { return !requiredElement.isEmpty(); }
+
     /** Animacao de jogador do papel. */
     public PlayerAnimationDef playerClip(FinisherRole role) { return role == FinisherRole.ATTACKER ? attacker : victim; }
 
@@ -95,7 +112,7 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
     public FinisherDef withEntityClip(EntityFinisherClip clip) {
         List<EntityFinisherClip> clips = new ArrayList<>(entityClips);
         clips.add(clip);
-        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, clips, fxDef, targeting, rigs);
+        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, clips, fxDef, targeting, rigs, requiredElement);
     }
 
     /** Efeitos visuais do Calamidade, se a finalizacao tiver. */
@@ -103,7 +120,7 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
 
     /** Copia com estes efeitos (null = sem efeitos; use antes de {@link Finishers#register}). */
     public FinisherDef withFx(FinisherFxDef fx) {
-        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fx, targeting, rigs);
+        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fx, targeting, rigs, requiredElement);
     }
 
     /**
@@ -111,23 +128,33 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
      * deve ser registrada quando o chefe, a animacao e a regra de desbloqueio existirem (nada de exclusiva provisoria).
      */
     public FinisherDef withTargeting(FinisherTargeting targeting) {
-        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, rigs);
+        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, rigs, requiredElement);
     }
 
     /** Copia com outro id (fixtures e testes: a copia nunca entra no catalogo por acidente com o id do original). */
     public FinisherDef withId(ResourceLocation newId) {
-        return new FinisherDef(newId, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, rigs);
+        return new FinisherDef(newId, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting, rigs, requiredElement);
     }
 
     /** Copia com mais um clip de familia de rig (Etapa 4.12; use antes de {@link Finishers#register}). */
     public FinisherDef withRigClip(FinisherRigs.Clip clip) {
         return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting,
-                rigs.withClip(clip));
+                rigs.withClip(clip), requiredElement);
     }
 
     /** Copia com mais um requisito de participante (Etapa 4.12). */
     public FinisherDef withRigRequirement(FinisherRigs.Requirement requirement) {
         return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting,
-                rigs.withRequirement(requirement));
+                rigs.withRequirement(requirement), requiredElement);
+    }
+
+    /** Copia exigindo este Element equipado (Etapa 4.16; use antes de {@link Finishers#register}). */
+    public FinisherDef withElement(String elementId) {
+        return new FinisherDef(id, attacker, victim, camera, requiresSkill, weight, recoveryInScene, entityClips, fxDef, targeting,
+                rigs, elementId);
+    }
+
+    public FinisherDef withElement(com.respectcraft.profile.Element element) {
+        return withElement(element == null ? "" : element.id());
     }
 }

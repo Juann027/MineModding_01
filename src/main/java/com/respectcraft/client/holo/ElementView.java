@@ -83,6 +83,13 @@ final class ElementView extends HoloView {
                 c.text(Ui.fit(c.font, line, (int) iw), x, y, birth.rarity().color(), false);
                 y += 13F;
             }
+            Element sec = p.secondaryElementOrNull();
+            if (p.elemental().secondaryUnlocked() && sec != null) {
+                c.stage(since, i++);
+                String secLine = tr("gui.respectcraft.holo.secondary_element", tr(sec.translationKey()));
+                c.text(Ui.fit(c.font, secLine, (int) iw), x, y, sec.color(), false);
+                y += 13F;
+            }
         } else if (p.born() && origin != null) {
             c.caption(tr("gui.respectcraft.origin"), x, y + 1F, c.muted());
             y += 13F;

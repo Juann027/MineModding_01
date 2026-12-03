@@ -46,10 +46,12 @@ public final class RespectCraftClient {
         // Etapa 4.8.1: menu holografico da tecla K (config de cliente, fundo do Rimulib, limpeza no logout).
         HoloClient.register(modBus, container);
         modBus.addListener(CharacterCreatorKeybinds::register);
+        modBus.addListener(com.respectcraft.client.skill.ActiveSkillKeybinds::register);
         modBus.addListener(PlayerRigController::registerKeys);
         modBus.addListener(RespectCraftClient::registerPlayerLayers);
         modBus.addListener(RespectCraftClient::registerReloadListeners);
         NeoForge.EVENT_BUS.addListener(CharacterCreatorKeybinds::onTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.client.skill.ActiveSkillKeybinds::onTick);
         NeoForge.EVENT_BUS.addListener(PlayerRigController::onTick);
         NeoForge.EVENT_BUS.addListener(PlayerRigController::onRenderPre);
         NeoForge.EVENT_BUS.addListener(PlayerRigController::onRenderPost);
@@ -72,6 +74,7 @@ public final class RespectCraftClient {
             PlayerRigController.clear();
             ClientPlayerAnimations.clear();
             ProfileClientCache.clear();
+            com.respectcraft.network.ActiveSkillClientCache.clear();
             CinematicCamera.reset();
             com.respectcraft.network.RigVisualClientCache.clear();
         });

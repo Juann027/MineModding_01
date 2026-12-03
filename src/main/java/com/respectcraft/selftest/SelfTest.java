@@ -68,6 +68,7 @@ public final class SelfTest {
             notices(f);
             bounties(f);
             RigSelfTest.run(f);
+            ElementalSelfTest.run(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }
@@ -376,7 +377,7 @@ public final class SelfTest {
 
     private static void skills(List<String> f) {
         for (String problem : Skills.validate()) f.add("habilidades: " + problem);
-        check(f, Skills.all().size() == 16, "habilidades: catálogo do Core (16) = " + Skills.all().size());
+        check(f, Skills.conventional().size() == 16, "habilidades: catálogo convencional do Core (16) = " + Skills.conventional().size());
         SkillDef mito = Skills.MITO;
         check(f, "requisito".equals(Skills.purchaseBlocker(mito, Set.of(Skills.PUNHOS.id().toString()), 99, true)), "habilidades: pai obrigatório");
         check(f, "nascimento".equals(Skills.purchaseBlocker(Skills.PUNHOS, Set.of(), 99, false)), "habilidades: exige nascimento");

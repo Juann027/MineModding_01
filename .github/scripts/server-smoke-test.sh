@@ -55,8 +55,10 @@ grep -q 'Summoned new Zombie' "$log" || fail "zumbi vanilla não foi invocado no
 grep -q 'Player animations: respectcraft:idle, respectcraft:wave' "$log" || fail "catálogo de animações de jogador não respondeu no servidor"
 # Etapa 3: autoteste das regras (roleta, necessidades, habilidades, camera, Codecs) e catalogos.
 grep -q 'RespectCraft self-test: OK' "$log" || { grep 'Self-test failed' "$log"; fail "autoteste das regras falhou"; }
-grep -q 'Skills (16)' "$log" || fail "catálogo de habilidades não respondeu"
-grep -q 'Finishers: respectcraft:takedown, respectcraft:rasteira' "$log" || fail "catálogo de finalizações não respondeu"
+grep -q 'Skills (20)' "$log" || fail "catálogo de habilidades não respondeu"
+grep -q 'respectcraft:element/fire/heat_resistance' "$log" || fail "habilidades elementais de Fire fora do catálogo"
+grep -q 'Finishers: respectcraft:takedown, respectcraft:rasteira, respectcraft:combo, respectcraft:inferno_verdict' "$log" || fail "catálogo de finalizações não respondeu"
+grep -q 'RespectCraft active skill FX registered on Calamidade_Awakening' "$log" || fail "efeitos de habilidades ativas não registrados no Calamidade"
 # Etapa 4.14 (Core Rebirth): os 18 Elements no registro e as chances de raridade carregadas da config do servidor
 # (padrão aprovado; MYTHIC = a antiga raridade mais alta, mesma chance).
 grep -q 'Elements (18):' "$log" || fail "registro de Elements não respondeu"

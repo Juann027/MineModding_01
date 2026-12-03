@@ -113,7 +113,20 @@ public final class RespectCraftCommands {
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(
                                                 java.util.Arrays.stream(Need.ACTIVE).map(Need::id), b))
                                         .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
-                                                .executes(RespectCraftCommands::setNeed))))))
+                                                .executes(RespectCraftCommands::setNeed)))))
+                        .then(Commands.literal("element")
+                                .then(Commands.literal("replace").then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("slot", StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("primary", "secondary"), b))
+                                                .then(Commands.argument("element", ResourceLocationArgument.id())
+                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Elements.ids(), b))
+                                                        .executes(RespectCraftCommands::adminReplaceElement)))))
+                                .then(Commands.literal("secondary").then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("unlocked", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                                .executes(RespectCraftCommands::adminSecondarySlot)))))
+                        .then(Commands.literal("skill_cast").then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("slot", IntegerArgumentType.integer(1, com.respectcraft.profile.ElementLoadout.ACTIVE_SLOTS))
+                                        .executes(RespectCraftCommands::adminCastSkill)))))
                 .then(PlayerAnimationCommands.node())
                 .then(TestGameCommands.node())
                 // Etapa 4.9: acesso de teste ao Inverted Realm (sem portal ainda).
@@ -132,11 +145,15 @@ public final class RespectCraftCommands {
         var n = NeedsService.get(player);
         String needs = java.util.Arrays.stream(Need.ACTIVE)
                 .map(need -> need.id() + "=" + n.percent(need) + "%").collect(Collectors.joining(", "));
+        String sec = p.elemental().secondaryUnlocked()
+                ? " secondary=" + (p.elemental().secondary().isEmpty() ? "-" : p.elemental().secondary().element())
+                : "";
         c.getSource().sendSuccess(() -> Component.literal(player.getGameProfile().getName() + ": born=" + p.born()
                 + " element=" + (p.birthElement().isEmpty() ? "-" : p.birthElement())
-                + " current=" + (p.currentElement().isEmpty() ? "-" : p.currentElement())
+                + " current=" + (p.currentElement().isEmpty() ? "-" : p.currentElement()) + sec
                 + " legacy_origin=" + (p.origin().isEmpty() ? "-" : p.origin()) + " rerolls=" + p.rerolls()
                 + " points=" + p.skillPoints() + " skills=" + p.skills().size()
+                + " elemental_skills=" + p.elemental().allSkills().size()
                 + "\n" + attrs + "\n" + needs + "\neffects=" + NeedsService.activeEffects(player).entries()), false);
         return 1;
     }
@@ -331,6 +348,47 @@ public final class RespectCraftCommands {
         NeedsService.consume(player, def);
         c.getSource().sendSuccess(() -> Component.literal("Effect applied: " + id + " (active: "
                 + NeedsService.activeEffects(player).entries().size() + ")"), true);
+        return 1;
+    }
+
+    private static int adminReplaceElement(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        String slotRaw = StringArgumentType.getString(c, "slot");
+        var slot = com.respectcraft.profile.ElementSlot.byId(slotRaw);
+        if (slot == null) {
+            c.getSource().sendFailure(Component.literal("Unknown slot: " + slotRaw + " (expected primary or secondary)."));
+            return 0;
+        }
+        String elementId = ResourceLocationArgument.getId(c, "element").toString();
+        var result = ProfileService.replaceElement(player, slot, elementId);
+        if (!result.succeeded()) {
+            c.getSource().sendFailure(Component.literal("Could not replace element (" + result.outcome() + ")."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Replaced " + slot.id() + " element of "
+                + player.getGameProfile().getName() + " with " + elementId
+                + " (refunded " + result.refundedPoints() + " SP, removed " + result.removedSkills().size() + " skills)."), true);
+        return 1;
+    }
+
+    private static int adminSecondarySlot(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        boolean unlocked = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "unlocked");
+        ProfileService.setSecondaryUnlocked(player, unlocked);
+        c.getSource().sendSuccess(() -> Component.literal("Secondary element slot for "
+                + player.getGameProfile().getName() + ": " + (unlocked ? "unlocked" : "locked") + "."), true);
+        return 1;
+    }
+
+    private static int adminCastSkill(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        int slot = IntegerArgumentType.getInteger(c, "slot") - 1;
+        if (!com.respectcraft.skill.active.ActiveSkillService.castSlot(player, slot)) {
+            c.getSource().sendFailure(Component.literal("Could not cast active skill in slot " + (slot + 1) + "."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Cast active skill in slot " + (slot + 1) + " for "
+                + player.getGameProfile().getName() + "."), true);
         return 1;
     }
 }

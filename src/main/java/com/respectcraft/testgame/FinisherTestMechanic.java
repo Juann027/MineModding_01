@@ -332,6 +332,19 @@ public final class FinisherTestMechanic {
         if (attacker instanceof ServerPlayer player && target instanceof ServerPlayer victim && !victim.canHarmPlayer(player)) {
             return StartResult.refused("PvP is not allowed between you and " + name(victim) + " (server PvP setting or team rules).");
         }
+        // Etapa 4.16: finalizacoes elementais exigem o Element equipado e a habilidade correspondente desbloqueada.
+        if (finisher != null && finisher.isElemental()) {
+            if (!(attacker instanceof ServerPlayer player)) {
+                return StartResult.refused("Only players can use elemental finishers.");
+            }
+            var profile = ProfileService.get(player);
+            if (!profile.hasElement(finisher.requiredElement())) {
+                return StartResult.refused("Finisher " + finisher.id().getPath() + " requires the " + finisher.requiredElement() + " element.");
+            }
+            if (finisher.requiresSkill() != null && !profile.hasSkill(finisher.requiresSkill().toString())) {
+                return StartResult.refused("Finisher " + finisher.id().getPath() + " requires unlocking its skill first.");
+            }
+        }
         return null;
     }
 
@@ -363,6 +376,18 @@ public final class FinisherTestMechanic {
         return verdict.eligible() ? new StartResult(true, "Eligible.") : StartResult.refused("Could not start: " + verdict.problem() + ".");
     }
 
+    /** A entidade esta participando de uma cena de finalizacao ativa agora? */
+    public static boolean inSession(LivingEntity entity) {
+        return entity != null && SESSIONS.containsKey(entity.getUUID());
+    }
+
+    private static net.minecraft.resources.ResourceLocation preferredFinisherOf(ServerPlayer player) {
+        String skillId = ProfileService.get(player).elemental().finisher();
+        if (skillId == null || skillId.isEmpty()) return null;
+        var skill = com.respectcraft.skill.Skills.get(skillId);
+        return skill == null ? null : skill.finisherId().orElse(null);
+    }
+
     private static StartResult start(LivingEntity attacker, LivingEntity target, FinisherDef chosen, boolean force) {
         // Primeiro: sem jogador nao ha sessao (ela so avanca no tick do jogador), seja qual for a distancia.
         Optional<FinisherParticipants.Interaction> interaction = FinisherParticipants.interaction(
@@ -377,6 +402,8 @@ public final class FinisherTestMechanic {
         FinisherDef finisher = chosen != null ? chosen : attacker instanceof ServerPlayer player
                 ? Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
                         skill -> ProfileService.get(player).hasSkill(skill.toString()),
+                        ProfileService.get(player)::hasElement,
+                        preferredFinisherOf(player),
                         com.respectcraft.profile.BirthRoulette.newRandom(),
                         // Etapa 4.12: so sorteia o que os rigs dos dois lados suportam (requisitos, clips).
                         def -> FinisherEligibility.evaluate(def, attacker, target).eligible()).orElse(null)
@@ -397,6 +424,13 @@ public final class FinisherTestMechanic {
         }
         FinisherParticipants.Clip attackerClip = attackerRes.clip().get();
         FinisherParticipants.Clip targetClip = targetRes.clip().get();
+        // Etapa 4.16: cancela qualquer conjuracao de habilidade ativa dos participantes antes de entrar na cena.
+        if (attacker instanceof ServerPlayer a) {
+            com.respectcraft.skill.active.ActiveSkillService.cancel(a, com.respectcraft.skill.active.ActiveSkillDef.CancelReason.FINISHER);
+        }
+        if (target instanceof ServerPlayer v) {
+            com.respectcraft.skill.active.ActiveSkillService.cancel(v, com.respectcraft.skill.active.ActiveSkillDef.CancelReason.FINISHER);
+        }
         // Palco: vitima de frente para o executor, a distancia do palco (1,15 entre jogadores; maior se as caixas de
         // colisao se sobrepuserem; ou a do alinhamento do clip/palco do tipo de entidade), se houver espaco.
         var alignment = FinisherParticipants.alignment(attackerClip, FinisherParticipants.typeId(attacker),
