@@ -2,7 +2,6 @@ package com.respectcraft.client.holo;
 
 import com.respectcraft.RespectCraft;
 import com.respectcraft.client.ui.Ui;
-import com.respectcraft.needs.Need;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.CharacterProfile;
@@ -297,6 +296,8 @@ final class SkillsView extends HoloView {
         lines.add(Component.translatable(def.translationKey()).withStyle(s -> s.withColor(def.branch().accent() & 0xFFFFFF).withBold(true)));
         lines.add(Component.translatable(def.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
         for (SkillEffect effect : def.effects()) lines.add(describe(effect));
+        // Etapa 4.14.1: habilidade sem efeito (as que so mexiam na Hidratacao/Energia removidas) diz isso claramente.
+        if (def.effects().isEmpty()) lines.add(Component.translatable("skilleffect.respectcraft.none").withStyle(ChatFormatting.DARK_GRAY));
         State s = state(def, p);
         String blocker = Skills.purchaseBlocker(def, p.skillSet(), p.skillPoints(), p.born());
         lines.add(s == State.OWNED ? Component.translatable(KEY + "owned").withStyle(ChatFormatting.GREEN)
@@ -311,12 +312,6 @@ final class SkillsView extends HoloView {
                     Component.translatable("attribute.name." + attributePath(e.target()))).withStyle(ChatFormatting.BLUE);
             case ATTRIBUTE_MULTIPLY -> Component.translatable("skilleffect.respectcraft.multiply", Math.round(e.amount() * 100),
                     Component.translatable("attribute.name." + attributePath(e.target()))).withStyle(ChatFormatting.BLUE);
-            case NEED_RATE -> legacyNeed(e.target())
-                    // Hidratacao/energia sao legadas (Etapa 4.5): o efeito fica guardado, mas nao faz nada.
-                    ? Component.translatable("skilleffect.respectcraft.need_legacy",
-                            Component.translatable("need.respectcraft." + e.target())).withStyle(ChatFormatting.DARK_GRAY)
-                    : Component.translatable("skilleffect.respectcraft.need", Math.round((1 - e.amount()) * 100),
-                            Component.translatable("need.respectcraft." + e.target())).withStyle(ChatFormatting.AQUA);
             case MOOD_BONUS -> Component.translatable("skilleffect.respectcraft.mood", Math.round(e.amount() / 100)).withStyle(ChatFormatting.AQUA);
             case FINISHER -> Component.translatable("skilleffect.respectcraft.finisher",
                     Component.translatable("finisher." + e.target().replace(':', '.'))).withStyle(ChatFormatting.LIGHT_PURPLE);
@@ -324,10 +319,6 @@ final class SkillsView extends HoloView {
         };
     }
 
-    private static boolean legacyNeed(String id) {
-        Need need = Need.byId(id);
-        return need != null && !need.active();
-    }
 
     private static String attributePath(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);

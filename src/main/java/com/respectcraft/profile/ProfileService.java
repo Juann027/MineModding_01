@@ -1,7 +1,6 @@
 package com.respectcraft.profile;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.character.CharacterAppearanceService;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.registry.ModAttachments;
 import com.respectcraft.registry.ModSounds;
@@ -136,30 +135,15 @@ public final class ProfileService {
      */
     public static BirthRoulette.Result roll(ServerPlayer player, int rerollsLeft, ElementRarity forcedRarity) {
         RandomGenerator random = BirthRoulette.newRandom();
-        BirthRoulette.Result result = BirthRoulette.roll(random, body(player), ElementConfig.odds(), forcedRarity);
+        BirthRoulette.Result result = BirthRoulette.roll(random, ElementConfig.odds(), forcedRarity);
         CharacterProfile next = get(player).withBirth(result, rerollsLeft);
         player.getPersistentData().remove(LEGACY_LAST_ROLL_KEY);
         set(player, next);
         celebrate(player);
-        RespectCraft.LOGGER.info("Roleta de nascimento: {} nasceu {} ({}{}) {} tracos={}", player.getGameProfile().getName(),
+        RespectCraft.LOGGER.info("Roleta de nascimento: {} nasceu {} ({}{}) {}", player.getGameProfile().getName(),
                 result.element().id(), result.rarity().id(), forcedRarity == null ? "" : ", raridade forcada pelo admin",
-                java.util.Arrays.toString(result.attributes()), next.traits());
+                java.util.Arrays.toString(result.attributes()));
         return result;
-    }
-
-    /** Corpo escolhido no Character Creator (aparencia salva no servidor); sem aparencia = masculino. */
-    public static BirthTrait.Body body(ServerPlayer player) {
-        return BirthTrait.Body.fromBodyType(CharacterAppearanceService.get(player).bodyType());
-    }
-
-    /**
-     * Chamado quando a aparencia salva muda: mantem o resultado ainda nao confirmado coerente com o corpo
-     * ({@link CharacterProfile#withTraitsCoherentWith}). Resultado confirmado nao muda.
-     */
-    public static void onBodyChanged(ServerPlayer player) {
-        CharacterProfile profile = get(player);
-        CharacterProfile next = profile.withTraitsCoherentWith(body(player));
-        if (next != profile) set(player, next);
     }
 
     /** Som e particulas de "nascimento", vistos e ouvidos por quem estiver perto. */
@@ -196,7 +180,7 @@ public final class ProfileService {
 
     /**
      * Core Rebirth (Etapa 4.14): conclui a migracao de uma ficha com Speciality antiga. Sorteia no servidor um Element
-     * da <b>mesma raridade</b> (raridade desconhecida = chances normais da config), elegivel para o corpo, e grava so
+     * da <b>mesma raridade</b> (raridade desconhecida = chances normais da config) e grava so
      * isso ({@link CharacterProfile#withMigratedElement}). Sem Element registrado na raridade, a migracao continua
      * pendente (nunca redistribui) e o erro vai para o log. Chamado no login, antes de sincronizar a ficha.
      */
@@ -207,8 +191,8 @@ public final class ProfileService {
             RandomGenerator random = BirthRoulette.newRandom();
             ElementRarity rarity = CoreRebirthMigration.rarityOf(profile.elementMigration());
             ElementRoll.Result picked = rarity == null
-                    ? ElementRoll.roll(random, ElementConfig.odds(), Elements.catalog(), body(player))
-                    : ElementRoll.pickWithin(random, rarity, Elements.catalog(), body(player));
+                    ? ElementRoll.roll(random, ElementConfig.odds(), Elements.catalog())
+                    : ElementRoll.pickWithin(random, rarity, Elements.catalog());
             if (!picked.hasElement()) {
                 RespectCraft.LOGGER.error("Element migration for {} kept pending: no element registered for rarity {}",
                         player.getGameProfile().getName(), picked.rarity().id());

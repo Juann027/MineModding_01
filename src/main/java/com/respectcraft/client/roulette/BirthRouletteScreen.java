@@ -6,7 +6,6 @@ import com.respectcraft.client.ui.RespectScreen;
 import com.respectcraft.client.ui.Ui;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.RouletteLayout;
@@ -209,7 +208,6 @@ public final class BirthRouletteScreen extends RespectScreen {
         }
         if (phase == RouletteMachine.Phase.DONE && p.born()) {
             g.drawString(font, Component.translatable(KEY + "points", p.skillPoints()), left + 12, top + panelHeight - 16, Ui.GOLD, false);
-            drawTraits(g, p, x, attrY(CharacterAttribute.values().length) + 2, mouseX, mouseY);
         }
         Component status = session.status();
         if (status != null) {
@@ -228,31 +226,6 @@ public final class BirthRouletteScreen extends RespectScreen {
         var lines = font.split(text, width);
         for (int i = 0; i < Math.min(maxLines, lines.size()); i++) {
             g.drawString(font, lines.get(i), x, y + i * 9, Ui.MUTED, false);
-        }
-    }
-
-    /** Traco de nascimento sorteado junto (separado da Element): nome e Buff/Debuff/Neutro; descricao na dica. */
-    private void drawTraits(GuiGraphics g, CharacterProfile p, int x, int y, int mouseX, int mouseY) {
-        java.util.List<BirthTrait> traits = p.birthTraits();
-        String label = Component.translatable("gui.respectcraft.traits").getString() + ": ";
-        g.drawString(font, label, x, y, Ui.MUTED, false);
-        int nx = x + font.width(label);
-        if (traits.isEmpty()) {
-            g.drawString(font, Component.translatable("gui.respectcraft.trait.none_short"), nx, y, Ui.MUTED, false);
-            return;
-        }
-        for (BirthTrait trait : traits) {
-            Component name = Component.translatable(trait.translationKey()).append(" (")
-                    .append(Component.translatable("gui.respectcraft.trait.polarity." + trait.polarity().id())).append(")");
-            g.drawString(font, name, nx, y, trait.polarity().color(), true);
-            if (mouseX >= nx && mouseX < nx + font.width(name) && mouseY >= y - 2 && mouseY < y + 10) {
-                g.renderComponentTooltip(font, java.util.List.of(Component.translatable(trait.translationKey()),
-                        Component.translatable(trait.translationKey() + ".desc").withStyle(net.minecraft.ChatFormatting.GRAY),
-                        Component.translatable(trait.hasEffect() ? "gui.respectcraft.trait.has_effect"
-                                : "gui.respectcraft.trait.no_effect").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)),
-                        mouseX, mouseY);
-            }
-            y += 11;
         }
     }
 

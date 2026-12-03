@@ -12,7 +12,6 @@ import com.respectcraft.needs.Needs;
 import com.respectcraft.needs.NeedsRules;
 import com.respectcraft.profile.BirthOrigin;
 import com.respectcraft.profile.BirthRoulette;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ElementCatalog;
@@ -52,7 +51,7 @@ public final class SelfTest {
             rouletteRandom(f);
             creatorOptions(f);
             needs(f);
-            coomAndEffects(f);
+            consumableEffects(f);
             skills(f);
             finishers(f);
             codecs(f);
@@ -120,7 +119,7 @@ public final class SelfTest {
         Map<ElementRarity, Integer> counts = new EnumMap<>(ElementRarity.class);
         Map<Element, Integer> seen = new java.util.HashMap<>();
         for (int i = 0; i < rolls; i++) {
-            BirthRoulette.Result r = BirthRoulette.roll(random, i % 2 == 0 ? BirthTrait.Body.MALE : BirthTrait.Body.FEMALE);
+            BirthRoulette.Result r = BirthRoulette.roll(random);
             counts.merge(r.rarity(), 1, Integer::sum);
             seen.merge(r.element(), 1, Integer::sum);
             int sum = 0;
@@ -146,11 +145,11 @@ public final class SelfTest {
         check(f, BirthRoulette.startingSkillPoints(3) == 2 && BirthRoulette.startingSkillPoints(9) == 5, "roleta: pontos iniciais");
         // Raridade forcada (so o teste administrativo usa): a Element sai dentro dela, o resto e sorteado igual.
         for (ElementRarity rarity : ElementRarity.values()) {
-            BirthRoulette.Result forced = BirthRoulette.roll(random, BirthTrait.Body.FEMALE, ElementOdds.DEFAULT, rarity);
-            check(f, forced.rarity() == rarity && forced.traits().size() == BirthTrait.PER_BIRTH,
+            BirthRoulette.Result forced = BirthRoulette.roll(random, ElementOdds.DEFAULT, rarity);
+            check(f, forced.rarity() == rarity,
                     "roleta: raridade forçada " + rarity.id());
         }
-        Element mythic = BirthRoulette.roll(random, BirthTrait.Body.MALE, ElementOdds.DEFAULT, ElementRarity.MYTHIC).element();
+        Element mythic = BirthRoulette.roll(random, ElementOdds.DEFAULT, ElementRarity.MYTHIC).element();
         check(f, mythic == Elements.VOID || mythic == Elements.TIME, "roleta: MYTHIC forçado = Void ou Time (" + mythic.id() + ")");
     }
 
@@ -158,42 +157,37 @@ public final class SelfTest {
         Needs n = Needs.DEFAULT;
         NeedsRules.Context neutral = NeedsRules.Context.neutral();
         for (int i = 0; i < 60; i++) n = NeedsRules.tickSecond(n, neutral);
-        // Etapa 4.5: hidratacao e energia sao legadas e inativas (nao mudam, nao afetam a emocao).
-        check(f, n.hydration() == Needs.DEFAULT.hydration() && n.energy() == Needs.DEFAULT.energy(),
-                "necessidades: hidratação/energia legadas mudaram = " + n.hydration() + "/" + n.energy());
-        Needs sprint = NeedsRules.tickSecond(new Needs(0, 0, 6_000), new NeedsRules.Context(true, false, true, false, false, 3, 3, 0));
-        check(f, sprint.hydration() == 0 && sprint.energy() == 0, "necessidades: legadas zeradas continuam paradas");
-        check(f, NeedsRules.moodTarget(new Needs(0, 0, 6_000), neutral) == NeedsRules.moodTarget(Needs.DEFAULT, neutral),
-                "necessidades: hidratação/energia zeradas não podem derrubar a emoção");
-        check(f, new com.respectcraft.needs.NeedsDelta(4_000, 3_000, 300).activeOnly()
-                .equals(new com.respectcraft.needs.NeedsDelta(0, 0, 300)), "necessidades: consumíveis ignoram as legadas");
-        // Core Rebirth (Etapa 4.14): so a Emocao e ativa.
-        check(f, com.respectcraft.needs.Need.ACTIVE.length == 1 && com.respectcraft.needs.Need.ACTIVE[0] == com.respectcraft.needs.Need.MOOD
-                && !com.respectcraft.needs.Need.HYDRATION.active() && !com.respectcraft.needs.Need.ENERGY.active()
-                && com.respectcraft.needs.Need.values().length == 3, "necessidades: só a Emoção ativa");
+        check(f, n.mood() == NeedsRules.moodTarget(Needs.DEFAULT, neutral), "necessidades: emoção estável no alvo neutro");
+        // Core Rebirth (Etapas 4.14 e 4.14.1): a Emocao e a unica necessidade; Hidratacao/Energia sairam do codigo.
+        check(f, com.respectcraft.needs.Need.values().length == 1 && com.respectcraft.needs.Need.ACTIVE.length == 1
+                && com.respectcraft.needs.Need.ACTIVE[0] == com.respectcraft.needs.Need.MOOD
+                && com.respectcraft.needs.Need.byId("hidratacao") == null && com.respectcraft.needs.Need.byId("energia") == null,
+                "necessidades: só a Emoção");
         check(f, NeedsRules.moodTarget(Needs.DEFAULT, neutral) == 6_000
                 && NeedsRules.moodTarget(Needs.DEFAULT, new NeedsRules.Context(false, false, false, false, false, 3, 7, 500)) == 7_500,
                 "necessidades: alvo da emoção (base + carisma + bônus)");
-        Needs low = NeedsRules.tickSecond(new Needs(Needs.MAX, Needs.MAX, 2_000), neutral);
+        Needs low = NeedsRules.tickSecond(new Needs(2_000), neutral);
         check(f, low.mood() == 2_000 + NeedsRules.MOOD_STEP_PER_SECOND, "necessidades: emoção sobe em direção ao alvo");
         check(f, NeedsRules.critical(com.respectcraft.needs.Need.MOOD, NeedsRules.LOW - 1)
                 && !NeedsRules.critical(com.respectcraft.needs.Need.MOOD, NeedsRules.LOW), "necessidades: limite crítico");
-        check(f, new Needs(-5, 99_999, 0).hydration() == 0 && new Needs(0, 99_999, 0).energy() == Needs.MAX, "necessidades: clamp");
+        check(f, new Needs(-5).mood() == 0 && new Needs(99_999).mood() == Needs.MAX, "necessidades: clamp");
     }
 
     /** Etapa 3.1: efeitos de consumiveis e regra do unico novo giro; Core Rebirth: saves antigos de necessidades. */
-    private static void coomAndEffects(List<String> f) {
+    private static void consumableEffects(List<String> f) {
         // Save antigo com os campos removidos no Core Rebirth: carrega sem erro, so com o que existe.
         CompoundTag old = new CompoundTag();
         old.putInt("hidratacao", 5_000);
+        old.putInt("energia", 1_000);
         old.putInt("bexiga", 9_000);
         old.putInt("intestino", 9_000);
         old.putInt("coom", 9_000);
         old.putInt("humor", 4_000);
         Needs loaded = Needs.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        check(f, loaded.hydration() == 5_000 && loaded.mood() == 4_000 && loaded.energy() == Needs.MAX, "necessidades: save antigo");
+        check(f, loaded.mood() == 4_000, "necessidades: save antigo");
         Tag rewritten = Needs.CODEC.encodeStart(NbtOps.INSTANCE, loaded).getOrThrow();
-        check(f, rewritten instanceof CompoundTag ct && !ct.contains("coom") && !ct.contains("bexiga") && !ct.contains("intestino"),
+        check(f, rewritten instanceof CompoundTag ct && !ct.contains("coom") && !ct.contains("bexiga") && !ct.contains("intestino")
+                && !ct.contains("hidratacao") && !ct.contains("energia") && ct.getInt("humor") == 4_000,
                 "necessidades: campos removidos não voltam ao save");
 
         for (com.respectcraft.needs.NeedEffectDef def : com.respectcraft.needs.NeedEffects.all()) {
@@ -220,11 +214,11 @@ public final class SelfTest {
         check(f, com.respectcraft.needs.ActiveNeedEffects.CODEC.parse(NbtOps.INSTANCE, at).getOrThrow().equals(active), "efeitos: codec");
 
         // Roleta: um unico novo giro, so depois do nascimento; fichas antigas com mais giros sao corrigidas.
-        CharacterProfile born = CharacterProfile.DEFAULT.withBirth(BirthRoulette.roll(BirthRoulette.newRandom(), BirthTrait.Body.MALE), BirthRoulette.FREE_REROLLS);
+        CharacterProfile born = CharacterProfile.DEFAULT.withBirth(BirthRoulette.roll(BirthRoulette.newRandom()), BirthRoulette.FREE_REROLLS);
         check(f, born.canReroll() && born.rerolls() == 1, "roleta: um novo giro após nascer");
-        CharacterProfile afterReroll = born.withBirth(BirthRoulette.roll(BirthRoulette.newRandom(), BirthTrait.Body.MALE), born.rerolls() - 1);
+        CharacterProfile afterReroll = born.withBirth(BirthRoulette.roll(BirthRoulette.newRandom()), born.rerolls() - 1);
         check(f, !afterReroll.canReroll(), "roleta: segundo novo giro bloqueado");
-        check(f, new CharacterProfile(true, "sertao", List.of(), 5, 1, 0, 0, List.of(), List.of()).rerolls() == 1, "roleta: ficha antiga com 5 giros");
+        check(f, new CharacterProfile(true, "sertao", List.of(), 5, 1, 0, 0, List.of()).rerolls() == 1, "roleta: ficha antiga com 5 giros");
         check(f, !CharacterProfile.DEFAULT.canReroll(), "roleta: sem nascimento não há novo giro");
         // Etapa 4.5: todo pedido de giro tem resposta; pedidos repetidos/atrasados nao duplicam nem gastam o novo giro.
         CharacterProfile fresh = CharacterProfile.DEFAULT;
@@ -243,13 +237,12 @@ public final class SelfTest {
         CharacterProfile confirmed = BirthRoulette.confirm(born, born.rollCount());
         check(f, confirmed.birthConfirmed() && !confirmed.canReroll() && confirmed.birthElement().equals(born.birthElement())
                 && confirmed.currentElement().equals(born.currentElement())
-                && confirmed.attributes().equals(born.attributes()) && confirmed.traits().equals(born.traits()),
+                && confirmed.attributes().equals(born.attributes()),
                 "roleta: confirmar descarta o novo giro e mantém o resultado");
         check(f, BirthRoulette.validate(confirmed, true, confirmed.rollCount()) == BirthRoulette.Outcome.NO_REROLLS,
                 "roleta: depois de confirmar não há novo giro");
         check(f, BirthRoulette.confirm(born, born.rollCount() - 1) == born && BirthRoulette.confirm(fresh, 0) == fresh,
                 "roleta: confirmação atrasada ou sem nascimento não muda a ficha");
-        traits(f, born, afterReroll);
     }
 
     /**
@@ -281,15 +274,14 @@ public final class SelfTest {
 
         // ERROR = ficha intacta: tentar de novo e aceito e so entao gasta o novo giro (uma vez).
         CharacterProfile born = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.FIRE,
-                new int[] {5, 5, 5, 5, 5, 5}, List.of()), BirthRoulette.FREE_REROLLS);
+                new int[] {5, 5, 5, 5, 5, 5}), BirthRoulette.FREE_REROLLS);
         check(f, BirthRoulette.afterFailure(born.rollCount(), born.rollCount()) == BirthRoulette.Outcome.ERROR
                 && born.canReroll() && BirthRoulette.validate(born, true, born.rollCount()) == BirthRoulette.Outcome.ROLLED
                 && BirthRoulette.rerollsAfter(born) == 0, "roleta/erro: depois de ERROR o novo giro continua e a nova tentativa vale");
         check(f, BirthRoulette.validate(CharacterProfile.DEFAULT, false, 0) == BirthRoulette.Outcome.ROLLED,
                 "roleta/erro: primeiro giro com erro pode ser repetido");
         // Gravou e depois falhou: ROLLED; repetir o pedido sobre a ficha antiga e STALE (sem giro duplicado).
-        CharacterProfile after = born.withBirth(new BirthRoulette.Result(Elements.BLOOD, new int[] {4, 5, 5, 6, 4, 3},
-                List.of()), BirthRoulette.rerollsAfter(born));
+        CharacterProfile after = born.withBirth(new BirthRoulette.Result(Elements.BLOOD, new int[] {4, 5, 5, 6, 4, 3}), BirthRoulette.rerollsAfter(born));
         check(f, BirthRoulette.afterFailure(born.rollCount(), after.rollCount()) == BirthRoulette.Outcome.ROLLED
                 && BirthRoulette.validate(after, true, born.rollCount()) == BirthRoulette.Outcome.STALE
                 && !after.canReroll(), "roleta/erro: giro gravado antes da falha não se repete");
@@ -321,8 +313,7 @@ public final class SelfTest {
         check(f, m.phase() == com.respectcraft.ui.RouletteMachine.Phase.IDLE && m.canSpin(fresh), "roleta/máquina: depois do ERROR volta a girar");
 
         // giro com resultado: desacelera ate a raridade da ficha, revela os 6 atributos uma vez e libera Continuar
-        CharacterProfile born = fresh.withBirth(new BirthRoulette.Result(Elements.BLOOD, new int[] {4, 5, 6, 7, 3, 5},
-                List.of()), BirthRoulette.FREE_REROLLS);
+        CharacterProfile born = fresh.withBirth(new BirthRoulette.Result(Elements.BLOOD, new int[] {4, 5, 6, 7, 3, 5}), BirthRoulette.FREE_REROLLS);
         m.spin(fresh, 43);
         m.tick(fresh, null, null);
         int[] revealed = new int[1], steps = new int[1];
@@ -345,8 +336,7 @@ public final class SelfTest {
         check(f, m.status() == com.respectcraft.ui.RouletteMachine.Status.TIMEOUT && m.statusRequestId() == 44,
                 "roleta/máquina: timeout com o número do pedido");
         for (int i = 0; i < 60; i++) m.tick(born, null, null);
-        CharacterProfile late = born.withBirth(new BirthRoulette.Result(Elements.FIRE, new int[] {5, 5, 5, 5, 5, 5},
-                List.of()), BirthRoulette.rerollsAfter(born));
+        CharacterProfile late = born.withBirth(new BirthRoulette.Result(Elements.FIRE, new int[] {5, 5, 5, 5, 5, 5}), BirthRoulette.rerollsAfter(born));
         revealed[0] = 0;
         for (int i = 0; i < 200; i++) m.tick(late, null, l);
         check(f, revealed[0] == 1 && m.phase() == com.respectcraft.ui.RouletteMachine.Phase.DONE && !m.canSpin(late)
@@ -366,9 +356,9 @@ public final class SelfTest {
         RandomGenerator random = BirthRoulette.newRandom();
         check(f, random instanceof java.util.SplittableRandom && "java.base".equals(random.getClass().getModule().getName()),
                 "roleta/rng: gerador do java.base (sem jdk.random)");
-        BirthRoulette.Result r = BirthRoulette.roll(random, BirthTrait.Body.FEMALE, ElementOdds.DEFAULT, null);
-        check(f, r.element() != null && r.attributes().length == CharacterAttribute.values().length
-                && r.traits().size() == BirthTrait.PER_BIRTH, "roleta/rng: sorteio completo com o gerador portátil");
+        BirthRoulette.Result r = BirthRoulette.roll(random, ElementOdds.DEFAULT, null);
+        check(f, r.element() != null && r.attributes().length == CharacterAttribute.values().length,
+                "roleta/rng: sorteio completo com o gerador portátil");
     }
 
     /** Etapa 4.8.4-C: Skin e Face sairam do criador; aparencias antigas continuam validas e passam a usar a skin da conta. */
@@ -382,86 +372,6 @@ public final class SelfTest {
                 && norm.skinTone() == com.respectcraft.character.CharacterAppearance.SKIN_FROM_ACCOUNT
                 && norm.face() == com.respectcraft.character.CharacterAppearance.FACE_FROM_ACCOUNT && norm.valid(),
                 "criador: salvar mantém corpo e cabelo e usa a pele/rosto da conta");
-    }
-
-    /** Etapa 4.5: tracos de nascimento (sistema separado da origem, dos atributos e das necessidades). */
-    private static void traits(List<String> f, CharacterProfile born, CharacterProfile afterReroll) {
-        check(f, born.birthTraits().size() == BirthTrait.PER_BIRTH,
-                "traços: nascimento sorteia " + BirthTrait.PER_BIRTH + " = " + born.traits());
-        check(f, afterReroll.traits().size() == BirthTrait.PER_BIRTH,
-                "traços: novo giro substitui (não soma) = " + afterReroll.traits());
-        Map<BirthTrait, Integer> seen = new EnumMap<>(BirthTrait.class);
-        RandomGenerator random = BirthRoulette.newRandom();
-        for (int i = 0; i < 4_000; i++) {
-            for (BirthTrait t : BirthTrait.roll(random, i % 2 == 0 ? BirthTrait.Body.MALE : BirthTrait.Body.FEMALE)) seen.merge(t, 1, Integer::sum);
-        }
-        check(f, seen.size() == BirthTrait.values().length, "traços: todos sorteáveis = " + seen.keySet());
-        java.util.Set<String> ids = new java.util.HashSet<>();
-        for (BirthTrait t : BirthTrait.values()) {
-            check(f, ids.add(t.id()) && t.weight() > 0, "traços: id duplicado ou peso inválido " + t.id());
-            // Nenhum efeito aprovado ainda: nada de bonus oculto.
-            check(f, !t.hasEffect(), "traços: efeito não aprovado em " + t.id());
-        }
-        // Atributos e Element nao dependem dos tracos: mesmo resultado com e sem tracos.
-        BirthRoulette.Result r = new BirthRoulette.Result(Elements.BLOOD, new int[] {4, 5, 5, 6, 4, 3},
-                List.of(BirthTrait.HIGH_ENDURANCE));
-        CharacterProfile withTrait = CharacterProfile.DEFAULT.withBirth(r, 1);
-        CharacterProfile noTrait = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(r.element(), r.attributes(), List.of()), 1);
-        check(f, withTrait.attributes().equals(noTrait.attributes()) && withTrait.birthElement().equals(noTrait.birthElement())
-                && withTrait.skillPoints() == noTrait.skillPoints(), "traços: não alteram atributos, Element nem pontos");
-        check(f, new CharacterProfile(true, "sertao", List.of(), 1, 1, 0, 0, List.of(), List.of("limp", "limp", "futuro"))
-                .traits().equals(List.of("limp", "futuro"))
-                && new CharacterProfile(true, "sertao", List.of(), 1, 1, 0, 0, List.of(), List.of("limp", "futuro"))
-                .birthTraits().equals(List.of(BirthTrait.LIMP)),
-                "traços: sem duplicatas; id desconhecido guardado mas não exibido");
-        traitEligibility(f);
-    }
-
-    /** Etapa 4.6 (generica desde o Core Rebirth): elegibilidade por corpo, saves e troca de corpo. */
-    private static void traitEligibility(List<String> f) {
-        BirthTrait.Body male = BirthTrait.Body.MALE;
-        BirthTrait.Body female = BirthTrait.Body.FEMALE;
-        // Infraestrutura generica de elegibilidade (sem tracos exclusivos no Core hoje).
-        check(f, BirthTrait.Eligibility.ALL.allows(male) && BirthTrait.Eligibility.ALL.allows(female)
-                && BirthTrait.Eligibility.MALE_ONLY.allows(male) && !BirthTrait.Eligibility.MALE_ONLY.allows(female)
-                && BirthTrait.Eligibility.FEMALE_ONLY.allows(female) && !BirthTrait.Eligibility.FEMALE_ONLY.allows(male),
-                "traços: elegibilidade por corpo");
-        for (BirthTrait t : BirthTrait.values()) {
-            check(f, t.eligibility() == BirthTrait.Eligibility.ALL && !t.hasEffect(), "traços: " + t.id() + " universal e sem efeito");
-        }
-        check(f, Set.copyOf(BirthTrait.pool(male)).equals(Set.of(BirthTrait.values()))
-                && Set.copyOf(BirthTrait.pool(female)).equals(Set.of(BirthTrait.values())), "traços: mesmo conjunto para os dois corpos");
-        // Sem vantagem entre buffs e debuffs.
-        int balance = 0;
-        for (BirthTrait t : BirthTrait.values()) balance += t.polarity() == BirthTrait.Polarity.BUFF ? t.weight()
-                : t.polarity() == BirthTrait.Polarity.DEBUFF ? -t.weight() : 0;
-        check(f, balance == 0, "traços: buffs e debuffs equilibrados");
-        check(f, BirthTrait.Body.fromBodyType(1) == female && BirthTrait.Body.fromBodyType(0) == male
-                && com.respectcraft.character.CharacterAppearance.BODY_IDS[1].equals("feminino"), "traços: índice do corpo");
-        for (BirthTrait t : BirthTrait.values()) {
-            CharacterProfile p = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.WATER,
-                    new int[] {4, 5, 5, 6, 4, 3}, List.of(t)), 1);
-            Tag tag = CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, p).getOrThrow();
-            ByteBuf buf = Unpooled.buffer();
-            CharacterProfile.STREAM_CODEC.encode(buf, p);
-            check(f, ((CompoundTag) tag).getList("birth_traits", Tag.TAG_STRING).getString(0).equals(t.id())
-                    && CharacterProfile.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().birthTraits().equals(List.of(t))
-                    && CharacterProfile.STREAM_CODEC.decode(buf).equals(p), "traços: " + t.id() + " persiste no save e na rede");
-        }
-        CharacterProfile noTraits = new CharacterProfile(true, "sertao", List.of(), 1, 1, 2, 0, List.of(), List.of());
-        check(f, noTraits.withTraitsCoherentWith(female) == noTraits && CharacterProfile.DEFAULT.withTraitsCoherentWith(female)
-                == CharacterProfile.DEFAULT, "traços: ficha sem traço ou sem nascimento não ganha traço");
-        CharacterProfile future = new CharacterProfile(true, "sertao", List.of(), 1, 1, 2, 0, List.of(), List.of("futuro"));
-        check(f, future.withTraitsCoherentWith(female).traits().equals(List.of("futuro")), "traços: id desconhecido preservado");
-        // Reroll unico preservado: trocar o corpo nao devolve nem gasta o novo giro.
-        RandomGenerator random = BirthRoulette.newRandom();
-        CharacterProfile pending = CharacterProfile.DEFAULT.withBirth(BirthRoulette.roll(random, male), BirthRoulette.FREE_REROLLS);
-        CharacterProfile switched = pending.withTraitsCoherentWith(female);
-        check(f, switched == pending && switched.canReroll() && switched.rerolls() == 1,
-                "traços: troca de corpo mantém o resultado e o único novo giro");
-        CharacterProfile confirmed = BirthRoulette.confirm(switched, switched.rollCount());
-        check(f, !confirmed.canReroll() && confirmed.withTraitsCoherentWith(male) == confirmed
-                && confirmed.traits().equals(switched.traits()), "traços: Continue preserva o resultado confirmado");
     }
 
     private static void skills(List<String> f) {
@@ -514,13 +424,13 @@ public final class SelfTest {
 
     private static void codecs(List<String> f) {
         CharacterProfile p = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.LIGHT,
-                new int[] {5, 4, 9, 3, 6, 2}, List.of()), 1).withSkills(List.of(Skills.PUNHOS.id().toString()), 3);
+                new int[] {5, 4, 9, 3, 6, 2}), 1).withSkills(List.of(Skills.PUNHOS.id().toString()), 3);
         Tag tag = CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, p).getOrThrow();
         CharacterProfile back = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         check(f, back.equals(p), "codec: ficha ida e volta");
         CharacterProfile empty = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
         check(f, empty.equals(CharacterProfile.DEFAULT), "codec: ficha vazia = padrão");
-        Needs n = new Needs(1, 2, 5);
+        Needs n = new Needs(5);
         check(f, Needs.CODEC.parse(NbtOps.INSTANCE, Needs.CODEC.encodeStart(NbtOps.INSTANCE, n).getOrThrow()).getOrThrow().equals(n), "codec: necessidades");
         // Save da v0.5.7 com a origem aposentada: vira Familia Artistica sem perder nascimento, atributos e habilidades.
         CompoundTag legacy = (CompoundTag) tag.copy();
@@ -534,16 +444,16 @@ public final class SelfTest {
         check(f, ((CompoundTag) rewritten).getString("origin").equals("familia_artistica"), "codec: ficha migrada grava o id novo");
         check(f, BirthOrigin.byId("familia_politica") == null && BirthOrigin.values().length == 8,
                 "roleta: oito origens, sem a origem antiga no catálogo");
-        CharacterProfile broken = new CharacterProfile(true, "x", List.of(99, -4), -1, 0, -3, -2, List.of("a", "a"), null);
+        CharacterProfile broken = new CharacterProfile(true, "x", List.of(99, -4), -1, 0, -3, -2, List.of("a", "a"));
         check(f, broken.attributes().size() == 6 && broken.attribute(CharacterAttribute.FORCA) == 10
-                && broken.skills().size() == 1 && broken.skillPoints() == 0 && broken.traits().isEmpty(),
+                && broken.skills().size() == 1 && broken.skillPoints() == 0,
                 "ficha: normalização de dados inválidos");
         profileCompat(f, p);
     }
 
-    /** Etapa 4.5: fichas anteriores aos tracos e ida e volta pela rede. */
+    /** Fichas da v0.5.7 e ida e volta pela rede. */
     private static void profileCompat(List<String> f, CharacterProfile p) {
-        // Ficha salva pela v0.5.7 (sem birth_traits): carrega igual, sem tracos e sem perder nada.
+        // Ficha salva pela v0.5.7 (origem social): carrega igual, sem perder nada.
         CompoundTag old = new CompoundTag();
         old.putBoolean("born", true);
         old.putString("origin", "familia_politica");
@@ -558,18 +468,17 @@ public final class SelfTest {
         skillList.add(net.minecraft.nbt.StringTag.valueOf(Skills.PUNHOS.id().toString()));
         old.put("skills", skillList);
         CharacterProfile loaded = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        check(f, loaded.born() && loaded.originOrNull() == BirthOrigin.FAMILIA_ARTISTICA && loaded.traits().isEmpty()
+        check(f, loaded.born() && loaded.originOrNull() == BirthOrigin.FAMILIA_ARTISTICA
                 && loaded.attribute(CharacterAttribute.INTELIGENCIA) == 6 && loaded.canReroll() && !loaded.birthConfirmed()
                 && loaded.skillPoints() == 3 && loaded.levelRewarded() == 2 && loaded.skills().size() == 1,
-                "compat: ficha da v0.5.7 sem traços carrega intacta");
-        // Gravar de novo inclui o campo novo e volta igual.
-        CharacterProfile withTraits = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.VOID,
-                new int[] {6, 4, 4, 3, 3, 5}, List.of(BirthTrait.LIMP)), 1);
-        Tag tag = CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, withTraits).getOrThrow();
-        check(f, ((CompoundTag) tag).getList("birth_traits", Tag.TAG_STRING).getString(0).equals("limp")
-                && CharacterProfile.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().equals(withTraits), "compat: traços ida e volta no save");
-        // Rede: a ficha completa, com tracos, sobrevive ao StreamCodec.
-        for (CharacterProfile sample : List.of(p, withTraits, loaded, CharacterProfile.DEFAULT)) {
+                "compat: ficha da v0.5.7 carrega intacta");
+        CharacterProfile fresh = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.VOID,
+                new int[] {6, 4, 4, 3, 3, 5}), 1);
+        Tag tag = CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, fresh).getOrThrow();
+        check(f, CharacterProfile.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow().equals(fresh)
+                && !((CompoundTag) tag).contains("birth_traits"), "compat: ficha nova ida e volta no save, sem traços");
+        // Rede: a ficha completa sobrevive ao StreamCodec.
+        for (CharacterProfile sample : List.of(p, fresh, loaded, CharacterProfile.DEFAULT)) {
             ByteBuf buf = Unpooled.buffer();
             CharacterProfile.STREAM_CODEC.encode(buf, sample);
             CharacterProfile decoded = CharacterProfile.STREAM_CODEC.decode(buf);
@@ -577,7 +486,8 @@ public final class SelfTest {
                     + "/" + sample.birthElement());
             buf.release();
         }
-        elementCompat(f, loaded, withTraits);
+        elementCompat(f, loaded, fresh);
+        birthTraitsDiscarded(f);
     }
 
     /**
@@ -591,12 +501,8 @@ public final class SelfTest {
         check(f, legacyConfirmed.originOrNull() == BirthOrigin.FAMILIA_ARTISTICA && legacyConfirmed.elementOrNull() == null
                 && legacyConfirmed.attributes().equals(legacy.attributes()) && legacyConfirmed.skills().equals(legacy.skills()),
                 "element: confirmar ficha antiga não troca a origem nem atribui Element");
-        CharacterProfile legacyAfterBody = legacy.withTraitsCoherentWith(BirthTrait.Body.FEMALE);
-        check(f, legacyAfterBody.origin().equals(legacy.origin()) && legacyAfterBody.elementOrNull() == null,
-                "element: troca de corpo não mexe na origem legada");
         // O unico novo giro de uma ficha antiga e um nascimento novo: Element no lugar da origem social.
-        CharacterProfile rerolled = legacy.withBirth(new BirthRoulette.Result(Elements.POISON, new int[] {4, 4, 4, 4, 5, 5},
-                List.of(BirthTrait.AVERAGE)), 0);
+        CharacterProfile rerolled = legacy.withBirth(new BirthRoulette.Result(Elements.POISON, new int[] {4, 4, 4, 4, 5, 5}), 0);
         check(f, rerolled.origin().isEmpty() && rerolled.elementOrNull() == Elements.POISON
                 && rerolled.birthElementOrNull() == Elements.POISON && !rerolled.canReroll()
                 && rerolled.levelRewarded() == legacy.levelRewarded(), "element: novo giro de ficha antiga");
@@ -619,7 +525,7 @@ public final class SelfTest {
                 && unknown.attributes().equals(fresh.attributes()), "element: id desconhecido preservado");
         // A troca futura (nao implementada) so mudaria a ativa: os dois campos sao independentes no save.
         CharacterProfile switched = new CharacterProfile(fresh.born(), fresh.origin(), fresh.attributes(), fresh.rerolls(),
-                fresh.rollCount(), fresh.skillPoints(), fresh.levelRewarded(), fresh.skills(), fresh.traits(), "respectcraft:void", "respectcraft:fire");
+                fresh.rollCount(), fresh.skillPoints(), fresh.levelRewarded(), fresh.skills(), "respectcraft:void", "respectcraft:fire");
         CharacterProfile switchedBack = CharacterProfile.CODEC.parse(NbtOps.INSTANCE,
                 CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, switched).getOrThrow()).getOrThrow();
         check(f, switchedBack.birthElementOrNull() == Elements.VOID && switchedBack.elementOrNull() == Elements.FIRE,
@@ -671,7 +577,7 @@ public final class SelfTest {
                 && custom.rarityAt(499) == ElementRarity.COMMON && custom.rarityAt(500) == ElementRarity.UNCOMMON,
                 "element: distribuição configurada");
 
-        // Catalogo (Etapa 4.14): os 18 Elements aprovados, com a raridade aprovada, sorteaveis pelos dois corpos.
+        // Catalogo (Etapa 4.14): os 18 Elements aprovados, com a raridade aprovada (o corpo nao filtra, Etapa 4.14.1).
         Map<ElementRarity, List<String>> expected = new EnumMap<>(ElementRarity.class);
         expected.put(ElementRarity.COMMON, List.of("fire", "water", "earth", "ice"));
         expected.put(ElementRarity.UNCOMMON, List.of("lightning", "crystal", "poison"));
@@ -684,9 +590,7 @@ public final class SelfTest {
             List<String> ids = Elements.catalog().inRarity(r).stream().filter(e -> e.namespace().equals("respectcraft"))
                     .map(Element::path).toList();
             check(f, ids.equals(expected.get(r)), "element: catálogo de " + r.id() + " = " + ids);
-            for (BirthTrait.Body body : BirthTrait.Body.values()) {
-                check(f, !Elements.catalog().eligible(r, body).isEmpty(), "element: " + r.id() + " vazia para " + body);
-            }
+            check(f, !Elements.catalog().inRarity(r).isEmpty(), "element: " + r.id() + " vazia");
         }
         for (Element e : Elements.all()) {
             check(f, Element.byId(e.id()) == e && e.translationKey().equals("element." + e.namespace() + "." + e.path()),
@@ -710,7 +614,7 @@ public final class SelfTest {
         int[] counts = new int[all.length];
         int empty = 0;
         for (int i = 0; i < samples; i++) {
-            ElementRoll.Result r = ElementRoll.roll(random, odds, partial, BirthTrait.Body.FEMALE);
+            ElementRoll.Result r = ElementRoll.roll(random, odds, partial);
             counts[r.rarity().ordinal()]++;
             if (r.hasElement()) {
                 if (r.element().rarity() != r.rarity() || r.status() != ElementRoll.Status.ROLLED) {
@@ -734,7 +638,7 @@ public final class SelfTest {
         }
         check(f, empty == samples - counts[ElementRarity.COMMON.ordinal()] - counts[ElementRarity.EPIC.ordinal()],
                 "element: raridades vazias redistribuídas (" + empty + ")");
-        ElementRoll.Result forcedEmpty = ElementRoll.pickWithin(random, ElementRarity.MYTHIC, partial, BirthTrait.Body.MALE);
+        ElementRoll.Result forcedEmpty = ElementRoll.pickWithin(random, ElementRarity.MYTHIC, partial);
         check(f, !forcedEmpty.hasElement() && forcedEmpty.rarity() == ElementRarity.MYTHIC,
                 "element: raridade vazia forçada não cai para outra");
         check(f, throwsIae(() -> ElementCatalog.of(List.of(Elements.FIRE, Elements.FIRE))), "element: duplicata aceita");
@@ -744,7 +648,7 @@ public final class SelfTest {
     /**
      * Etapa 4.14 (Core Rebirth): fichas da 0.5.7 com Speciality, habilidades e tracos removidos carregam sem erro;
      * a Speciality vira migracao pendente que preserva so a raridade; habilidades removidas devolvem os pontos;
-     * tracos removidos viram Perfectly Average; nada disso volta ao save; migrar e idempotente.
+     * tracos de nascimento sao descartados (Etapa 4.14.1); nada disso volta ao save; migrar e idempotente.
      */
     private static void coreRebirthMigration(List<String> f) {
         CompoundTag old = new CompoundTag();
@@ -774,11 +678,12 @@ public final class SelfTest {
         check(f, loaded.skills().equals(List.of(Skills.CANTIL.id().toString(), Skills.VACINADO.id().toString()))
                 && loaded.skillPoints() == 1 + 1 + 2 && loaded.levelRewarded() == 4,
                 "core: habilidades removidas devolvem os pontos = " + loaded.skills() + " / " + loaded.skillPoints());
-        check(f, loaded.traits().equals(List.of("average")) && loaded.attribute(CharacterAttribute.CARISMA) == 7
-                && loaded.rollCount() == 2 && loaded.birthConfirmed(), "core: traço removido vira Perfectly Average; resto intacto");
+        check(f, loaded.attribute(CharacterAttribute.CARISMA) == 7 && loaded.rollCount() == 2 && loaded.birthConfirmed(),
+                "core: traço antigo descartado; resto intacto");
         CompoundTag saved = (CompoundTag) CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, loaded).getOrThrow();
         check(f, saved.getString("element_migration").equals("legendary") && saved.getString("birth_speciality").isEmpty()
-                && saved.getString("current_speciality").isEmpty(), "core: campos aposentados não voltam ao save");
+                && saved.getString("current_speciality").isEmpty() && !saved.contains("birth_traits"),
+                "core: campos aposentados não voltam ao save");
         CharacterProfile again = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         check(f, again.equals(loaded), "core: migração idempotente (sem reembolso duplo)");
         ByteBuf buf = Unpooled.buffer();
@@ -787,12 +692,12 @@ public final class SelfTest {
         // Conclusao: Element da raridade preservada, nada mais muda, migracao encerrada.
         RandomGenerator random = BirthRoulette.newRandom();
         ElementRoll.Result picked = ElementRoll.pickWithin(random,
-                com.respectcraft.profile.CoreRebirthMigration.rarityOf(loaded.elementMigration()), Elements.catalog(), BirthTrait.Body.MALE);
+                com.respectcraft.profile.CoreRebirthMigration.rarityOf(loaded.elementMigration()), Elements.catalog());
         CharacterProfile done = loaded.withMigratedElement(picked.element());
         check(f, picked.element().rarity() == ElementRarity.LEGENDARY && !done.hasPendingElementMigration()
                 && done.elementOrNull() == picked.element() && done.birthElementOrNull() == picked.element()
                 && done.skills().equals(loaded.skills()) && done.skillPoints() == loaded.skillPoints()
-                && done.traits().equals(loaded.traits()) && done.attributes().equals(loaded.attributes())
+                && done.attributes().equals(loaded.attributes())
                 && done.rollCount() == loaded.rollCount() && done.rerolls() == loaded.rerolls(), "core: migração concluída preserva a ficha");
         // Cada Speciality antiga preserva a sua raridade; id desconhecido = chances normais; ficha com Element nao migra.
         String[][] legacy = {{"vanilla", "common"}, {"spitters", "uncommon"}, {"latex_royals", "rare"}, {"scatborn", "epic"},
@@ -824,7 +729,37 @@ public final class SelfTest {
                 "core: migração inválida vira chances normais");
         check(f, Skills.get("respectcraft:sobrevivencia/bexiga_de_aco") == null
                 && Skills.get("respectcraft:sobrevivencia/intestino_preso") == null
-                && BirthTrait.byId("hung") == null && BirthTrait.byId("fertile") == null, "core: conteúdo removido não registrado");
+                && classGone("com.respectcraft.profile.BirthTrait"), "core: conteúdo removido não registrado");
+    }
+
+    /**
+     * Etapa 4.14.1: Birth Traits sairam do Core. Fichas com {@code birth_traits} (qualquer traco, inclusive os da 4.14)
+     * carregam sem erro, o campo e descartado e nada e sorteado de novo: Element, atributos, habilidades, pontos e o
+     * novo giro ficam exatamente como estavam.
+     */
+    private static void birthTraitsDiscarded(List<String> f) {
+        CharacterProfile base = CharacterProfile.DEFAULT.withBirth(new BirthRoulette.Result(Elements.GRAVITY,
+                new int[] {4, 6, 5, 3, 5, 5}), 1).withSkills(List.of(Skills.PUNHOS.id().toString()), 2);
+        CompoundTag tag = (CompoundTag) CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, base).getOrThrow();
+        net.minecraft.nbt.ListTag traitList = new net.minecraft.nbt.ListTag();
+        for (String id : List.of("high_endurance", "limp", "average", "hung")) traitList.add(net.minecraft.nbt.StringTag.valueOf(id));
+        tag.put("birth_traits", traitList);
+        CharacterProfile loaded = CharacterProfile.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        check(f, loaded.equals(base) && !loaded.hasPendingElementMigration(),
+                "traços: save antigo carrega sem mudar Element, atributos, habilidades, pontos ou novo giro");
+        CompoundTag saved = (CompoundTag) CharacterProfile.CODEC.encodeStart(NbtOps.INSTANCE, loaded).getOrThrow();
+        check(f, !saved.contains("birth_traits"), "traços: campo descartado na próxima gravação");
+        // Sem corpo no sorteio: a assinatura do Element nao tem mais elegibilidade (todos acessiveis a qualquer corpo).
+        check(f, Element.class.getRecordComponents().length == 3, "element: sem elegibilidade por corpo");
+    }
+
+    private static boolean classGone(String name) {
+        try {
+            Class.forName(name, false, SelfTest.class.getClassLoader());
+            return false;
+        } catch (ClassNotFoundException e) {
+            return true;
+        }
     }
 
     private static boolean throwsIae(Runnable action) {

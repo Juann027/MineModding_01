@@ -5,7 +5,6 @@ import com.respectcraft.client.roulette.RouletteSession;
 import com.respectcraft.client.ui.Ui;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.RouletteLayout;
@@ -192,10 +191,12 @@ final class RouletteView extends HoloPopup {
             c.bar(x, ay + 10F, aw, 3F, value / (float) CharacterAttribute.MAX, attr.color(), 0, false);
         }
 
-        // ---- traco e pontos
+        // ---- pontos
         c.stage(since, i++);
         float ty = attrY(CharacterAttribute.values().length) + 1F;
-        if (machine.phase() == RouletteMachine.Phase.DONE && p.born()) drawTraits(c, p, x, ty, aw);
+        if (machine.phase() == RouletteMachine.Phase.DONE && p.born()) {
+            c.text(Ui.fit(c.font, HoloView.tr(K + "points", p.skillPoints()), (int) aw), x, ty, HoloStyle.GOLD, false);
+        }
 
         // ---- aviso (erro, timeout...)
         c.stage(since, i++);
@@ -245,27 +246,6 @@ final class RouletteView extends HoloPopup {
         if (HoloConfig.motion() > 0F && p.born() && machine.phase() == RouletteMachine.Phase.DONE) {
             c.glow(WX, WY + R, 26F + 4F * Mth.sin(c.time * 2F), Ui.alpha(HoloStyle.GOLD, 0.25F));
         }
-    }
-
-    /** Traco de nascimento (separado da Element): nome e Buff/Debuff/Neutro; a descricao na dica. Mais os pontos. */
-    private void drawTraits(HoloCanvas c, CharacterProfile p, float x, float y, float w) {
-        String label = HoloView.tr("gui.respectcraft.traits") + ": ";
-        c.text(label, x, y, c.muted(), false);
-        float nx = x + c.font.width(label);
-        List<BirthTrait> traits = p.birthTraits();
-        if (traits.isEmpty()) {
-            c.text(HoloView.tr("gui.respectcraft.trait.none_short"), nx, y, c.muted(), false);
-        } else {
-            BirthTrait trait = traits.get(0);
-            String name = HoloView.tr(trait.translationKey()) + " (" + HoloView.tr("gui.respectcraft.trait.polarity." + trait.polarity().id()) + ")";
-            String shown = Ui.fit(c.font, name, (int) (x + w - nx));
-            c.text(shown, nx, y, trait.polarity().color(), true);
-            if (c.over(x, y - 2F, w, 12F)) c.tooltip(List.of(Component.translatable(trait.translationKey()).withStyle(ChatFormatting.BOLD),
-                    Component.translatable(trait.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                    Component.translatable(trait.hasEffect() ? "gui.respectcraft.trait.has_effect" : "gui.respectcraft.trait.no_effect")
-                            .withStyle(ChatFormatting.DARK_GRAY)));
-        }
-        c.text(Ui.fit(c.font, HoloView.tr(K + "points", p.skillPoints()), (int) w), x, y + 12F, HoloStyle.GOLD, false);
     }
 
     private static List<Component> oddsTooltip() {

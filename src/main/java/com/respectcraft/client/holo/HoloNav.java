@@ -3,7 +3,6 @@ package com.respectcraft.client.holo;
 import com.respectcraft.client.ui.Ui;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.Element;
 import com.respectcraft.skill.SkillDef;
@@ -80,13 +79,6 @@ final class HoloNav {
                 c.text(Ui.fit(c.font, HoloView.tr("gui.respectcraft.origin"), (int) sw), sx, mid + 1F, c.dim(), false);
             } else {
                 c.text(Ui.fit(c.font, HoloView.tr("gui.respectcraft.hub.unborn"), (int) sw), sx, mid - 4F, HoloStyle.GOLD, false);
-            }
-            List<BirthTrait> traits = p.birthTraits();
-            if (!traits.isEmpty() && sp != null) {
-                BirthTrait t = traits.get(0);
-                String tName = HoloView.tr(t.translationKey());
-                float rw = c.font.width(HoloView.tr(sp.rarity().translationKey())) + 8F;
-                if (sw - rw > 40F) c.text(Ui.fit(c.font, "· " + tName, (int) (sw - rw)), sx + rw, mid + 1F, t.polarity().color(), false);
             }
         }
     }

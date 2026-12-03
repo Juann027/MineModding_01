@@ -6,11 +6,9 @@ import com.respectcraft.needs.NeedEffectDef;
 import com.respectcraft.needs.Needs;
 import com.respectcraft.needs.NeedsRules;
 import com.respectcraft.network.ProfileClientCache;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterProfile;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
@@ -43,28 +41,12 @@ final class BodyView extends HoloView {
         }
         for (Map.Entry<NeedEffectDef, Integer> e : ProfileClientCache.activeEffects()) {
             NeedEffectDef def = e.getKey();
-            if (def.rate(need) != 1F || def.gradual().get(need) != 0 || def.delayed().get(need) != 0) {
+            if (def.gradual().get(need) != 0 || def.delayed().get(need) != 0) {
                 lines.add(Component.translatable("gui.respectcraft.needs.effect_line",
                         Component.translatable("item.respectcraft." + def.id()), e.getValue()).withStyle(ChatFormatting.GREEN));
             }
         }
         return lines;
-    }
-
-    static List<Component> traitTooltip(BirthTrait t) {
-        return List.of(Component.translatable(t.translationKey()).withStyle(s -> s.withColor(t.polarity().color() & 0xFFFFFF).withBold(true)),
-                Component.translatable("gui.respectcraft.trait.polarity." + t.polarity().id()).withStyle(ChatFormatting.GRAY),
-                classification(t).withStyle(ChatFormatting.GRAY),
-                Component.translatable(t.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                Component.translatable(t.hasEffect() ? "gui.respectcraft.trait.has_effect" : "gui.respectcraft.trait.no_effect")
-                        .withStyle(ChatFormatting.DARK_GRAY));
-    }
-
-    /** "Classification: Endurance · Universal" a partir dos dados do enum (categoria e elegibilidade). */
-    static net.minecraft.network.chat.MutableComponent classification(BirthTrait t) {
-        return Component.translatable("gui.respectcraft.trait.classification",
-                Component.translatable("gui.respectcraft.trait.category." + t.category().name().toLowerCase(Locale.ROOT)),
-                Component.translatable("gui.respectcraft.trait.eligibility." + t.eligibility().name().toLowerCase(Locale.ROOT)));
     }
 
     @Override
@@ -128,38 +110,6 @@ final class BodyView extends HoloView {
         }
         y += 4F;
 
-        // ---- traco de nascimento
-        c.stage(since, i++);
-        c.divider(x, y, iw, accent());
-        y += 5F;
-        c.caption(tr("gui.respectcraft.hub.traits"), x, y + 1F, c.muted());
-        y += 12F;
-        List<BirthTrait> traits = p.birthTraits();
-        if (traits.isEmpty()) {
-            y += c.wrap(Component.translatable(p.born() ? "gui.respectcraft.trait.none" : "gui.respectcraft.trait.unborn"),
-                    x, y, iw, 3, c.dim()) + 2F;
-            return y;
-        }
-        for (BirthTrait t : traits) {
-            int col = t.polarity().color();
-            float top = y;
-            String tag = tr("gui.respectcraft.trait.polarity." + t.polarity().id());
-            float tagW = c.font.width(tag) + 8F;
-            String name = tr(t.translationKey());
-            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 0.85F, 0.55F, iw - tagW - 8F);
-            c.glow(x + 18F, y + 5F, 22F, Ui.alpha(col, 0.2F));
-            c.type(HoloCanvas.Type.DISPLAY, name, x + 4F, y + 1F, size, col);
-            c.pill(tag, x + iw - tagW, y + 1F, col);
-            y += HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 7F;
-            c.stage(since, i++);
-            y += c.wrap(classification(t), x + 4F, y, iw - 4F, 2, HoloStyle.CYAN_SOFT) + 1F;
-            y += c.wrap(Component.translatable(t.translationKey() + ".desc"), x + 4F, y, iw - 4F, 3, c.muted()) + 1F;
-            y += c.wrap(Component.translatable(t.hasEffect() ? "gui.respectcraft.trait.has_effect" : "gui.respectcraft.trait.no_effect"),
-                    x + 4F, y, iw - 4F, 2, c.dim()) + 3F;
-            c.alpha = c.panel.contentAlpha;
-            c.fill(x, top, 1F, y - top - 3F, Ui.alpha(col, 0.6F));
-            if (c.over(x, top, iw, y - top)) c.tooltip(traitTooltip(t));
-        }
         return y;
     }
 }

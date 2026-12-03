@@ -86,8 +86,8 @@ public class ConsumableItem extends Item {
     private static void line(java.util.List<Component> tooltip, Need need, int value) {
         if (value == 0) return;
         int percent = Math.round(value / 100F);
-        // Positivo e bom para necessidades em que cheio e bom (a Emocao); para as de "cheio e urgente", subir e ruim.
-        boolean good = need.highIsGood() == (percent > 0);
+        // Cheio e bom em todas as necessidades (a Emocao): subir e bom.
+        boolean good = percent > 0;
         tooltip.add(Component.translatable("tooltip.respectcraft.need_delta",
                 Component.translatable("need.respectcraft." + need.id()), (percent > 0 ? "+" : "") + percent)
                 .withStyle(good ? ChatFormatting.BLUE : ChatFormatting.RED));

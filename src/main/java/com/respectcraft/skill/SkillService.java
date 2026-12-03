@@ -1,7 +1,6 @@
 package com.respectcraft.skill;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
@@ -115,15 +114,12 @@ public final class SkillService {
         list.add(new Applied(attribute, id));
     }
 
-    /** Habilidades compradas e tracos de nascimento da ficha (ids desconhecidos sao ignorados sem apagar o dado). */
+    /** Habilidades compradas da ficha (ids desconhecidos sao ignorados sem apagar o dado). */
     private static List<Source> sources(CharacterProfile profile) {
         List<Source> list = new ArrayList<>();
         for (String skillId : profile.skills()) {
             SkillDef def = Skills.get(skillId);
             if (def != null) list.add(new Source("skill/" + def.id().getPath(), def.effects()));
-        }
-        if (profile.born()) {
-            for (BirthTrait trait : profile.birthTraits()) list.add(new Source("trait/" + trait.id(), trait.effects()));
         }
         return list;
     }
@@ -132,19 +128,7 @@ public final class SkillService {
     private static List<Source> allSources() {
         List<Source> list = new ArrayList<>();
         for (SkillDef def : Skills.all()) list.add(new Source("skill/" + def.id().getPath(), def.effects()));
-        for (BirthTrait trait : BirthTrait.values()) list.add(new Source("trait/" + trait.id(), trait.effects()));
         return list;
-    }
-
-    /** Produto dos multiplicadores de uma necessidade nas habilidades compradas e nos tracos de nascimento. */
-    public static float needRate(CharacterProfile profile, String need) {
-        float rate = 1F;
-        for (Source source : sources(profile)) {
-            for (SkillEffect effect : source.effects()) {
-                if (effect.kind() == SkillEffect.Kind.NEED_RATE && effect.target().equals(need)) rate *= (float) effect.amount();
-            }
-        }
-        return rate;
     }
 
     public static int moodBonus(CharacterProfile profile) {

@@ -160,4 +160,8 @@ Regras a definir. Interage com a caça a recompensa (ex.: membro da party como a
   `SkillService`), com ícones definitivos no lugar do quadrado colorido.
 - **Addon adulto opcional:** projeto separado, que registra o próprio conteúdo pelas APIs do Core
   (`Elements.register`, `Skills.register`, eventos). O Core nunca depende dele. Ponto de partida do código antigo:
-  commit `b05530f`.
+  commits `b05530f` (conteúdo adulto) e `581dff9` (Birth Traits, elegibilidade por corpo, Hidratação/Energia). O que
+  falta no Core para ele (registro genérico de medidores, evento de nascimento, registro público de consumíveis) está
+  em `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`; só entra no Core com pedido e sem nada adulto.
+- **Canteen e Porch Hammock** (`sobrevivencia/cantil`, `sobrevivencia/rede`) estão sem efeito desde a 4.14.1: decidir
+  efeitos novos, custo ou remoção (com reembolso).

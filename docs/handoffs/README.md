@@ -47,6 +47,7 @@ Intestino, Specialities, traços adultos): é só histórico.
 | 4.13.1 | **Morango** `respectcraft:strawberry`: primeiro mob de gameplay da família `fruit_humanoid_v1` com assets externos (geo/png/binding do artista sem regeneração), vítima do Takedown e da cena `demo_peel`, expressões/casca/polpa/rachaduras por partes do binding, ovo sem spawn natural, base `entity.rig.CustomRigMob` | [HANDOFF_STAGE4_13_1_STRAWBERRY.md](HANDOFF_STAGE4_13_1_STRAWBERRY.md) | Integrada (PR #53) | Sem animação de andar (a família só tem `idle`); comportamento/atributos provisórios; casca única cabeça+torso |
 | 4.13.2 | **Finisher Scene Authoring Kit** (`scenekit/`, `tools/scenekit`): projeto conjunto jogador × CustomRig (ou PvP) no palco do Finisher Engine, separação em um clip por participante, timeline com dono por evento, templates morango e manequim, cena de teste `dev/authoring_demo` (manequim B), ZIP no CI | [HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md](HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md) | Implementada (branch, aguardando aprovação) | Coreografia só técnica; morango sem clip no jogo (binding do artista intocado); palco com `yaw_offset` ≠ 0 conferido só na posição |
 | 4.14 | **Core Rebirth**: Core sem conteúdo adulto (Coom/Bexiga/Intestino, penico e consumíveis ligados, Specialities de fetiche, traços adultos, ícones 🍆💦 removidos), Specialities → **Elements** (18, registro aberto a addons), BONER → Mythic, migração de fichas | [HANDOFF_STAGE4_14_CORE_REBIRTH.md](HANDOFF_STAGE4_14_CORE_REBIRTH.md) | Implementada (branch, aguardando aprovação) | Elements sem habilidades/arte; ícones provisórios por cor; addon adulto não existe ainda |
+| 4.14.1 | **Core Rebirth — Final Cleanup**: Birth Traits (todos), elegibilidade por corpo e Hidratação/Energia removidos; roleta só com Element + atributos; `birth_traits` de saves antigos descartado sem novo sorteio; guia de extração do addon adulto | [HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md](HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md) | Implementada (branch, aguardando aprovação) | Canteen e Porch Hammock sem efeito; addon adulto não existe |
 
 Não há handoff da Etapa 4.3 neste repositório.
 
@@ -60,6 +61,7 @@ Não há handoff da Etapa 4.3 neste repositório.
 - Elegibilidade de traços por corpo, Fertile/Infertile, idioma inglês → 4.6.
 - Specialities (raridades, chances, catálogo, roleta, origens legadas) → 4.7 (histórico: viraram Elements na 4.14).
 - Core Rebirth: conteúdo removido, Elements (registro, raridades, addons), migração de fichas antigas → 4.14 (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`).
+- Birth Traits removidos, corpo fora do sorteio, Hidratação/Energia removidas, guia de extração do addon → 4.14.1 (`HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`).
 - Identidade do mod (ids, pacote, comandos, configs) e roda da roleta (fatias, chances sincronizadas) → 4.7.1.
 - Layout de texto do Character Hub e do painel Body & Traits (`Ui.fit`/`Ui.wrap`), GUI 3 real em Xvfb → 4.7.2.
 - Contador de derrotas → Etapa 4.2.

@@ -14,7 +14,7 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   mundo** na frente de onde o jogador olhava (ele continua andando, pulando e olhando em volta; dá para dar a volta
   nelas). **K** invoca e dispensa; **R** (*Recall*, configurável em Controles) traz as placas para a frente da mira
   atual. A posição evita paredes (em sala pequena as placas chegam mais perto, com o mesmo tamanho aparente). Seções
-  Overview, Character, Body & Traits, Element e Skills, o próprio jogador em 3D, partículas e animações de
+  Overview, Character, Body & Status, Element e Skills, o próprio jogador em 3D, partículas e animações de
   abertura/fechamento. **Mire e clique** (botão esquerdo ou direito) para navegar, comprar habilidades, arrastar a
   árvore e os controles do Display; a roda sobre uma placa gira o arco. Clicar numa placa nunca ataca, minera ou usa o
   que está atrás dela, e fora das placas os controles do Minecraft continuam normais. Segurar **Alt esquerdo** (modo
@@ -28,19 +28,17 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
 - **Roleta de nascimento:** sorteio no servidor de um **Element** (18, em seis raridades: Common 41,5% — Fire, Water,
   Earth, Ice; Uncommon 25% — Lightning, Crystal, Poison; Rare 20% — Blood, Redstone, Light; Epic 10% — Sculk, Wither,
   Ender; Legendary 3% — Shadow, Gravity, Dragon; Mythic 0,5% — Void, Time — a raridade sai primeiro, depois o Element), dos
-  6 atributos (Força, Agilidade, Vigor, Inteligência, Carisma, Sorte) e de um **traço de nascimento** (buff, debuff ou
-  neutro), com **um** novo giro opcional. Continuar confirma o resultado. A roda tem seis fatias iguais (o tamanho
+  6 atributos (Força, Agilidade, Vigor, Inteligência, Carisma, Sorte), com **um** novo giro opcional. Todo Element pode
+  sair para qualquer personagem (o corpo escolhido no criador não influencia o sorteio). Continuar confirma o resultado. A roda tem seis fatias iguais (o tamanho
   não é a chance) e mostra em números as chances reais configuradas no servidor. Elements ainda não têm habilidades nem
   efeitos (ícones provisórios na cor de cada um); addons podem registrar Elements próprios (`Elements.register`).
   Personagens criados antes da 4.7 mantêm a origem social antiga (Favela, Sertão etc.) até usarem o novo giro.
-- **Traços de nascimento:** características individuais separadas do Element e dos atributos: High Endurance (buff),
-  Short of Breath (debuff) e Perfectly Average (neutro). Traço já gravado nunca é apagado ao mudar a aparência. Por enquanto são só descrição: nenhum tem efeito de jogo.
 - **Idioma:** todo texto visível do mod está em inglês (`en_us.json` é o único arquivo de idioma; outros idiomas do
   jogo caem no inglês).
 - **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 16 habilidades compradas com pontos ganhos por nível
   de XP.
-- **Necessidades:** Emoção, com orbe na tela e painel Body & Traits no
-  inventário. (Hidratação e Energia foram desativadas na Etapa 4.5; os valores antigos ficam guardados no save.)
+- **Necessidades:** Emoção, com orbe na tela e painel Body & Status no inventário. (Hidratação e Energia, inativas
+  desde a Etapa 4.5, saíram do código na 4.14.1; os valores antigos são ignorados.)
 - **Consumíveis:** Água de Coco, Cafezinho, Guaraná, Pão de Queijo, Coxinha, Brigadeiro, Café Extraforte, Chá
   Calmante e Energético do Tigrinho, com efeitos temporários e atrasados.
 - **Animações do jogador com GeckoLib:** o jogador é desenhado por um rig integrado ao `PlayerRenderer` vanilla
@@ -96,8 +94,14 @@ Leões que existiam em mundos salvos **somem** ao carregar o mundo com esta vers
 **Core Rebirth (Etapa 4.14):** o RespectCraft agora é um RPG sem conteúdo adulto (que virá, no futuro, só como addon
 opcional separado). Coom, Bexiga, Intestino, o Penico e os consumíveis ligados a eles saíram; os itens removidos
 **somem** de mundos salvos. Personagens antigos são migrados no primeiro login: a Speciality vira um Element sorteado
-pelo servidor **da mesma raridade** (BONER → Mythic), habilidades removidas devolvem os pontos e traços removidos viram
-Perfectly Average; atributos, demais habilidades, pontos e progresso ficam como estavam.
+pelo servidor **da mesma raridade** (BONER → Mythic) e habilidades removidas devolvem os pontos; atributos, demais
+habilidades, pontos e progresso ficam como estavam.
+
+**Final Cleanup (Etapa 4.14.1):** os Birth Traits (High Endurance, Short of Breath, Perfectly Average) e a
+elegibilidade por corpo saíram do Core: a roleta sorteia só o Element e os atributos, e todo Element vale para qualquer
+corpo. Traços gravados em saves antigos são descartados com segurança no carregamento (nada é sorteado de novo).
+Hidratação e Energia também saíram; as habilidades Canteen e Porch Hammock, que só mexiam nelas, ficaram sem efeito
+por enquanto.
 
 **Faça backup dos mundos antes de atualizar.** Desde a Etapa 4.7.1 o namespace mudou para `respectcraft`: mundos
 anteriores perdem os itens, entidades e dados do mod. As chances da roleta ficam em

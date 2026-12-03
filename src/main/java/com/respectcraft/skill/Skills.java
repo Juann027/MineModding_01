@@ -43,15 +43,16 @@ public final class Skills {
     // ------------------------------------------------------- Sobrevivencia
     // Core Rebirth (Etapa 4.14): bexiga_de_aco e intestino_preso sairam com as necessidades fisiologicas; quem as
     // tinha recebe os pontos de volta na leitura da ficha (profile.CoreRebirthMigration). Nao reutilize os ids.
+    // Etapa 4.14.1: cantil e rede ficaram SEM efeito (so mexiam na Hidratacao/Energia, removidas) e continuam como
+    // degraus da arvore ate o dono aprovar efeitos novos; sertanejo e rolezinho perderam so a parte legada.
     public static final SkillDef CANTIL = register("sobrevivencia/cantil", SkillBranch.SOBREVIVENCIA, 1, 0, 0, "chimarrao",
-            List.of(), SkillEffect.needRate("hidratacao", 0.8));
+            List.of());
     public static final SkillDef REDE = register("sobrevivencia/rede", SkillBranch.SOBREVIVENCIA, 1, 1, -1, "sertao",
-            List.of(CANTIL), SkillEffect.needRate("energia", 0.8));
+            List.of(CANTIL));
     public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "vacina",
             List.of(REDE), SkillEffect.add(HEALTH, 4));
     public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "montanha",
-            List.of(VACINADO), SkillEffect.needRate("hidratacao", 0.85), SkillEffect.needRate("energia", 0.85),
-            SkillEffect.multiply(SPEED, 0.05));
+            List.of(VACINADO), SkillEffect.multiply(SPEED, 0.05));
 
     // ---------------------------------------------------------- Malandragem
     public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "pix",
@@ -61,7 +62,7 @@ public final class Skills {
     public static final SkillDef LABIA = register("malandragem/labia", SkillBranch.MALANDRAGEM, 1, 1, 1, "cafezinho",
             List.of(JEITINHO), SkillEffect.mood(800));
     public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "favela",
-            List.of(GINGA), SkillEffect.multiply(SPEED, 0.05), SkillEffect.needRate("energia", 0.9));
+            List.of(GINGA), SkillEffect.multiply(SPEED, 0.05));
     public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "tigrinho",
             List.of(LABIA), SkillEffect.add(LUCK, 2));
     public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "niobio",

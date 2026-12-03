@@ -1,8 +1,6 @@
 package com.respectcraft.needs;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
@@ -10,7 +8,7 @@ import net.minecraft.world.effect.MobEffect;
 
 /**
  * Definicao (so dados) do efeito de um consumivel nas necessidades. Um mesmo registro cobre efeito imediato,
- * gradual, atrasado, ritmos alterados, buffs/debuffs, particulas e sons; o {@link NeedEffectTimeline} (puro)
+ * gradual, atrasado, buffs/debuffs, particulas e sons; o {@link NeedEffectTimeline} (puro)
  * diz o que acontece a cada segundo e o {@link NeedsService} aplica no servidor.
  *
  * <p>Mecanicas ficticias de videogame (nao sao recomendacoes medicas).
@@ -18,8 +16,7 @@ import net.minecraft.world.effect.MobEffect;
  * @param id              id estavel (persistido nos efeitos ativos e usado na traducao {@code effect.respectcraft.need.<id>})
  * @param immediate       variacao aplicada ao consumir
  * @param gradual         variacao total distribuida ao longo de {@code durationSeconds}
- * @param durationSeconds duracao do efeito gradual e dos ritmos alterados (0 = sem duracao)
- * @param rates           multiplicadores de ritmo por necessidade enquanto dura (1 = normal)
+ * @param durationSeconds duracao do efeito gradual (0 = sem duracao)
  * @param effects         buffs/debuffs vanilla aplicados ao consumir
  * @param delaySeconds    atraso do estagio atrasado (0 = sem estagio atrasado)
  * @param delayed         variacao aplicada quando o atraso termina
@@ -30,7 +27,7 @@ import net.minecraft.world.effect.MobEffect;
  * @param delayedSound    som do estagio atrasado (null = nenhum)
  */
 public record NeedEffectDef(String id, NeedsDelta immediate, NeedsDelta gradual, int durationSeconds,
-                            Map<Need, Float> rates, List<Spec> effects, int delaySeconds, NeedsDelta delayed,
+                            List<Spec> effects, int delaySeconds, NeedsDelta delayed,
                             List<Spec> delayedEffects, int cooldownTicks, ParticleOptions particle,
                             Holder<SoundEvent> sound, Holder<SoundEvent> delayedSound) {
 
@@ -38,20 +35,16 @@ public record NeedEffectDef(String id, NeedsDelta immediate, NeedsDelta gradual,
     public record Spec(Holder<MobEffect> effect, int ticks, int amplifier) {}
 
     public NeedEffectDef {
-        rates = rates.isEmpty() ? Map.of() : Map.copyOf(new EnumMap<>(rates));
         effects = List.copyOf(effects);
         delayedEffects = List.copyOf(delayedEffects);
     }
 
-    /** Ritmo da necessidade enquanto o efeito dura. */
-    public float rate(Need need) { return rates.getOrDefault(need, 1F); }
-
-    /** Precisa ficar ativo depois de consumido (gradual, ritmo ou estagio atrasado)? */
+    /** Precisa ficar ativo depois de consumido (gradual ou estagio atrasado)? */
     public boolean persistent() { return lifetimeSeconds() > 0; }
 
     /** Segundos ate o efeito acabar por completo. */
     public int lifetimeSeconds() {
-        int timed = (!gradual.isZero() || !rates.isEmpty()) ? durationSeconds : 0;
+        int timed = !gradual.isZero() ? durationSeconds : 0;
         return Math.max(timed, delaySeconds);
     }
 
@@ -62,7 +55,6 @@ public record NeedEffectDef(String id, NeedsDelta immediate, NeedsDelta gradual,
         private final String id;
         private NeedsDelta immediate = NeedsDelta.NONE, gradual = NeedsDelta.NONE, delayed = NeedsDelta.NONE;
         private int duration, delay, cooldown;
-        private final Map<Need, Float> rates = new EnumMap<>(Need.class);
         private final List<Spec> effects = new java.util.ArrayList<>(), delayedEffects = new java.util.ArrayList<>();
         private ParticleOptions particle;
         private Holder<SoundEvent> sound, delayedSound;
@@ -73,7 +65,6 @@ public record NeedEffectDef(String id, NeedsDelta immediate, NeedsDelta gradual,
         public Builder now(NeedsDelta delta) { immediate = immediate.plus(delta); return this; }
         public Builder over(int seconds) { duration = seconds; return this; }
         public Builder gradual(Need need, int total) { gradual = gradual.with(need, gradual.get(need) + total); return this; }
-        public Builder rate(Need need, float multiplier) { rates.put(need, multiplier); return this; }
         public Builder effect(Holder<MobEffect> effect, int ticks, int amplifier) { effects.add(new Spec(effect, ticks, amplifier)); return this; }
         public Builder after(int seconds) { delay = seconds; return this; }
         public Builder later(Need need, int value) { delayed = delayed.with(need, delayed.get(need) + value); return this; }
@@ -84,7 +75,7 @@ public record NeedEffectDef(String id, NeedsDelta immediate, NeedsDelta gradual,
         public Builder laterSound(Holder<SoundEvent> value) { delayedSound = value; return this; }
 
         public NeedEffectDef build() {
-            return new NeedEffectDef(id, immediate, gradual, duration, rates, effects, delay, delayed, delayedEffects,
+            return new NeedEffectDef(id, immediate, gradual, duration, effects, delay, delayed, delayedEffects,
                     cooldown, particle, sound, delayedSound);
         }
     }

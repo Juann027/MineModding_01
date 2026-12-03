@@ -59,8 +59,8 @@ public final class BodyStatusInventoryPanel {
         int height() { return LINE + 1 + name.size() * LINE; }
     }
 
-    private static int panelHeight(Block element, Block trait) {
-        return 23 + MAIN.length * ROW + 5 + element.height() + 4 + trait.height() + 4 + LINE + 6;
+    private static int panelHeight(Block element) {
+        return 23 + MAIN.length * ROW + 5 + element.height() + 4 + LINE + 6;
     }
 
     public static void onInventoryForeground(ContainerScreenEvent.Render.Foreground event) {
@@ -83,8 +83,7 @@ public final class BodyStatusInventoryPanel {
         Font font = Minecraft.getInstance().font;
         int inner = width - 2 * padding(width);
         Block element = elementBlock(font, inner, compact(width));
-        Block trait = traitBlock(font, inner, compact(width));
-        int height = panelHeight(element, trait);
+        int height = panelHeight(element);
         int x = right ? inventory.getGuiLeft() + inventory.getXSize() + SPACING
                 : inventory.getGuiLeft() - SPACING - width;
         int y = Math.min(inventory.getGuiTop() + 2, graphics.guiHeight() - height - 2);
@@ -94,7 +93,7 @@ public final class BodyStatusInventoryPanel {
         // coordenadas de tela.
         graphics.pose().pushPose();
         graphics.pose().translate(-inventory.getGuiLeft(), -inventory.getGuiTop(), 0F);
-        List<Component> tooltip = drawPanel(graphics, x, y, width, height, element, trait, event.getMouseX(), event.getMouseY());
+        List<Component> tooltip = drawPanel(graphics, x, y, width, height, element, event.getMouseX(), event.getMouseY());
         if (tooltip != null) {
             graphics.pose().translate(0, 0, 300F);
             graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, event.getMouseX(), event.getMouseY());
@@ -107,7 +106,7 @@ public final class BodyStatusInventoryPanel {
     private static int padding(int width) { return compact(width) ? 5 : 8; }
 
     private static List<Component> drawPanel(GuiGraphics graphics, int x, int y, int width, int height, Block element,
-                                             Block trait, int mouseX, int mouseY) {
+                                             int mouseX, int mouseY) {
         Font font = Minecraft.getInstance().font;
         Needs needs = ProfileClientCache.needs();
         List<Map.Entry<NeedEffectDef, Integer>> effects = ProfileClientCache.activeEffects();
@@ -119,7 +118,7 @@ public final class BodyStatusInventoryPanel {
         rect(graphics, x, y, width, height, BORDER);
         rect(graphics, x + 2, y + 2, width - 4, height - 4, BACKGROUND);
         rect(graphics, x + 3, y + 3, width - 6, 17, INNER);
-        String title = compact ? (width < 70 ? "ST" : "STATUS") : "BODY & TRAITS";
+        String title = compact ? (width < 70 ? "ST" : "STATUS") : "BODY & STATUS";
         graphics.drawString(font, title, x + padding, y + 7, TEXT, false);
 
         int rowY = y + 23;
@@ -131,8 +130,8 @@ public final class BodyStatusInventoryPanel {
         }
         rect(graphics, x + padding, rowY + 1, inner, 1, BORDER);
         rowY += 5;
-        // Element ativa (ficha antiga sem Element mostra a origem social legada) e, separado, o traco de nascimento.
-        for (Block block : List.of(element, trait)) {
+        // Element ativo (ficha antiga sem Element mostra a origem social legada).
+        for (Block block : List.of(element)) {
             drawBlock(graphics, font, block, x + padding, rowY, inner);
             if (block.tooltip() != null && inside(mouseX, mouseY, x + padding, rowY - 1, inner, block.height())) {
                 tooltip = block.tooltip();
@@ -187,23 +186,6 @@ public final class BodyStatusInventoryPanel {
         return new Block(label, "", TEXT, Ui.wrap(font, name, width, MAX_NAME_LINES), TEXT, tooltip);
     }
 
-    /** Traco de nascimento (nao confundir com a origem); a ficha tem um por nascimento. */
-    private static Block traitBlock(Font font, int width, boolean compact) {
-        var traits = ProfileClientCache.profile().birthTraits();
-        var trait = traits.isEmpty() ? null : traits.get(0);
-        String label = compact ? "" : Component.translatable("gui.respectcraft.traits").getString();
-        if (trait == null) return new Block(label, "", MUTED, List.of("--"), MUTED, null);
-        Component name = Component.translatable(trait.translationKey());
-        Component polarity = Component.translatable("gui.respectcraft.trait.polarity." + trait.polarity().id());
-        List<Component> tooltip = List.of(name.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
-                polarity.copy().withStyle(ChatFormatting.GRAY),
-                Component.translatable(trait.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                Component.translatable(trait.hasEffect() ? "gui.respectcraft.trait.has_effect"
-                        : "gui.respectcraft.trait.no_effect").withStyle(ChatFormatting.DARK_GRAY));
-        return new Block(label, polarity.getString(), trait.polarity().color(), Ui.wrap(font, name.getString(), width, MAX_NAME_LINES),
-                trait.polarity().color(), tooltip);
-    }
-
     /** Uma linha: icone, nome, valor e barra. Devolve se o mouse esta sobre ela. */
     private static boolean meter(GuiGraphics graphics, Font font, int x, int y, int width, Need need, Needs needs,
                                  boolean compact, int mouseX, int mouseY) {
@@ -247,7 +229,7 @@ public final class BodyStatusInventoryPanel {
         }
         for (Map.Entry<NeedEffectDef, Integer> e : effects) {
             NeedEffectDef def = e.getKey();
-            if (def.rate(need) != 1F || def.gradual().get(need) != 0 || def.delayed().get(need) != 0) {
+            if (def.gradual().get(need) != 0 || def.delayed().get(need) != 0) {
                 lines.add(Component.translatable("gui.respectcraft.needs.effect_line",
                         Component.translatable("item.respectcraft." + def.id()), e.getValue()).withStyle(ChatFormatting.GREEN));
             }
@@ -268,7 +250,6 @@ public final class BodyStatusInventoryPanel {
     private static ItemStack icon(Need need) {
         return switch (need) {
             case MOOD -> new ItemStack(Items.SUNFLOWER);
-            case HYDRATION, ENERGY -> ItemStack.EMPTY; // legadas: nunca exibidas
         };
     }
 

@@ -34,10 +34,8 @@ public final class NeedsService {
         if (!old.sameDisplay(needs)) sync(player);
     }
 
-    /** Hidratacao e Energia (legadas, inativas) sao descartadas aqui: consumiveis e comida nao as mudam. */
     public static void apply(ServerPlayer player, NeedsDelta delta) {
-        NeedsDelta active = delta.activeOnly();
-        if (!active.isZero()) set(player, get(player).plus(active));
+        if (!delta.isZero()) set(player, get(player).plus(delta));
     }
 
     public static void sync(ServerPlayer player) {
@@ -58,7 +56,7 @@ public final class NeedsService {
     }
 
     /**
-     * Consumivel terminado (servidor): efeito imediato, buffs, particulas e som agora; gradual, ritmos e o estagio
+     * Consumivel terminado (servidor): efeito imediato, buffs, particulas e som agora; gradual e o estagio
      * atrasado ficam registrados e andam um passo por segundo em {@link #tickEffects}.
      */
     public static void consume(ServerPlayer player, NeedEffectDef def) {
@@ -80,16 +78,12 @@ public final class NeedsService {
     private static void tickEffects(ServerPlayer player) {
         ActiveNeedEffects active = activeEffects(player);
         if (active.isEmpty()) return;
-        java.util.List<NeedEffectDef> defs = new java.util.ArrayList<>();
-        java.util.List<Integer> elapsed = new java.util.ArrayList<>();
         java.util.List<ActiveNeedEffects.Entry> next = new java.util.ArrayList<>();
         NeedsDelta delta = NeedsDelta.NONE;
         boolean changed = false;
         for (ActiveNeedEffects.Entry e : active.entries()) {
             NeedEffectDef def = NeedEffects.get(e.id());
             if (def == null) { changed = true; continue; } // efeito removido do catalogo: descarta
-            defs.add(def);
-            elapsed.add(e.elapsed());
             delta = delta.plus(NeedEffectTimeline.gradualStep(def, e.elapsed()));
             if (NeedEffectTimeline.delayedFires(def, e.elapsed())) {
                 delta = delta.plus(def.delayed());
@@ -138,13 +132,12 @@ public final class NeedsService {
         for (Need need : Need.ACTIVE) {
             int b = before.get(need);
             int a = after.get(need);
-            boolean crossed = need.highIsGood() && b >= NeedsRules.LOW && a < NeedsRules.LOW;
+            boolean crossed = b >= NeedsRules.LOW && a < NeedsRules.LOW;
             if (crossed) player.displayClientMessage(Component.translatable("msg.respectcraft.needs.warn." + need.id()), true);
         }
     }
 
     private static void effects(ServerPlayer player, Needs n) {
-        // Hidratacao e Energia sao legadas e invisiveis: nao causam penalidade (Etapa 4.5).
         if (n.mood() < 2_000) effect(player, MobEffects.WEAKNESS, 0);
         if (n.mood() >= NeedsRules.HAPPY) effect(player, MobEffects.LUCK, 0);
     }
@@ -159,7 +152,7 @@ public final class NeedsService {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack stack = event.getItem();
         if (stack.getItem() instanceof ConsumableItem) return;
-        // Comida e bebida vanilla so melhoram a Emocao (as legadas hidratacao/energia sao descartadas em apply).
+        // Comida e bebida vanilla melhoram a Emocao.
         if (stack.is(Items.MILK_BUCKET)) {
             apply(player, NeedsDelta.of(Need.MOOD, 300));
         } else if (stack.is(Items.HONEY_BOTTLE)) {

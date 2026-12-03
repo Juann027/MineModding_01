@@ -17,13 +17,15 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Elements, atributos,
   necessidades, habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
 - **Core Rebirth (Etapa 4.14):** o Core não tem conteúdo adulto (nem oculto ou desativado); isso será um addon
-  opcional separado. Não reintroduza Coom/Bexiga/Intestino, Specialities de fetiche, traços adultos ou ícones 🍆💦.
-- **Personagem:** atributos (`CharacterAttribute`), necessidades (`Need`; ativa = Emoção; Hidratação/Energia são
-  legadas e inativas) e traços de nascimento (`BirthTrait`) são sistemas separados. A roleta sorteia um `Element`
+  opcional separado, que depende do Core (nunca o contrário). Não reintroduza Coom/Bexiga/Intestino, Specialities de
+  fetiche, Birth Traits (removidos todos na 4.14.1), elegibilidade por corpo ou ícones 🍆💦. Guia de extração:
+  `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`.
+- **Personagem:** atributos (`CharacterAttribute`) e necessidades (`Need`; só a Emoção) são sistemas separados. A
+  roleta sorteia só um `Element` e os atributos; o corpo do criador não participa do sorteio. Ela sorteia um `Element`
   (registro `Elements`, aberto a addons; 18 no Core; raridade Mythic = antiga BONER); Elements não têm efeito ainda.
   Fichas antigas migram por `profile.CoreRebirthMigration` (raridade preservada). A roda tem fatias iguais (só
-  visual) e mostra as chances reais do servidor (`ElementOddsSync`). Traço sem efeito aprovado não ganha bônus. Elegibilidade (`BirthTrait.Eligibility`) só filtra sorteios novos
-  pelo corpo do criador; traço gravado nunca é apagado (Etapa 4.6).
+  visual) e mostra as chances reais do servidor (`ElementOddsSync`). `birth_traits`, `hidratacao` e `energia` de saves
+  antigos são ignorados na leitura (Etapa 4.14.1).
 - **Idioma:** texto visível ao jogador em inglês, só em `en_us.json` (não recrie `pt_br.json`). Código, comentários,
   docs e ids continuam como estão.
 - **Tema:** eleições, política, partidos, mandatos, urna, economia e símbolos nacionais foram removidos; não

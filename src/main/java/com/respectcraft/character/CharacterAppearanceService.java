@@ -25,11 +25,8 @@ public final class CharacterAppearanceService {
         if (requested == null || !requested.created()) return;
         // Etapa 4.8.4-C: Skin e Face nao sao mais opcoes; grava sempre as da skin da conta.
         requested = requested.withAccountSkinAndFace();
-        int previousBody = get(player).bodyType();
         player.getPersistentData().putInt(DATA_KEY, requested.pack());
         broadcast(player);
-        // A ficha e de ProfileService: so avisa que o corpo mudou (resultado nao confirmado fica coerente).
-        if (requested.bodyType() != previousBody) com.respectcraft.profile.ProfileService.onBodyChanged(player);
     }
 
     private static CharacterAppearanceSyncPayload snapshot(ServerPlayer player) {

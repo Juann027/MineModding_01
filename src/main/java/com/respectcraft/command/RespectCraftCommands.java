@@ -137,7 +137,6 @@ public final class RespectCraftCommands {
                 + " current=" + (p.currentElement().isEmpty() ? "-" : p.currentElement())
                 + " legacy_origin=" + (p.origin().isEmpty() ? "-" : p.origin()) + " rerolls=" + p.rerolls()
                 + " points=" + p.skillPoints() + " skills=" + p.skills().size()
-                + " traits=" + (p.traits().isEmpty() ? "-" : String.join(",", p.traits()))
                 + "\n" + attrs + "\n" + needs + "\neffects=" + NeedsService.activeEffects(player).entries()), false);
         return 1;
     }
@@ -187,8 +186,7 @@ public final class RespectCraftCommands {
         int[] counts = new int[ElementRarity.values().length];
         int empty = 0;
         for (int i = 0; i < rolls; i++) {
-            ElementRoll.Result result = ElementRoll.roll(random, odds, Elements.catalog(),
-                    com.respectcraft.profile.BirthTrait.Body.MALE);
+            ElementRoll.Result result = ElementRoll.roll(random, odds, Elements.catalog());
             counts[result.rarity().ordinal()]++;
             if (!result.hasElement()) empty++;
         }
@@ -310,8 +308,8 @@ public final class RespectCraftCommands {
     private static int setNeed(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         Need need = Need.byId(StringArgumentType.getString(c, "type"));
-        if (need == null || !need.active()) {
-            c.getSource().sendFailure(Component.literal("Unknown or inactive need."));
+        if (need == null) {
+            c.getSource().sendFailure(Component.literal("Unknown need."));
             return 0;
         }
         int value = IntegerArgumentType.getInteger(c, "value");

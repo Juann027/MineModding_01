@@ -34,12 +34,6 @@ public final class ElementCatalog {
 
     public List<Element> all() { return all; }
     public boolean isEmpty() { return all.isEmpty(); }
+    /** Elements da raridade, na ordem do catalogo (todos elegiveis para qualquer personagem). */
     public List<Element> inRarity(ElementRarity rarity) { return byRarity.get(rarity); }
-
-    /** Elements da raridade que o corpo pode receber, na ordem do catalogo. */
-    public List<Element> eligible(ElementRarity rarity, BirthTrait.Body body) {
-        List<Element> out = new ArrayList<>();
-        for (Element element : inRarity(rarity)) if (element.eligibleFor(body)) out.add(element);
-        return out;
-    }
 }

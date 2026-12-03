@@ -5,7 +5,6 @@ import com.respectcraft.needs.Need;
 import com.respectcraft.needs.Needs;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.Element;
@@ -74,29 +73,6 @@ final class OverviewView extends HoloView {
             c.button("ov.birth", tr("gui.respectcraft.hub.birth"), x, y, Math.min(iw, 120F), 14F,
                     SkillDef.iconTexture("trevo"), HoloStyle.GREEN, true, false, "!", menu::openRoulette);
             y += 19F;
-        }
-
-        // ---- traco de nascimento
-        c.stage(since, i++);
-        c.divider(x, y, iw, accent());
-        y += 5F;
-        c.caption(tr("gui.respectcraft.hub.traits"), x, y + 1F, c.muted());
-        y += 11F;
-        List<BirthTrait> traits = p.birthTraits();
-        if (traits.isEmpty()) {
-            y += c.wrap(Component.translatable(p.born() ? "gui.respectcraft.trait.none" : "gui.respectcraft.trait.unborn"),
-                    x, y, iw, 2, c.dim()) + 2F;
-        } else {
-            for (BirthTrait t : traits) {
-                int col = t.polarity().color();
-                String tag = tr("gui.respectcraft.trait.polarity." + t.polarity().id());
-                String name = tr(t.translationKey());
-                float tagW = c.font.width(tag) + 8F;
-                c.text(Ui.fit(c.font, name, (int) (iw - tagW - 6)), x, y + 2F, col, true);
-                c.pill(tag, x + iw - tagW, y, col);
-                if (c.over(x, y - 1, iw, 13)) c.tooltip(BodyView.traitTooltip(t));
-                y += 15F;
-            }
         }
 
         // ---- atributos (exatos; a barra cresce na revelacao)

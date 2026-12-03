@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Migracao de fichas salvas ate a versao 0.5.7 para o Core Rebirth (Etapa 4.14). So o Codec da ficha usa isto, na
@@ -14,12 +13,13 @@ import java.util.Set;
  * <ul>
  *   <li><b>Speciality antiga</b> ({@code birth_speciality}/{@code current_speciality}): so a <b>raridade</b> e
  *   preservada. A ficha fica com uma migracao pendente ({@code element_migration} = id da raridade) e o servidor
- *   sorteia, no proximo login, um Element <b>da mesma raridade</b> ({@link ProfileService}). Atributos, tracos,
+ *   sorteia, no proximo login, um Element <b>da mesma raridade</b> ({@link ProfileService}). Atributos,
  *   habilidades, pontos, nivel recompensado e o novo giro ficam como estavam. Id antigo desconhecido = sorteio com
  *   as chances normais ({@link #ANY_RARITY}).</li>
  *   <li><b>Habilidades removidas</b> (as ligadas a necessidades removidas): saem da ficha e o custo volta como
  *   pontos de habilidade.</li>
- *   <li><b>Tracos removidos</b>: viram {@code average} (Perfectly Average), sem efeito, como eles.</li>
+ *   <li><b>Tracos de nascimento</b> (todos, Etapa 4.14.1): o campo {@code birth_traits} nao e mais lido pelo Codec da
+ *   ficha, entao qualquer traco salvo e descartado em silencio. Nada e sorteado de novo por causa disso.</li>
  * </ul>
  * Os ids abaixo existem so como alias de leitura: nunca entram em catalogo, traducao, sorteio ou interface.
  */
@@ -42,11 +42,6 @@ public final class CoreRebirthMigration {
     private static final Map<String, Integer> REMOVED_SKILL_REFUNDS = Map.of(
             "respectcraft:sobrevivencia/bexiga_de_aco", 1,
             "respectcraft:sobrevivencia/intestino_preso", 2);
-
-    /** Tracos removidos; cada um vira {@link #REPLACEMENT_TRAIT}. */
-    private static final Set<String> REMOVED_TRAITS = Set.of(
-            "heavy_loader", "loadless", "hung", "tiny_dick", "fertile", "infertile");
-    public static final String REPLACEMENT_TRAIT = "average";
 
     private CoreRebirthMigration() {}
 
@@ -80,15 +75,5 @@ public final class CoreRebirthMigration {
         List<String> out = new ArrayList<>();
         for (String id : skills) if (!isRemovedSkill(id)) out.add(id);
         return out;
-    }
-
-    public static boolean isRemovedTrait(String id) { return REMOVED_TRAITS.contains(id); }
-
-    /** Tracos com os removidos trocados por {@link #REPLACEMENT_TRAIT} (sem duplicatas, ordem mantida). */
-    public static List<String> migrateTraits(List<String> traits) {
-        if (traits == null) return List.of();
-        LinkedHashSet<String> out = new LinkedHashSet<>();
-        for (String id : traits) out.add(isRemovedTrait(id) ? REPLACEMENT_TRAIT : id);
-        return new ArrayList<>(out);
     }
 }

@@ -23,7 +23,6 @@ import net.minecraft.network.codec.StreamCodec;
  * @param skillPoints   pontos de habilidade disponiveis
  * @param levelRewarded maior nivel de XP vanilla que ja rendeu pontos
  * @param skills        ids das habilidades compradas
- * @param traits        ids dos {@link BirthTrait} sorteados no nascimento (Etapa 4.5; vazio em fichas anteriores)
  * @param birthElement   id completo do {@link Element} sorteado no nascimento (Etapa 4.14; vazio antes do nascimento,
  *                       em fichas anteriores a Etapa 4.7 e enquanto uma migracao estiver pendente)
  * @param currentElement id do Element ativo. Hoje sempre igual ao de nascimento; existe para a futura troca
@@ -32,11 +31,9 @@ import net.minecraft.network.codec.StreamCodec;
  *                       preservar, {@code any}, ou vazio. Resolvida pelo servidor no login.
  */
 public record CharacterProfile(boolean born, String origin, List<Integer> attributes, int rerolls, int rollCount,
-                               int skillPoints, int levelRewarded, List<String> skills, List<String> traits,
+                               int skillPoints, int levelRewarded, List<String> skills,
                                String birthElement, String currentElement, String elementMigration) {
-    /** Limite de tracos guardados/enviados (protege o pacote; o sorteio usa {@link BirthTrait#PER_BIRTH}). */
-    public static final int MAX_TRAITS = 8;
-    public static final CharacterProfile DEFAULT = new CharacterProfile(false, "", defaultAttributes(), 0, 0, 0, 0, List.of(), List.of());
+    public static final CharacterProfile DEFAULT = new CharacterProfile(false, "", defaultAttributes(), 0, 0, 0, 0, List.of());
     /** Limite do id de Element na rede. */
     private static final int MAX_ID_LENGTH = Element.MAX_ID_LENGTH;
 
@@ -50,8 +47,6 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
             Codec.INT.optionalFieldOf("skill_points", 0).forGetter(CharacterProfile::skillPoints),
             Codec.INT.optionalFieldOf("level_rewarded", 0).forGetter(CharacterProfile::levelRewarded),
             Codec.STRING.listOf().optionalFieldOf("skills", List.of()).forGetter(CharacterProfile::skills),
-            // Etapa 4.5: fichas antigas nao tem o campo e carregam sem tracos (estado neutro).
-            Codec.STRING.listOf().optionalFieldOf("birth_traits", List.of()).forGetter(CharacterProfile::traits),
             // Etapa 4.14: Elements. Fichas sem nenhum dos campos continuam com a origem social legada.
             Codec.STRING.optionalFieldOf("birth_element", "").forGetter(CharacterProfile::birthElement),
             Codec.STRING.optionalFieldOf("current_element", "").forGetter(CharacterProfile::currentElement),
@@ -59,22 +54,24 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
             // Campos aposentados (ate 0.5.7): so lidos, para a migracao; nunca mais gravados.
             Codec.STRING.optionalFieldOf("birth_speciality", "").forGetter(p -> ""),
             Codec.STRING.optionalFieldOf("current_speciality", "").forGetter(p -> "")
+            // "birth_traits" (Etapas 4.5 a 4.14) nao e mais declarado: o Codec ignora o campo na leitura e a ficha
+            // volta a ser gravada sem ele (tracos descartados com seguranca, Etapa 4.14.1).
     ).apply(i, CharacterProfile::fromSave));
 
     /**
      * Leitura do save com a migracao do Core Rebirth ({@link CoreRebirthMigration}): habilidades removidas saem e
-     * devolvem os pontos, tracos removidos viram Perfectly Average e uma Speciality antiga vira migracao pendente
-     * (so a raridade e preservada). Idempotente: uma ficha ja migrada passa sem mudanca.
+     * devolvem os pontos e uma Speciality antiga vira migracao pendente (so a raridade e preservada). Tracos de
+     * nascimento gravados sao ignorados (nao ha campo para eles). Nada e sorteado aqui. Idempotente.
      */
     private static CharacterProfile fromSave(boolean born, String origin, List<Integer> attributes, int rerolls,
-            int rollCount, int skillPoints, int levelRewarded, List<String> skills, List<String> traits,
+            int rollCount, int skillPoints, int levelRewarded, List<String> skills,
             String birthElement, String currentElement, String elementMigration, String legacyBirth, String legacyCurrent) {
         int refund = CoreRebirthMigration.refundFor(skills);
         List<String> keptSkills = refund == 0 ? skills : CoreRebirthMigration.withoutRemovedSkills(skills);
         String pending = elementMigration;
         if (pending.isEmpty()) pending = CoreRebirthMigration.pendingFor(birthElement, legacyBirth, legacyCurrent);
         return new CharacterProfile(born, origin, attributes, rerolls, rollCount, skillPoints + refund, levelRewarded,
-                keptSkills, CoreRebirthMigration.migrateTraits(traits), birthElement, currentElement, pending);
+                keptSkills, birthElement, currentElement, pending);
     }
 
     public static final StreamCodec<ByteBuf, CharacterProfile> STREAM_CODEC = new StreamCodec<>() {
@@ -88,11 +85,10 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
             int points = ByteBufCodecs.VAR_INT.decode(buf);
             int level = ByteBufCodecs.VAR_INT.decode(buf);
             List<String> skills = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(512)).decode(buf);
-            List<String> traits = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(MAX_TRAITS)).decode(buf);
             String birthElement = ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).decode(buf);
             String currentElement = ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).decode(buf);
             String migration = ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).decode(buf);
-            return new CharacterProfile(born, origin, attributes, rerolls, rollCount, points, level, skills, traits,
+            return new CharacterProfile(born, origin, attributes, rerolls, rollCount, points, level, skills,
                     birthElement, currentElement, migration);
         }
 
@@ -106,7 +102,6 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
             ByteBufCodecs.VAR_INT.encode(buf, p.skillPoints());
             ByteBufCodecs.VAR_INT.encode(buf, p.levelRewarded());
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(512)).encode(buf, p.skills());
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(MAX_TRAITS)).encode(buf, p.traits());
             ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).encode(buf, p.birthElement());
             ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).encode(buf, p.currentElement());
             ByteBufCodecs.stringUtf8(MAX_ID_LENGTH).encode(buf, p.elementMigration());
@@ -116,9 +111,6 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
     public CharacterProfile {
         attributes = normalize(attributes);
         skills = List.copyOf(new LinkedHashSet<>(skills));
-        // Sem duplicatas; ids desconhecidos ficam guardados (versao futura), mas so os conhecidos aparecem.
-        traits = traits == null ? List.of() : new ArrayList<>(new LinkedHashSet<>(traits)).stream()
-                .filter(t -> t != null && !t.isEmpty()).limit(MAX_TRAITS).toList();
         // Regra da Etapa 3.1: no maximo um novo giro, e so depois do nascimento (fichas antigas sao corrigidas).
         rerolls = born ? Math.max(0, Math.min(BirthRoulette.FREE_REROLLS, rerolls)) : 0;
         skillPoints = Math.max(0, skillPoints);
@@ -136,15 +128,15 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
 
     /** Ficha sem Element (anterior a Etapa 4.7, ou ainda sem nascimento). */
     public CharacterProfile(boolean born, String origin, List<Integer> attributes, int rerolls, int rollCount,
-                            int skillPoints, int levelRewarded, List<String> skills, List<String> traits) {
-        this(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills, traits, "", "", "");
+                            int skillPoints, int levelRewarded, List<String> skills) {
+        this(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills, "", "", "");
     }
 
     /** Ficha sem migracao pendente. */
     public CharacterProfile(boolean born, String origin, List<Integer> attributes, int rerolls, int rollCount,
-                            int skillPoints, int levelRewarded, List<String> skills, List<String> traits,
+                            int skillPoints, int levelRewarded, List<String> skills,
                             String birthElement, String currentElement) {
-        this(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills, traits, birthElement,
+        this(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills, birthElement,
                 currentElement, "");
     }
 
@@ -185,16 +177,6 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
 
     public Set<String> skillSet() { return new LinkedHashSet<>(skills); }
 
-    /** Tracos de nascimento conhecidos por esta versao (vazio em fichas anteriores a Etapa 4.5). */
-    public List<BirthTrait> birthTraits() {
-        List<BirthTrait> list = new ArrayList<>();
-        for (String id : traits) {
-            BirthTrait trait = BirthTrait.byId(id);
-            if (trait != null) list.add(trait);
-        }
-        return List.copyOf(list);
-    }
-
     /**
      * Nascimento confirmado: ja nasceu e nao ha mais novo giro (gastou o unico ou confirmou com Continuar).
      * Fichas antigas com o novo giro guardado continuam podendo usa-lo uma vez.
@@ -203,7 +185,7 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
 
     /** Confirma o resultado atual: o novo giro restante e descartado (nao volta mais). */
     public CharacterProfile confirmBirth() {
-        return new CharacterProfile(born, origin, attributes, 0, rollCount, skillPoints, levelRewarded, skills, traits,
+        return new CharacterProfile(born, origin, attributes, 0, rollCount, skillPoints, levelRewarded, skills,
                 birthElement, currentElement, elementMigration);
     }
 
@@ -211,57 +193,32 @@ public record CharacterProfile(boolean born, String origin, List<Integer> attrib
         List<Integer> values = new ArrayList<>();
         for (int value : result.attributes()) values.add(value);
         int startPoints = BirthRoulette.startingSkillPoints(result.attributes()[CharacterAttribute.INTELIGENCIA.ordinal()]);
-        List<String> traitIds = new ArrayList<>();
-        for (BirthTrait trait : result.traits()) traitIds.add(trait.id());
-        // Re-girar devolve os pontos gastos: as habilidades sao zeradas junto com os atributos. Os tracos do
-        // giro anterior sao substituidos pelos novos (nunca somados). Nascimento novo nao tem origem social: a
-        // Element sorteada vale para o nascimento e como ativa.
+        // Re-girar devolve os pontos gastos: as habilidades sao zeradas junto com os atributos. Nascimento novo nao
+        // tem origem social: o Element sorteado vale para o nascimento e como ativo.
         String element = result.element().id();
         return new CharacterProfile(true, "", values, rerollsLeft, rollCount + 1,
-                startPoints + Math.max(0, levelRewarded), levelRewarded, List.of(), traitIds, element, element, "");
+                startPoints + Math.max(0, levelRewarded), levelRewarded, List.of(), element, element, "");
     }
 
     /** Uma Speciality antiga espera virar Element ({@link CoreRebirthMigration}). */
     public boolean hasPendingElementMigration() { return born && !elementMigration.isEmpty(); }
 
     /**
-     * Conclui a migracao: grava o Element sorteado (de nascimento e ativo) e mais nada. Atributos, tracos,
+     * Conclui a migracao: grava o Element sorteado (de nascimento e ativo) e mais nada. Atributos,
      * habilidades, pontos, origem e o novo giro ficam intactos; {@code rollCount} nao anda (nao foi um giro).
      */
     public CharacterProfile withMigratedElement(Element element) {
         return new CharacterProfile(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills,
-                traits, element.id(), element.id(), "");
-    }
-
-    /**
-     * Troca de corpo durante a criacao: num resultado <b>ainda nao confirmado</b> (nasceu e ainda tem o novo giro),
-     * cada traco que nao pode sair para o corpo novo vira um traco elegivel de mesma polaridade
-     * ({@link BirthTrait#coherentWith}). Nao sorteia, nao muda quantidade, Element, origem, atributos, pontos nem o novo
-     * giro. Resultado confirmado (ou sem nascimento) fica intacto: traco gravado nunca e apagado por elegibilidade.
-     * Devolve a mesma instancia quando nada muda.
-     */
-    public CharacterProfile withTraitsCoherentWith(BirthTrait.Body body) {
-        if (!born || birthConfirmed()) return this;
-        List<String> next = new ArrayList<>();
-        boolean changed = false;
-        for (String id : traits) {
-            BirthTrait trait = BirthTrait.byId(id);
-            BirthTrait coherent = trait == null ? null : BirthTrait.coherentWith(trait, body, rollCount);
-            changed |= coherent != trait;
-            next.add(coherent == null ? id : coherent.id());
-        }
-        if (!changed) return this;
-        return new CharacterProfile(born, origin, attributes, rerolls, rollCount, skillPoints, levelRewarded, skills, next,
-                birthElement, currentElement, elementMigration);
+                element.id(), element.id(), "");
     }
 
     public CharacterProfile withSkills(List<String> newSkills, int newPoints) {
-        return new CharacterProfile(born, origin, attributes, rerolls, rollCount, newPoints, levelRewarded, newSkills, traits,
+        return new CharacterProfile(born, origin, attributes, rerolls, rollCount, newPoints, levelRewarded, newSkills,
                 birthElement, currentElement, elementMigration);
     }
 
     public CharacterProfile withPoints(int newPoints, int newLevelRewarded) {
-        return new CharacterProfile(born, origin, attributes, rerolls, rollCount, newPoints, newLevelRewarded, skills, traits,
+        return new CharacterProfile(born, origin, attributes, rerolls, rollCount, newPoints, newLevelRewarded, skills,
                 birthElement, currentElement, elementMigration);
     }
 }
