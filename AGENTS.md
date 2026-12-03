@@ -12,15 +12,18 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Comece por** `README.md`, `CLAUDE.md` e só os arquivos do pedido. Não faça auditorias gerais. Handoffs em
   `docs/handoffs/` (índice no `README.md` de lá): leia só o do sistema que a tarefa toca.
 - **Servidor autoritativo:** o cliente envia intenções; cada dado tem um único serviço dono (`ProfileService`,
-  `NeedsService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
+  `ConsumableService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
 - **Separação de lado:** `net.minecraft.client.*` só dentro de `com.respectcraft.client`.
 - **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Elements, atributos,
-  necessidades, habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
+  habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
 - **Core Rebirth (Etapa 4.14):** o Core não tem conteúdo adulto (nem oculto ou desativado); isso será um addon
   opcional separado, que depende do Core (nunca o contrário). Não reintroduza Coom/Bexiga/Intestino, Specialities de
   fetiche, Birth Traits (removidos todos na 4.14.1), elegibilidade por corpo ou ícones 🍆💦. Guia de extração:
   `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`.
-- **Personagem:** atributos (`CharacterAttribute`) e necessidades (`Need`; só a Emoção) são sistemas separados. A
+- **Personagem:** atributos (`CharacterAttribute`) e Element são sistemas separados; a Emoção (e o pacote `needs`)
+  saiu na Etapa 4.16.1 (attachment `respectcraft:needs` só como lápide que descarta o save antigo). Status efetivo
+  (resistências, imunidades/absorção, passivas, temporários) só por `status.StatusProviders` (addons:
+  `StatusProviders.register`; passiva nova descreve a si mesma por `PassiveDef.status`). A
   roleta sorteia só um `Element` e os atributos; o corpo do criador não participa do sorteio. Ela sorteia um `Element`
   (registro `Elements`, aberto a addons; 18 no Core; raridade Mythic = antiga BONER); Elements não têm efeito ainda.
   Fichas antigas migram por `profile.CoreRebirthMigration` (raridade preservada). A roda tem fatias iguais (só
@@ -57,7 +60,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   (`HoloWorld`: placas paradas no mundo, jogador anda/pula/olha; K invoca/dispensa, R chama de volta; sem `Screen`).
   Clique/arrasto/roda pela mira (Alt segurado = modo cursor) via `HoloWorldInput`: o dono do botão é decidido no aperto
   e nada atravessa uma placa para o mundo (sem ataque, mineração, uso, balanço ou troca de slot). A
-  tela `HoloCharacterScreen` é só reserva temporária (`mode = "SCREEN"`). Criador (só Body, Hairstyle, Hair Color) e
+  tela `HoloCharacterScreen` é só reserva temporária (`mode = "SCREEN"`). Criador (só Body; cabelo saiu na 4.16.1) e
   roleta são janelas holográficas do mesmo arco (`CreatorView`, `RouletteView`); no modo mundo as telas antigas nunca
   abrem. Lógica sem desenho única: `AppearanceDraft`, `RouletteSession`/`ui.RouletteMachine`. A árvore de habilidades é a seção Skills.
   Os antigos `CharacterHubScreen`/`SkillTreeScreen` não existem mais.

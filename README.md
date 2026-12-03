@@ -22,8 +22,8 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   reserva de desenvolvimento (`mode = "SCREEN"`). Opções em `config/respectcraft-holomenu-client.toml`.
 - **Character Creator** (primeira vez na tecla **K**, depois em Appearance no menu): janela holográfica no mesmo arco
   do menu, no mundo (o jogador continua andando e olhando), com o próprio jogador em 3D como prévia ao vivo (arrastar
-  gira) e só **Body**, **Hairstyle** e **Hair Color** (setas, clique no valor ou a roda do mouse sobre a opção; botão
-  Random). A pele e o rosto são sempre os da skin da conta. Save só termina com a confirmação do servidor; o primeiro
+  gira) e só **Body** (setas, clique no valor ou a roda do mouse sobre a opção; botão Random; a seleção de cabelo saiu na
+  Etapa 4.16.1). A pele e o rosto são sempre os da skin da conta. Save só termina com a confirmação do servidor; o primeiro
   personagem segue direto para a roleta (Character Creator → Birth Roulette → Hub, tudo no mundo).
 - **Roleta de nascimento:** sorteio no servidor de um **Element** (18, em seis raridades: Common 41,5% — Fire, Water,
   Earth, Ice; Uncommon 25% — Lightning, Crystal, Poison; Rare 20% — Blood, Redstone, Light; Epic 10% — Sculk, Wither,
@@ -37,10 +37,15 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   jogo caem no inglês).
 - **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 16 habilidades compradas com pontos ganhos por nível
   de XP.
-- **Necessidades:** Emoção, com orbe na tela e painel Body & Status no inventário. (Hidratação e Energia, inativas
-  desde a Etapa 4.5, saíram do código na 4.14.1; os valores antigos são ignorados.)
+- **Body & Status (menu K, Etapa 4.16.1):** painel RPG com os valores efetivos do personagem — Resistances (fogo,
+  físico, explosão, queda, outros), Immunities & Absorption, Passive Effects (passivas elementais equipadas nos dois
+  espaços, modificadores de atributo das habilidades e da ficha) e Temporary Effects (buffs/debuffs com duração). Só o
+  que está ativo aparece (passiva superada pela evolução ou de Element trocado some). Também em
+  `/respectcraft status [player]`. O inventário vanilla não tem mais painel ao lado e a tela de jogo não tem mais o orbe
+  de Emoção (a Emoção saiu do Core na 4.16.1; dados antigos são descartados com segurança).
 - **Consumíveis:** Água de Coco, Cafezinho, Guaraná, Pão de Queijo, Coxinha, Brigadeiro, Café Extraforte, Chá
-  Calmante e Energético do Tigrinho, com efeitos temporários e atrasados.
+  Calmante e Energético do Tigrinho, com efeitos temporários e atrasados (os seis que só mexiam na Emoção ficaram sem
+  efeito na 4.16.1, até o dono aprovar efeitos novos).
 - **Animações do jogador com GeckoLib:** o jogador é desenhado por um rig integrado ao `PlayerRenderer` vanilla
   (skins, armaduras e itens preservados), com biblioteca de combate e sequências sincronizadas pelo servidor.
 - **Finalizações cinematográficas** entre dois personagens, com câmera dinâmica. Desde a Etapa 4.8 o motor aceita
@@ -102,6 +107,12 @@ elegibilidade por corpo saíram do Core: a roleta sorteia só o Element e os atr
 corpo. Traços gravados em saves antigos são descartados com segurança no carregamento (nada é sorteado de novo).
 Hidratação e Energia também saíram; as habilidades Canteen e Porch Hammock, que só mexiam nelas, ficaram sem efeito
 por enquanto.
+
+**Legacy Cleanup (Etapa 4.16.1):** saíram a Emoção (orbe, medidor, cálculo, rede e save), a seleção de cabelo
+(Hairstyle/Hair Color, malhas e textura) e o painel Body & Status ao lado do inventário. Dados antigos de cabelo e
+Emoção são ignorados/descartados no carregamento. Ícones herdados do tema antigo (documentos, dinheiro, emblemas e
+marcas) foram trocados por placeholders neutros de fantasia (`tools/holo/make_icons.py`). Cliente e servidor precisam
+da mesma versão (protocolo de rede 7).
 
 **Faça backup dos mundos antes de atualizar.** Desde a Etapa 4.7.1 o namespace mudou para `respectcraft`: mundos
 anteriores perdem os itens, entidades e dados do mod. As chances da roleta ficam em
