@@ -11,7 +11,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Uma peca corporal integrada ao personagem (busto, cabelo, acessorio, camada de roupa). Nao ocupa slot de
+ * Uma peca corporal integrada ao personagem (busto, acessorio, camada de roupa). Nao ocupa slot de
  * armadura e nao e uma entidade: e geometria extra presa a uma parte do corpo, desenhada pela mesma camada
  * tanto no jogador vanilla quanto no rig GeckoLib.
  *

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Secao 02 "Character": palco transparente onde o proprio jogador (rig GeckoLib, Body Layers, skin Classic/Slim)
  * fica de pe em 3D na frente do painel, girado por arrasto, e a ficha da aparencia confirmada pelo servidor com o
- * atalho para o Character Creator (Etapa 4.8.4-C: a janela holografica; so Body, Hairstyle e Hair Color).
+ * atalho para o Character Creator (Etapa 4.8.4-C: a janela holografica; so Body desde a 4.16.1).
  */
 final class CharacterView extends HoloView {
     /** Arrasto horizontal no palco = giro do holograma do jogador (so visual). */
@@ -85,13 +85,10 @@ final class CharacterView extends HoloView {
                 : CharacterAppearanceClientCache.confirmed(player.getUUID());
         String k = "gui.respectcraft.creator.";
         iy = row(c, since, i++, ix, iy, iw, tr(k + "body"), tr(k + "body." + CharacterAppearance.BODY_IDS[look.bodyType()]), 0);
-        iy = row(c, since, i++, ix, iy, iw, tr(k + "hair"), tr(k + "hair." + CharacterAppearance.HAIR_IDS[look.hairStyle()]), 0);
-        iy = row(c, since, i++, ix, iy, iw, tr(k + "hair_color"), tr(k + "color." + CharacterAppearance.COLOR_IDS[look.hairColor()]),
-                CharacterAppearance.COLOR_ARGB[look.hairColor()]);
         iy += 6F;
         c.stage(since, i++);
         boolean hot = c.button("ch.edit", tr("gui.respectcraft.holo.edit_appearance"), ix, iy, Math.min(iw, 150F), 16F,
-                SkillDef.iconTexture("identidade_dinheiro"), HoloStyle.CYAN, true, false, "", menu::openCreator);
+                SkillDef.iconTexture("scroll"), HoloStyle.CYAN, true, false, "", menu::openCreator);
         if (hot) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.edit_appearance").withStyle(ChatFormatting.BOLD),
                 Component.translatable("gui.respectcraft.holo.edit_appearance.desc").withStyle(ChatFormatting.GRAY)));
         iy += 22F;

@@ -22,9 +22,8 @@ import software.bernie.geckolib.cache.object.GeoBone;
 
 /** Catalogo das Body Layers (cliente). Para uma peca nova basta registrar uma definicao; o renderizador nao muda. */
 public final class BodyLayers {
-    /** Geometrias extras exportadas do mesmo .bbmodel do rig (busto; o cabelo provisorio fica sem uso). */
+    /** Geometrias extras exportadas do mesmo .bbmodel do rig (busto; o bone HairPlaceholder do .bbmodel fica sem uso). */
     public static final ResourceLocation OVERLAYS_GEO = RespectCraft.id("geo/player/respectcraft_player_overlays.geo.json");
-    private static final ResourceLocation HAIR_TEXTURE = RespectCraft.id("textures/entity/character/hair_white.png");
     private static final ResourceLocation FACE_SKIN_TEXTURE = RespectCraft.id("textures/entity/character/face_skin.png");
     private static final ResourceLocation SKIN_WHITE_TEXTURE = RespectCraft.id("textures/entity/character/skin_white.png");
 
@@ -48,7 +47,7 @@ public final class BodyLayers {
         return Collections.unmodifiableCollection(REGISTRY.values());
     }
 
-    /** Pecas do proprio RespectCraft: busto da variante feminina e os seis penteados. */
+    /** Pecas do proprio RespectCraft: busto da variante feminina (os penteados sairam na Etapa 4.16.1). */
     public static synchronized void registerDefaults() {
         if (defaultsRegistered) return;
         defaultsRegistered = true;
@@ -57,14 +56,6 @@ public final class BodyLayers {
                 ctx -> ctx.appearance().created() && ctx.appearance().bodyType() == 1,
                 ctx -> ctx.player().getSkin().texture(),
                 ctx -> -1));
-        for (int style = 1; style < CharacterAppearance.HAIR_IDS.length; style++) {
-            int hairStyle = style;
-            register(new BodyLayerDefinition(RespectCraft.id("hair/" + CharacterAppearance.HAIR_IDS[style]),
-                    new PartGeometry(PlayerPart.HEAD, HairMeshes.build(style)),
-                    ctx -> ctx.appearance().created() && ctx.appearance().hairStyle() == hairStyle,
-                    ctx -> HAIR_TEXTURE,
-                    ctx -> CharacterAppearance.COLOR_ARGB[ctx.appearance().hairColor()]));
-        }
         registerFaceAndSkin();
     }
 
