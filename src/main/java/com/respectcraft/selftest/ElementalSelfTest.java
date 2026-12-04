@@ -57,8 +57,8 @@ final class ElementalSelfTest {
     }
 
     private static void unlocksAndPrerequisites(List<String> f) {
-        check(f, Skills.conventional().size() == 16, "catalogo convencional preservado (16)");
-        check(f, Skills.ofElement(Elements.FIRE.id()).size() == 4, "arvore de Fire (4 nos)");
+        check(f, Skills.conventional().size() == 15, "catalogo convencional preservado (15; Labia saiu na 4.16.2)");
+        check(f, Skills.ofElement(Elements.FIRE.id()).size() == 5, "arvore de Fire (5 nos, Ember Ward experimental)");
         CharacterProfile water = new CharacterProfile(true, "", List.of(5, 5, 5, 5, 5, 5), 0, 1, 10, 5,
                 List.of(), Elements.WATER.id(), Elements.WATER.id());
         check(f, "element".equals(Skills.purchaseBlocker(ElementalSkills.FIRE_HEAT_RESISTANCE, water, 10)),

@@ -38,10 +38,15 @@ public final class CoreRebirthMigration {
             Map.entry("humiliationists", ElementRarity.EPIC), Map.entry("ultra_gooner", ElementRarity.LEGENDARY),
             Map.entry("island_guy", ElementRarity.MYTHIC));
 
-    /** Habilidades removidas e o custo devolvido. */
+    /**
+     * Habilidades removidas e o custo devolvido. Saem da ficha na leitura e o custo volta como pontos; a ficha e
+     * regravada sem elas, entao o reembolso acontece uma vez so. Etapa 4.16.2: {@code labia} (sem efeito desde a
+     * 4.16.1).
+     */
     private static final Map<String, Integer> REMOVED_SKILL_REFUNDS = Map.of(
             "respectcraft:sobrevivencia/bexiga_de_aco", 1,
-            "respectcraft:sobrevivencia/intestino_preso", 2);
+            "respectcraft:sobrevivencia/intestino_preso", 2,
+            "respectcraft:malandragem/labia", 1);
 
     private CoreRebirthMigration() {}
 

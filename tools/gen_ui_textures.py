@@ -235,7 +235,6 @@ for name, fn in [("cafe_extraforte", cup("2a1408")), ("cha_calmante", cup("8fc9a
                  ("energetico_do_tigrinho", lata)]:
     item(name, fn)
 
-for name, fn in [("agua_de_coco", coco), ("cafezinho", cafe), ("guarana", guarana), ("pao_de_queijo", pao),
-                 ("coxinha", coxinha), ("brigadeiro", brigadeiro)]:
-    item(name, fn)
+# Etapa 4.16.2: agua_de_coco, cafezinho, guarana, pao_de_queijo, coxinha e brigadeiro sairam do mod (as funcoes de
+# desenho ficam so como historico e nao geram mais texturas).
 print("Texturas geradas em", ROOT)

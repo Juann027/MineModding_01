@@ -26,16 +26,23 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.STRAWBERRY, 0xD8232F, 0x3F9A2E, new Item.Properties()));
 
 
-    // Consumiveis (efeitos em ConsumableEffects; os seis da Etapa 3 so mexiam na Emocao e estao inertes desde a 4.16.1).
-    public static final DeferredItem<ConsumableItem> AGUA_DE_COCO = drink("agua_de_coco", ConsumableEffects.AGUA_DE_COCO);
-    public static final DeferredItem<ConsumableItem> CAFEZINHO = drink("cafezinho", ConsumableEffects.CAFEZINHO);
-    public static final DeferredItem<ConsumableItem> GUARANA = drink("guarana", ConsumableEffects.GUARANA);
-    public static final DeferredItem<ConsumableItem> PAO_DE_QUEIJO = food("pao_de_queijo", ConsumableEffects.PAO_DE_QUEIJO,
-            new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build());
-    public static final DeferredItem<ConsumableItem> COXINHA = food("coxinha", ConsumableEffects.COXINHA,
-            new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build());
-    public static final DeferredItem<ConsumableItem> BRIGADEIRO = food("brigadeiro", ConsumableEffects.BRIGADEIRO,
-            new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).alwaysEdible().fast().build());
+    /**
+     * Etapa 4.16.2: os seis consumiveis da Etapa 3 (so mexiam na Emocao, inertes desde a 4.16.1) sairam do registro.
+     * Pilhas salvas em mundos antigos (inventarios, baus, entidades) sao lidas como o item vanilla equivalente pelo
+     * alias do registro, em vez de sumir: comidas viram comida vanilla e bebidas viram garrafa de vidro. Nao reutilize
+     * os ids.
+     */
+    public static final java.util.Map<String, String> RETIRED_ITEM_ALIASES = java.util.Map.of(
+            "agua_de_coco", "glass_bottle",
+            "cafezinho", "glass_bottle",
+            "guarana", "glass_bottle",
+            "pao_de_queijo", "bread",
+            "coxinha", "baked_potato",
+            "brigadeiro", "cookie");
+
+    static {
+        RETIRED_ITEM_ALIASES.forEach((from, to) -> ITEMS.addAlias(RespectCraft.id(from), net.minecraft.resources.ResourceLocation.withDefaultNamespace(to)));
+    }
 
     // Etapa 3.1: consumiveis ficticios com buffs/debuffs vanilla.
     public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", ConsumableEffects.CAFE_EXTRAFORTE);
@@ -43,8 +50,7 @@ public final class ModItems {
     public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", ConsumableEffects.ENERGETICO_DO_TIGRINHO);
 
     public static List<DeferredItem<? extends Item>> consumables() {
-        return List.of(AGUA_DE_COCO, CAFEZINHO, GUARANA, PAO_DE_QUEIJO, COXINHA, BRIGADEIRO, CAFE_EXTRAFORTE,
-                CHA_CALMANTE, ENERGETICO_DO_TIGRINHO);
+        return List.of(CAFE_EXTRAFORTE, CHA_CALMANTE, ENERGETICO_DO_TIGRINHO);
     }
 
     private static DeferredItem<ConsumableItem> drink(String name, ConsumableEffect effect) {

@@ -68,6 +68,7 @@ public final class SelfTest {
             bounties(f);
             RigSelfTest.run(f);
             ElementalSelfTest.run(f);
+            ScalingSelfTest.run(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }
@@ -186,9 +187,12 @@ public final class SelfTest {
         check(f, !calm.effects().isEmpty() && !calm.persistent(), "efeitos: chá calmante (só regeneração)");
         var tiger = com.respectcraft.consumable.ConsumableEffects.ENERGETICO_DO_TIGRINHO;
         check(f, tiger.delaySeconds() == 60 && tiger.persistent() && !tiger.delayedEffects().isEmpty(), "efeitos: energético atrasado");
-        check(f, com.respectcraft.consumable.ConsumableEffects.COXINHA.inert() && com.respectcraft.consumable.ConsumableEffects.GUARANA.inert(),
-                "efeitos: consumíveis só de Emoção ficaram inertes");
-        check(f, com.respectcraft.consumable.ConsumableEffects.all().size() == 9
+        // Etapa 4.16.2: os seis consumiveis so de Emocao sairam (ids aposentados, alias para itens vanilla).
+        for (String gone : List.of("agua_de_coco", "cafezinho", "guarana", "pao_de_queijo", "coxinha", "brigadeiro")) {
+            check(f, com.respectcraft.consumable.ConsumableEffects.get(gone) == null
+                    && com.respectcraft.registry.ModItems.RETIRED_ITEM_ALIASES.containsKey(gone), "efeitos: consumível aposentado " + gone);
+        }
+        check(f, com.respectcraft.consumable.ConsumableEffects.all().size() == 3
                 && com.respectcraft.consumable.ConsumableEffects.get("pilula_azul") == null
                 && com.respectcraft.consumable.ConsumableEffects.get("laxante_industrial") == null, "efeitos: catálogo do Core");
         var active = com.respectcraft.consumable.ActiveConsumableEffects.EMPTY.start("cha_calmante").start("cha_calmante");
@@ -368,7 +372,7 @@ public final class SelfTest {
 
     private static void skills(List<String> f) {
         for (String problem : Skills.validate()) f.add("habilidades: " + problem);
-        check(f, Skills.conventional().size() == 16, "habilidades: catálogo convencional do Core (16) = " + Skills.conventional().size());
+        check(f, Skills.conventional().size() == 15, "habilidades: catálogo convencional do Core (15) = " + Skills.conventional().size());
         SkillDef mito = Skills.MITO;
         check(f, "requisito".equals(Skills.purchaseBlocker(mito, Set.of(Skills.PUNHOS.id().toString()), 99, true)), "habilidades: pai obrigatório");
         check(f, "nascimento".equals(Skills.purchaseBlocker(Skills.PUNHOS, Set.of(), 99, false)), "habilidades: exige nascimento");
