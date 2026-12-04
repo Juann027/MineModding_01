@@ -51,5 +51,19 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("rig_visual",
                     () -> AttachmentType.builder(com.respectcraft.rig.RigVisuals.State::new).build());
 
+    /**
+     * Etapa 4.14: acervo e as tres reliquias equipadas ({@code relic.RelicLoadout}). Salvo e copiado na morte (cofre
+     * pessoal). Id estavel.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.relic.RelicLoadout>> RELICS =
+            ATTACHMENT_TYPES.register("relics",
+                    () -> AttachmentType.builder(com.respectcraft.relic.RelicLoadout::new)
+                            .serialize(com.respectcraft.relic.RelicLoadout.CODEC).copyOnDeath().build());
+
+    /** Etapa 4.14: estado transitorio das habilidades de reliquia (combos, protecoes). Sem serializador. */
+    public static final Supplier<AttachmentType<com.respectcraft.relic.RelicRuntime>> RELIC_RUNTIME =
+            ATTACHMENT_TYPES.register("relic_runtime",
+                    () -> AttachmentType.builder(com.respectcraft.relic.RelicRuntime::new).build());
+
     private ModAttachments() {}
 }

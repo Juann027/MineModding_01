@@ -51,6 +51,8 @@ public final class RespectCraft {
                 "respectcraft-needs-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
                 com.respectcraft.profile.SpecialityConfig.SPEC, "respectcraft-speciality-server.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
+                com.respectcraft.relic.RelicConfig.SPEC, "respectcraft-relics-server.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
@@ -62,6 +64,11 @@ public final class RespectCraft {
         ModEntities.ENTITY_TYPES.register(modBus);
         ModAttachments.ATTACHMENT_TYPES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        // Etapa 4.14: reliquias (componente da copia, funcao de loot, definicoes e handlers de habilidade).
+        com.respectcraft.registry.ModDataComponents.COMPONENTS.register(modBus);
+        com.respectcraft.registry.ModLootFunctions.FUNCTIONS.register(modBus);
+        com.respectcraft.relic.ability.RelicAbilityTypes.bootstrap();
+        com.respectcraft.relic.Relics.bootstrap();
         PlayerAnimations.bootstrap();
         Finishers.bootstrap();
         // Etapa 4.12: familias de rig e entidades associadas (manifestos do jar, os dois lados).
@@ -141,6 +148,18 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.bounty.BountyService::onServerTick);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.bounty.BountyService::onLogin);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.bounty.BountyService::onLogout);
+        // Etapa 4.14: reliquias (acervo, tres slots, habilidades, visual publico).
+        modBus.addListener(com.respectcraft.network.RelicNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onStartTracking);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onDamageDealt);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onDeath);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onFall);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onJump);
     }
 
     public static ResourceLocation id(String path) {

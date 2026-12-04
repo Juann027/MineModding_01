@@ -1,0 +1,8 @@
+{
+  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia.",
+  "relics": [
+    "dev/resonance_prism",
+    "dev/kinetic_aegis",
+    "dev/stride_band"
+  ]
+}

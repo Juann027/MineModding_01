@@ -240,6 +240,11 @@ public final class FinisherTestMechanic {
     }
 
     /** API para IA futura: so executa um finisher de combate nao explicito em jogadores que optaram pelo teste. */
+    /** Etapa 4.14: o jogador participa de uma cena agora (habilidades de reliquia ficam paradas durante a cena). */
+    public static boolean inScene(UUID player) {
+        return SESSIONS.containsKey(player);
+    }
+
     public static boolean tryStartFromMob(Mob mob, ServerPlayer target) {
         return target.getPersistentData().getBoolean(MOB_OPT_IN_KEY) && start(mob, target, null, false).started();
     }

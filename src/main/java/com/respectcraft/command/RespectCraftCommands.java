@@ -122,7 +122,8 @@ public final class RespectCraftCommands {
                 .then(com.respectcraft.notice.NoticeCommands.node())
                 .then(com.respectcraft.bounty.BountyCommands.node())
                 // Etapa 4.12: diagnostico do Custom Rig Framework.
-                .then(com.respectcraft.rig.RigCommands.node()));
+                .then(com.respectcraft.rig.RigCommands.node())
+                .then(com.respectcraft.relic.RelicCommands.node()));
     }
 
     private static int profile(CommandContext<CommandSourceStack> c, ServerPlayer player) {

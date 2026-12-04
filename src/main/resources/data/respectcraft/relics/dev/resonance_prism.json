@@ -1,0 +1,57 @@
+{
+  "_comment": "Prototipo A (poder): varias rolagens, mecanica ofensiva (ressonancia: N golpes no mesmo alvo = explosao em cadeia), escala com atributos, modelo flutuante, tingimento cosmetico. Valores de RNG representativos, nao finais.",
+  "id": "respectcraft:dev/resonance_prism",
+  "version": 1,
+  "rarity": "epic",
+  "classification": "power",
+  "stats": [
+    { "id": "hits_to_burst", "numeric": "integer", "min": 3, "max": 5, "better": "lower",
+      "distribution": { "type": "discrete", "steps": [ { "q": 0.0, "weight": 55 }, { "q": 0.5, "weight": 35 }, { "q": 1.0, "weight": 10 } ] },
+      "weight": 1.5 },
+    { "id": "burst_damage", "min": 4.0, "max": 7.0, "distribution": "standard", "weight": 2.0, "ceiling": 14.0,
+      "scaling": [ { "attribute": "strength", "per_point": 0.06 } ] },
+    { "id": "chain_targets", "numeric": "integer", "min": 1, "max": 3, "distribution": "standard", "ceiling": 5, "group": "reach", "correlation": 0.5,
+      "scaling": [ { "attribute": "intelligence", "per_point": 0.34, "mode": "add" } ] },
+    { "id": "chain_range", "min": 3.0, "max": 6.0, "distribution": "steady", "ceiling": 8.0, "weight": 0.5, "unit": "m",
+      "group": "reach", "correlation": 0.5 },
+    { "id": "cooldown", "min": 3.5, "max": 6.0, "better": "lower", "distribution": "standard", "floor": 1.5, "unit": "s",
+      "scaling": [ { "attribute": "agility", "per_point": 0.03 }, { "attribute": "intelligence", "per_point": 0.02 } ] }
+  ],
+  "abilities": [
+    { "id": "resonance", "type": "respectcraft:resonance", "activation": "reactive", "trigger": "damage_dealt",
+      "cooldown_stat": "cooldown", "modes": [ "focused", "chain" ], "exclusive_group": "on_hit_burst",
+      "params": { "key_stat": "burst_damage" } }
+  ],
+  "stacking": { "policy": "unique" },
+  "conditional": [
+    { "stat": "burst_damage", "bonus": 0.25, "conditions": [ { "type": "health_below", "fraction": 0.5 } ] }
+  ],
+  "synergies": [
+    { "classification": "defense", "stat": "cooldown", "bonus": 0.15 }
+  ],
+  "acquisition": { "pools": [ { "pool": "respectcraft:dev", "weight": 1 } ], "dev_only": true },
+  "origin": { "mode": "random", "min_digits": 10, "max_digits": 19 },
+  "cosmetic": {
+    "gem": "#B65CFF", "secondary": "#F2E6FF", "hue_range": 14, "saturation_range": 0.1, "brightness_range": 0.08,
+    "particle_range": 0.25, "quality_glow": true,
+    "variants": [
+      { "id": "clear", "weight": 80 },
+      { "id": "starlit", "weight": 20, "secondary": "#FFF4C2" }
+    ]
+  },
+  "visual": {
+    "icon": 1,
+    "render_distance": 48,
+    "conflict": "shift",
+    "elements": [
+      { "id": "crystal", "anchor": "float",
+        "model": "respectcraft:geo/relic/resonance_prism.geo.json",
+        "texture": "respectcraft:textures/relic/resonance_prism.png",
+        "tint_mask": "respectcraft:textures/relic/resonance_prism_tint.png",
+        "emissive": "respectcraft:textures/relic/resonance_prism_glow.png",
+        "scale": 0.8, "motion": { "bob": 1.2, "spin": 2.5 },
+        "particles": { "type": "minecraft:dust", "interval": 14, "tinted": true },
+        "detail": "low" }
+    ]
+  }
+}

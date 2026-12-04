@@ -1,0 +1,202 @@
+package com.respectcraft.network;
+
+import com.respectcraft.RespectCraft;
+import com.respectcraft.relic.RelicInstance;
+import com.respectcraft.relic.RelicService;
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/**
+ * Pacotes das reliquias (Etapa 4.14). O dono recebe o acervo inteiro so quando ele muda (login, respawn, troca de
+ * dimensao, acao, gasto de recarga) — nunca a cada tick; os outros jogadores recebem so o estado PUBLICO do que esta
+ * equipado e visivel (tipo, semente cosmetica, qualidade) e pulsos de ativacao. Valores de jogo vem calculados do
+ * servidor; o cliente so exibe e manda intencoes.
+ */
+public final class RelicNetworking {
+    private RelicNetworking() {}
+
+    /** Camadas do valor efetivo de um stat (calculadas no servidor): valor depois de cada camada, e o total limitado. */
+    public record StatView(String id, float intrinsic, float progression, float scaling, float conditional, float synergy,
+                           float total, boolean clamped) {
+        static final StreamCodec<ByteBuf, StatView> CODEC = StreamCodec.of((raw, s) -> {
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            b.writeUtf(s.id(), 64);
+            b.writeFloat(s.intrinsic()); b.writeFloat(s.progression()); b.writeFloat(s.scaling());
+            b.writeFloat(s.conditional()); b.writeFloat(s.synergy()); b.writeFloat(s.total());
+            b.writeBoolean(s.clamped());
+        }, raw -> {
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            return new StatView(b.readUtf(64), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(),
+                    b.readFloat(), b.readBoolean());
+        });
+    }
+
+    /**
+     * Estado de uma habilidade: liberada, condicoes, recarga (fim em ticks do relogio de jogo), cargas, modo e alternavel.
+     */
+    public record AbilityView(String id, boolean unlocked, boolean conditionsMet, long cooldownUntil, int charges, int maxCharges,
+                              int mode, boolean toggled) {
+        static final StreamCodec<ByteBuf, AbilityView> CODEC = StreamCodec.of((raw, a) -> {
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            b.writeUtf(a.id(), 64);
+            b.writeBoolean(a.unlocked()); b.writeBoolean(a.conditionsMet());
+            b.writeVarLong(Math.max(0, a.cooldownUntil()));
+            b.writeVarInt(a.charges()); b.writeVarInt(a.maxCharges()); b.writeVarInt(a.mode());
+            b.writeBoolean(a.toggled());
+        }, raw -> {
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            return new AbilityView(b.readUtf(64), b.readBoolean(), b.readBoolean(), b.readVarLong(), b.readVarInt(), b.readVarInt(),
+                    b.readVarInt(), b.readBoolean());
+        });
+    }
+
+    /** Uma copia como o dono a ve: dados gravados + qualidade, nivel e valores efetivos do servidor. */
+    public record RelicView(RelicInstance instance, boolean known, float quality, int level, int levelXp, int nextLevelXp,
+                            List<StatView> stats, List<AbilityView> abilities) {
+        static final StreamCodec<ByteBuf, RelicView> CODEC = StreamCodec.of((raw, v) -> {
+            RelicInstance.STREAM_CODEC.encode(raw, v.instance());
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            b.writeBoolean(v.known()); b.writeFloat(v.quality()); b.writeVarInt(v.level());
+            b.writeVarInt(v.levelXp()); b.writeVarInt(v.nextLevelXp());
+            b.writeVarInt(v.stats().size());
+            for (StatView s : v.stats()) StatView.CODEC.encode(raw, s);
+            b.writeVarInt(v.abilities().size());
+            for (AbilityView a : v.abilities()) AbilityView.CODEC.encode(raw, a);
+        }, raw -> {
+            RelicInstance inst = RelicInstance.STREAM_CODEC.decode(raw);
+            FriendlyByteBuf b = new FriendlyByteBuf(raw);
+            boolean known = b.readBoolean();
+            float q = b.readFloat();
+            int level = b.readVarInt(), lx = b.readVarInt(), nx = b.readVarInt();
+            int n = Math.min(64, b.readVarInt());
+            List<StatView> stats = new ArrayList<>(n);
+            for (int k = 0; k < n; k++) stats.add(StatView.CODEC.decode(raw));
+            int m = Math.min(32, b.readVarInt());
+            List<AbilityView> abilities = new ArrayList<>(m);
+            for (int k = 0; k < m; k++) abilities.add(AbilityView.CODEC.decode(raw));
+            return new RelicView(inst, known, q, level, lx, nx, stats, abilities);
+        });
+
+        public StatView stat(String id) {
+            for (StatView s : stats) if (s.id().equals(id)) return s;
+            return null;
+        }
+
+        public AbilityView ability(String id) {
+            for (AbilityView a : abilities) if (a.id().equals(id)) return a;
+            return null;
+        }
+    }
+
+    /** Servidor -> dono: acervo e equipamento (so quando mudam). */
+    public record LoadoutSync(List<RelicView> storage, List<Optional<RelicView>> equipped, int hiddenMask, int capacity)
+            implements CustomPacketPayload {
+        public static final Type<LoadoutSync> TYPE = new Type<>(RespectCraft.id("relic_loadout"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, LoadoutSync> STREAM_CODEC = StreamCodec.of((b, p) -> {
+            b.writeVarInt(p.storage().size());
+            for (RelicView v : p.storage()) RelicView.CODEC.encode(b, v);
+            for (int k = 0; k < 3; k++) {
+                Optional<RelicView> v = k < p.equipped().size() ? p.equipped().get(k) : Optional.empty();
+                b.writeBoolean(v.isPresent());
+                v.ifPresent(view -> RelicView.CODEC.encode(b, view));
+            }
+            b.writeVarInt(p.hiddenMask());
+            b.writeVarInt(p.capacity());
+        }, b -> {
+            int n = Math.min(512, b.readVarInt());
+            List<RelicView> storage = new ArrayList<>(n);
+            for (int k = 0; k < n; k++) storage.add(RelicView.CODEC.decode(b));
+            List<Optional<RelicView>> equipped = new ArrayList<>(3);
+            for (int k = 0; k < 3; k++) equipped.add(b.readBoolean() ? Optional.of(RelicView.CODEC.decode(b)) : Optional.empty());
+            return new LoadoutSync(storage, equipped, b.readVarInt(), b.readVarInt());
+        });
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Parte publica de uma reliquia equipada e visivel: o necessario para desenhar a copia certa. */
+    public record VisualEntry(int slot, ResourceLocation relic, long cosmeticSeed, float quality) {
+        static final StreamCodec<ByteBuf, VisualEntry> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, VisualEntry::slot,
+                ResourceLocation.STREAM_CODEC, VisualEntry::relic,
+                ByteBufCodecs.VAR_LONG, VisualEntry::cosmeticSeed,
+                ByteBufCodecs.FLOAT, VisualEntry::quality,
+                VisualEntry::new);
+    }
+
+    /** Servidor -> quem ve o jogador (e ele mesmo): o visual publico do equipamento (equipar, login, rastreio). */
+    public record VisualSync(int entityId, List<VisualEntry> entries) implements CustomPacketPayload {
+        public static final Type<VisualSync> TYPE = new Type<>(RespectCraft.id("relic_visual"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, VisualSync> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, VisualSync::entityId,
+                VisualEntry.CODEC.apply(ByteBufCodecs.list(3)), VisualSync::entries,
+                VisualSync::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Tipos de pulso visual. */
+    public static final int PULSE_ACTIVATE = 0, PULSE_REACT = 1, PULSE_CHARGE = 2;
+
+    /** Servidor -> quem ve: uma reliquia equipada reagiu/foi ativada (estado animado "ativada"). */
+    public record Pulse(int entityId, int slot, int kind) implements CustomPacketPayload {
+        public static final Type<Pulse> TYPE = new Type<>(RespectCraft.id("relic_pulse"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Pulse> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Pulse::entityId, ByteBufCodecs.VAR_INT, Pulse::slot, ByteBufCodecs.VAR_INT, Pulse::kind, Pulse::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Intencoes do jogador no menu. */
+    public enum Action {
+        REFRESH, DEPOSIT_HAND, WITHDRAW, EQUIP, UNEQUIP, TOGGLE_VISUAL, FAVORITE, PROTECT;
+        static Action byOrdinal(int i) { Action[] a = values(); return i >= 0 && i < a.length ? a[i] : REFRESH; }
+    }
+
+    /**
+     * Cliente -> servidor: uma acao sobre uma copia (pelo id unico, nunca por indice: pedidos atrasados nao pegam a copia
+     * errada) ou um slot. {@code slot} = slot de equipamento (EQUIP aceita -1 = primeiro livre).
+     */
+    public record ActionRequest(Action action, Optional<UUID> instance, int slot) implements CustomPacketPayload {
+        public static final Type<ActionRequest> TYPE = new Type<>(RespectCraft.id("relic_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ActionRequest> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT.map(Action::byOrdinal, Action::ordinal), ActionRequest::action,
+                ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), ActionRequest::instance,
+                ByteBufCodecs.VAR_INT, ActionRequest::slot,
+                ActionRequest::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Cliente -> servidor: tecla de habilidade do slot ({@code alternate} = com Shift: troca de modo/segunda habilidade). */
+    public record ActivateRequest(int slot, boolean alternate) implements CustomPacketPayload {
+        public static final Type<ActivateRequest> TYPE = new Type<>(RespectCraft.id("relic_activate"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ActivateRequest> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ActivateRequest::slot, ByteBufCodecs.BOOL, ActivateRequest::alternate, ActivateRequest::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        // Lambdas (nunca method reference) para o servidor dedicado nao carregar classes de cliente.
+        registrar.playToClient(LoadoutSync.TYPE, LoadoutSync.STREAM_CODEC, (payload, context) -> RelicClientCache.receive(payload));
+        registrar.playToClient(VisualSync.TYPE, VisualSync.STREAM_CODEC,
+                (payload, context) -> RelicClientCache.receiveVisual(payload.entityId(), payload.entries()));
+        registrar.playToClient(Pulse.TYPE, Pulse.STREAM_CODEC,
+                (payload, context) -> RelicClientCache.pulse(payload.entityId(), payload.slot(), payload.kind()));
+        registrar.playToServer(ActionRequest.TYPE, ActionRequest.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) RelicService.handle(player, payload);
+        });
+        registrar.playToServer(ActivateRequest.TYPE, ActivateRequest.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) RelicService.activate(player, payload.slot(), payload.alternate());
+        });
+    }
+}

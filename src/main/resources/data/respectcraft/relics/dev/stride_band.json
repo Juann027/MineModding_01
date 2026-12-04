@@ -1,0 +1,51 @@
+{
+  "_comment": "Prototipo C (mobilidade): investida ativa com cargas e recarga, alcance sorteado, braçadeira no pulso + tornozeleira, estado de ativacao (pulso) do proprio modelo. Valores de RNG representativos, nao finais.",
+  "id": "respectcraft:dev/stride_band",
+  "version": 1,
+  "rarity": "uncommon",
+  "classification": "mobility",
+  "stats": [
+    { "id": "dash_distance", "min": 4.5, "max": 8.0, "distribution": "standard", "weight": 2.0, "ceiling": 11.0, "unit": "m",
+      "scaling": [ { "attribute": "agility", "per_point": 0.04 } ] },
+    { "id": "charges", "numeric": "integer", "min": 2, "max": 3, "ceiling": 4,
+      "distribution": { "type": "discrete", "steps": [ { "q": 0.0, "weight": 75 }, { "q": 1.0, "weight": 25 } ] } },
+    { "id": "recharge", "min": 4.0, "max": 7.0, "better": "lower", "distribution": "standard", "floor": 2.0, "unit": "s",
+      "scaling": [ { "attribute": "agility", "per_point": 0.03 }, { "attribute": "intelligence", "per_point": 0.02 } ] },
+    { "id": "fall_guard", "min": 1.0, "max": 2.5, "distribution": "steady", "ceiling": 4.0, "unit": "s", "weight": 0.5 },
+    { "id": "step_bonus", "min": 0.5, "max": 0.5, "distribution": { "type": "fixed" } }
+  ],
+  "abilities": [
+    { "id": "dash", "type": "respectcraft:phase_dash", "activation": "active",
+      "charges_stat": "charges", "cooldown_stat": "recharge", "params": { "key_stat": "dash_distance" } },
+    { "id": "light_step", "type": "respectcraft:attribute_bonus", "activation": "toggle",
+      "params": { "attribute": "minecraft:generic.step_height", "stat": "step_bonus", "operation": "add" } }
+  ],
+  "stacking": { "policy": "unique" },
+  "acquisition": { "pools": [ { "pool": "respectcraft:dev", "weight": 3 } ], "dev_only": true },
+  "origin": { "mode": "random", "min_digits": 10, "max_digits": 19 },
+  "cosmetic": {
+    "gem": "#FFB347", "secondary": "#3A3F4A", "hue_range": 12, "saturation_range": 0.1, "brightness_range": 0.08,
+    "particle_range": 0.3
+  },
+  "visual": {
+    "icon": 3,
+    "render_distance": 32,
+    "conflict": "shift",
+    "elements": [
+      { "id": "wrist_band", "anchor": "right_wrist",
+        "model": "respectcraft:geo/relic/stride_band.geo.json",
+        "texture": "respectcraft:textures/relic/stride_band.png",
+        "tint_mask": "respectcraft:textures/relic/stride_band_tint.png",
+        "emissive": "respectcraft:textures/relic/stride_band_glow.png",
+        "scale": 1.0, "detail": "low" },
+      { "id": "ankle_band", "anchor": "left_leg", "offset": [ 0, -4, 0 ],
+        "model": "respectcraft:geo/relic/stride_band.geo.json",
+        "texture": "respectcraft:textures/relic/stride_band.png",
+        "tint_mask": "respectcraft:textures/relic/stride_band_tint.png",
+        "emissive": "respectcraft:textures/relic/stride_band_glow.png",
+        "scale": 1.0,
+        "particles": { "type": "minecraft:dust", "interval": 30, "tinted": true },
+        "detail": "medium" }
+    ]
+  }
+}
