@@ -1,0 +1,192 @@
+{
+  "format": "worldforge-blueprint",
+  "version": 1,
+  "target": {
+    "minecraft": "1.21.1",
+    "loader": "neoforge"
+  },
+  "definitions": [
+    {
+      "kind": "dimension",
+      "id": "inverted_realm",
+      "preset": "worldforge:ocean_islands",
+      "values": {
+        "minY": 0,
+        "height": 256,
+        "seaLevel": 60,
+        "fluidBlock": "minecraft:water",
+        "stoneBlock": "minecraft:deepslate[axis=y]",
+        "deepBlock": "",
+        "islandScale": 256,
+        "islandThreshold": -0.35,
+        "islandHeight": 48,
+        "oceanDepth": 12,
+        "baseHeight": 6,
+        "beachHeight": 0,
+        "surfaceBlock": "minecraft:grass_block[snowy=false]",
+        "beachBlock": "minecraft:grass_block[snowy=false]",
+        "subsurfaceBlock": "minecraft:purple_terracotta",
+        "subsurfaceDepth": 4,
+        "seabedBlock": "minecraft:magenta_terracotta",
+        "layers": [
+          {
+            "id": "mycelium_patches",
+            "name": "Mycelium patches (surface noise >= 0.35, above water)",
+            "block": "minecraft:mycelium[snowy=false]",
+            "enabled": true,
+            "mode": "surface",
+            "offset": 0,
+            "thickness": 1,
+            "fromY": 60,
+            "toY": 256,
+            "conditions": [
+              {
+                "id": "above_sea",
+                "type": "y_range",
+                "fromY": 60,
+                "toY": 256
+              },
+              {
+                "id": "surface_noise",
+                "type": "noise",
+                "scale": 64,
+                "min": 0.35,
+                "max": 1000
+              }
+            ]
+          }
+        ],
+        "islandBiome": "@biome/twisted_wilds",
+        "oceanBiome": "@biome/twisted_wilds",
+        "extraBiomes": [],
+        "transitionBiome": "",
+        "caves": false,
+        "caveGenerators": [],
+        "undergroundBiomes": [],
+        "relief": [],
+        "aquifer": {
+          "enabled": false,
+          "floodedness": 0,
+          "spread": 1,
+          "barrier": 1,
+          "lava": false
+        },
+        "climate": {
+          "enabled": false
+        },
+        "dimensionType": {
+          "fixed_time": 12400,
+          "has_skylight": true,
+          "ambient_light": 0.08,
+          "logical_height": 256,
+          "has_ceiling": false,
+          "natural": false,
+          "ultrawarm": false,
+          "coordinate_scale": 1.0,
+          "bed_works": true,
+          "respawn_anchor_works": false,
+          "piglin_safe": false,
+          "has_raids": false,
+          "monster_spawn_light_level": 0,
+          "monster_spawn_block_light_limit": 0,
+          "infiniburn": "#minecraft:infiniburn_overworld",
+          "effects": "respectcraft:inverted_realm"
+        }
+      }
+    },
+    {
+      "kind": "biome",
+      "id": "twisted_wilds",
+      "values": {
+        "temperature": 0.8,
+        "downfall": 0.0,
+        "has_precipitation": false,
+        "temperature_modifier": "none",
+        "effects": {
+          "sky_color": 11032055,
+          "fog_color": 11559640,
+          "water_color": 12602367,
+          "water_fog_color": 3870566,
+          "grass_color": 10178520,
+          "foliage_color": 14698650,
+          "mood_sound": {
+            "sound": "minecraft:ambient.warped_forest.mood",
+            "tick_delay": 6000,
+            "block_search_extent": 8,
+            "offset": 2.0
+          }
+        },
+        "features": [
+          [],
+          [],
+          [
+            "minecraft:amethyst_geode"
+          ],
+          [],
+          [],
+          [],
+          [
+            "minecraft:ore_coal_lower",
+            "minecraft:ore_iron_middle",
+            "minecraft:ore_iron_small",
+            "minecraft:ore_copper",
+            "minecraft:ore_gold",
+            "minecraft:ore_redstone",
+            "minecraft:ore_lapis",
+            "minecraft:ore_diamond"
+          ],
+          [],
+          [
+            "minecraft:spring_water"
+          ],
+          [
+            "minecraft:glow_lichen",
+            "respectcraft:amethyst_rock",
+            "respectcraft:twisted_trees",
+            "minecraft:patch_grass_plain",
+            "minecraft:patch_tall_grass_2",
+            "respectcraft:patch_violet_flowers",
+            "respectcraft:patch_crystal_sprouts"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "kind": "spawn",
+      "id": "agua_viva_filhote",
+      "values": {
+        "name": "respectcraft:agua_viva_filhote",
+        "enabled": true,
+        "mode": "add",
+        "entity": "respectcraft:agua_viva_filhote",
+        "biomes": [
+          "@biome/twisted_wilds"
+        ],
+        "category": "ambient",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 4,
+        "cost": null
+      }
+    },
+    {
+      "kind": "spawn",
+      "id": "agua_viva",
+      "values": {
+        "name": "respectcraft:agua_viva",
+        "enabled": true,
+        "mode": "add",
+        "entity": "respectcraft:agua_viva",
+        "biomes": [
+          "@biome/twisted_wilds"
+        ],
+        "category": "ambient",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1,
+        "cost": null
+      }
+    }
+  ]
+}
