@@ -68,6 +68,7 @@ public final class SelfTest {
             notices(f);
             bounties(f);
             RigSelfTest.run(f);
+            RelicSelfTest.run(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }

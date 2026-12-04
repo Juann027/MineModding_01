@@ -39,6 +39,12 @@ jobs:
           python3 tools/scenekit/make_templates.py --check
           python3 tools/scenekit/package_kit.py
 
+      # Etapa 4.14: modelos/texturas/icones das reliquias de desenvolvimento em dia com o gerador (PNG por pixel).
+      - name: Assets das relíquias (gerador em dia)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/relic/make_relic_assets.py --check
+
       - name: Build with Gradle
         run: ./gradlew build
 
