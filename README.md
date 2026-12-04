@@ -43,9 +43,12 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   que está ativo aparece (passiva superada pela evolução ou de Element trocado some). Também em
   `/respectcraft status [player]`. O inventário vanilla não tem mais painel ao lado e a tela de jogo não tem mais o orbe
   de Emoção (a Emoção saiu do Core na 4.16.1; dados antigos são descartados com segurança).
-- **Consumíveis:** Água de Coco, Cafezinho, Guaraná, Pão de Queijo, Coxinha, Brigadeiro, Café Extraforte, Chá
-  Calmante e Energético do Tigrinho, com efeitos temporários e atrasados (os seis que só mexiam na Emoção ficaram sem
-  efeito na 4.16.1, até o dono aprovar efeitos novos).
+- **Escala por atributos (Etapa 4.16.2):** cada habilidade define como Força, Agilidade, Vigor, Inteligência, Carisma
+  e Sorte mudam as próprias propriedades (dano, alvos, recarga, alcance, redução de dano, proteção de aliados…), com
+  base, teto, limiares e condições mostrados no menu K e no Body & Status. Exemplos experimentais na árvore de Fire.
+  Guia para addons: [`docs/ATTRIBUTE_SCALING_GUIDE.md`](docs/ATTRIBUTE_SCALING_GUIDE.md).
+- **Consumíveis:** Café Extraforte, Chá Calmante e Energético do Tigrinho, com efeitos temporários e atrasados. Os seis
+  consumíveis que só mexiam na Emoção saíram na 4.16.2 (pilhas de mundos antigos viram o item vanilla parecido).
 - **Animações do jogador com GeckoLib:** o jogador é desenhado por um rig integrado ao `PlayerRenderer` vanilla
   (skins, armaduras e itens preservados), com biblioteca de combate e sequências sincronizadas pelo servidor.
 - **Finalizações cinematográficas** entre dois personagens, com câmera dinâmica. Desde a Etapa 4.8 o motor aceita

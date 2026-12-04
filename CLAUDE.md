@@ -59,7 +59,8 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body (cabelo saiu na Etapa 4.16.1; bits antigos de cabelo no valor empacotado são ignorados); rascunho sem desenho `AppearanceDraft`. |
 | `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Status, Element, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. **Tema arcano (Etapas 4.15/4.15.1):** paleta, símbolos e identidade das seções (`HoloStyle.Theme`) só em `HoloStyle`, componentes (corpo, cartão, lâmina, gema, cristal, medalhão, sprite) só em `HoloCanvas`, silhuetas puras em `ui.HoloSilhouette` (no `SelfTest`). |
 | `profile`, `client.roulette` | **Ficha** (`CharacterProfile`, `ProfileService`), **roleta de nascimento** (`BirthRoulette`, `BirthOrigin`, `LegacyOriginIds`), **Elements** (`Element`, registro `Elements`, `ElementCatalog`, `ElementRarity`, `ElementOdds`, `ElementRoll`, `ElementConfig`) e a migração do Core Rebirth (`CoreRebirthMigration`). |
-| `skill` | **Skill Trees**: 3 abas (`SkillBranch`), 16 habilidades em código (`Skills`), compra e modificadores em `SkillService`; a árvore é a seção Skills do menu K (`client.holo.SkillsView`). |
+| `skill` | **Skill Trees**: 3 abas (`SkillBranch`), 15 habilidades convencionais em código (`Skills`; Lábia saiu na 4.16.2), árvores elementais (`ElementalSkills`, exemplos experimentais de escala em `FireScaling`), compra e modificadores em `SkillService`; a árvore é a seção Skills do menu K (`client.holo.SkillsView`). |
+| `scaling` | **Attribute Scaling Framework** (Etapa 4.16.2): propriedades escalaveis por atributo (`ScalableProperty`, `ScalingTerm`, `ScalingFormula`/`ScalingFormulas`, `ScalingInput`, condições `ScalingCondition`/`ScalingConditions`), donos em `ScalingRegistry` (SKILL/PASSIVE/ACTIVE/FINISHER), avaliação pura `ScalingEvaluator` + `ScalingCache`, snapshot de ativação `ScalingSnapshot`, textos `ScalingText`, ids `SkillProperties`. Guia: `docs/ATTRIBUTE_SCALING_GUIDE.md`. |
 | `consumable` | **Consumíveis** (`ConsumableEffects`/`ConsumableEffect`, `ConsumableService`, `ConsumableItem`, attachment `ActiveConsumableEffects`). O antigo pacote `needs` (Emoção) e o `client.hud` (orbe, painel do inventário) saíram na Etapa 4.16.1. |
 | `status` | **Body & Status** (Etapa 4.16.1): linhas de status (`StatusEntry`, `StatusCategory`) de provedores (`StatusProviders`, núcleo em `CoreStatusProviders`; addons `StatusProviders.register`), precedência imunidade > absorção > resistência por tipo de dano (`StatusRules`, no `SelfTest`). Desenho na seção Body & Status do menu K (`client.holo.BodyView`) e `/respectcraft status`. |
 | `network` | Payloads (`GameplayNetworking`, `TestGameNetworking`) e caches de cliente. |
@@ -99,7 +100,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   de launcher (causa confirmada do ERROR/timeout da roleta).
 - **Conceitos separados:** **atributos** (`CharacterAttribute`: Força, Agilidade, Vigor, Inteligência,
   Carisma, Sorte — vêm do sorteio; fichas antigas incluem o bônus da origem legada), **Element** (sorteado).
-  Carisma não tem efeito desde que a Emoção saiu (4.16.1).
+  Carisma não tem modificador universal: o efeito vem das escalas de cada habilidade (Etapa 4.16.2).
 - **Sem Birth Traits nem corpo no sorteio (Etapa 4.14.1):** o Core não sorteia traços; o campo `birth_traits` de
   saves antigos é ignorado pelo Codec (descartado na próxima gravação, sem sortear nada de novo). O corpo do
   Character Creator **não** participa do sorteio: todo Element é acessível a qualquer corpo e trocar a aparência nunca
@@ -227,14 +228,25 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `bypasses_invulnerability` (`/kill`, vazio) a um participante cancela a cena e passa; outro dano é descartado. (`FinisherRules.countsDefeat`: mob e chefe nunca têm contador, estatística ou plaqueta). A plaqueta
   replica a matemática do `renderNameTag` 1.21.1; ícones são a fonte bitmap `respectcraft:defeat_icons`, não emoji.
 - **Sem necessidades (Etapa 4.16.1):** Emoção, Hidratação e Energia saíram do Core (com `MOOD_BONUS`/`NEED_RATE`);
-  `cantil`, `rede` e `labia` ficaram sem efeito (degraus da árvore) e seis consumíveis ficaram inertes até o dono
-  aprovar efeitos novos. Não reintroduza medidores, orbe na tela nem painel ao lado do inventário vanilla. Consumível
+  `cantil` e `rede` ficaram sem efeito (degraus da árvore). Na 4.16.2 a Lábia saiu (1 SP devolvido uma vez na leitura,
+  `CoreRebirthMigration`) e os seis consumíveis inertes saíram do registro (pilhas antigas viram itens vanilla por
+  `ModItems.RETIRED_ITEM_ALIASES`). Não reintroduza medidores, orbe na tela nem painel ao lado do inventário vanilla. Consumível
   novo = entrada em `ConsumableEffects`. Pontos de habilidade por nível continuam no tick de `ConsumableService`.
 - **Body & Status (Etapa 4.16.1):** o painel nunca calcula por conta própria: passivas por `PassiveRules.activePassives`
   (só efetivas, nos dois espaços; superadas e de Element trocado somem), descritas pela própria `PassiveDef.status`
   com os mesmos auxiliares de `PassiveRules` que o dano usa; modificadores pela lista de `SkillService.modifiers` (a
   mesma que `refreshModifiers` aplica); atributos/efeitos vanilla do jogador (no cliente só os atributos sincronizados).
   Sem Fire fixo no painel. Mesmo tipo de dano: imunidade > absorção > resistência (`StatusRules.resolve`).
+- **Escala por atributos (Etapa 4.16.2):** só `scaling` calcula valores escalados; a fonte é a ficha
+  (`ScalingContext.of(profile)`), nunca atributos vanilla já modificados nem outro valor escalado (sem recursão). Cada
+  habilidade define as próprias regras (nenhuma relação atributo → propriedade fixa no Core). Ativas/finalizações fixam
+  os valores na ativação (`ScalingSnapshot`: `CastContext.scaling()`, sessão do `FinisherTestMechanic`); passivas e
+  modificadores leem `DYNAMIC` pelo `ScalingCache` (nunca por tick). O motor de ativas lê `COOLDOWN`/`RANGE`/`RADIUS`/
+  `MAX_TARGETS`; efeitos de atributo escalam por `SkillProperties.effect(i)` (`SkillService.effectAmount`); finalizações
+  por `FinisherScalingHooks` (só depois de `SUCCESS`). Menu K, Body & Status (`attribute_scaling`) e
+  `/respectcraft scaling` descrevem com `ScalingText` sobre a mesma avaliação. Propriedade com termos declara min/max.
+  Os números de Fire (`FireScaling`: Flame Burst, Ember Ward, Inferno Verdict) são validação, não balanceamento; Heat
+  Resistance (50%) e Flame Absorption não escalam.
 - **Visual do menu K (Etapa 4.15, Arcane Interface):** grafite + ouro envelhecido/bronze/prata, energia violeta pálida
   discreta; nada de neon azul. Cor nova entra em `HoloStyle` (por papel), ornamento novo em `HoloCanvas`; nas views, prefira
   os papéis do `HoloStyle` a ARGB solto. Runas (fonte vanilla `minecraft:alt`) são só decoração e somem no alto contraste. Sem shader/passada nova.
@@ -338,6 +350,9 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 - Aposentados na Etapa 4.16.1 (não reutilize): necessidade `humor` (Emoção), `SkillEffect.Kind.MOOD_BONUS`, pacote
   `needs_sync`, bits 8–15 do valor empacotado da aparência (cabelo/cor), ícones `carteira_trabalho`,
   `identidade_dinheiro`, `moeda_real`, `caveira`, `pix`, `montanha`, `tigrinho` (no histórico do Git).
+- Aposentados na Etapa 4.16.2 (não reutilize): habilidade `respectcraft:malandragem/labia` (reembolso na leitura),
+  itens/efeitos `agua_de_coco`, `cafezinho`, `guarana`, `pao_de_queijo`, `coxinha`, `brigadeiro` (alias de registro
+  para pão, batata assada, cookie e garrafa de vidro), ícone `skilltree/cafezinho`.
 - Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
   (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
 - Recomende sempre backup dos mundos antes de atualizar.
@@ -429,6 +444,8 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`); visual arcano do menu K → 4.15
   (`HANDOFF_STAGE4_15_ARCANE_INTERFACE.md`); silhuetas por seção, sigilos e rolagem até a Bounty Hunt → 4.15.1
   (`HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md`); remoção de Emoção/cabelo/painel do inventário, ícones neutros e
-  painel Body & Status → 4.16.1 (`HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`).
+  painel Body & Status → 4.16.1 (`HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`); escala de habilidades por atributos,
+  remoção da Lábia e dos seis consumíveis → 4.16.2 (`HANDOFF_STAGE4_16_2_ATTRIBUTE_SCALING.md`, guia
+  `docs/ATTRIBUTE_SCALING_GUIDE.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

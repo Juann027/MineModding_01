@@ -29,6 +29,11 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Fichas antigas migram por `profile.CoreRebirthMigration` (raridade preservada). A roda tem fatias iguais (só
   visual) e mostra as chances reais do servidor (`ElementOddsSync`). `birth_traits`, `hidratacao` e `energia` de saves
   antigos são ignorados na leitura (Etapa 4.14.1).
+- **Escala por atributos (Etapa 4.16.2):** pacote `scaling` (guia `docs/ATTRIBUTE_SCALING_GUIDE.md`). Cada habilidade,
+  passiva, ativa ou finalização declara as próprias propriedades escaláveis (`.scaling(...)`, `ScalingRegistry`); valores
+  só pela avaliação pura sobre a ficha (`ScalingEvaluator`/`ScalingCache`), fixados na ativação para ativas/finalizações
+  e dinâmicos (cacheados) para passivas. Menu K e Body & Status descrevem com `ScalingText` (sem conta da interface).
+  Lábia e os seis consumíveis da Emoção saíram (reembolso/alias de registro).
 - **Idioma:** texto visível ao jogador em inglês, só em `en_us.json` (não recrie `pt_br.json`). Código, comentários,
   docs e ids continuam como estão.
 - **Tema:** eleições, política, partidos, mandatos, urna, economia e símbolos nacionais foram removidos; não
