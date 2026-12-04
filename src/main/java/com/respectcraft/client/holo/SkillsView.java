@@ -10,6 +10,9 @@ import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.Element;
 import com.respectcraft.profile.ElementLoadout;
 import com.respectcraft.profile.ElementSlot;
+import com.respectcraft.scaling.ScalingContext;
+import com.respectcraft.scaling.ScalingRegistry;
+import com.respectcraft.scaling.ScalingText;
 import com.respectcraft.skill.SkillBranch;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.skill.SkillEffect;
@@ -448,8 +451,16 @@ final class SkillsView extends HoloView {
         };
         lines.add(Component.translatable(def.kind().translationKey()).withStyle(kindColor));
         lines.add(Component.translatable(def.translationKey() + ".desc").withStyle(ChatFormatting.GRAY));
-        for (SkillEffect effect : def.effects()) lines.add(describe(effect));
+        for (SkillEffect effect : def.effects()) lines.add(describe(effect, p));
         if (def.effects().isEmpty()) lines.add(Component.translatable("skilleffect.respectcraft.none").withStyle(ChatFormatting.DARK_GRAY));
+        // Etapa 4.16.2: base, atributos, valor efetivo com os atributos atuais, teto, limiares e condicoes. Mesma
+        // avaliacao do servidor (ScalingRegistry/ScalingText), sem conta so da interface.
+        ScalingContext scaling = ScalingContext.of(p);
+        for (ScalingRegistry.Owner owner : ScalingRegistry.linkedTo(def)) {
+            lines.add(Component.translatable(owner.kind() == ScalingRegistry.OwnerKind.FINISHER ? KEY + "scaling_finisher"
+                    : KEY + "scaling").withStyle(ChatFormatting.DARK_AQUA));
+            lines.addAll(ScalingText.describe(owner.scaling(), scaling));
+        }
         for (ResourceLocation repId : def.replaces()) {
             SkillDef rep = Skills.get(repId);
             if (rep != null) {
@@ -489,7 +500,7 @@ final class SkillsView extends HoloView {
         return lines;
     }
 
-    private static Component describe(SkillEffect e) {
+    private static Component describe(SkillEffect e, CharacterProfile p) {
         return switch (e.kind()) {
             case ATTRIBUTE_ADD -> Component.translatable("skilleffect.respectcraft.add", fmt(e.amount()),
                     Component.translatable("attribute.name." + attributePath(e.target()))).withStyle(ChatFormatting.BLUE);
@@ -498,12 +509,19 @@ final class SkillsView extends HoloView {
             case FINISHER -> Component.translatable("skilleffect.respectcraft.finisher",
                     Component.translatable("finisher." + e.target().replace(':', '.'))).withStyle(ChatFormatting.LIGHT_PURPLE);
             case VISUAL_FX -> Component.translatable("skilleffect.respectcraft.visual_fx").withStyle(ChatFormatting.DARK_AQUA);
-            case PASSIVE -> Component.translatable("skilleffect.respectcraft.passive",
-                    Component.translatable("passive." + e.target().replace(':', '.').replace('/', '.')),
-                    Math.round(e.amount() * 100)).withStyle(ChatFormatting.AQUA);
+            case PASSIVE -> {
+                Component name = Component.translatable("passive." + e.target().replace(':', '.').replace('/', '.'));
+                // Passiva escalada: a intensidade e so um seletor; os numeros aparecem na secao de escala.
+                boolean scaled = e.passiveId().map(id -> !ScalingRegistry.get(ScalingRegistry.OwnerKind.PASSIVE, id).isEmpty()).orElse(false);
+                yield (scaled ? Component.translatable("skilleffect.respectcraft.passive_scaled", name)
+                        : Component.translatable("skilleffect.respectcraft.passive", name, Math.round(e.amount() * 100)))
+                        .withStyle(ChatFormatting.AQUA);
+            }
             case ACTIVE_SKILL -> {
                 ActiveSkillDef active = e.activeSkillId().map(ActiveSkills::get).orElse(null);
-                int cdSec = active == null ? 0 : Math.max(1, (active.cooldownTicks() + 19) / 20);
+                int cdTicks = active == null ? 0 : active.cooldownTicks(ScalingRegistry.values(ScalingRegistry.OwnerKind.ACTIVE,
+                        active.id(), ScalingContext.of(p)));
+                int cdSec = active == null ? 0 : Math.max(1, (cdTicks + 19) / 20);
                 yield Component.translatable("skilleffect.respectcraft.active_skill",
                         Component.translatable("activeskill." + e.target().replace(':', '.').replace('/', '.')),
                         cdSec).withStyle(ChatFormatting.GOLD);

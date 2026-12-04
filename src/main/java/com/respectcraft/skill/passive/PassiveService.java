@@ -2,6 +2,11 @@ package com.respectcraft.skill.passive;
 
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
+import com.respectcraft.scaling.ScaledValues;
+import com.respectcraft.scaling.ScalingConditions;
+import com.respectcraft.scaling.ScalingContext;
+import com.respectcraft.scaling.ScalingRegistry;
+import com.respectcraft.scaling.ScalingCache;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -48,7 +53,7 @@ public final class PassiveService {
                 for (PassiveDef def : sortedDefs(outgoing)) {
                     if (def.outgoingHook() == null || !def.environmentApplies(attacker)) continue;
                     var ctx = new PassiveDef.OutgoingContext(attacker, event.getEntity(), event.getSource(), damage,
-                            outgoing.get(def.id()));
+                            outgoing.get(def.id()), scaled(def, attackerProfile, attacker, event.getEntity()));
                     def.outgoingHook().onOutgoingDamage(ctx);
                     damage = ctx.damage();
                 }
@@ -66,7 +71,8 @@ public final class PassiveService {
             boolean canceled = false;
             for (PassiveDef def : sortedDefs(incoming)) {
                 if (def.incomingHook() == null || !def.environmentApplies(victim)) continue;
-                var ctx = new PassiveDef.IncomingContext(victim, event.getSource(), damage, incoming.get(def.id()));
+                var ctx = new PassiveDef.IncomingContext(victim, event.getSource(), damage, incoming.get(def.id()),
+                        scaled(def, victimProfile, victim, event.getSource().getEntity()));
                 def.incomingHook().onIncomingDamage(ctx);
                 damage = ctx.damage();
                 totalHeal += ctx.heal();
@@ -95,6 +101,17 @@ public final class PassiveService {
         }
     }
 
+    /**
+     * Etapa 4.16.2: valores escalados da passiva (politica DYNAMIC): atributos da ficha + condicoes do par
+     * (aliado, em chamas, vida baixa), pelo {@link ScalingCache} — nada e recalculado enquanto a ficha e as
+     * condicoes nao mudam. Uma passiva vinda dos dois espacos elementais e avaliada uma vez so.
+     */
+    static ScaledValues scaled(PassiveDef def, CharacterProfile profile, ServerPlayer self, net.minecraft.world.entity.Entity other) {
+        if (def.scaling().isEmpty()) return ScaledValues.EMPTY;
+        ScalingContext ctx = ScalingContext.of(profile).with(ScalingConditions.flagsFor(self, other));
+        return ScalingRegistry.values(ScalingRegistry.OwnerKind.PASSIVE, def.id(), ctx);
+    }
+
     private static List<PassiveDef> sortedDefs(Map<ResourceLocation, Double> active) {
         List<PassiveDef> list = new ArrayList<>();
         for (ResourceLocation id : active.keySet()) {
@@ -111,5 +128,6 @@ public final class PassiveService {
 
     public static void onServerStopping(ServerStoppingEvent event) {
         LAST_ABSORPTION_TICK.clear();
+        ScalingCache.clear();
     }
 }

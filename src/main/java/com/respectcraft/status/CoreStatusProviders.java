@@ -7,6 +7,13 @@ import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.Element;
 import com.respectcraft.profile.ElementSlot;
 import com.respectcraft.profile.Elements;
+import com.respectcraft.scaling.EvaluationPolicy;
+import com.respectcraft.scaling.ScaledValue;
+import com.respectcraft.scaling.ScaledValues;
+import com.respectcraft.scaling.ScalingContext;
+import com.respectcraft.scaling.ScalingRegistry;
+import com.respectcraft.scaling.ScalingText;
+import com.respectcraft.scaling.SkillProperties;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.skill.SkillEffect;
 import com.respectcraft.skill.SkillService;
@@ -57,6 +64,7 @@ final class CoreStatusProviders {
     static void registerAll() {
         StatusProviders.register(RespectCraft.id("passives"), CoreStatusProviders::passives);
         StatusProviders.register(RespectCraft.id("attribute_modifiers"), CoreStatusProviders::modifiers);
+        StatusProviders.register(RespectCraft.id("attribute_scaling"), CoreStatusProviders::scaling);
         StatusProviders.register(RespectCraft.id("vanilla_attributes"), CoreStatusProviders::vanillaAttributes);
         StatusProviders.register(RespectCraft.id("mob_effects"), CoreStatusProviders::mobEffects);
         StatusProviders.register(RespectCraft.id("consumables"), CoreStatusProviders::consumables);
@@ -75,13 +83,17 @@ final class CoreStatusProviders {
             }
         }
         Map<ResourceLocation, Double> active = PassiveRules.activePassives(profile);
+        ScalingContext scalingCtx = ScalingContext.of(profile);
         // Linhas mecanicas (resistencia, absorcao...), com a intensidade efetiva combinada.
         for (var entry : active.entrySet()) {
             PassiveDef def = PassiveEffects.get(entry.getKey());
-            if (def == null || def.status() == null) continue;
+            if (def == null || (def.status() == null && def.scaledStatus() == null)) continue;
             Component source = source(bySkill.getOrDefault(entry.getKey(), List.of()), profile);
             List<StatusEntry> lines = new ArrayList<>();
-            def.status().describe(def, entry.getValue(), source, lines);
+            if (def.status() != null) def.status().describe(def, entry.getValue(), source, lines);
+            // Etapa 4.16.2: os mesmos valores escalados (cache) que o gancho de dano recebe, sem condicao de alvo.
+            if (def.scaledStatus() != null) def.scaledStatus().describe(def, entry.getValue(),
+                    ScalingRegistry.values(ScalingRegistry.OwnerKind.PASSIVE, def.id(), scalingCtx), source, lines);
             for (StatusEntry line : lines) out.add(def.conditional() ? conditional(line, def) : line);
         }
         // Uma linha por habilidade passiva efetiva (a "ficha" das passivas): o que ela concede.
@@ -99,6 +111,8 @@ final class CoreStatusProviders {
                     conditional = true;
                     if (def.conditionKey() != null) grants.add(Component.translatable(def.conditionKey()));
                 }
+                // Etapa 4.16.2: base, atributos, valor efetivo, teto e condicoes da escala da passiva.
+                if (def != null && !def.scaling().isEmpty()) grants.addAll(ScalingText.describe(def.scaling(), scalingCtx));
             }
             if (grants.isEmpty()) continue;
             Element element = skill.isElemental() ? Elements.get(skill.elementId()) : null;
@@ -152,6 +166,57 @@ final class CoreStatusProviders {
         }
         if (skills.size() > 1) text = Component.translatable("status.respectcraft.source.more", text, skills.size() - 1);
         return text;
+    }
+
+    // ------------------------------------------------------------------ escala por atributos (Etapa 4.16.2)
+
+    /**
+     * Uma linha por habilidade comprada cuja propria escala, ativa ou finalizacao escala com atributos (passivas
+     * aparecem na propria linha, em {@link #passives}). Valores pela mesma avaliacao do gameplay
+     * ({@link ScalingRegistry#values}); distingue ativa (valor efetivo), condicional, superada por evolucao e
+     * indisponivel (ativa nao equipada).
+     */
+    static void scaling(StatusContext ctx, List<StatusEntry> out) {
+        CharacterProfile profile = ctx.profile();
+        if (!profile.born()) return;
+        ScalingContext scalingCtx = ScalingContext.of(profile);
+        for (String id : profile.allSkills()) {
+            SkillDef skill = Skills.get(id);
+            if (skill == null) continue;
+            for (ScalingRegistry.Owner owner : ScalingRegistry.linkedTo(skill)) {
+                if (owner.kind() == ScalingRegistry.OwnerKind.PASSIVE) continue;
+                SkillDef replacedBy = Skills.replacedBy(skill, profile);
+                boolean unavailable = owner.kind() == ScalingRegistry.OwnerKind.ACTIVE
+                        && !profile.elemental().equipped().contains(skill.id().toString());
+                ScaledValues values = ScalingRegistry.values(owner.kind(), owner.id(), scalingCtx);
+                boolean conditional = false;
+                for (ScaledValue v : values.all()) if (!v.applies() || v.hasInactiveConditional()) conditional = true;
+                Component value;
+                if (replacedBy != null) value = Component.translatable("status.respectcraft.value.superseded");
+                else if (unavailable) value = Component.translatable("status.respectcraft.value.unavailable");
+                else value = firstValue(values);
+                Element element = skill.isElemental() ? Elements.get(skill.elementId()) : null;
+                StatusEntry.Builder row = StatusEntry.builder(StatusCategory.MODIFIER, Component.translatable(skill.translationKey()), value)
+                        .source(source(List.of(skill), profile))
+                        .color(replacedBy != null || unavailable ? SILVER : element != null ? element.color() : skill.accent())
+                        .conditional(conditional && replacedBy == null && !unavailable);
+                if (replacedBy != null) row.detail(Component.translatable("status.respectcraft.detail.superseded_by",
+                        Component.translatable(replacedBy.translationKey())));
+                if (unavailable) row.detail(Component.translatable("status.respectcraft.detail.not_equipped"));
+                ScalingText.describe(owner.scaling(), scalingCtx).forEach(row::detail);
+                boolean onActivation = owner.scaling().all().stream().anyMatch(p -> p.policy() == EvaluationPolicy.ON_ACTIVATION);
+                row.detail(Component.translatable(onActivation ? "status.respectcraft.detail.on_activation"
+                        : "status.respectcraft.detail.dynamic"));
+                out.add(row.build());
+            }
+        }
+    }
+
+    private static Component firstValue(ScaledValues values) {
+        for (ScaledValue v : values.all()) {
+            if (v.applies()) return Component.translatable("scaling.respectcraft.value", SkillProperties.label(v.property().id()), v.formatted());
+        }
+        return Component.empty();
     }
 
     // ------------------------------------------------------------------ modificadores de atributo da ficha

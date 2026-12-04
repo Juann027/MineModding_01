@@ -59,14 +59,12 @@ public final class Skills {
             List.of(), SkillEffect.add(LUCK, 1));
     public static final SkillDef GINGA = register("malandragem/ginga", SkillBranch.MALANDRAGEM, 1, 1, -1, "estadio",
             List.of(JEITINHO), SkillEffect.multiply(SPEED, 0.05));
-    // Etapa 4.16.1: labia ficou SEM efeito (so mexia na Emocao, removida) e niobio perdeu so a parte da Emocao;
-    // labia continua como degrau da arvore ate o dono aprovar um efeito novo.
-    public static final SkillDef LABIA = register("malandragem/labia", SkillBranch.MALANDRAGEM, 1, 1, 1, "cafezinho",
-            List.of(JEITINHO));
+    // Etapa 4.16.2: labia (sem efeito desde a 4.16.1) saiu; quem a tinha recebe o ponto de volta uma vez na leitura da
+    // ficha (profile.CoreRebirthMigration). Tigrinho passou a depender de Jeitinho. Nao reutilize o id.
     public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "favela",
             List.of(GINGA), SkillEffect.multiply(SPEED, 0.05));
     public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "dice",
-            List.of(LABIA), SkillEffect.add(LUCK, 2));
+            List.of(JEITINHO), SkillEffect.add(LUCK, 2));
     public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "niobio",
             List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2));
 

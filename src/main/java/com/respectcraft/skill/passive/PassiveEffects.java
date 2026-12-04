@@ -69,6 +69,41 @@ public final class PassiveEffects {
                 if (outcome.healAmount() > 0F) ctx.addHeal(outcome.healAmount());
             }).build());
 
+    public static final ResourceLocation EMBER_WARD_ID = RespectCraft.id("ember_ward");
+
+    /**
+     * Etapa 4.16.2 (experimental, validacao do Attribute Scaling Framework): enquanto o jogador esta pegando fogo,
+     * reduz o dano que nao e de fogo em {@link com.respectcraft.scaling.SkillProperties#DAMAGE_REDUCTION} (escala com
+     * Carisma, teto 25%) e, contra dano vindo de um aliado, tambem em
+     * {@link com.respectcraft.scaling.SkillProperties#ALLY_DAMAGE_REDUCTION}. Valores em
+     * {@link com.respectcraft.skill.FireScaling#EMBER_WARD} (DYNAMIC, memorizados).
+     */
+    public static final PassiveDef EMBER_WARD = register(PassiveDef.builder(EMBER_WARD_ID)
+            .stacking(PassiveStacking.HIGHEST)
+            .priority(5)
+            .maxAmount(1.0)
+            .environment(net.minecraft.world.entity.Entity::isOnFire)
+            .condition("status.respectcraft.condition.burning")
+            .scaling(com.respectcraft.skill.FireScaling.EMBER_WARD)
+            .scaledStatus((def, amount, values, source, out) -> {
+                double reduction = values.value(com.respectcraft.scaling.SkillProperties.DAMAGE_REDUCTION, 0.0);
+                var ally = values.get(com.respectcraft.scaling.SkillProperties.ALLY_DAMAGE_REDUCTION);
+                StatusEntry.Builder row = StatusEntry.mitigation(StatusCategory.RESISTANCE, "all",
+                                Component.literal("-" + StatusRules.percent(reduction)))
+                        .source(source).color(FIRE_COLOR)
+                        .detail(Component.translatable("status.respectcraft.detail.ember_ward", StatusRules.percent(reduction)));
+                if (ally != null) row.detail(Component.translatable("status.respectcraft.detail.ember_ward_ally",
+                        StatusRules.percent(ally.value())));
+                out.add(row.build());
+            })
+            .onIncomingDamage(ctx -> {
+                if (ctx.source.is(DamageTypeTags.IS_FIRE) || ctx.source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+                double keep = PassiveRules.keepAfterReduction(
+                        ctx.values.value(com.respectcraft.scaling.SkillProperties.DAMAGE_REDUCTION, 0.0),
+                        ctx.values.applied(com.respectcraft.scaling.SkillProperties.ALLY_DAMAGE_REDUCTION, 0.0));
+                ctx.setDamage((float) (ctx.damage() * keep));
+            }).build());
+
     private PassiveEffects() {}
 
     public static synchronized PassiveDef register(PassiveDef def) {

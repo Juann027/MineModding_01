@@ -4,6 +4,7 @@ import com.respectcraft.RespectCraft;
 import com.respectcraft.animation.PlayerAnimations;
 import com.respectcraft.fx.SkillFx;
 import com.respectcraft.profile.Elements;
+import com.respectcraft.scaling.SkillProperties;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -42,6 +43,8 @@ public final class ActiveSkills {
             .targeting(ActiveSkillDef.Targeting.CONE, 5.0, 55.0)
             .animation(PlayerAnimations.PUNCH.id())
             .fx(SkillFx.FLAME_BURST_FX)
+            // Etapa 4.16.2 (experimental): dano, alvos, recarga, alcance e reducao contra aliados escalam com atributos.
+            .scaling(com.respectcraft.skill.FireScaling.FLAME_BURST)
             .handler(new ActiveSkillDef.Handler() {
                 @Override
                 public void onStart(ActiveSkillDef.CastContext ctx) {
@@ -63,9 +66,15 @@ public final class ActiveSkills {
                     }
                     level.playSound(null, caster.blockPosition(), SoundEvents.FIRECHARGE_USE,
                             SoundSource.PLAYERS, 1.0F, 0.9F);
+                    var values = ctx.scaling().values();
+                    float damage = values.floatValue(SkillProperties.DAMAGE, 6.0F);
+                    float burn = values.floatValue(SkillProperties.BURN_DURATION, 4.0F);
                     for (LivingEntity target : targets) {
-                        target.igniteForSeconds(4.0F);
-                        target.hurt(level.damageSources().playerAttack(caster), 6.0F);
+                        // Condicoes do alvo sobre os atributos da ativacao: aliado recebe menos dano (e nao queima).
+                        double allyReduction = ctx.against(target).applied(SkillProperties.ALLY_DAMAGE_REDUCTION, 0.0);
+                        float dealt = (float) (damage * com.respectcraft.skill.passive.PassiveRules.keepAfterReduction(allyReduction));
+                        if (allyReduction <= 0.0) target.igniteForSeconds(burn);
+                        if (dealt > 0F) target.hurt(level.damageSources().playerAttack(caster), dealt);
                         Vec3 push = target.position().subtract(caster.position()).normalize();
                         target.push(push.x * 0.45, 0.22, push.z * 0.45);
                     }

@@ -51,6 +51,11 @@ public final class RespectCraftCommands {
                 .then(Commands.literal("status").executes(c -> status(c, c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
                                 .executes(c -> status(c, EntityArgument.getPlayer(c, "player")))))
+                // Etapa 4.16.2: escala por atributos (mesma avaliacao do gameplay e do menu K).
+                .then(Commands.literal("scaling").executes(c -> scaling(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.literal("registry").requires(s -> s.hasPermission(2)).executes(RespectCraftCommands::scalingRegistry))
+                        .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+                                .executes(c -> scaling(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("skills").then(Commands.literal("list").executes(RespectCraftCommands::listSkills)))
                 .then(Commands.literal("finishers").executes(RespectCraftCommands::listFinishers)
                         .then(Commands.argument("target", EntityArgument.entity())
@@ -155,6 +160,51 @@ public final class RespectCraftCommands {
         String text = sb.toString();
         c.getSource().sendSuccess(() -> Component.literal(text), false);
         return entries.size();
+    }
+
+    /** Etapa 4.16.2: valores escalados das habilidades compradas (componentes: o cliente traduz). */
+    private static int scaling(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        CharacterProfile p = ProfileService.get(player);
+        var ctx = com.respectcraft.scaling.ScalingContext.of(p);
+        int count = 0;
+        c.getSource().sendSuccess(() -> Component.translatable("command.respectcraft.scaling.header", player.getDisplayName()), false);
+        for (String id : p.allSkills()) {
+            var def = com.respectcraft.skill.Skills.get(id);
+            if (def == null) continue;
+            for (var owner : com.respectcraft.scaling.ScalingRegistry.linkedTo(def)) {
+                count++;
+                c.getSource().sendSuccess(() -> Component.translatable(def.translationKey())
+                        .append(" [" + owner.kind().name().toLowerCase(java.util.Locale.ROOT) + "]"), false);
+                for (Component line : com.respectcraft.scaling.ScalingText.describe(owner.scaling(), ctx)) {
+                    c.getSource().sendSuccess(() -> line, false);
+                }
+            }
+        }
+        if (count == 0) c.getSource().sendSuccess(() -> Component.translatable("command.respectcraft.scaling.none"), false);
+        return count;
+    }
+
+    /** Etapa 4.16.2: donos com escala registrados e o valor de cada propriedade com todos os atributos no neutro (3). */
+    private static int scalingRegistry(CommandContext<CommandSourceStack> c) {
+        var owners = com.respectcraft.scaling.ScalingRegistry.all();
+        int[] neutral = new int[CharacterAttribute.values().length];
+        java.util.Arrays.fill(neutral, CharacterAttribute.BASE);
+        var ctx = com.respectcraft.scaling.ScalingContext.of(neutral);
+        StringBuilder sb = new StringBuilder("Scaling owners (" + owners.size() + "):");
+        for (var owner : owners) {
+            sb.append("\n").append(owner.key()).append(":");
+            for (var v : owner.scaling().evaluate(ctx).all()) {
+                sb.append(" ").append(v.property().id().getPath()).append("=").append(v.formatted());
+                if (v.property().hasMax()) sb.append("(max ").append(v.property().format().format(v.property().max())).append(")");
+                if (!v.property().attributes().isEmpty()) {
+                    sb.append("[").append(v.property().attributes().stream().map(CharacterAttribute::id)
+                            .collect(Collectors.joining("+"))).append("]");
+                }
+            }
+        }
+        String text = sb.toString();
+        c.getSource().sendSuccess(() -> Component.literal(text), false);
+        return owners.size();
     }
 
     private static int profile(CommandContext<CommandSourceStack> c, ServerPlayer player) {

@@ -101,6 +101,11 @@ public record SkillDef(ResourceLocation id, SkillBranch branch, String elementId
         return Optional.empty();
     }
 
+    /** Etapa 4.16.2: escala da propria habilidade ({@code SkillScaling.NONE} quando nao escala). */
+    public com.respectcraft.scaling.SkillScaling scaling() {
+        return com.respectcraft.scaling.ScalingRegistry.get(com.respectcraft.scaling.ScalingRegistry.OwnerKind.SKILL, id);
+    }
+
     public String translationKey() { return "skill." + id.getNamespace() + "." + id.getPath().replace('/', '.'); }
 
     public static ResourceLocation iconTexture(String name) {
@@ -127,6 +132,7 @@ public record SkillDef(ResourceLocation id, SkillBranch branch, String elementId
         private int cost = 1;
         private int x, y;
         private ResourceLocation icon = iconTexture("skull");
+        private com.respectcraft.scaling.SkillScaling scaling = com.respectcraft.scaling.SkillScaling.NONE;
 
         private Builder(ResourceLocation id, String elementId, SkillKind kind) {
             this.id = id;
@@ -144,9 +150,17 @@ public record SkillDef(ResourceLocation id, SkillBranch branch, String elementId
         public Builder replaces(SkillDef skill) { this.replaces.add(skill.id()); return this; }
         public Builder prerequisite(SkillPrerequisite pre) { this.prerequisites.add(pre); return this; }
         public Builder effect(SkillEffect effect) { this.effects.add(effect); return this; }
+        /**
+         * Etapa 4.16.2: propriedades escalaveis da propria habilidade (registradas em
+         * {@link com.respectcraft.scaling.ScalingRegistry} no {@link #build}). {@code SkillProperties.effect(i)}
+         * escala o valor do efeito {@code i} (modificadores de atributo).
+         */
+        public Builder scaling(com.respectcraft.scaling.SkillScaling scaling) { this.scaling = scaling; return this; }
 
         public SkillDef build() {
-            return new SkillDef(id, null, elementId, kind, parents, replaces, prerequisites, cost, x, y, icon, effects);
+            SkillDef def = new SkillDef(id, null, elementId, kind, parents, replaces, prerequisites, cost, x, y, icon, effects);
+            com.respectcraft.scaling.ScalingRegistry.register(com.respectcraft.scaling.ScalingRegistry.OwnerKind.SKILL, id, scaling);
+            return def;
         }
     }
 }

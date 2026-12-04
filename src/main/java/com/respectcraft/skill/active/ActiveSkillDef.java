@@ -1,6 +1,12 @@
 package com.respectcraft.skill.active;
 
 import com.respectcraft.profile.Element;
+import com.respectcraft.scaling.ScaledValues;
+import com.respectcraft.scaling.ScalingConditions;
+import com.respectcraft.scaling.ScalingRegistry;
+import com.respectcraft.scaling.ScalingSnapshot;
+import com.respectcraft.scaling.SkillProperties;
+import com.respectcraft.scaling.SkillScaling;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -53,7 +59,25 @@ public final class ActiveSkillDef {
         default void onCancel(CastContext ctx, CancelReason reason) {}
     }
 
-    public record CastContext(ServerPlayer caster, ActiveSkillDef def, long startTick) {}
+    /**
+     * Contexto de uma conjuracao. Etapa 4.16.2: {@code scaling} sao os valores fixados na ativacao
+     * ({@link com.respectcraft.scaling.EvaluationPolicy#ON_ACTIVATION}); use {@code scaling.values()} ou, por alvo,
+     * {@code scaling.against(ScalingConditions.flagsFor(caster, alvo))}.
+     */
+    public record CastContext(ServerPlayer caster, ActiveSkillDef def, long startTick, ScalingSnapshot scaling) {
+        public CastContext {
+            if (scaling == null) scaling = ScalingSnapshot.NONE;
+        }
+
+        public CastContext(ServerPlayer caster, ActiveSkillDef def, long startTick) {
+            this(caster, def, startTick, ScalingSnapshot.NONE);
+        }
+
+        /** Valores escalados contra um alvo (condicoes do par sobre os atributos da ativacao). */
+        public ScaledValues against(LivingEntity target) {
+            return scaling.against(ScalingConditions.flagsFor(caster, target));
+        }
+    }
 
     private final ResourceLocation id;
     private final String elementId;
@@ -69,6 +93,7 @@ public final class ActiveSkillDef {
     private final ResourceLocation fxId;
     private final Condition condition;
     private final Handler handler;
+    private final SkillScaling scaling;
 
     private ActiveSkillDef(Builder b) {
         this.id = Objects.requireNonNull(b.id, "id");
@@ -89,6 +114,7 @@ public final class ActiveSkillDef {
         this.fxId = b.fxId;
         this.condition = b.condition == null ? Condition.NONE : b.condition;
         this.handler = Objects.requireNonNull(b.handler, "handler");
+        this.scaling = ScalingRegistry.register(ScalingRegistry.OwnerKind.ACTIVE, id, b.scaling);
     }
 
     public ResourceLocation id() { return id; }
@@ -105,6 +131,20 @@ public final class ActiveSkillDef {
     public ResourceLocation fxId() { return fxId; }
     public Condition condition() { return condition; }
     public Handler handler() { return handler; }
+    /** Etapa 4.16.2: propriedades escalaveis ({@link SkillScaling#NONE} sem escala). */
+    public SkillScaling scaling() { return scaling; }
+
+    /** Recarga efetiva: {@link SkillProperties#COOLDOWN} escalada, senao a fixa. Nunca negativa. */
+    public int cooldownTicks(ScaledValues values) { return Math.max(0, values.intValue(SkillProperties.COOLDOWN, cooldownTicks)); }
+    /** Alcance efetivo ({@link SkillProperties#RANGE}). */
+    public double range(ScaledValues values) { return Math.max(0.0, values.value(SkillProperties.RANGE, range)); }
+    /** Raio/angulo efetivo ({@link SkillProperties#RADIUS}). */
+    public double radius(ScaledValues values) { return Math.max(0.0, values.value(SkillProperties.RADIUS, radius)); }
+    /** Numero maximo de alvos ({@link SkillProperties#MAX_TARGETS}); {@code Integer.MAX_VALUE} = sem limite. */
+    public int maxTargets(ScaledValues values) {
+        int n = values.intValue(SkillProperties.MAX_TARGETS, Integer.MAX_VALUE);
+        return Math.max(0, n);
+    }
 
     public String translationKey() { return "activeskill." + id.getNamespace() + "." + id.getPath().replace('/', '.'); }
 
@@ -125,8 +165,16 @@ public final class ActiveSkillDef {
         private ResourceLocation fxId;
         private Condition condition = Condition.NONE;
         private Handler handler;
+        private SkillScaling scaling = SkillScaling.NONE;
 
         private Builder(ResourceLocation id) { this.id = id; }
+
+        /**
+         * Etapa 4.16.2: propriedades escalaveis (registradas em {@link ScalingRegistry} no {@link #build}). O motor le
+         * {@link SkillProperties#COOLDOWN}, {@link SkillProperties#RANGE}, {@link SkillProperties#RADIUS} e
+         * {@link SkillProperties#MAX_TARGETS}; o resto e do {@link Handler} ({@code ctx.scaling()}).
+         */
+        public Builder scaling(SkillScaling scaling) { this.scaling = scaling == null ? SkillScaling.NONE : scaling; return this; }
 
         public Builder element(String elementId) { this.elementId = elementId; return this; }
         public Builder element(Element element) { this.elementId = element.id(); return this; }

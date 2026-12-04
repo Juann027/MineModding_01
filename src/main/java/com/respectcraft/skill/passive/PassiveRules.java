@@ -91,6 +91,19 @@ public final class PassiveRules {
         return new FireDamageOutcome(incomingDamage, 0F, false);
     }
 
+    /**
+     * Etapa 4.16.2: fracao do dano que sobra depois de reducoes independentes (cada uma limitada a 0..1), combinadas
+     * multiplicativamente: {@code (1 - a) * (1 - b) ...}. Nunca negativa; reducoes invalidas contam como 0.
+     */
+    public static double keepAfterReduction(double... reductions) {
+        double keep = 1.0;
+        for (double r : reductions) {
+            if (!Double.isFinite(r)) continue;
+            keep *= 1.0 - Math.max(0.0, Math.min(1.0, r));
+        }
+        return Math.max(0.0, keep);
+    }
+
     /** Fracao do dano retirada por uma resistencia de intensidade {@code ratio} (0..1). A mesma no dano e no painel. */
     public static double resistanceReduction(double ratio) {
         return Math.max(0.0, Math.min(1.0, ratio));

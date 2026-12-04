@@ -118,20 +118,43 @@ public final class SkillService {
             birth(list, Attributes.MAX_HEALTH, "attr/vigor", 1.0 * v, AttributeModifier.Operation.ADD_VALUE, CharacterAttribute.VIGOR);
             birth(list, Attributes.LUCK, "attr/sorte", 0.5 * s, AttributeModifier.Operation.ADD_VALUE, CharacterAttribute.SORTE);
         }
+        com.respectcraft.scaling.ScalingContext scaling = com.respectcraft.scaling.ScalingContext.of(profile);
         for (SkillDef def : Skills.effectiveSkills(profile)) {
             String path = sourcePath(def);
             for (int i = 0; i < def.effects().size(); i++) {
                 SkillEffect effect = def.effects().get(i);
                 if (effect.kind() != SkillEffect.Kind.ATTRIBUTE_ADD && effect.kind() != SkillEffect.Kind.ATTRIBUTE_MULTIPLY) continue;
-                if (effect.amount() == 0) continue;
+                double amount = effectAmount(def, i, scaling);
+                if (amount == 0) continue;
                 ResourceLocation attributeId = ResourceLocation.tryParse(effect.target());
                 if (attributeId == null) continue;
-                list.add(new Modifier(attributeId, path + "/" + i, effect.amount(),
+                list.add(new Modifier(attributeId, path + "/" + i, amount,
                         effect.kind() == SkillEffect.Kind.ATTRIBUTE_ADD ? AttributeModifier.Operation.ADD_VALUE
                                 : AttributeModifier.Operation.ADD_MULTIPLIED_BASE, def));
             }
         }
         return list;
+    }
+
+    /**
+     * Valor efetivo do efeito {@code index} de uma habilidade (Etapa 4.16.2): o {@code amount} fixo, ou o valor
+     * escalado quando a habilidade escala {@link com.respectcraft.scaling.SkillProperties#effect}. Avaliado a partir
+     * dos atributos da ficha ({@link com.respectcraft.scaling.EvaluationPolicy#DYNAMIC}, memorizado): so muda quando
+     * a ficha muda, e {@link #refreshModifiers} so roda nessas mudancas. Puro.
+     */
+    public static double effectAmount(SkillDef def, int index, com.respectcraft.scaling.ScalingContext ctx) {
+        double base = def.effects().get(index).amount();
+        var value = com.respectcraft.scaling.ScalingRegistry.values(com.respectcraft.scaling.ScalingRegistry.OwnerKind.SKILL,
+                def.id(), ctx).get(com.respectcraft.scaling.SkillProperties.effect(index));
+        return value == null || !value.applies() ? base : value.value();
+    }
+
+    /** Mesma regra com uma escala explicita (definicoes isoladas, autoteste). */
+    public static double effectAmount(SkillDef def, int index, com.respectcraft.scaling.ScalingContext ctx,
+                                      com.respectcraft.scaling.SkillScaling scaling) {
+        double base = def.effects().get(index).amount();
+        var value = scaling.evaluate(ctx).get(com.respectcraft.scaling.SkillProperties.effect(index));
+        return value == null || !value.applies() ? base : value.value();
     }
 
     private static void birth(List<Modifier> list, Holder<Attribute> attribute, String path, double amount,

@@ -94,6 +94,11 @@ public record FinisherDef(ResourceLocation id, PlayerAnimationDef attacker, Play
 
     public int durationTicks() { return Math.max(attacker.durationTicks(), victim.durationTicks()); }
 
+    /** Etapa 4.16.2: propriedades escalaveis da finalizacao ({@code ScalingRegistry}, dono FINISHER). */
+    public com.respectcraft.scaling.SkillScaling scaling() {
+        return com.respectcraft.scaling.ScalingRegistry.get(com.respectcraft.scaling.ScalingRegistry.OwnerKind.FINISHER, id);
+    }
+
     /** Esta finalizacao e exclusiva de um Element (Etapa 4.16)? */
     public boolean isElemental() { return !requiredElement.isEmpty(); }
 

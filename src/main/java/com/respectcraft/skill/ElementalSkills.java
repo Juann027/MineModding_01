@@ -36,6 +36,17 @@ public final class ElementalSkills {
                     .effect(SkillEffect.passive(PassiveEffects.FIRE_ABSORPTION_ID, 0.50))
                     .build());
 
+    /**
+     * Etapa 4.16.2 (experimental): passiva de validacao do Attribute Scaling Framework — reducao de dano percentual
+     * por Carisma enquanto em chamas, com protecao extra contra aliados ({@link FireScaling#EMBER_WARD}).
+     */
+    public static final SkillDef FIRE_EMBER_WARD = Skills.register(
+            SkillDef.elemental(RespectCraft.id("element/fire/ember_ward"), Elements.FIRE, SkillKind.PASSIVE)
+                    .cost(1).pos(1, 0).iconName("shield")
+                    .parent(FIRE_HEAT_RESISTANCE)
+                    .effect(SkillEffect.passive(PassiveEffects.EMBER_WARD_ID, 1.0))
+                    .build());
+
     /** Habilidade ativa simples de Fire: rajada frontal de chamas com cooldown, animacao e VFX no Calamidade. */
     public static final SkillDef FIRE_FLAME_BURST = Skills.register(
             SkillDef.elemental(ActiveSkills.FLAME_BURST_SKILL_ID, Elements.FIRE, SkillKind.ACTIVE)

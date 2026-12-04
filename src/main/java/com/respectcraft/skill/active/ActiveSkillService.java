@@ -8,6 +8,9 @@ import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ElementLoadout;
 import com.respectcraft.profile.ProfileService;
+import com.respectcraft.scaling.ScalingContext;
+import com.respectcraft.scaling.ScalingRegistry;
+import com.respectcraft.scaling.ScalingSnapshot;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.skill.Skills;
 import com.respectcraft.testgame.FinisherTestMechanic;
@@ -45,13 +48,16 @@ public final class ActiveSkillService {
         final ActiveSkillDef def;
         final long startTick;
         final Optional<Effects.Handle> fxHandle;
+        final ScalingSnapshot scaling;
         boolean executed;
 
-        ActiveCast(ServerPlayer caster, ActiveSkillDef def, long startTick, Optional<Effects.Handle> fxHandle) {
+        ActiveCast(ServerPlayer caster, ActiveSkillDef def, long startTick, Optional<Effects.Handle> fxHandle,
+                   ScalingSnapshot scaling) {
             this.caster = caster;
             this.def = def;
             this.startTick = startTick;
             this.fxHandle = fxHandle;
+            this.scaling = scaling;
         }
     }
 
@@ -127,9 +133,13 @@ public final class ActiveSkillService {
             return false;
         }
 
+        // Etapa 4.16.2: valores escalados fixados na ativacao (ON_ACTIVATION): atributos da ficha agora; mudar
+        // atributos no meio da conjuracao nao altera nada.
+        ScalingSnapshot scaling = ScalingRegistry.snapshot(ScalingRegistry.OwnerKind.ACTIVE, def.id(), ScalingContext.of(profile));
+        int cooldown = def.cooldownTicks(scaling.values());
         // Inicia cooldown individual, animacao e VFX no Calamidade.
-        if (def.cooldownTicks() > 0) {
-            cooldownMap(player.getUUID()).put(def.id(), now + def.cooldownTicks());
+        if (cooldown > 0) {
+            cooldownMap(player.getUUID()).put(def.id(), now + cooldown);
         }
         if (def.animation() != null) {
             PlayerAnimationService.play(player, def.animation());
@@ -137,7 +147,7 @@ public final class ActiveSkillService {
         Optional<Effects.Handle> fxHandle = SkillFx.play(player.serverLevel(), def.fxId(),
                 player.position().add(player.getLookAngle().scale(1.2)), player);
 
-        var ctx = new ActiveSkillDef.CastContext(player, def, now);
+        var ctx = new ActiveSkillDef.CastContext(player, def, now, scaling);
         try {
             def.handler().onStart(ctx);
         } catch (RuntimeException e) {
@@ -149,7 +159,7 @@ public final class ActiveSkillService {
         if (def.castTicks() <= 0) {
             execute(ctx);
         } else {
-            ActiveCast cast = new ActiveCast(player, def, now, fxHandle);
+            ActiveCast cast = new ActiveCast(player, def, now, fxHandle, scaling);
             CASTS.put(player.getUUID(), cast);
             if (def.executeTick() == 0) {
                 cast.executed = true;
@@ -162,7 +172,7 @@ public final class ActiveSkillService {
 
     private static void execute(ActiveSkillDef.CastContext ctx) {
         try {
-            List<LivingEntity> targets = ActiveSkillTargeting.selectTargets(ctx.caster(), ctx.def());
+            List<LivingEntity> targets = ActiveSkillTargeting.selectTargets(ctx.caster(), ctx.def(), ctx.scaling().values());
             ctx.def().handler().onExecute(ctx, targets);
         } catch (RuntimeException e) {
             RespectCraft.LOGGER.error("Active skill {} onExecute failed", ctx.def().id(), e);
@@ -182,7 +192,7 @@ public final class ActiveSkillService {
             });
         }
         try {
-            cast.def.handler().onCancel(new ActiveSkillDef.CastContext(player, cast.def, cast.startTick), reason);
+            cast.def.handler().onCancel(new ActiveSkillDef.CastContext(player, cast.def, cast.startTick, cast.scaling), reason);
         } catch (RuntimeException e) {
             RespectCraft.LOGGER.error("Active skill {} onCancel failed", cast.def.id(), e);
         }
@@ -242,7 +252,7 @@ public final class ActiveSkillService {
             }
             long now = caster.level().getGameTime();
             int elapsed = (int) Math.max(0L, now - cast.startTick);
-            var ctx = new ActiveSkillDef.CastContext(caster, cast.def, cast.startTick);
+            var ctx = new ActiveSkillDef.CastContext(caster, cast.def, cast.startTick, cast.scaling);
             try {
                 cast.def.handler().onTick(ctx, elapsed);
             } catch (RuntimeException e) {

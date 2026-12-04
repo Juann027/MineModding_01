@@ -105,6 +105,8 @@ public final class FinisherTestMechanic {
         final Map<String, Boolean> targetParts;
         final java.util.List<PartEvent> partEvents = new java.util.ArrayList<>();
         int partCursor;
+        /** Etapa 4.16.2: valores escalados da finalizacao, fixados no inicio da cena (ON_ACTIVATION). */
+        com.respectcraft.scaling.ScalingSnapshot scaling = com.respectcraft.scaling.ScalingSnapshot.NONE;
 
         Session(LivingEntity attacker, LivingEntity target, FinisherDef finisher, FinisherParticipants.Interaction interaction,
                 FinisherParticipants.Clip attackerClip, FinisherParticipants.Clip targetClip,
@@ -448,6 +450,10 @@ public final class FinisherTestMechanic {
         long now = attacker.level().getGameTime();
         Session session = new Session(attacker, target, finisher, interaction.get(), attackerClip, targetClip,
                 targetAnchor, attackerYaw, targetYaw, now + finisher.durationTicks());
+        if (attacker instanceof ServerPlayer scaler) {
+            session.scaling = com.respectcraft.scaling.ScalingRegistry.snapshot(com.respectcraft.scaling.ScalingRegistry.OwnerKind.FINISHER,
+                    finisher.id(), com.respectcraft.scaling.ScalingContext.of(com.respectcraft.profile.ProfileService.get(scaler)));
+        }
         SESSIONS.put(attacker.getUUID(), session);
         SESSIONS.put(target.getUUID(), session);
         PENDING.remove(target.getUUID());
@@ -691,6 +697,8 @@ public final class FinisherTestMechanic {
         if (!result.killConfirmed() && s.target instanceof ServerPlayer player && player.isAlive()) {
             message(player, "You survived the execution (" + result.detail() + ").");
         }
+        // Etapa 4.16.2: propriedades proprias da finalizacao so depois de morte confirmada (SUCCESS).
+        if (result.killConfirmed()) com.respectcraft.finisher.FinisherScalingHooks.fireExecuted(s.finisher, s.attacker, s.target, s.scaling);
         if (s.attacker instanceof ServerPlayer player) {
             message(player, result.killConfirmed() ? "Execution complete: " + targetName + " was killed."
                     : "Execution failed: " + targetName + " survived (" + result.detail() + ").");

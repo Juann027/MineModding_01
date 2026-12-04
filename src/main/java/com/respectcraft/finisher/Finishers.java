@@ -184,6 +184,36 @@ public final class Finishers {
                     FinisherFxDef.Look.RASTEIRA_SWEEP, FinisherFxDef.Tier.INTENSE,
                     FinisherFxDef.Orientation.ARRIVING_FROM_ATTACKER)));
 
+    static {
+        // Etapa 4.16.2 (experimental): brasas depois da execucao confirmada de Inferno Verdict. Raio, queima e numero
+        // de alvos escalam com Inteligencia, Forca e Carisma (FireScaling.INFERNO_VERDICT), fixados no inicio da cena.
+        com.respectcraft.scaling.ScalingRegistry.register(com.respectcraft.scaling.ScalingRegistry.OwnerKind.FINISHER,
+                INFERNO_VERDICT_ID, com.respectcraft.skill.FireScaling.INFERNO_VERDICT);
+        FinisherScalingHooks.register(INFERNO_VERDICT_ID, Finishers::infernoEmbers);
+    }
+
+    private static void infernoEmbers(net.minecraft.world.entity.LivingEntity attacker, net.minecraft.world.entity.LivingEntity target,
+                                      com.respectcraft.scaling.ScalingSnapshot scaling) {
+        if (!(attacker.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        var values = scaling.values();
+        double radius = values.value(com.respectcraft.scaling.SkillProperties.RADIUS, 2.5);
+        int seconds = values.intValue(com.respectcraft.scaling.SkillProperties.BURN_DURATION, 3);
+        int max = values.intValue(com.respectcraft.scaling.SkillProperties.MAX_TARGETS, 2);
+        var center = target.position();
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, center.x, center.y + 0.3, center.z,
+                (int) (radius * 12), radius * 0.5, 0.2, radius * 0.5, 0.02);
+        if (max <= 0 || seconds <= 0) return;
+        var box = new net.minecraft.world.phys.AABB(center, center).inflate(radius);
+        var nearby = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box, e -> e != attacker && e != target
+                && e.isAlive() && !e.isSpectator() && e.distanceToSqr(center) <= radius * radius
+                && !com.respectcraft.scaling.ScalingConditions.isAlly(attacker, e)
+                && !com.respectcraft.testgame.FinisherTestMechanic.inSession(e)
+                && !(e instanceof net.minecraft.server.level.ServerPlayer p && attacker instanceof net.minecraft.world.entity.player.Player a
+                        && !a.canHarmPlayer(p)));
+        nearby.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(center)));
+        for (int i = 0; i < Math.min(max, nearby.size()); i++) nearby.get(i).igniteForSeconds(seconds);
+    }
+
     private Finishers() {}
 
     public static synchronized FinisherDef register(FinisherDef def) {
