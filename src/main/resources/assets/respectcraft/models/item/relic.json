@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "respectcraft:item/relic/socket_frame",
+    "layer1": "respectcraft:item/relic/socket_gem"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "respectcraft:relic_icon": 1
+      },
+      "model": "respectcraft:item/relic_prism"
+    },
+    {
+      "predicate": {
+        "respectcraft:relic_icon": 2
+      },
+      "model": "respectcraft:item/relic_aegis"
+    },
+    {
+      "predicate": {
+        "respectcraft:relic_icon": 3
+      },
+      "model": "respectcraft:item/relic_band"
+    }
+  ]
+}

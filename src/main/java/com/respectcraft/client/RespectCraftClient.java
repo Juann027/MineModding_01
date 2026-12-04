@@ -45,6 +45,8 @@ public final class RespectCraftClient {
         modBus.addListener(InvertedRealmEffects::register);
         // Etapa 4.8.1: menu holografico da tecla K (config de cliente, fundo do Rimulib, limpeza no logout).
         HoloClient.register(modBus, container);
+        // Etapa 4.14: reliquias (config de visual, teclas dos slots, cor/icone do item, particulas, limpeza).
+        com.respectcraft.client.relic.RelicClient.register(modBus, container);
         modBus.addListener(CharacterCreatorKeybinds::register);
         modBus.addListener(PlayerRigController::registerKeys);
         modBus.addListener(RespectCraftClient::registerPlayerLayers);
@@ -98,6 +100,8 @@ public final class RespectCraftClient {
                 // O rig entra como primeira camada; as Body Layers (busto, cabelo...) por ultimo.
                 PlayerRigController.addLayer(renderer);
                 renderer.addLayer(new BodyLayersRenderLayer(renderer));
+                // Etapa 4.14: reliquias equipadas, presas as partes do corpo (seguem o rig e a armadura).
+                renderer.addLayer(new com.respectcraft.client.relic.RelicRenderLayer(renderer));
             }
         }
     }
