@@ -5,7 +5,8 @@ nascimento, habilidades, necessidades e consumíveis, rig GeckoLib do jogador co
 finalizações cinematográficas que **executam** o alvo de verdade (Etapa 4.10.1; efeitos visuais pelo motor
 **Calamidade_Awakening**, Etapa 4.10), contador de derrotas, infraestrutura de chefes personalizados (Etapa 4.11),
 avisos holográficos automáticos e caça a recompensa entre jogadores (Etapa 4.11), o Custom Rig Framework com o kit
-Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2) e
+Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2), o **Relic Framework** (Etapa 4.14: relíquias
+com RNG por cópia, três slots equipados e visual físico no corpo) e
 (Etapa 4.9, MVP) a dimensão **Inverted Realm**
 (céu roxo, Madeira Retorcida, agua-vivas). Versão atual: `0.5.7` (`gradle.properties`).
 
@@ -61,6 +62,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `bounty` | **Caça a recompensa** contra jogadores (Etapa 4.11). `BountyService` é o único dono do quadro `BountyBoard` (SavedData do Overworld); contrato `Bounty`; regras puras `BountyRules` (no `SelfTest`); aba Bounty Hunt `client.holo.BountyView` + cache `network.BountyClientCache`; pacotes em `network.HoloNetworking`; comando `/respectcraft bounty`. |
 | `rig`, `client.rig` | **Custom Rig Framework** (Etapa 4.12). Famílias de rig = manifesto `assets/<ns>/rigs/<id>.rig.json` (`RigDefinition`); entidade → família = `rigs/entities/<entidade>.json` (`RigBinding`); catálogo `CustomRigRegistry.GLOBAL` preenchido por `Rigs.bootstrap()` (os dois lados). Clips por família e requisitos de participante em `FinisherDef.rigs()` (`finisher.FinisherRigs`); elegibilidade única `finisher.FinisherEligibility` (+ `FinisherTestMechanic.check`). Partes (ocultar/expor) só por `RigVisuals` (attachment sem save, pacote `network.RigNetworking`); sockets em pose de repouso `RigSockets`. Cliente: `RigGeoModel`/`RigGeoRenderer` genéricos. Base de mob `entity.rig.CustomRigMob`; fixtures `entity.dev.RigMannequinEntity` (`dev_rig_mannequin_a/b`); morango `entity.fruit.StrawberryEntity` (4.13.1). Comando `/respectcraft rig`. Kit externo em `rigkit/` + `tools/rigkit/`. |
 | `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Etapa 4.13.2, ferramenta externa, nada roda no jogo): projeto conjunto do Blockbench com ATTACKER (jogador, `ATK_`) e VICTIM (CustomRig ou jogador, `VIC_`) no palco do Finisher Engine (`compose_scene.py`), separação em um clip por participante + relatório de eventos (`split_scene.py`), templates/exemplos gerados por `make_templates.py` (protegido por hash). Contrato em `scenekit/CONTRACT.md`. Cena de teste `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: só manequim B, `/respectcraft rig demo <alvo> authoring`). |
+| `relic`, `relic.ability`, `client.relic` | **Relic Framework** (Etapa 4.14). Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 slots + coleção). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
 | `selftest` | `SelfTest` (+ `RigSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
 
@@ -164,6 +166,16 @@ sistema em que vai mexer; veja o fim deste arquivo).
   (`respectcraft_dev_scenes`/`respectcraft_authored_scenes`), nunca para a biblioteca de combate; `--install` recusa
   arquivos de outros geradores, fontes e arquivos editados fora do kit. Não regenere o binding/geo/png do morango:
   dar um clip ao morango (`animation_file` + `clip_overrides`) é decisão do dono.
+- **Relíquias (Etapa 4.14):** servidor autoritativo em `RelicService` (cliente só pede por id único da cópia). Rolagens
+  nascem da semente mecânica na geração (`RelicRng`, só `SplittableRandom`) e **nunca** são sorteadas de novo (equipar,
+  mover, logout, reinício, dimensão, menu K); versão nova da definição só completa stats novos (`RelicMigration`).
+  Origem = texto de dígitos (lore, até 64, zeros à esquerda preservados; não é dimensão). Raridade, qualidade intrínseca,
+  progressão e especialização são eixos separados. **No máximo três equipadas**; guardadas não têm efeito; nada é
+  apagado em silêncio (recusa com mensagem; acervo mantido na morte; tipo desconhecido fica intacto). Modificadores
+  `respectcraft:relic/...` transitórios. Visual: elemento vai para o próprio âncora (slot não decide o lugar), segue as
+  partes do `PlayerModel`, tingimento por máscara × cor da semente cosmética (nunca PNG por cópia), conflito de âncora
+  nunca afeta a jogabilidade. Protótipos `respectcraft:dev/*` são **só de desenvolvimento** (`dev_only`, sem loot de
+  sobrevivência); não distribua relíquias nem crie artefatos de franquias sem pedido. Curios/OctoLib não são dependências.
 - **Câmera cinematográfica** segue o estado de animação sincronizado e restaura a perspectiva em qualquer saída.
 - **Regra permanente de chefes (Etapa 4.10.1):** chefes podem ser derrotados normalmente (dano comum, armas,
   habilidades; nunca imunes à morte), mas **só a finalização exclusiva designada para aquele chefe pode executá-lo pelo
@@ -236,8 +248,8 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `AppearanceDraft` e da roleta só em `RouletteSession`/`RouletteMachine` (as telas de reserva usam os mesmos): não
   duplique pedido, `requestId`, erro ou timeout da 4.8.2. Novo giro e Continuar com giro sobrando pedem segundo clique.
   As telas antigas saem na 4.8.5.
-- **Seções do menu K (Etapa 4.11):** sete — Overview, Character, Body & Traits, Speciality, Skills, **Alerts** e
-  **Bounty Hunt** (`HoloCharacterScreen.Section`, ids/ordem fazem parte das teclas 1–7 da tela de reserva). Seção nova =
+- **Seções do menu K (Etapas 4.11 e 4.14):** oito — Overview, Character, Body & Traits, Speciality, Skills, **Alerts**,
+  **Bounty Hunt** e **Relics** (`HoloCharacterScreen.Section`, ids/ordem fazem parte das teclas 1–8 da tela de reserva). Seção nova =
   valor no enum + `HoloView` no array de `HoloMenu` (o arco, os chips e as teclas se ajustam ao número de seções; chip
   estreito vira só ícone com a dica). Ponto aceso no chip por `HoloNav.badge`; a fita tem o botão ✉ (não lidos).
 - **Avisos holográficos (Etapa 4.11):** só `notice.HoloNotices` manda aviso (nunca mande o pacote direto) e só
@@ -293,6 +305,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | itens, blocos (`twisted_*`), block entities `twisted_sign`/`twisted_hanging_sign`, `respectcraft:agua_viva`, `respectcraft:agua_viva_filhote` | registries |
 | entidades `respectcraft:dev_rig_mannequin_a`, `respectcraft:dev_rig_mannequin_b` (fixtures da 4.12), `respectcraft:strawberry` + item `respectcraft:strawberry_spawn_egg` e os nomes das partes do binding do morango (4.13.1), família `respectcraft:fruit_humanoid_v1` (nomes dos bones e animações `animation.fruit_humanoid_v1.*` fazem parte do contrato v1) | registries / manifestos (Etapa 4.12); o attachment `respectcraft:rig_visual` não é salvo |
 | tipo de dano `respectcraft:finisher_execution` (mensagens `death.attack.respectcraft.finisher_execution*`), tag de entidade `respectcraft:bosses` | dados (Etapa 4.10.1) |
+| attachment `respectcraft:relics` (campos `storage`, `equipped`, `hidden`), Data Components `respectcraft:relic` (campos do Codec de `RelicInstance`) e `respectcraft:relic_template`, item `respectcraft:relic`, função de loot `respectcraft:roll_relic`, tipo de dano `respectcraft:relic_resonance`, ids de relíquias/stats/habilidades/modos (`respectcraft:dev/*`) | registries / dados / cópias (Etapa 4.14); `respectcraft:relic_runtime` não é salvo |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
 
 - Id de origem aposentado: adicione o alias em `profile.LegacyOriginIds` (lido pelo Codec da ficha e regravado com o
@@ -329,6 +342,7 @@ python3 tools/rigkit/test_rigkit.py      # validador de rigs, template e gerador
 python3 tools/rigkit/validate_rig.py --repo  # famílias e bindings do repositório
 python3 tools/scenekit/test_scenekit.py     # kit de autoria de cenas: composição, separação, proteção (roda no CI)
 python3 tools/scenekit/make_templates.py --check  # templates, exemplos e clips da cena de teste em dia
+python3 tools/relic/make_relic_assets.py --check  # assets das relíquias de desenvolvimento em dia (precisa do Pillow)
 bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real (job do CI; precisa de github.com)
 ./gradlew runClient                      # cliente de desenvolvimento
 ./gradlew runServer                      # servidor dedicado (aceita comandos no console)
@@ -382,6 +396,8 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   (`HANDOFF_STAGE4_11_FINISHER_CONSOLIDATION_BOSSES.md`); Custom Rig Framework, família `fruit_humanoid_v1`, kit
   Blockbench, validador e manequins → 4.12 (`HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`); integração de assets
   externos e morango → 4.13.1 (`HANDOFF_STAGE4_13_1_STRAWBERRY.md`); autoria conjunta de finalizações (kit de cenas,
-  templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`).
+  templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`); relíquias (RNG por cópia, três slots,
+visual no corpo, seção Relics do menu K) → 4.14 (`HANDOFF_STAGE4_14_RELIC_FRAMEWORK.md`, guia
+`docs/RELIC_DEVELOPMENT_GUIDE.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

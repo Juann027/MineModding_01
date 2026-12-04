@@ -75,3 +75,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Finisher Scene Authoring Kit (Etapa 4.13.2):** `scenekit/` (templates conjuntos jogador × CustomRig/PvP, contrato,
   guias) e `tools/scenekit/` (`compose_scene.py`, `split_scene.py`, gerador protegido, testes, ZIP). Ferramenta externa:
   nada roda no jogo; a cena de teste `respectcraft:dev/authoring_demo` (manequim B) usa os clips separados.
+- **Relíquias (Etapa 4.14):** pacote `relic` (definições JSON em `data/<ns>/relics/`, cópia = Data Component
+  `respectcraft:relic`, acervo = attachment `respectcraft:relics`, 3 slots). `RelicService` é o único dono; regras puras
+  no `RelicSelfTest`; visual no corpo por `client.relic.RelicRenderLayer`; seção Relics do menu K. Rolagens nunca são
+  sorteadas de novo. Guia: `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`.

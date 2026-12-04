@@ -103,6 +103,12 @@ existem (ex. `SkillService`); cada categoria mantém as próprias regras de game
 
 ## 6. Active Ability System
 
+> **Relíquias (Etapa 4.14):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
+> alternáveis; cargas, recarga, modos, condições reutilizáveis) com tecla por slot. Elas são do item equipado, não do
+> personagem; o sistema abaixo continua futuro e pode reaproveitar `relic.ability` (condições, recargas) quando chegar.
+> Pendências das relíquias: fontes de sobrevivência (loot, chefes, WorldForge), conteúdo real (só há três protótipos
+> `respectcraft:dev/*`), arte final e balanceamento.
+
 Poderes usados fora de uma execução (ex.: Sword Slash, Energy Ball, área, projéteis, movimento, barreiras), ativados
 por tecla/atalho/menu holográfico e desbloqueados por missões, chefes, drops ou progressão. Prever cooldown, custo,
 targeting, requisitos, raridade, dano, animações, VFX, restrições por dimensão/situação e validação no servidor.

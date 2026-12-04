@@ -68,6 +68,14 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   cabeça de outro jogador online usando a pilha da mão principal como recompensa, por 1, 3 ou 7 dias de jogo. Caçadores
   aceitam o contrato, veem a distância aproximada e a direção do alvo e recebem a recompensa ao matá-lo ou finalizá-lo.
   Ao expirar (ou se for cancelado antes de alguém aceitar), os itens voltam a quem pagou.
+- **Relíquias (Etapa 4.14, framework + protótipos de desenvolvimento):** cada cópia de uma relíquia é única — origem
+  numa "realidade" (um número só de lore, ex.: `#0958…329`), qualidade, rolagens de stats e cor da gema sorteadas uma
+  vez no servidor e nunca de novo. No máximo **três equipadas** (seção **Relics** do menu K: equipar, guardar, comparar
+  cópias, favoritar, proteger, ver valor sorteado × efetivo); as equipadas aparecem **no corpo** (flutuando, no peito,
+  no pulso, no tornozelo) e acompanham animações e armadura. Habilidades por tecla de slot (slot 1 em **G**, slots 2 e 3
+  sem tecla; **Shift** = ação alternativa). Definições são JSON (`data/<ns>/relics/`); guia em
+  [`docs/RELIC_DEVELOPMENT_GUIDE.md`](docs/RELIC_DEVELOPMENT_GUIDE.md). Hoje só existem três protótipos de desenvolvimento
+  (`/respectcraft relic give`), sem loot de sobrevivência.
 - **Inverted Realm (Etapa 4.9, MVP de teste):** dimensão de **céu roxo** em crepúsculo eterno (horizonte magenta,
   estrelas fracas, sem nuvens, luz levemente violeta), bioma Twisted Wilds com grama violeta, árvores retorcidas de copa
   carmesim, penhascos de terracota roxa, brotos de ametista que brilham, lagos violeta e ilhas flutuantes no alto.
@@ -136,6 +144,8 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 - Inverted Realm é um MVP: sem portal (só o comando de admin), chão com blocos vanilla tingidos até a arte própria
   chegar, tronco retorcido com arte provisória e agua-vivas sem ataque.
 - `npc` é pasta reservada, ainda sem conteúdo.
+- Relíquias: só os três protótipos `respectcraft:dev/*` (arte e números provisórios, obtidos por comando/aba criativa
+  de operador); sem drops, baús ou recompensas de sobrevivência ainda.
 - Avisos de portal só cobrem o portal do Nether vanilla (o mod ainda não tem portais) e eventos de mundo ainda não
   existem; a caça a recompensa só aceita alvos online na hora de abrir o contrato.
 
