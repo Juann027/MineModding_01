@@ -29,7 +29,7 @@ public final class Skills {
     // ------------------------------------------------------------- Combate
     public static final SkillDef PUNHOS = register("combate/punhos_de_aco", SkillBranch.COMBATE, 1, 0, 0, "estadio",
             List.of(), SkillEffect.add(ATTACK, 1));
-    public static final SkillDef PELE_GROSSA = register("combate/pele_grossa", SkillBranch.COMBATE, 1, 1, -1, "caveira",
+    public static final SkillDef PELE_GROSSA = register("combate/pele_grossa", SkillBranch.COMBATE, 1, 1, -1, "shield",
             List.of(PUNHOS), SkillEffect.add(ARMOR, 2));
     public static final SkillDef FOLEGO = register("combate/folego", SkillBranch.COMBATE, 1, 1, 1, "picanha",
             List.of(PUNHOS), SkillEffect.add(HEALTH, 4));
@@ -41,33 +41,32 @@ public final class Skills {
             List.of(RASTEIRA, RACA), SkillEffect.add(ATTACK, 2), SkillEffect.add(HEALTH, 4));
 
     // ------------------------------------------------------- Sobrevivencia
+    // Core Rebirth (Etapa 4.14): bexiga_de_aco e intestino_preso sairam com as necessidades fisiologicas; quem as
+    // tinha recebe os pontos de volta na leitura da ficha (profile.CoreRebirthMigration). Nao reutilize os ids.
+    // Etapa 4.14.1: cantil e rede ficaram SEM efeito (so mexiam na Hidratacao/Energia, removidas) e continuam como
+    // degraus da arvore ate o dono aprovar efeitos novos; sertanejo e rolezinho perderam so a parte legada.
     public static final SkillDef CANTIL = register("sobrevivencia/cantil", SkillBranch.SOBREVIVENCIA, 1, 0, 0, "chimarrao",
-            List.of(), SkillEffect.needRate("hidratacao", 0.8));
+            List.of());
     public static final SkillDef REDE = register("sobrevivencia/rede", SkillBranch.SOBREVIVENCIA, 1, 1, -1, "sertao",
-            List.of(CANTIL), SkillEffect.needRate("energia", 0.8));
-    public static final SkillDef BEXIGA = register("sobrevivencia/bexiga_de_aco", SkillBranch.SOBREVIVENCIA, 1, 1, 1, "penico",
-            List.of(CANTIL), SkillEffect.needRate("bexiga", 0.7));
+            List.of(CANTIL));
     public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "vacina",
             List.of(REDE), SkillEffect.add(HEALTH, 4));
-    public static final SkillDef SUS = register("sobrevivencia/intestino_preso", SkillBranch.SOBREVIVENCIA, 2, 2, 1, "cus",
-            List.of(BEXIGA), SkillEffect.needRate("intestino", 0.7));
-    public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "montanha",
-            List.of(VACINADO, SUS), SkillEffect.needRate("hidratacao", 0.85), SkillEffect.needRate("energia", 0.85),
-            SkillEffect.multiply(SPEED, 0.05));
+    public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "mountain",
+            List.of(VACINADO), SkillEffect.multiply(SPEED, 0.05));
 
     // ---------------------------------------------------------- Malandragem
-    public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "pix",
+    public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "mask",
             List.of(), SkillEffect.add(LUCK, 1));
     public static final SkillDef GINGA = register("malandragem/ginga", SkillBranch.MALANDRAGEM, 1, 1, -1, "estadio",
             List.of(JEITINHO), SkillEffect.multiply(SPEED, 0.05));
-    public static final SkillDef LABIA = register("malandragem/labia", SkillBranch.MALANDRAGEM, 1, 1, 1, "cafezinho",
-            List.of(JEITINHO), SkillEffect.mood(800));
+    // Etapa 4.16.2: labia (sem efeito desde a 4.16.1) saiu; quem a tinha recebe o ponto de volta uma vez na leitura da
+    // ficha (profile.CoreRebirthMigration). Tigrinho passou a depender de Jeitinho. Nao reutilize o id.
     public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "favela",
-            List.of(GINGA), SkillEffect.multiply(SPEED, 0.05), SkillEffect.needRate("energia", 0.9));
-    public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "tigrinho",
-            List.of(LABIA), SkillEffect.add(LUCK, 2));
+            List.of(GINGA), SkillEffect.multiply(SPEED, 0.05));
+    public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "dice",
+            List.of(JEITINHO), SkillEffect.add(LUCK, 2));
     public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "niobio",
-            List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2), SkillEffect.mood(500));
+            List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2));
 
     private Skills() {}
 
@@ -93,11 +92,22 @@ public final class Skills {
 
     public static Collection<SkillDef> all() { return Collections.unmodifiableCollection(REGISTRY.values()); }
 
+    public static List<SkillDef> conventional() {
+        return REGISTRY.values().stream().filter(def -> !def.isElemental()).toList();
+    }
+
     public static List<SkillDef> of(SkillBranch branch) {
         return REGISTRY.values().stream().filter(def -> def.branch() == branch).toList();
     }
 
-    /** Motivo pelo qual a compra nao pode acontecer, ou null se pode. Puro: usado no servidor e na tela. */
+    /** Nos da arvore de um Element (id normalizado); lista vazia se o Element ainda nao tem arvore. */
+    public static List<SkillDef> ofElement(String elementId) {
+        String key = com.respectcraft.profile.Element.normalizeId(elementId);
+        if (key == null) return List.of();
+        return REGISTRY.values().stream().filter(def -> key.equals(def.elementId())).toList();
+    }
+
+    /** Motivo pelo qual a compra nao pode acontecer, ou null se pode (compatibilidade com testes legados). */
     public static String purchaseBlocker(SkillDef def, Set<String> owned, int points, boolean born) {
         if (!born) return "nascimento";
         if (owned.contains(def.id().toString())) return "comprada";
@@ -108,21 +118,88 @@ public final class Skills {
         return null;
     }
 
-    /** Problemas do catalogo (pai inexistente, de outra aba, posicao repetida, aba sem raiz). Vazio = ok. */
+    /**
+     * Motivo pelo qual a compra nao pode acontecer, ou null se pode (Etapa 4.16). Confere nascimento, Element
+     * equipado (para arvores elementais), pais, pre-requisitos customizados e pontos. Puro: servidor e tela.
+     */
+    public static String purchaseBlocker(SkillDef def, com.respectcraft.profile.CharacterProfile profile, int playerLevel) {
+        if (!profile.born()) return "nascimento";
+        if (profile.hasSkill(def.id().toString())) return "comprada";
+        if (def.isElemental() && !profile.hasElement(def.elementId())) return "element";
+        for (ResourceLocation parent : def.parents()) {
+            if (!profile.hasSkill(parent.toString())) return "requisito";
+        }
+        var ctx = new SkillPrerequisite.Context(profile, playerLevel);
+        for (SkillPrerequisite pre : def.prerequisites()) {
+            if (!pre.test(ctx)) return pre.blockerKey();
+        }
+        if (profile.skillPoints() < def.cost()) return "pontos";
+        return null;
+    }
+
+    /**
+     * Ids de habilidades substituidas por evolucoes ja compradas (Etapa 4.16). Puro: garante que uma passiva
+     * evoluida nunca aplique junto com a versao anterior.
+     */
+    public static Set<String> supersededIds(Collection<String> ownedIds) {
+        Set<String> superseded = new java.util.LinkedHashSet<>();
+        for (String id : ownedIds) {
+            SkillDef def = get(id);
+            if (def == null) continue;
+            for (ResourceLocation rep : def.replaces()) superseded.add(rep.toString());
+        }
+        return superseded;
+    }
+
+    /** Habilidades efetivamente ativas da ficha (todas as compradas, excluindo as substituidas por evolucoes). */
+    public static List<SkillDef> effectiveSkills(com.respectcraft.profile.CharacterProfile profile) {
+        List<String> owned = profile.allSkills();
+        Set<String> superseded = supersededIds(owned);
+        List<SkillDef> active = new ArrayList<>();
+        for (String id : owned) {
+            if (superseded.contains(id)) continue;
+            SkillDef def = get(id);
+            if (def != null) active.add(def);
+        }
+        return active;
+    }
+
+    /** Qual evolucao comprada substituiu {@code def}, ou null se {@code def} ainda esta ativa. */
+    public static SkillDef replacedBy(SkillDef def, com.respectcraft.profile.CharacterProfile profile) {
+        if (def == null || !profile.hasSkill(def.id().toString())) return null;
+        for (String id : profile.allSkills()) {
+            SkillDef candidate = get(id);
+            if (candidate != null && candidate.replaces().contains(def.id())) return candidate;
+        }
+        return null;
+    }
+
+    /** Problemas do catalogo (pai inexistente, de outra arvore, posicao repetida, substitui invalido, aba sem raiz). Vazio = ok. */
     public static List<String> validate() {
         List<String> problems = new ArrayList<>();
-        java.util.Set<String> positions = new java.util.HashSet<>();
+        Set<String> positions = new java.util.HashSet<>();
+        Set<String> elementalTrees = new java.util.LinkedHashSet<>();
         for (SkillDef def : REGISTRY.values()) {
+            if (def.isElemental()) elementalTrees.add(def.elementId());
             for (ResourceLocation parent : def.parents()) {
                 SkillDef p = REGISTRY.get(parent);
                 if (p == null) problems.add(def.id() + ": pai inexistente " + parent);
-                else if (p.branch() != def.branch()) problems.add(def.id() + ": pai de outra aba " + parent);
+                else if (!p.treeKey().equals(def.treeKey())) problems.add(def.id() + ": pai de outra arvore " + parent);
                 else if (p.x() >= def.x()) problems.add(def.id() + ": pai deve ficar a esquerda");
             }
-            if (!positions.add(def.branch() + "@" + def.x() + "," + def.y())) problems.add(def.id() + ": posicao repetida");
+            for (ResourceLocation rep : def.replaces()) {
+                SkillDef target = REGISTRY.get(rep);
+                if (target == null) problems.add(def.id() + ": substitui inexistente " + rep);
+                else if (!target.treeKey().equals(def.treeKey())) problems.add(def.id() + ": substitui de outra arvore " + rep);
+                else if (rep.equals(def.id())) problems.add(def.id() + ": substitui a si mesma");
+            }
+            if (!positions.add(def.treeKey() + "@" + def.x() + "," + def.y())) problems.add(def.id() + ": posicao repetida");
         }
         for (SkillBranch branch : SkillBranch.values()) {
             if (of(branch).stream().noneMatch(SkillDef::root)) problems.add(branch.id() + ": aba sem raiz");
+        }
+        for (String elementId : elementalTrees) {
+            if (ofElement(elementId).stream().noneMatch(SkillDef::root)) problems.add(elementId + ": arvore elemental sem raiz");
         }
         return problems;
     }

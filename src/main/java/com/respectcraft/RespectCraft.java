@@ -8,7 +8,7 @@ import com.respectcraft.registry.ModBlocks;
 import com.respectcraft.command.RespectCraftCommands;
 import com.respectcraft.finisher.BossDefeats;
 import com.respectcraft.finisher.Finishers;
-import com.respectcraft.needs.NeedsService;
+import com.respectcraft.consumable.ConsumableService;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.profile.ProfileService;
 import com.respectcraft.registry.ModSounds;
@@ -47,10 +47,8 @@ public final class RespectCraft {
     public static final RimuMod RIMULIB = RimulibApi.connect(MOD_ID, RespectCraft.class, RIMULIB_MINIMUM);
 
     public RespectCraft(IEventBus modBus, ModContainer container) {
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.respectcraft.needs.NeedsConfig.SPEC,
-                "respectcraft-needs-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
-                com.respectcraft.profile.SpecialityConfig.SPEC, "respectcraft-speciality-server.toml");
+                com.respectcraft.profile.ElementConfig.SPEC, "respectcraft-element-server.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
@@ -74,7 +72,10 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.fx.GeoFxKeyframes::onEntityTick);
         // Etapa 4.11: farois dos avisos holograficos no Calamidade_Awakening (lado comum).
         com.respectcraft.notice.NoticeFx.register();
+        // Etapa 4.16: efeitos de habilidades ativas elementais no Calamidade_Awakening (lado comum).
+        com.respectcraft.fx.SkillFx.register();
         Skills.bootstrap();
+        com.respectcraft.skill.ElementalSkills.bootstrap();
         modBus.addListener(ModEntities::registerAttributes);
         modBus.addListener(ModEntities::registerSpawnPlacements);
         modBus.addListener(ModItems::addToCreativeTabs);
@@ -124,10 +125,20 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(ProfileService::onLogin);
         NeoForge.EVENT_BUS.addListener(ProfileService::onRespawn);
         NeoForge.EVENT_BUS.addListener(ProfileService::onChangedDimension);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onItemFinished);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onLogin);
-        NeoForge.EVENT_BUS.addListener(NeedsService::onRespawn);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onLogin);
+        NeoForge.EVENT_BUS.addListener(ConsumableService::onRespawn);
+        // Etapa 4.16: passivas condicionais (orientadas a eventos) e motor de habilidades ativas elementais.
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.passive.PassiveService::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.passive.PassiveService::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.passive.PassiveService::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onServerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onDamage);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onDeath);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onServerStopping);
         // Etapa 4.9: Inverted Realm (dimensao e bioma em dados; aqui so o registro de volta do /respectcraft realm).
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.InvertedRealm::onClone);
         // Etapa 4.11: avisos holograficos automaticos e caca a recompensa entre jogadores.

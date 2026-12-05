@@ -49,13 +49,13 @@ abstract class HoloPopup {
      * esquerda ocupada a direita do titulo.
      */
     void header(HoloCanvas c, float w, float since, String titleKey, int step) {
-        c.glass(w, c.panel.h, accent());
+        c.body(com.respectcraft.ui.HoloSilhouette.Kind.ALTAR, w, c.panel.h, accent(), null, 0);
         if (HoloConfig.motion() > 0F) c.scan(w, c.panel.h, ((c.time * 0.16F) % 1.4F) / 1.2F, accent());
         c.alpha = c.panel.contentAlpha * c.reveal(since, 0, 0F);
-        float x = 10F;
-        x += c.type(HoloCanvas.Type.MONO, kind == Kind.CREATOR ? "A" : "B", x, 10F, 1.15F, accent()) + 7F;
-        c.fill(x - 4F, 8F, 1F, 11F, Ui.alpha(accent(), 0.5F));
-        float closeX = w - 22F;
+        // medalhao do passo (I = criador, II = roleta) saindo do frontao do altar
+        c.medallion(15F, 13F, 23F, accent(), kind == Kind.CREATOR ? "I" : "II");
+        float x = 31F;
+        float closeX = w - 38F;
         float right = closeX - 6F;
         if (step > 0) {
             String s = HoloView.tr(KEY + "step", step, 2).toUpperCase(Locale.ROOT);
@@ -65,20 +65,21 @@ abstract class HoloPopup {
         }
         String title = HoloView.tr(titleKey).toUpperCase(Locale.ROOT);
         float size = c.fitSize(HoloCanvas.Type.LABEL, title, 1.3F, 0.8F, right - x - 4F);
-        c.type(HoloCanvas.Type.LABEL, title, x, 10F, size, c.text());
+        c.type(HoloCanvas.Type.LABEL, title, x, 9F, size, c.text());
         // fechar: dispensa os paineis inteiros (como K); Back volta para onde a janela foi aberta
         boolean hot = c.over(closeX, 5F, 16F, 16F);
         float k = c.hoverAnim("popup.close", hot);
-        c.fill(closeX, 5F, 16F, 16F, Ui.alpha(HoloStyle.RED, 0.08F + 0.2F * k));
-        c.frame(closeX, 5F, 16F, 16F, Ui.alpha(HoloStyle.RED, 0.35F + 0.5F * k));
-        c.textCentered("✕", closeX + 8.5F, 9F, Ui.lerpColor(HoloStyle.RED, 0xFFFFFFFF, 0.3F + 0.5F * k), false);
+        c.rhombus(closeX + 8F, 13F, 9F, 9F, Ui.lerpColor(HoloStyle.WELL, HoloStyle.RED, 0.10F + 0.2F * k),
+                Ui.lerpColor(HoloStyle.IRON, HoloStyle.RED, 0.5F + 0.5F * k));
+        if (k > 0.01F) c.glow(closeX + 8F, 13F, 14F, Ui.alpha(HoloStyle.RED, 0.35F * k));
+        c.textCentered("✕", closeX + 8.5F, 9F, Ui.lerpColor(HoloStyle.RED, HoloStyle.ICE, 0.3F + 0.5F * k), false);
         c.zone(closeX, 5F, 16F, 16F).click = menu::requestClose;
         menu.hoverSound("popup.close", hot);
         if (hot) c.tooltip(List.of(Component.translatable(KEY + "close").withStyle(ChatFormatting.BOLD),
                 Component.translatable(KEY + "close.desc", com.respectcraft.client.character.CharacterCreatorKeybinds.menuKeyName())
                         .withStyle(ChatFormatting.GRAY)));
         c.alpha = c.panel.contentAlpha;
-        c.divider(8F, HoloView.HEADER - 2F, w - 16F, accent());
+        c.divider(30F, HoloView.HEADER - 2F, w - 40F, accent());
     }
 
     /** Segundos para o segundo clique de uma acao que gasta algo (novo giro, Continuar com giro sobrando). */

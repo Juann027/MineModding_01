@@ -62,9 +62,10 @@ final class BountyView extends HoloView {
     @Override
     float headerRight(HoloCanvas c, float w) {
         String s = tr("gui.respectcraft.holo.bounty.open_count", BountyClientCache.entries().size());
-        float pw = c.font.width(s) + 8F;
-        c.pill(s, w - 10F - pw, 7F, BountyClientCache.entries().isEmpty() ? 0xFF3A4654 : accent());
-        return w - 14F - pw;
+        float pw = c.font.width(s) + 10F;
+        // o edital tem o canto alto-direito cortado fundo: o selo fica antes do corte
+        c.pill(s, w - 24F - pw, 7F, BountyClientCache.entries().isEmpty() ? HoloStyle.PLAQUE : accent());
+        return w - 28F - pw;
     }
 
     @Override
@@ -82,9 +83,8 @@ final class BountyView extends HoloView {
             c.stage(since, i++);
             float pulse = 0.7F + 0.3F * (float) Math.sin(c.time * 4F);
             float h = 30F;
-            c.fill(x, y, iw, h, Ui.alpha(HoloStyle.RED, 0.12F));
-            c.frame(x, y, iw, h, Ui.alpha(HoloStyle.RED, 0.7F * pulse));
-            c.brackets(x - 2F, y - 2F, iw + 4F, h + 4F, 6F, HoloStyle.RED);
+            c.card(com.respectcraft.ui.HoloSilhouette.Kind.WARRANT, x, y, iw, h, Ui.alpha(HoloStyle.RED, 0.18F), Ui.alpha(HoloStyle.RED, 0.05F),
+                    Ui.alpha(HoloStyle.RED, 0.7F * pulse), HoloStyle.RED);
             c.glow(x + 12F, y + 15F, 14F, Ui.alpha(HoloStyle.RED, 0.4F * pulse));
             c.textCentered("☠", x + 12F, y + 11F, HoloStyle.RED, true);
             c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.bounty.on_me", onMe), (int) (iw - 30F)), x + 24F, y + 6F, 0xFFFFFFFF, true);
@@ -172,9 +172,8 @@ final class BountyView extends HoloView {
         int col = e.onMe() ? HoloStyle.RED : e.hunting() ? HoloStyle.GREEN : e.mine() ? HoloStyle.GOLD : accent();
         boolean track = e.hunting();
         float h = track ? 52F : 41F;
-        c.fill(x, y, iw, h, Ui.alpha(col, 0.07F));
-        c.frame(x, y, iw, h, Ui.alpha(col, 0.4F));
-        c.fill(x, y, 2F, h, Ui.alpha(col, 0.9F));
+        // contrato como edital (Etapa 4.15.1): canto cortado e pe dentado
+        c.card(com.respectcraft.ui.HoloSilhouette.Kind.WARRANT, x, y, iw, h, Ui.alpha(col, 0.10F), Ui.alpha(col, 0.02F), Ui.alpha(col, 0.45F), Ui.alpha(col, 0.95F));
         // linha 1: alvo e tempo
         String time = remaining(BountyClientCache.remainingNow(e));
         float tw = c.font.width(time);
@@ -266,8 +265,8 @@ final class BountyView extends HoloView {
         return (s / 60) + ":" + String.format(java.util.Locale.ROOT, "%02d", s % 60);
     }
 
-    /** Icone do botao (a caveira das habilidades). */
+    /** Icone do botao (o cranio). */
     private static final class SkillDefIcon {
-        static final net.minecraft.resources.ResourceLocation SKULL = com.respectcraft.skill.SkillDef.iconTexture("caveira");
+        static final net.minecraft.resources.ResourceLocation SKULL = com.respectcraft.skill.SkillDef.iconTexture("skull");
     }
 }

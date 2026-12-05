@@ -5,9 +5,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Ramos (abas) da arvore. Cada um tem fundo, cor e icone proprios. */
 public enum SkillBranch {
-    COMBATE("combate", 0xFFE0533D, "caveira"),
+    COMBATE("combate", 0xFFE0533D, "swords"),
     SOBREVIVENCIA("sobrevivencia", 0xFF5BC26A, "amazonia"),
-    MALANDRAGEM("malandragem", 0xFFB57BE8, "pix");
+    MALANDRAGEM("malandragem", 0xFFB57BE8, "mask");
 
     private final String id;
     private final int accent;

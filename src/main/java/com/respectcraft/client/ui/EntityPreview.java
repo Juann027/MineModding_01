@@ -7,7 +7,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Previa 3D de uma entidade viva (o proprio jogador, com rig, cabelo e busto das Body Layers), girada por
+ * Previa 3D de uma entidade viva (o proprio jogador, com rig e o busto das Body Layers), girada por
  * arrasto. Os angulos da entidade sao restaurados depois do desenho.
  */
 public final class EntityPreview {

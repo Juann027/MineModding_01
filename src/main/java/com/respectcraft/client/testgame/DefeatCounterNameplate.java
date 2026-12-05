@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import org.joml.Matrix4f;
 
 /**
- * Linha "berinjela + gotas + número" uma linha ACIMA do nick vanilla. Não altera o nome, equipes nem o scoreboard.
+ * Linha "caveira + espadas + número" (contador de derrotas por finalização) uma linha ACIMA do nick vanilla. Não altera o nome, equipes nem o scoreboard.
  *
  * <p>Só aparece quando o próprio nick apareceria: mesmas regras de {@code LivingEntityRenderer.shouldShowName}
  * (distância, agachado, invisibilidade, visibilidade de equipe, F1, não na própria câmera) e do
@@ -28,8 +28,8 @@ import org.joml.Matrix4f;
  * passadas (através de paredes translúcida + normal) copiam {@code EntityRenderer.renderNameTag} do 1.21.1, por isso
  * acompanha o jogador com ou sem o rig GeckoLib (o rig é só uma camada do {@code PlayerRenderer}).
  *
- * <p>Os ícones são glifos de uma fonte bitmap própria ({@code respectcraft:defeat_icons}, U+E000 berinjela e
- * U+E001 gotas), não emoji do sistema; a largura do conjunto vem de {@code Font.width}, então fica centralizado de 0 a
+ * <p>Os ícones são glifos de uma fonte bitmap própria ({@code respectcraft:defeat_icons}, U+E000 caveira e
+ * U+E001 espadas cruzadas; Core Rebirth, Etapa 4.14), não emoji do sistema; a largura do conjunto vem de {@code Font.width}, então fica centralizado de 0 a
  * qualquer número de dígitos.
  */
 public final class DefeatCounterNameplate {
@@ -40,8 +40,8 @@ public final class DefeatCounterNameplate {
             .withFont(RespectCraft.id("defeat_icons"))
             .withColor(TextColor.fromRgb(0xFFFFFF));
     private static final Component ICONS = Component.literal("").withStyle(ICON_STYLE);
-    /** Lilás claro: tema da berinjela, legível sobre o fundo escuro do nameplate. */
-    private static final int NUMBER_RGB = 0xE3B5FF;
+    /** Cinza-claro neutro, legível sobre o fundo escuro do nameplate. */
+    private static final int NUMBER_RGB = 0xD8DEE8;
     private static final int FLASH_RGB = 0xFFFFFF;
 
     private DefeatCounterNameplate() {}

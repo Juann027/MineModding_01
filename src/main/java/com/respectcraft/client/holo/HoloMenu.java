@@ -133,7 +133,7 @@ final class HoloMenu {
         this.section = initial == null ? Section.OVERVIEW : initial;
         this.carousel = section.ordinal();
         this.views = new HoloView[]{new OverviewView(this), new CharacterView(this), new BodyView(this),
-                new SpecialityView(this), new SkillsView(this), new NoticesView(this), new BountyView(this)};
+                new ElementView(this), new SkillsView(this), new NoticesView(this), new BountyView(this)};
         for (Section s : Section.values()) {
             plates[s.ordinal()] = new HoloPanel("plate_" + s.id, true);
             chips[s.ordinal()] = new HoloPanel("chip_" + s.id, true);
@@ -524,7 +524,9 @@ final class HoloMenu {
                 p.dz -= 60F * k;
                 p.alpha *= 1F - 0.55F * k;
                 p.contentAlpha *= 1F - 0.65F * k;
-                p.outline *= 1F - 0.5F * k;
+                // Etapa 4.15.1: o contorno 3D e desenhado depois de todas as placas, entao o das placas recuadas
+                // aparecia por cima da janela (as "cantoneiras soltas" na roleta); atras da janela ele some.
+                p.outline *= 1F - k;
                 if (popupOpen) p.interactive = false;
             }
         }
@@ -541,7 +543,9 @@ final class HoloMenu {
         if (!s.tall && v.fitsContent()) {
             float desired = v.desiredHeight();
             if (desired <= 0F) desired = FIT_CACHE[s.ordinal()];
-            if (desired > 0F) target = Mth.clamp(desired, Math.min(plateMaxH, 120F), plateMaxH);
+            // Etapa 4.15.1: a placa da frente sempre cobre a mira (senao a roda vai para a hotbar e o arco para)
+            float min = com.respectcraft.ui.HoloSilhouette.minPlateHeight(layoutH, plateTop, plateMaxH, 36F);
+            if (desired > 0F) target = Mth.clamp(desired, min, plateMaxH);
             FIT_CACHE[s.ordinal()] = desired;
         }
         p.h = reduced || p.h <= 1F || Math.abs(p.h - target) < 0.5F ? target : HoloAnim.approach(p.h, target, 12F, dt);
@@ -791,7 +795,12 @@ final class HoloMenu {
         for (HoloPanel p : drawOrder) {
             float glow = 0.55F + 0.45F * motion;
             if (p.hot) glow += 0.35F;
-            r3d.outline(p.modelView, p.w, p.h, p.outline * Math.min(1F, p.alpha * 1.5F), p.accent, glow * p.alpha);
+            float outlineK = p.outline * Math.min(1F, p.alpha * 1.5F);
+            if (p.shape != null && Math.abs(p.shapeW - p.w) < 0.5F && Math.abs(p.shapeH - p.h) < 0.5F) {
+                r3d.outline(p.modelView, p.shape, outlineK, p.accent, glow * p.alpha);
+            } else {
+                r3d.outline(p.modelView, p.w, p.h, outlineK, p.accent, glow * p.alpha);
+            }
             if (p.sweep >= 0F && p.sweep < 1F) {
                 float y = p.h * p.sweep;
                 int c = Ui.alpha(p.accent, 0.75F * (1F - p.sweep * 0.6F));
@@ -818,10 +827,22 @@ final class HoloMenu {
             float a = p.alpha * (0.35F + 0.4F * motion);
             if (a <= 0.01F || p.w < 90F) continue;
             float pulse = 0.85F + 0.15F * Mth.sin(time * 2.4F + p.depth / unit);
-            glowCorner(p, 0F, 0F, a * pulse);
-            glowCorner(p, p.w, 0F, a * 0.7F);
-            glowCorner(p, 0F, p.h, a * 0.7F);
-            glowCorner(p, p.w, p.h, a * pulse);
+            if (p.shape != null && Math.abs(p.shapeW - p.w) < 0.5F) {
+                // Etapa 4.15.1: a luz fica no meio dos cortes da silhueta (cada forma acende nos proprios cortes)
+                float[] poly = p.shape;
+                int n = poly.length / 2;
+                for (int i = 0; i < n; i++) {
+                    int j = (i + 1) % n;
+                    float dx = poly[2 * j] - poly[2 * i], dy = poly[2 * j + 1] - poly[2 * i + 1];
+                    if (Math.abs(dx) < 2F || Math.abs(dy) < 2F || dx * dx + dy * dy < 64F) continue;
+                    glowCorner(p, poly[2 * i] + dx / 2F, poly[2 * i + 1] + dy / 2F, a * (i % 2 == 0 ? pulse : 0.7F));
+                }
+            } else {
+                glowCorner(p, 0F, 0F, a * pulse);
+                glowCorner(p, p.w, 0F, a * 0.7F);
+                glowCorner(p, 0F, p.h, a * 0.7F);
+                glowCorner(p, p.w, p.h, a * pulse);
+            }
         }
         lightTrails(env, true);
         pedestalGlow(env);
@@ -875,7 +896,7 @@ final class HoloMenu {
         float x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, z = a.z + (b.z - a.z) * f;
         float fade = Mth.sin(f * Mth.PI);
         r3d.glowAt(viewLayout, x, y, z, 5F * unit, Ui.alpha(color, 0.8F * fade * k));
-        r3d.glowAt(viewLayout, x, y, z, 1.6F * unit, Ui.alpha(0xFFFFFFFF, 0.9F * fade * k));
+        r3d.glowAt(viewLayout, x, y, z, 1.6F * unit, Ui.alpha(HoloStyle.ICE, 0.9F * fade * k));
     }
 
     /** Anel e arcos de fundo, bem atras das placas, e grade de chao: profundidade e paralaxe do cenario. */
@@ -894,6 +915,26 @@ final class HoloMenu {
             float cos = Mth.cos(a), sin = Mth.sin(a);
             r3d.segment(m, cos * r * 0.94F * grow, sin * r * 0.94F * grow, cos * r * 0.99F * grow, sin * r * 0.99F * grow, 1.2F,
                     Ui.alpha(HoloStyle.CYAN, 0.18F * env), Ui.alpha(HoloStyle.CYAN, 0.04F * env));
+        }
+        // Etapa 4.15.1: heptagrama das sete secoes inscrito no anel do fundo; a ponta da secao ativa acende
+        int n = Section.values().length;
+        float hr = r * 0.80F * grow;
+        float hspin = -Mth.HALF_PI - spin * 0.25F;
+        for (int i = 0; i < n; i++) {
+            float a0 = hspin + i * Mth.TWO_PI / n, a1 = hspin + ((i + 3) % n) * Mth.TWO_PI / n;
+            r3d.segment(m, Mth.cos(a0) * hr, Mth.sin(a0) * hr, Mth.cos(a1) * hr, Mth.sin(a1) * hr, 1F,
+                    Ui.alpha(HoloStyle.AGED_GOLD, 0.10F * env), Ui.alpha(HoloStyle.ARCANE, 0.06F * env));
+        }
+        for (int i = 0; i < n; i++) {
+            float a0 = hspin + i * Mth.TWO_PI / n;
+            boolean on = i == section.ordinal();
+            int col = on ? Section.values()[i].accent : HoloStyle.AGED_GOLD;
+            float rr = on ? 7F : 3.5F;
+            float x = Mth.cos(a0) * hr, y = Mth.sin(a0) * hr;
+            r3d.segment(m, x - rr, y, x, y - rr, 1.2F, Ui.alpha(col, (on ? 0.6F : 0.2F) * env), Ui.alpha(col, (on ? 0.6F : 0.2F) * env));
+            r3d.segment(m, x, y - rr, x + rr, y, 1.2F, Ui.alpha(col, (on ? 0.6F : 0.2F) * env), Ui.alpha(col, (on ? 0.6F : 0.2F) * env));
+            r3d.segment(m, x + rr, y, x, y + rr, 1.2F, Ui.alpha(col, (on ? 0.6F : 0.2F) * env), Ui.alpha(col, (on ? 0.6F : 0.2F) * env));
+            r3d.segment(m, x, y + rr, x - rr, y, 1.2F, Ui.alpha(col, (on ? 0.6F : 0.2F) * env), Ui.alpha(col, (on ? 0.6F : 0.2F) * env));
         }
         // anel de chao em volta do ponto de vista e grade sumindo na profundidade (perspectiva real)
         Matrix4f floor = scratchB.set(viewLayout).translate(centerX, floorY, eyeZ).rotateX(-Mth.HALF_PI);
@@ -920,7 +961,7 @@ final class HoloMenu {
             Vector3f target = p.toLayout(p.w * 0.5F, p.h * 0.5F, r3d.scratchB());
             viewLayout.transformPosition(target);
             float a = k * HoloAnim.window(time, 0.04F, 0.08F);
-            r3d.beam(core, target, 1.4F * unit, Ui.alpha(0xFFFFFFFF, 0.7F * a), Ui.alpha(p.accent, 0.35F * a));
+            r3d.beam(core, target, 1.4F * unit, Ui.alpha(HoloStyle.ICE, 0.7F * a), Ui.alpha(p.accent, 0.35F * a));
         }
     }
 
@@ -932,7 +973,7 @@ final class HoloMenu {
         if (k <= 0F) return;
         float r = (HoloConfig.reducedMotion() ? 18F : 6F + 70F * HoloAnim.outCubic(HoloAnim.window(t, 0F, 0.3F))) * unit;
         r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r, Ui.alpha(HoloStyle.CYAN, 0.8F * k));
-        r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r * 0.25F, Ui.alpha(0xFFFFFFFF, k));
+        r3d.glowAt(viewLayout, centerX, layoutH / 2F, 80F, r * 0.25F, Ui.alpha(HoloStyle.ICE, k));
     }
 
     // ================================================================ holograma do jogador

@@ -119,7 +119,8 @@ public final class PlayerRigModel extends GeoModel<PlayerRigAnimatable> {
         setHidden("BodyLayer", !player.isModelPartShown(PlayerModelPart.JACKET));
         setHidden("RightLegLayer", !player.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG));
         setHidden("LeftLegLayer", !player.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG));
-        // Busto e cabelo sao Body Layers (desenhadas uma unica vez, pela camada do PlayerRenderer, nos dois modos).
+        // O busto e Body Layer (desenhada uma unica vez, pela camada do PlayerRenderer, nos dois modos). O bone
+        // HairPlaceholder do .bbmodel gerado fica sempre oculto (cabelo removido na Etapa 4.16.1).
         setHidden("FemaleBust", true);
         setHidden("HairPlaceholder", true);
     }

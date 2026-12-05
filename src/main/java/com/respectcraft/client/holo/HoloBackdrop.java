@@ -25,7 +25,7 @@ final class HoloBackdrop {
         if (k <= 0.001F) return;
         frame.pass(PASS, u -> {
             u.f1("Strength", k);
-            u.f3("Tint", 0.05F, 0.22F, 0.36F);
+            u.f3("Tint", 0.17F, 0.12F, 0.09F); // grafite quente (Etapa 4.15)
         });
     };
 

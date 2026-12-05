@@ -1,10 +1,9 @@
 package com.respectcraft.registry;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.needs.ChamberPotItem;
-import com.respectcraft.needs.ConsumableItem;
-import com.respectcraft.needs.NeedEffectDef;
-import com.respectcraft.needs.NeedEffects;
+import com.respectcraft.consumable.ConsumableEffect;
+import com.respectcraft.consumable.ConsumableEffects;
+import com.respectcraft.consumable.ConsumableItem;
 import java.util.List;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -27,44 +26,38 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.STRAWBERRY, 0xD8232F, 0x3F9A2E, new Item.Properties()));
 
 
-    // Consumiveis das necessidades (efeitos em NeedEffects; unidades: 100 = 1%).
-    public static final DeferredItem<ConsumableItem> AGUA_DE_COCO = drink("agua_de_coco", NeedEffects.AGUA_DE_COCO);
-    public static final DeferredItem<ConsumableItem> CAFEZINHO = drink("cafezinho", NeedEffects.CAFEZINHO);
-    public static final DeferredItem<ConsumableItem> GUARANA = drink("guarana", NeedEffects.GUARANA);
-    public static final DeferredItem<ConsumableItem> PAO_DE_QUEIJO = food("pao_de_queijo", NeedEffects.PAO_DE_QUEIJO,
-            new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).build());
-    public static final DeferredItem<ConsumableItem> COXINHA = food("coxinha", NeedEffects.COXINHA,
-            new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build());
-    public static final DeferredItem<ConsumableItem> BRIGADEIRO = food("brigadeiro", NeedEffects.BRIGADEIRO,
-            new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).alwaysEdible().fast().build());
-    public static final DeferredItem<ChamberPotItem> PENICO = ITEMS.register("penico",
-            () -> new ChamberPotItem(new Item.Properties().durability(64)));
+    /**
+     * Etapa 4.16.2: os seis consumiveis da Etapa 3 (so mexiam na Emocao, inertes desde a 4.16.1) sairam do registro.
+     * Pilhas salvas em mundos antigos (inventarios, baus, entidades) sao lidas como o item vanilla equivalente pelo
+     * alias do registro, em vez de sumir: comidas viram comida vanilla e bebidas viram garrafa de vidro. Nao reutilize
+     * os ids.
+     */
+    public static final java.util.Map<String, String> RETIRED_ITEM_ALIASES = java.util.Map.of(
+            "agua_de_coco", "glass_bottle",
+            "cafezinho", "glass_bottle",
+            "guarana", "glass_bottle",
+            "pao_de_queijo", "bread",
+            "coxinha", "baked_potato",
+            "brigadeiro", "cookie");
 
-    // Etapa 3.1: consumiveis ficticios das necessidades.
-    public static final DeferredItem<ConsumableItem> LAXANTE_INDUSTRIAL = pill("laxante_industrial", NeedEffects.LAXANTE_INDUSTRIAL);
-    public static final DeferredItem<ConsumableItem> ANTIDIARREICO = pill("antidiarreico", NeedEffects.ANTIDIARREICO);
-    public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", NeedEffects.CAFE_EXTRAFORTE);
-    public static final DeferredItem<ConsumableItem> CHA_DIURETICO = drink("cha_diuretico", NeedEffects.CHA_DIURETICO);
-    public static final DeferredItem<ConsumableItem> CHA_CALMANTE = drink("cha_calmante", NeedEffects.CHA_CALMANTE);
-    public static final DeferredItem<ConsumableItem> AFRODISIACO_MISTERIOSO = drink("afrodisiaco_misterioso", NeedEffects.AFRODISIACO_MISTERIOSO);
-    public static final DeferredItem<ConsumableItem> PILULA_AZUL = pill("pilula_azul", NeedEffects.PILULA_AZUL);
-    public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", NeedEffects.ENERGETICO_DO_TIGRINHO);
-
-    public static List<DeferredItem<? extends Item>> consumables() {
-        return List.of(AGUA_DE_COCO, CAFEZINHO, GUARANA, PAO_DE_QUEIJO, COXINHA, BRIGADEIRO, PENICO,
-                LAXANTE_INDUSTRIAL, ANTIDIARREICO, CAFE_EXTRAFORTE, CHA_DIURETICO, CHA_CALMANTE,
-                AFRODISIACO_MISTERIOSO, PILULA_AZUL, ENERGETICO_DO_TIGRINHO);
+    static {
+        RETIRED_ITEM_ALIASES.forEach((from, to) -> ITEMS.addAlias(RespectCraft.id(from), net.minecraft.resources.ResourceLocation.withDefaultNamespace(to)));
     }
 
-    private static DeferredItem<ConsumableItem> drink(String name, NeedEffectDef effect) {
+    // Etapa 3.1: consumiveis ficticios com buffs/debuffs vanilla.
+    public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", ConsumableEffects.CAFE_EXTRAFORTE);
+    public static final DeferredItem<ConsumableItem> CHA_CALMANTE = drink("cha_calmante", ConsumableEffects.CHA_CALMANTE);
+    public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", ConsumableEffects.ENERGETICO_DO_TIGRINHO);
+
+    public static List<DeferredItem<? extends Item>> consumables() {
+        return List.of(CAFE_EXTRAFORTE, CHA_CALMANTE, ENERGETICO_DO_TIGRINHO);
+    }
+
+    private static DeferredItem<ConsumableItem> drink(String name, ConsumableEffect effect) {
         return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().stacksTo(16), effect, ConsumableItem.Kind.DRINK));
     }
 
-    private static DeferredItem<ConsumableItem> pill(String name, NeedEffectDef effect) {
-        return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().stacksTo(16), effect, ConsumableItem.Kind.PILL));
-    }
-
-    private static DeferredItem<ConsumableItem> food(String name, NeedEffectDef effect, FoodProperties food) {
+    private static DeferredItem<ConsumableItem> food(String name, ConsumableEffect effect, FoodProperties food) {
         return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().food(food), effect, ConsumableItem.Kind.FOOD));
     }
 

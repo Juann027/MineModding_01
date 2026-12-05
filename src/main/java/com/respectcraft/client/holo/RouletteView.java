@@ -5,13 +5,12 @@ import com.respectcraft.client.roulette.RouletteSession;
 import com.respectcraft.client.ui.Ui;
 import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.profile.BirthOrigin;
-import com.respectcraft.profile.BirthTrait;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.RouletteLayout;
-import com.respectcraft.profile.Speciality;
-import com.respectcraft.profile.SpecialityOdds;
-import com.respectcraft.profile.SpecialityRarity;
+import com.respectcraft.profile.Element;
+import com.respectcraft.profile.ElementOdds;
+import com.respectcraft.profile.ElementRarity;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.ui.RouletteMachine;
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import net.minecraft.util.Mth;
  * Roleta de nascimento holografica (Etapa 4.8.4-C), janela na frente do arco no mundo. Mesma roleta da tela antiga
  * ({@link RouletteSession}: sorteio so no servidor, {@code requestId}, erro e timeout da Etapa 4.8.2, um novo giro,
  * Continuar confirma no servidor): roda com seis fatias <b>iguais</b> (so visual) e as chances reais do servidor
- * escritas em cada fatia, ponteiro, giro e desaceleracao ate a raridade gravada na ficha, Speciality com o selo da
+ * escritas em cada fatia, ponteiro, giro e desaceleracao ate a raridade gravada na ficha, Element com o selo da
  * raridade, os seis atributos revelados um a um, o traco de nascimento e os pontos.
  *
  * <p>Novo giro e Continuar com giro sobrando gastam algo: pedem um segundo clique em ate
@@ -56,13 +55,13 @@ final class RouletteView extends HoloPopup {
     @Override
     void tick() {
         session.tick(effects);
-        int boner = session.bonerTick();
-        if (boner >= 0 && HoloConfig.motion() > 0F) {
-            int pink = SpecialityRarity.BONER.color();
-            if (boner % 4 == 0) {
+        int mythic = session.mythicTick();
+        if (mythic >= 0 && HoloConfig.motion() > 0F) {
+            int pink = ElementRarity.MYTHIC.color();
+            if (mythic % 4 == 0) {
                 float a = (float) (Math.random() * Math.PI * 2);
                 float d = R * (0.5F + (float) Math.random() * 0.7F);
-                menu.burstOnPopup(WX + Mth.cos(a) * d, WY + Mth.sin(a) * d, boner % 8 == 0 ? pink : HoloStyle.GOLD, 10, 60F);
+                menu.burstOnPopup(WX + Mth.cos(a) * d, WY + Mth.sin(a) * d, mythic % 8 == 0 ? pink : HoloStyle.GOLD, 10, 60F);
             }
         }
         if (armed != null && menu.time() - armedAt > CONFIRM_WINDOW) armed = null;
@@ -83,8 +82,8 @@ final class RouletteView extends HoloPopup {
     };
 
     private static int resultColor(CharacterProfile p) {
-        Speciality speciality = p.specialityOrNull();
-        if (speciality != null) return speciality.rarity().color();
+        Element element = p.elementOrNull();
+        if (element != null) return element.rarity().color();
         BirthOrigin origin = p.originOrNull();
         return origin == null ? HoloStyle.GOLD : origin.color();
     }
@@ -136,19 +135,19 @@ final class RouletteView extends HoloPopup {
         c.stage(since, i++);
         float x = attrX(), aw = attrW();
         boolean showResult = machine.showsResult(p);
-        Speciality speciality = p.specialityOrNull();
-        BirthOrigin origin = speciality == null ? p.originOrNull() : null;
+        Element element = p.elementOrNull();
+        BirthOrigin origin = element == null ? p.originOrNull() : null;
         float y = 34F;
-        if (showResult && speciality != null) {
-            SpecialityRarity rarity = speciality.rarity();
-            boolean boner = rarity == SpecialityRarity.BONER && session.bonerTick() >= 0;
-            String badge = HoloView.tr(rarity.translationKey()) + " · " + SpecialityOdds.formatPercent(ProfileClientCache.odds().permille(rarity));
+        if (showResult && element != null) {
+            ElementRarity rarity = element.rarity();
+            boolean mythic = rarity == ElementRarity.MYTHIC && session.mythicTick() >= 0;
+            String badge = HoloView.tr(rarity.translationKey()) + " · " + ElementOdds.formatPercent(ProfileClientCache.odds().permille(rarity));
             float bw = c.font.width(badge) + 8F;
-            int border = boner ? Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.2F + 0.2F * Mth.sin(c.time * 7F)) : rarity.color();
+            int border = mythic ? Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.2F + 0.2F * Mth.sin(c.time * 7F)) : rarity.color();
             c.fill(x + aw - bw - 1F, y - 1F, bw + 2F, 13F, border);
             c.fill(x + aw - bw, y, bw, 11F, Ui.lerpColor(rarity.color(), 0xFF000000, 0.72F));
             c.text(badge, x + aw - bw + 4F, y + 2F, Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.3F), false);
-            String name = HoloView.tr(speciality.translationKey());
+            String name = HoloView.tr(element.translationKey());
             int nameColor = Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.25F);
             float nameW = aw - bw - 6F;
             float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 0.95F, 0.55F, nameW);
@@ -161,14 +160,14 @@ final class RouletteView extends HoloPopup {
                 c.type(HoloCanvas.Type.DISPLAY, name, x, y + 1F, size, nameColor);
             }
             y += HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 6F;
-            Component desc = Component.translatable(speciality.translationKey() + ".desc");
+            Component desc = Component.translatable(element.translationKey() + ".desc");
             c.wrap(desc, x, y, aw, 2, c.muted());
             if (c.over(x, 30F, aw, y + 20F - 30F)) c.tooltip(List.of(Component.literal(name).withStyle(s -> s.withColor(rarity.color() & 0xFFFFFF).withBold(true)),
                     Component.literal(badge).withStyle(ChatFormatting.GRAY), desc.copy().withStyle(ChatFormatting.GRAY)));
         } else if (showResult && origin != null) {
             c.icon(SkillDef.iconTexture(origin.icon()), x, y, 16F, 1F);
             c.text(HoloView.tr("origin.respectcraft." + origin.id()), x + 20F, y + 1F, origin.color(), true);
-            c.wrap(Component.translatable("gui.respectcraft.speciality.legacy_origin"), x + 20F, y + 12F, aw - 20F, 3, c.muted());
+            c.wrap(Component.translatable("gui.respectcraft.element.legacy_origin"), x + 20F, y + 12F, aw - 20F, 3, c.muted());
         } else {
             Component intro = Component.translatable(machine.phase() == RouletteMachine.Phase.WAITING ? KEY + "roulette.waiting" : K + "intro");
             c.wrap(intro, x, y, aw, 4, machine.phase() == RouletteMachine.Phase.WAITING ? HoloStyle.CYAN_SOFT : c.muted());
@@ -192,10 +191,12 @@ final class RouletteView extends HoloPopup {
             c.bar(x, ay + 10F, aw, 3F, value / (float) CharacterAttribute.MAX, attr.color(), 0, false);
         }
 
-        // ---- traco e pontos
+        // ---- pontos
         c.stage(since, i++);
         float ty = attrY(CharacterAttribute.values().length) + 1F;
-        if (machine.phase() == RouletteMachine.Phase.DONE && p.born()) drawTraits(c, p, x, ty, aw);
+        if (machine.phase() == RouletteMachine.Phase.DONE && p.born()) {
+            c.text(Ui.fit(c.font, HoloView.tr(K + "points", p.skillPoints()), (int) aw), x, ty, HoloStyle.GOLD, false);
+        }
 
         // ---- aviso (erro, timeout...)
         c.stage(since, i++);
@@ -247,34 +248,13 @@ final class RouletteView extends HoloPopup {
         }
     }
 
-    /** Traco de nascimento (separado da Speciality): nome e Buff/Debuff/Neutro; a descricao na dica. Mais os pontos. */
-    private void drawTraits(HoloCanvas c, CharacterProfile p, float x, float y, float w) {
-        String label = HoloView.tr("gui.respectcraft.traits") + ": ";
-        c.text(label, x, y, c.muted(), false);
-        float nx = x + c.font.width(label);
-        List<BirthTrait> traits = p.birthTraits();
-        if (traits.isEmpty()) {
-            c.text(HoloView.tr("gui.respectcraft.trait.none_short"), nx, y, c.muted(), false);
-        } else {
-            BirthTrait trait = traits.get(0);
-            String name = HoloView.tr(trait.translationKey()) + " (" + HoloView.tr("gui.respectcraft.trait.polarity." + trait.polarity().id()) + ")";
-            String shown = Ui.fit(c.font, name, (int) (x + w - nx));
-            c.text(shown, nx, y, trait.polarity().color(), true);
-            if (c.over(x, y - 2F, w, 12F)) c.tooltip(List.of(Component.translatable(trait.translationKey()).withStyle(ChatFormatting.BOLD),
-                    Component.translatable(trait.translationKey() + ".desc").withStyle(ChatFormatting.GRAY),
-                    Component.translatable(trait.hasEffect() ? "gui.respectcraft.trait.has_effect" : "gui.respectcraft.trait.no_effect")
-                            .withStyle(ChatFormatting.DARK_GRAY)));
-        }
-        c.text(Ui.fit(c.font, HoloView.tr(K + "points", p.skillPoints()), (int) w), x, y + 12F, HoloStyle.GOLD, false);
-    }
-
     private static List<Component> oddsTooltip() {
-        SpecialityOdds odds = ProfileClientCache.odds();
+        ElementOdds odds = ProfileClientCache.odds();
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable(K + "odds_title").withStyle(ChatFormatting.BOLD));
-        for (SpecialityRarity r : SpecialityRarity.values()) {
+        for (ElementRarity r : ElementRarity.values()) {
             lines.add(Component.translatable(r.translationKey()).withColor(r.color() & 0xFFFFFF)
-                    .append(Component.literal("  " + SpecialityOdds.formatPercent(odds.permille(r))).withStyle(ChatFormatting.WHITE)));
+                    .append(Component.literal("  " + ElementOdds.formatPercent(odds.permille(r))).withStyle(ChatFormatting.WHITE)));
         }
         lines.add(Component.translatable(K + "odds_hint").withStyle(ChatFormatting.GRAY));
         return lines;
@@ -285,21 +265,21 @@ final class RouletteView extends HoloPopup {
     // ================================================================ roda
 
     private void drawWheel(HoloCanvas c, float rotation, CharacterProfile p) {
-        boolean boner = session.bonerTick() >= 0;
+        boolean mythic = session.mythicTick() >= 0;
         RouletteMachine.Phase phase = machine.phase();
-        SpecialityRarity winner = (phase == RouletteMachine.Phase.REVEAL || phase == RouletteMachine.Phase.DONE)
-                && p.specialityOrNull() != null ? RouletteLayout.rarityAtPointer(rotation) : null;
+        ElementRarity winner = (phase == RouletteMachine.Phase.REVEAL || phase == RouletteMachine.Phase.DONE)
+                && p.elementOrNull() != null ? RouletteLayout.rarityAtPointer(rotation) : null;
         PrizeWheel.Mode mode = winner != null ? PrizeWheel.Mode.WINNER
                 : phase == RouletteMachine.Phase.SPINNING || phase == RouletteMachine.Phase.WAITING ? PrizeWheel.Mode.SPINNING
                 : PrizeWheel.Mode.IDLE;
-        int glow = boner ? Ui.alpha(SpecialityRarity.BONER.color(), 0.35F + 0.25F * Mth.sin(c.time * 10F))
+        int glow = mythic ? Ui.alpha(ElementRarity.MYTHIC.color(), 0.35F + 0.25F * Mth.sin(c.time * 10F))
                 : winner != null ? Ui.alpha(winner.color(), 0.4F) : 0x40FFE27A;
-        c.glow(WX, WY, R + (boner ? 34F : 24F), glow);
-        SpecialityOdds odds = ProfileClientCache.odds();
+        c.glow(WX, WY, R + (mythic ? 34F : 24F), glow);
+        ElementOdds odds = ProfileClientCache.odds();
         // Fatias iguais (so visual): a chance real de cada raridade vem escrita na fatia.
-        wheel.draw(c.g, c::c, WX, WY, R, rotation, c.time, mode, winner, boner, HoloConfig.motion(), (r, lx, ly, text, shadow) -> {
+        wheel.draw(c.g, c::c, WX, WY, R, rotation, c.time, mode, winner, mythic, HoloConfig.motion(), (r, lx, ly, text, shadow) -> {
             String label = HoloView.tr(r.translationKey());
-            String chance = SpecialityOdds.formatPercent(odds.permille(r));
+            String chance = ElementOdds.formatPercent(odds.permille(r));
             float scale = Math.min(0.72F, R * 0.58F / Math.max(1, c.font.width(label)));
             c.g.pose().pushPose();
             c.g.pose().translate(lx, ly, 0F);

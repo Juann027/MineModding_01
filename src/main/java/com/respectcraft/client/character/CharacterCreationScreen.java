@@ -16,15 +16,12 @@ import net.minecraft.util.Mth;
 
 /**
  * Criador de personagem em tela (reserva do modo {@code SCREEN}; no modo mundo o criador e a placa holografica
- * {@code CreatorView}). Previa 3D do proprio jogador (rig + Body Layers) atualizada ao vivo e, ao lado, Body,
- * Hairstyle e a paleta de Hair Color, mais o botao aleatorio. Etapa 4.8.4-C: Skin e Face sairam; o estado e o
+ * {@code CreatorView}). Previa 3D do proprio jogador (rig + Body Layers) atualizada ao vivo e, ao lado, Body, mais o
+ * botao aleatorio. Skin e Face sairam na Etapa 4.8.4-C e o cabelo na 4.16.1; o estado e o
  * {@link AppearanceDraft} comum as duas cascas. A previa e so local; o servidor valida e confirma ao salvar.
  */
 public final class CharacterCreationScreen extends RespectScreen {
     private static final String KEY = "gui.respectcraft.creator.";
-    /** Distancia do topo da coluna ate a paleta de cor do cabelo (o nome da cor fica 12 px acima). */
-    private static final int PALETTE_Y = 70;
-
     private final AppearanceDraft draft = new AppearanceDraft();
     private RespectButton saveButton;
     // Previa: giro por arrasto e "respiro" leve.
@@ -48,25 +45,11 @@ public final class CharacterCreationScreen extends RespectScreen {
         int colX = previewX2 + 10;
         int colW = left + panelWidth - 10 - colX;
 
-        // Uma pagina so (sem abas): corpo, estilo do cabelo e a paleta de cor do cabelo.
+        // Uma pagina so (sem abas): so o corpo (Etapa 4.16.1: cabelo removido).
         int y = top + 28;
         addRenderableWidget(new CycleSelector(colX, y, colW, 20, Component.translatable(KEY + "body"),
                 CharacterAppearance.BODY_IDS.length, draft.bodyType(),
                 i -> Component.translatable(KEY + "body." + CharacterAppearance.BODY_IDS[i]), draft::setBodyType));
-        addRenderableWidget(new CycleSelector(colX, y + 30, colW, 20, Component.translatable(KEY + "hair"),
-                CharacterAppearance.HAIR_IDS.length, draft.hairStyle(),
-                i -> Component.translatable(KEY + "hair." + CharacterAppearance.HAIR_IDS[i]), draft::setHairStyle));
-        // Cor do cabelo: so a paleta clicavel (o nome da cor aparece acima dela e na dica).
-        int count = CharacterAppearance.COLOR_IDS.length;
-        int sw = Math.min(22, (colW - 4 * (count - 1)) / count);
-        for (int i = 0; i < count; i++) {
-            final int color = i;
-            addRenderableWidget(new RespectButton(colX + i * (sw + 4), y + PALETTE_Y, sw, sw, Component.empty(), b -> {
-                draft.setHairColor(color);
-                rebuildWidgets();
-            }).selected(i == draft.hairColor()).accent(CharacterAppearance.COLOR_ARGB[i]).swatch(CharacterAppearance.COLOR_ARGB[i])
-                    .tooltip(Component.translatable(KEY + "color." + CharacterAppearance.COLOR_IDS[i])));
-        }
         int footerY = top + panelHeight - 28;
         addRenderableWidget(new RespectButton(previewX1, previewY2 + 4, previewX2 - previewX1, 18,
                 Component.translatable(KEY + "random"), b -> randomize()).accent(0xFF8FB3C9));
@@ -160,9 +143,6 @@ public final class CharacterCreationScreen extends RespectScreen {
         g.drawCenteredString(font, Component.translatable(KEY + "drag"), cx, previewY1 + 4, Ui.MUTED);
 
         int colX = previewX2 + 10;
-        Component name = Component.translatable(KEY + "color." + CharacterAppearance.COLOR_IDS[draft.hairColor()]);
-        g.drawString(font, Component.translatable(KEY + "hair_color").getString() + ": " + name.getString(),
-                colX + 2, top + 28 + PALETTE_Y - 12, Ui.TEXT, false);
         boolean error = draft.state() == AppearanceDraft.State.ERROR;
         if (draft.saving() || error) {
             g.drawString(font, Component.translatable(draft.saving() ? KEY + "saving" : KEY + "save_error"),

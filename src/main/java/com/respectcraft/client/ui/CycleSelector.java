@@ -31,7 +31,7 @@ public class CycleSelector extends AbstractWidget {
         this.onChange = onChange;
     }
 
-    /** Cor de amostra por opcao (cabelo, pele). */
+    /** Cor de amostra por opcao (opcional). */
     public CycleSelector swatches(IntFunction<Integer> colors) { this.swatch = colors; return this; }
 
     public int index() { return index; }

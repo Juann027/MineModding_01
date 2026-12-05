@@ -11,8 +11,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Criador de personagem holografico (Etapa 4.8.4-C), janela na frente do arco no mundo. So as tres opcoes
- * aprovadas: Body, Hairstyle e Hair Color (Skin e Face sairam). O proprio jogador (rig GeckoLib + Body Layers) fica
+ * Criador de personagem holografico (Etapa 4.8.4-C), janela na frente do arco no mundo. So a opcao Body (Skin e
+ * Face sairam na 4.8.4-C; Hairstyle e Hair Color na 4.16.1). O proprio jogador (rig GeckoLib + Body Layers) fica
  * de pe no palco da esquerda como previa ao vivo do rascunho, girado por arrasto. Seletores com setas grandes e a
  * roda do mouse sobre o seletor (mira ou modo cursor). Save so termina com a confirmacao do servidor
  * ({@link AppearanceDraft}); depois segue para a roleta (personagem novo) ou volta para a secao Character.
@@ -76,19 +76,17 @@ final class CreatorView extends HoloPopup {
         // ---- palco do holograma (o jogador 3D e desenhado na passada em perspectiva, na frente daqui)
         c.stage(since, i++);
         float x = STAGE_X, y = STAGE_Y, sw = STAGE_W, sh = STAGE_H;
-        c.fill(x, y, sw, sh, 0x50020A14);
-        c.frame(x, y, sw, sh, Ui.alpha(accent(), 0.3F));
-        c.g.drawManaged(() -> {
-            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0C8FEFFF);
-            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0C8FEFFF);
-        });
-        c.brackets(x + 3, y + 3, sw - 6, sh - 6, 6F, Ui.alpha(accent(), 0.8F));
-        c.caption(HoloView.tr("gui.respectcraft.holo.preview"), x + 7F, y + 6F, c.muted());
+        // Etapa 4.15.1: palco em janela de arco gotico, com grade gravada so dentro do arco e o sigilo do espelho ao fundo
+        var arch = c.card(com.respectcraft.ui.HoloSilhouette.Kind.ARCH, x, y, sw, sh, Ui.alpha(HoloStyle.WELL, 0.55F),
+                Ui.alpha(Ui.lerpColor(HoloStyle.WELL, accent(), 0.15F), 0.6F), Ui.alpha(accent(), 0.45F), Ui.alpha(accent(), 0.9F));
+        c.gridIn(arch, x + 4F, y + 4F, 16F, 0x0CF1D58E);
+        c.sprite(HoloStyle.RUNE_RING, x + sw / 2F, y + sh - 22F, Math.min(sw * 0.9F, 70F), 0F, Ui.alpha(accent(), 0.28F), true);
+        c.caption(HoloView.tr("gui.respectcraft.holo.preview"), x + 7F, y + sh * 0.22F + 4F, c.muted());
         c.zone(x, y, sw, sh).drag = rotate;
         String hint = HoloView.tr("gui.respectcraft.holo.drag_rotate");
-        c.text(Ui.fit(c.font, hint, (int) (sw - 14)), x + 7F, y + 17F, c.dim(), false);
+        c.text(Ui.fit(c.font, hint, (int) (sw - 14)), x + 7F, y + sh * 0.22F + 15F, c.dim(), false);
         c.stage(since, i++);
-        boolean randHot = c.button("cr.random", HoloView.tr(K + "random"), x + 8F, y + sh - 25F, sw - 16F, 17F, null, 0xFF8FB3C9,
+        boolean randHot = c.button("cr.random", HoloView.tr(K + "random"), x + 8F, y + sh - 25F, sw - 16F, 17F, null, HoloStyle.SILVER,
                 !draft.saving(), false, "", () -> {
                     draft.randomize();
                     menu.burstOnPopup(feetX(), feetY() - hologramHeight() * 0.5F, HoloStyle.GOLD, 22, 55F);
@@ -101,11 +99,6 @@ final class CreatorView extends HoloPopup {
         c.stage(since, i++);
         oy = selector(c, "body", ix, oy, iw, HoloView.tr(K + "body"),
                 HoloView.tr(K + "body." + CharacterAppearance.BODY_IDS[draft.bodyType()]), d -> draft.setBodyType(draft.bodyType() + d));
-        c.stage(since, i++);
-        oy = selector(c, "hair", ix, oy, iw, HoloView.tr(K + "hair"),
-                HoloView.tr(K + "hair." + CharacterAppearance.HAIR_IDS[draft.hairStyle()]), d -> draft.setHairStyle(draft.hairStyle() + d));
-        c.stage(since, i++);
-        oy = palette(c, ix, oy, iw);
 
         // ---- dica e estado do salvamento
         c.stage(since, i++);
@@ -170,55 +163,5 @@ final class CreatorView extends HoloPopup {
         if (hot || prev || next) c.tooltip(List.of(Component.literal(label + ": " + value).withStyle(ChatFormatting.BOLD),
                 Component.translatable(KEY + "selector.desc").withStyle(ChatFormatting.GRAY)));
         return y + h + 10F;
-    }
-
-    /** Hair Color: nome da cor e a paleta clicavel; a roda sobre ela troca a cor. */
-    private float palette(HoloCanvas c, float x, float y, float w) {
-        String label = HoloView.tr(K + "hair_color");
-        String name = HoloView.tr(K + "color." + CharacterAppearance.COLOR_IDS[draft.hairColor()]);
-        c.caption(label, x, y + 1F, c.muted());
-        String shownName = Ui.fit(c.font, name, (int) (w * 0.5F) - 12);
-        float nameX = x + w - c.font.width(shownName);
-        c.text(shownName, nameX, y, c.text(), false);
-        c.fill(nameX - 11F, y, 8F, 8F, 0xFF000000);
-        c.fill(nameX - 10F, y + 1F, 6F, 6F, CharacterAppearance.COLOR_ARGB[draft.hairColor()] | 0xFF000000);
-        y += 12F;
-        int count = CharacterAppearance.COLOR_IDS.length;
-        float gap = 5F, s = Math.min(30F, (w - gap * (count - 1)) / count), h = 22F;
-        boolean enabled = !draft.saving();
-        boolean any = false;
-        for (int i = 0; i < count; i++) {
-            int color = i;
-            float sx = x + i * (s + gap);
-            boolean selected = i == draft.hairColor();
-            boolean hot = enabled && c.over(sx, y, s, h);
-            float k = c.hoverAnim("cr.color." + i, hot);
-            float sel = c.hoverAnim("cr.color.sel." + i, selected);
-            int argb = CharacterAppearance.COLOR_ARGB[i] | 0xFF000000;
-            c.fill(sx, y, s, h, 0xC0040A12);
-            c.fill(sx + 3F, y + 3F, s - 6F, h - 6F, argb);
-            c.frame(sx, y, s, h, Ui.alpha(selected ? 0xFFFFFFFF : accent(), 0.25F + 0.45F * Math.max(k, sel)));
-            if (sel > 0.01F) {
-                c.fill(sx, y + h + 1F, s, 2F, Ui.alpha(accent(), sel));
-                c.glow(sx + s / 2F, y + h / 2F, s * 0.8F, Ui.alpha(argb, 0.5F * sel));
-            }
-            HoloZone z = c.zone(sx, y, s, h);
-            z.enabled = enabled;
-            z.click = enabled ? () -> draft.setHairColor(color) : null;
-            if (hot) {
-                any = true;
-                c.tooltip(List.of(Component.translatable(K + "color." + CharacterAppearance.COLOR_IDS[i]).withStyle(ChatFormatting.BOLD),
-                        Component.translatable(KEY + "selector.desc").withStyle(ChatFormatting.GRAY)));
-            }
-        }
-        HoloZone wheel = c.zone(x, y, w, h);
-        wheel.enabled = enabled;
-        wheel.scroll = amount -> {
-            if (amount == 0) return;
-            draft.setHairColor(draft.hairColor() + (amount > 0 ? -1 : 1));
-            Ui.playClick(1.15F);
-        };
-        menu.hoverSound("cr.palette", any);
-        return y + h + 12F;
     }
 }

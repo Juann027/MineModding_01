@@ -1,13 +1,22 @@
 # CLAUDE.md — RespectCraft
 
 RPG de humor para **Minecraft Java 1.21.1 / NeoForge 21.1.x / Java 21**: criador de personagem, roleta de
-nascimento, habilidades, necessidades e consumíveis, rig GeckoLib do jogador com animações sincronizadas,
+nascimento de **Elements** (Etapa 4.14, Core Rebirth), habilidades, painel Body & Status e consumíveis, rig GeckoLib do jogador com animações sincronizadas,
 finalizações cinematográficas que **executam** o alvo de verdade (Etapa 4.10.1; efeitos visuais pelo motor
 **Calamidade_Awakening**, Etapa 4.10), contador de derrotas, infraestrutura de chefes personalizados (Etapa 4.11),
 avisos holográficos automáticos e caça a recompensa entre jogadores (Etapa 4.11), o Custom Rig Framework com o kit
 Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2) e
 (Etapa 4.9, MVP) a dimensão **Inverted Realm**
 (céu roxo, Madeira Retorcida, agua-vivas). Versão atual: `0.5.7` (`gradle.properties`).
+
+**Core Rebirth (Etapa 4.14):** o RespectCraft é um RPG **sem conteúdo adulto**. Coom, Bexiga, Intestino, penico e os
+consumíveis ligados a eles, as Specialities de fetiche, os traços adultos e os ícones 🍆💦 saíram do Core (código
+preservado no histórico do Git, commit `b05530f`). Na Etapa 4.14.1 saíram também **todos** os Birth Traits (High
+Endurance, Limp/Short of Breath, Perfectly Average), a elegibilidade por corpo e Hidratação/Energia (código no
+histórico, commit `581dff9`). Na Etapa 4.16.1 saíram a **Emoção**, a seleção de **cabelo** e o painel ao lado do
+inventário (guia: `docs/handoffs/HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`). Conteúdo adulto será um **addon opcional separado** que depende do Core (nunca o
+contrário): o Core não guarda nada adulto oculto ou desativado — não reintroduza nada disso no Core. Guia de extração
+e pontos de integração: `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`.
 
 **Nome: RespectCraft**, público e interno (Etapa 4.7.1): mod id `respectcraft`, pacote `com.respectcraft`, classes
 `RespectCraft*`, namespace de recursos `respectcraft`, comando `/respectcraft`, configs `respectcraft-*-server.toml` e
@@ -40,18 +49,20 @@ sistema em que vai mexer; veja o fim deste arquivo).
 
 | Pacote | O que é |
 |---|---|
-| `RespectCraft`, `registry` | Entrada comum: `ModItems`, `ModEntities`, `ModAttachments`, `ModSounds`, `ModCreativeTabs`; config SERVER `respectcraft-needs-server.toml`. |
+| `RespectCraft`, `registry` | Entrada comum: `ModItems`, `ModEntities`, `ModAttachments`, `ModSounds`, `ModCreativeTabs`; config SERVER `respectcraft-element-server.toml` (em `profile.ElementConfig`). |
 | `client` | Tudo que importa `net.minecraft.client.*`. Entrada `client.RespectCraftClient` (`@Mod(dist = CLIENT)`). |
 | `client.playergeo` | **Rig GeckoLib do jogador.** `PlayerRigLayer` é a primeira camada do `PlayerRenderer` vanilla: lê a pose vanilla, desenha o rig e devolve a pose ao `PlayerModel` (armadura, itens e camadas acompanham). F8 = modo de teste, F9 = aceno. |
 | `client.bodylayer` | **Body Layers**: busto, cabelo, pele, rosto e acessórios como `BodyLayerDefinition` em `BodyLayers`. |
 | `animation` | **Animation Manager.** Animações são dados (`PlayerAnimations`, `PlayerAnimationDef`, `AnimationSequence`); `PlayerAnimationService` é o único que inicia/para; estado sincronizado `PlayerAnimationState` (attachment). Comando `/respectcraft anim`. |
-| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). `DefeatCounter` + `client.testgame.DefeatCounterNameplate` (contador 🍆💦). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
+| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). `DefeatCounter` + `client.testgame.DefeatCounterNameplate` (contador de derrotas, ícones caveira + espadas). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
 | `fx`, `client.fx` | **Ponte com o Calamidade_Awakening** (Etapa 4.10). `FinisherFx` é o **único dono** dos efeitos de finalização (registro no construtor do mod, HERO da cena, golpes/quedas nos marcadores, fim/abort); dados em `FinisherFxDef` (campo opcional `FinisherDef.fx()`), regras puras em `FinisherFxRules` (no `SelfTest`). Gancho de mobs `GeoFxKeyframes` (keyframe `calamidade:<efeito>`, lido no servidor). Passes de pós e shaders só em `client.fx.FinisherFxClient` + `assets/respectcraft/shaders/fx/finisher_*.fsh` (com a cópia de `calamidade_fx.glsl`). |
-| `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body, Hairstyle e Hair Color (Etapa 4.8.4-C); rascunho sem desenho `AppearanceDraft`. |
-| `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Traits, Speciality, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. |
-| `profile`, `client.roulette` | **Ficha** (`CharacterProfile`, `ProfileService`), **roleta de nascimento** (`BirthRoulette`, `BirthOrigin`, `LegacyOriginIds`), **traços de nascimento** (`BirthTrait`) e **Specialities** (`Speciality`, `SpecialityRarity`, `SpecialityOdds`, `SpecialityRoll`, `Specialities`, `SpecialityConfig`). |
-| `skill` | **Skill Trees**: 3 abas (`SkillBranch`), 18 habilidades em código (`Skills`), compra e modificadores em `SkillService`; a árvore é a seção Skills do menu K (`client.holo.SkillsView`). |
-| `needs`, `client.hud` | **Necessidades** (`Needs`, `NeedsRules`, `NeedsService`) e **consumíveis** (`NeedEffects`/`NeedEffectDef`, `ConsumableItem`, `ChamberPotItem`). Orbe de Emoção na tela; painel Body & Traits no inventário. |
+| `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body (cabelo saiu na Etapa 4.16.1; bits antigos de cabelo no valor empacotado são ignorados); rascunho sem desenho `AppearanceDraft`. |
+| `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Status, Element, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. **Tema arcano (Etapas 4.15/4.15.1):** paleta, símbolos e identidade das seções (`HoloStyle.Theme`) só em `HoloStyle`, componentes (corpo, cartão, lâmina, gema, cristal, medalhão, sprite) só em `HoloCanvas`, silhuetas puras em `ui.HoloSilhouette` (no `SelfTest`). |
+| `profile`, `client.roulette` | **Ficha** (`CharacterProfile`, `ProfileService`), **roleta de nascimento** (`BirthRoulette`, `BirthOrigin`, `LegacyOriginIds`), **Elements** (`Element`, registro `Elements`, `ElementCatalog`, `ElementRarity`, `ElementOdds`, `ElementRoll`, `ElementConfig`) e a migração do Core Rebirth (`CoreRebirthMigration`). |
+| `skill` | **Skill Trees**: 3 abas (`SkillBranch`), 15 habilidades convencionais em código (`Skills`; Lábia saiu na 4.16.2), árvores elementais (`ElementalSkills`, exemplos experimentais de escala em `FireScaling`), compra e modificadores em `SkillService`; a árvore é a seção Skills do menu K (`client.holo.SkillsView`). |
+| `scaling` | **Attribute Scaling Framework** (Etapa 4.16.2): propriedades escalaveis por atributo (`ScalableProperty`, `ScalingTerm`, `ScalingFormula`/`ScalingFormulas`, `ScalingInput`, condições `ScalingCondition`/`ScalingConditions`), donos em `ScalingRegistry` (SKILL/PASSIVE/ACTIVE/FINISHER), avaliação pura `ScalingEvaluator` + `ScalingCache`, snapshot de ativação `ScalingSnapshot`, textos `ScalingText`, ids `SkillProperties`. Guia: `docs/ATTRIBUTE_SCALING_GUIDE.md`. |
+| `consumable` | **Consumíveis** (`ConsumableEffects`/`ConsumableEffect`, `ConsumableService`, `ConsumableItem`, attachment `ActiveConsumableEffects`). O antigo pacote `needs` (Emoção) e o `client.hud` (orbe, painel do inventário) saíram na Etapa 4.16.1. |
+| `status` | **Body & Status** (Etapa 4.16.1): linhas de status (`StatusEntry`, `StatusCategory`) de provedores (`StatusProviders`, núcleo em `CoreStatusProviders`; addons `StatusProviders.register`), precedência imunidade > absorção > resistência por tipo de dano (`StatusRules`, no `SelfTest`). Desenho na seção Body & Status do menu K (`client.holo.BodyView`) e `/respectcraft status`. |
 | `network` | Payloads (`GameplayNetworking`, `TestGameNetworking`) e caches de cliente. |
 | `entity`, `client.render`, `command` | Mobs **agua-vivas** (`AguaVivaEntity`, Etapa 4.9) e renderers. O Leão do Fim foi removido na Etapa 4.9.1 (não o reintroduza). `RespectCraftCommands` = árvore única `/respectcraft` (inclui os ramos `anim`, `test` e `realm`). |
 | `dimension`, `client.dimension` | **Inverted Realm** (Etapa 4.9, MVP): dimensão, bioma e features são **dados** (`data/respectcraft/dimension*`, `worldgen/...`); `InvertedRealm` (chave, viagem de teste, chão seguro) e `InvertedRealmCommands` (`/respectcraft realm`); céu/neblina/luz em `client.dimension.InvertedRealmEffects`. |
@@ -70,7 +81,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   dano e contador de derrotas acontecem só no servidor. O cliente envia só a intenção e exibe caches.
 - **Separação de lado.** Nada fora de `client` importa `net.minecraft.client.*`. Handlers servidor→cliente são
   registrados por **lambdas** que chamam a classe do cliente (não troque por method reference).
-- **Um dono por dado.** Ficha só por `ProfileService`; necessidades e efeitos só por `NeedsService`; animações só por
+- **Um dono por dado.** Ficha só por `ProfileService`; consumíveis e efeitos deles só por `ConsumableService`; status mostrado só por `StatusProviders`; animações só por
   `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; derrotas só por `DefeatCounter`.
   Não crie sistemas paralelos para algo que já existe — estenda o existente.
 - **Sem estado de mundo em `static`.** Estáticos só para caches visuais do cliente, limpos no logout.
@@ -78,37 +89,43 @@ sistema em que vai mexer; veja o fim deste arquivo).
   cada tick. Animações trocam pelo relógio do servidor (`PlayerAnimationState.at`); não mande um pacote por clip.
 - **Modificadores de atributo** do mod são transitórios (`respectcraft:stat/...`) e recolocados por
   `SkillService.refreshModifiers`; nunca grave no save.
-- **Roleta:** sorteia Speciality, atributos e traços no servidor (as 8 origens com bônus de `BirthOrigin` são
+- **Roleta:** sorteia só Element e atributos no servidor (as 8 origens com bônus de `BirthOrigin` são
   legadas); no máximo **1** novo giro (`CharacterProfile.canReroll`), que zera habilidades, devolve os pontos e
-  sorteia Speciality, atributos e traços de novo. Continuar envia `BirthConfirmRequest` e descarta o novo giro restante (`birthConfirmed`). A tela só
+  sorteia Element e atributos de novo. Continuar envia `BirthConfirmRequest` e descarta o novo giro restante (`birthConfirmed`). A tela só
   apresenta o resultado. Todo `BirthRollRequest` (com o `rollCount` esperado e um `requestId`) recebe um
   `BirthRollReply` com o mesmo `requestId`; nunca descarte pedido em silêncio. Exceção no servidor vira resposta
   `ERROR` (nada gravado) ou `ROLLED` (já gravado) com log do `requestId`, sem a ficha inteira (Etapa 4.8.2).
   Gerador dos sorteios: só `BirthRoulette.newRandom()` (`SplittableRandom`, módulo `java.base`). **Nunca**
   `RandomGenerator.of("...")` com algoritmo nomeado: exige o módulo opcional `jdk.random`, ausente em alguns runtimes
   de launcher (causa confirmada do ERROR/timeout da roleta).
-- **Três conceitos separados:** **atributos** (`CharacterAttribute`: Força, Agilidade, Vigor, Inteligência,
-  Carisma, Sorte — vêm do sorteio; fichas antigas incluem o bônus da origem legada), **necessidades** (`Need`, medidores que mudam no jogo) e
-  **traços de nascimento** (`BirthTrait`, sorteados à parte, nunca derivados da origem; gravados em
-  `birth_traits`). Traço sem efeito aprovado fica com `effects` vazio (sem bônus oculto); efeitos de traços usam
-  `SkillEffect` e são aplicados por `SkillService` como os de habilidades.
-- **Elegibilidade de traços (Etapa 4.6):** `BirthTrait.Eligibility` = `ALL` (High Endurance, Limp, Fertile, Infertile,
-  Perfectly Average) ou `MALE_ONLY` (Heavy Loader, Loadless, Hung, Tiny Dick). O servidor sorteia com o corpo da
-  aparência salva (`ProfileService.body`). Elegibilidade vale só para sorteios novos: traço gravado nunca é apagado.
-  Trocar o corpo com resultado **não confirmado** troca o traço inelegível por um de mesma polaridade,
-  determinístico (`CharacterProfile.withTraitsCoherentWith`), sem sortear, sem mexer no novo giro. Fertile/Infertile
-  não têm efeito; **não há gravidez** (não implemente sem pedido).
-- **Specialities (Etapa 4.7):** a roleta sorteia uma das **15** `Speciality` no lugar das origens sociais. Raridade
-  primeiro (`SpecialityRarity`: Common 41,5 · Uncommon 25 · Rare 20 · Epic 10 · Legendary 3 · BONER 0,5%; BONER é a
-  mais alta), depois uma Speciality elegível dela (`SpecialityRoll`); chances exatas em milésimos (`SpecialityOdds`,
-  config SERVER `respectcraft-speciality-server.toml`); raridade sem Speciality dá `NO_SPECIALITY_IN_RARITY`, **nunca
-  redistribui**. Ficha grava `birth_speciality` e `current_speciality` (hoje iguais; a troca no fim de jogo não existe
-  ainda). Specialities **não têm perks, modificadores nem efeitos** (virão nas Skill Trees) e não dão bônus de atributo.
-  Fichas antigas mantêm a origem social (`BirthOrigin`, só exibição/legado) e **nunca** recebem Speciality ao carregar;
-  só um novo giro troca a origem por uma Speciality. Raridade forçada só por `/respectcraft admin roulette <player> <rarity>`.
-  Não invente Specialities, não mude nomes/raridades e não implemente Rage Mode nem gravidez.
+- **Conceitos separados:** **atributos** (`CharacterAttribute`: Força, Agilidade, Vigor, Inteligência,
+  Carisma, Sorte — vêm do sorteio; fichas antigas incluem o bônus da origem legada), **Element** (sorteado).
+  Carisma não tem modificador universal: o efeito vem das escalas de cada habilidade (Etapa 4.16.2).
+- **Sem Birth Traits nem corpo no sorteio (Etapa 4.14.1):** o Core não sorteia traços; o campo `birth_traits` de
+  saves antigos é ignorado pelo Codec (descartado na próxima gravação, sem sortear nada de novo). O corpo do
+  Character Creator **não** participa do sorteio: todo Element é acessível a qualquer corpo e trocar a aparência nunca
+  mexe na ficha (`CharacterAppearanceService` não chama `ProfileService`). Não reintroduza traços, elegibilidade por
+  sexo/corpo ou acoplamento criador ↔ ficha no Core (são do addon, se ele quiser).
+- **Elements (Etapa 4.14):** a roleta sorteia um `Element` (antes: Specialities). Raridade primeiro (`ElementRarity`:
+  Common 41,5 · Uncommon 25 · Rare 20 · Epic 10 · Legendary 3 · **Mythic** 0,5%; Mythic é a antiga BONER, mesma chance;
+  o id `boner` só é lido como alias), depois um Element dela, uniforme (`ElementRoll`); chances exatas em milésimos
+  (`ElementOdds`, config SERVER `respectcraft-element-server.toml`); raridade sem Element dá `NO_ELEMENT_IN_RARITY`,
+  **nunca redistribui**. Os 18 do Core: Common Fire/Water/Earth/Ice · Uncommon Lightning (eletricidade natural,
+  velocidade, descargas)/Crystal/Poison · Rare Blood/Redstone (energia tecnológica, circuitos, dispositivos, controle
+  territorial)/Light · Epic Sculk/Wither/Ender · Legendary Shadow/Gravity/Dragon · Mythic Void/Time. **Sem lista fixa:**
+  o sorteio lê `Elements.catalog()`, montado do registro; addons chamam `Elements.register(Element.of("ns:id", raridade,
+  cor))` no construtor do mod, nos dois lados. Ids completos (`respectcraft:fire`) gravados em `birth_element`/
+  `current_element`; nome/descrição em `element.<ns>.<path>`; ícone provisório = cor do Element. Elements **não têm
+  habilidades, perks nem efeitos ainda** (virão pela infraestrutura de habilidades; não implemente sem pedido).
+  Fichas com origem social legada continuam com ela. Raridade forçada só por `/respectcraft admin roulette <player> <rarity>`.
+- **Migração do Core Rebirth (`profile.CoreRebirthMigration`, na leitura do Codec, idempotente):** Speciality antiga →
+  `element_migration` = raridade antiga; no login `ProfileService.resolveElementMigration` sorteia um Element **da mesma
+  raridade** (nada mais muda; falha = continua pendente, nunca derruba o login). Habilidades removidas
+  (`bexiga_de_aco`, `intestino_preso`) saem e devolvem o custo em pontos. Traços (`birth_traits`) são descartados
+  (4.14.1). Campos `birth_speciality`/`current_speciality` só são lidos. O attachment `respectcraft:needs`
+  (Emoção, 4.16.1) é uma lápide: lê e descarta o save antigo, nunca grava.
 - **Roda da roleta (Etapa 4.7.1):** seis fatias **iguais** (`RouletteLayout`, só visual; o tamanho não é a chance).
-  As chances reais vão do servidor ao cliente (`GameplayNetworking.SpecialityOddsSync`: login, antes de cada
+  As chances reais vão do servidor ao cliente (`GameplayNetworking.ElementOddsSync`: login, antes de cada
   `BirthRollReply` e quando a config recarrega) e a tela as escreve em cada fatia, na dica da roda e no selo do
   resultado (`ProfileClientCache.odds()`). O cliente nunca envia chances. A roda sempre para na raridade da ficha.
 - **Rig/render:** não cancele `RenderPlayerEvent.Pre` nem desenhe o jogador fora do renderer vanilla. Em
@@ -210,10 +227,35 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `SUCCESS` (Etapa 4.11; `FAILED`/totem e `abort` nunca contam; `FinisherRules.countsDefeat(kind, outcome)`). Dano com
   `bypasses_invulnerability` (`/kill`, vazio) a um participante cancela a cena e passa; outro dano é descartado. (`FinisherRules.countsDefeat`: mob e chefe nunca têm contador, estatística ou plaqueta). A plaqueta
   replica a matemática do `renderNameTag` 1.21.1; ícones são a fonte bitmap `respectcraft:defeat_icons`, não emoji.
-- **Necessidades:** ativas são Coom, Bexiga, Intestino e Emoção (id `humor`) — `Need.ACTIVE`. Hidratação e Energia
-  são **dados legados inativos** (`Need.active() == false`): continuam no Codec, mas não mudam, não afetam a Emoção,
-  não penalizam e não aparecem. Não as reative sem pedido. Medidores detalhados só no painel do inventário e no
-  menu K; na tela de jogo, só o orbe de Emoção. Consumível novo = entrada em `NeedEffects`.
+- **Sem necessidades (Etapa 4.16.1):** Emoção, Hidratação e Energia saíram do Core (com `MOOD_BONUS`/`NEED_RATE`);
+  `cantil` e `rede` ficaram sem efeito (degraus da árvore). Na 4.16.2 a Lábia saiu (1 SP devolvido uma vez na leitura,
+  `CoreRebirthMigration`) e os seis consumíveis inertes saíram do registro (pilhas antigas viram itens vanilla por
+  `ModItems.RETIRED_ITEM_ALIASES`). Não reintroduza medidores, orbe na tela nem painel ao lado do inventário vanilla. Consumível
+  novo = entrada em `ConsumableEffects`. Pontos de habilidade por nível continuam no tick de `ConsumableService`.
+- **Body & Status (Etapa 4.16.1):** o painel nunca calcula por conta própria: passivas por `PassiveRules.activePassives`
+  (só efetivas, nos dois espaços; superadas e de Element trocado somem), descritas pela própria `PassiveDef.status`
+  com os mesmos auxiliares de `PassiveRules` que o dano usa; modificadores pela lista de `SkillService.modifiers` (a
+  mesma que `refreshModifiers` aplica); atributos/efeitos vanilla do jogador (no cliente só os atributos sincronizados).
+  Sem Fire fixo no painel. Mesmo tipo de dano: imunidade > absorção > resistência (`StatusRules.resolve`).
+- **Escala por atributos (Etapa 4.16.2):** só `scaling` calcula valores escalados; a fonte é a ficha
+  (`ScalingContext.of(profile)`), nunca atributos vanilla já modificados nem outro valor escalado (sem recursão). Cada
+  habilidade define as próprias regras (nenhuma relação atributo → propriedade fixa no Core). Ativas/finalizações fixam
+  os valores na ativação (`ScalingSnapshot`: `CastContext.scaling()`, sessão do `FinisherTestMechanic`); passivas e
+  modificadores leem `DYNAMIC` pelo `ScalingCache` (nunca por tick). O motor de ativas lê `COOLDOWN`/`RANGE`/`RADIUS`/
+  `MAX_TARGETS`; efeitos de atributo escalam por `SkillProperties.effect(i)` (`SkillService.effectAmount`); finalizações
+  por `FinisherScalingHooks` (só depois de `SUCCESS`). Menu K, Body & Status (`attribute_scaling`) e
+  `/respectcraft scaling` descrevem com `ScalingText` sobre a mesma avaliação. Propriedade com termos declara min/max.
+  Os números de Fire (`FireScaling`: Flame Burst, Ember Ward, Inferno Verdict) são validação, não balanceamento; Heat
+  Resistance (50%) e Flame Absorption não escalam.
+- **Visual do menu K (Etapa 4.15, Arcane Interface):** grafite + ouro envelhecido/bronze/prata, energia violeta pálida
+  discreta; nada de neon azul. Cor nova entra em `HoloStyle` (por papel), ornamento novo em `HoloCanvas`; nas views, prefira
+  os papéis do `HoloStyle` a ARGB solto. Runas (fonte vanilla `minecraft:alt`) são só decoração e somem no alto contraste. Sem shader/passada nova.
+  **4.15.1:** cada seção tem silhueta própria (`HoloSilhouette.Kind`) e usa a mesma forma nos próprios cartões; não volte
+  a uma moldura única para tudo. Forma nova = `Kind` + caso em `polygon` (o `SelfTest` confere todas). O contorno 3D lê
+  `HoloPanel.shape`. Ícones neutros que substituíram os do tema antigo (`textures/item/skilltree/` tome, scroll, prism,
+  skull, swords, shield, mask, mountain, dice) vêm de `tools/holo/make_icons.py`. Sprites do menu (`textures/gui/holo/`) são gerados por `tools/holo/make_sigils.py` (não edite os
+  PNG à mão). A placa da frente nunca fica mais baixa que `HoloSilhouette.minPlateHeight` (cobre a mira; senão a roda
+  vai para a hotbar e o arco para de girar).
 - **Menu K holográfico (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C):** desenho e clique/hover usam as mesmas matrizes do quadro
   (`HoloPanel`); conteúdo novo entra numa `HoloView` desenhada com `HoloCanvas` (regiões registradas no desenho) e
   vale para as duas cascas (`HoloMenu`). **Modo mundo (padrão):** nada de `Screen` nem entrada capturada; a âncora
@@ -236,7 +278,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `AppearanceDraft` e da roleta só em `RouletteSession`/`RouletteMachine` (as telas de reserva usam os mesmos): não
   duplique pedido, `requestId`, erro ou timeout da 4.8.2. Novo giro e Continuar com giro sobrando pedem segundo clique.
   As telas antigas saem na 4.8.5.
-- **Seções do menu K (Etapa 4.11):** sete — Overview, Character, Body & Traits, Speciality, Skills, **Alerts** e
+- **Seções do menu K (Etapa 4.11):** sete — Overview, Character, Body & Status, Element, Skills, **Alerts** e
   **Bounty Hunt** (`HoloCharacterScreen.Section`, ids/ordem fazem parte das teclas 1–7 da tela de reserva). Seção nova =
   valor no enum + `HoloView` no array de `HoloMenu` (o arco, os chips e as teclas se ajustam ao número de seções; chip
   estreito vira só ícone com a dica). Ponto aceso no chip por `HoloNav.badge`; a fita tem o botão ✉ (não lidos).
@@ -284,12 +326,12 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 
 | Dado | Onde fica |
 |---|---|
-| `respectcraft:character_profile`, `respectcraft:needs`, `respectcraft:need_effects`, `respectcraft:player_animation` | attachments (`ModAttachments`); nomes de campos dos Codecs também são estáveis (incl. `birth_traits`, `birth_speciality`, `current_speciality` e os legados `hidratacao`/`energia`) |
+| `respectcraft:character_profile`, `respectcraft:needs` (lápide desde 4.16.1), `respectcraft:need_effects` (consumíveis), `respectcraft:player_animation` | attachments (`ModAttachments`); nomes de campos dos Codecs também são estáveis (incl. `birth_element`, `current_element`, `element_migration`; `birth_speciality`/`current_speciality` só lidos para migrar; `birth_traits`, `hidratacao` e `energia` aposentados na 4.14.1 — ignorados, não reutilize) |
 | `respectcraft_character_appearance_v1`, `respectcraft_special_defeats`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
 | `respectcraft_boss_finisher_credit`, `respectcraft_boss_defeat_posted` | `persistentData` de entidades chefe (Etapa 4.8) |
 | `respectcraft_realm_return` | `persistentData` do jogador: volta do `/respectcraft realm leave` (Etapa 4.9) |
 | `respectcraft_bounties` (campos `bounties`, `pending_returns` e os do Codec de `Bounty`) | SavedData do Overworld (`data/respectcraft_bounties.dat`): contratos abertos e recompensas a devolver (Etapa 4.11) |
-| ids de `BirthOrigin`, `Speciality`, `BirthTrait`, `CharacterAttribute`, `Need`, `Skills` (`combate/...`), finalizações e animações | gravados na ficha/estado |
+| ids de `BirthOrigin`, `Element` (`respectcraft:<id>`), `ElementRarity`, `CharacterAttribute`, `Skills` (`combate/...`), finalizações e animações | gravados na ficha/estado |
 | itens, blocos (`twisted_*`), block entities `twisted_sign`/`twisted_hanging_sign`, `respectcraft:agua_viva`, `respectcraft:agua_viva_filhote` | registries |
 | entidades `respectcraft:dev_rig_mannequin_a`, `respectcraft:dev_rig_mannequin_b` (fixtures da 4.12), `respectcraft:strawberry` + item `respectcraft:strawberry_spawn_egg` e os nomes das partes do binding do morango (4.13.1), família `respectcraft:fruit_humanoid_v1` (nomes dos bones e animações `animation.fruit_humanoid_v1.*` fazem parte do contrato v1) | registries / manifestos (Etapa 4.12); o attachment `respectcraft:rig_visual` não é salvo |
 | tipo de dano `respectcraft:finisher_execution` (mensagens `death.attack.respectcraft.finisher_execution*`), tag de entidade `respectcraft:bosses` | dados (Etapa 4.10.1) |
@@ -298,6 +340,19 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 - Id de origem aposentado: adicione o alias em `profile.LegacyOriginIds` (lido pelo Codec da ficha e regravado com o
   id novo) e um caso no `SelfTest`. Nunca converta um perfil inválido em "personagem não criado".
 - Remover item/entidade registrado apaga essas instâncias em mundos antigos: avise no PR e no handoff.
+- Aposentados no Core Rebirth (Etapa 4.14; não reutilize): itens `penico`, `laxante_industrial`, `antidiarreico`,
+  `cha_diuretico`, `afrodisiaco_misterioso`, `pilula_azul` (somem de mundos salvos); habilidades
+  `sobrevivencia/bexiga_de_aco` e `sobrevivencia/intestino_preso`; traços `heavy_loader`, `loadless`, `hung`,
+  `tiny_dick`, `fertile`, `infertile`; ids de Speciality (só como alias de raridade em `CoreRebirthMigration`);
+  raridade `boner`; config `respectcraft-needs-server.toml` e `respectcraft-speciality-server.toml`.
+- Aposentados na Etapa 4.14.1 (não reutilize): traços `high_endurance`, `limp`, `average` (campo `birth_traits`);
+  necessidades `hidratacao` e `energia`; `SkillEffect.Kind.NEED_RATE`.
+- Aposentados na Etapa 4.16.1 (não reutilize): necessidade `humor` (Emoção), `SkillEffect.Kind.MOOD_BONUS`, pacote
+  `needs_sync`, bits 8–15 do valor empacotado da aparência (cabelo/cor), ícones `carteira_trabalho`,
+  `identidade_dinheiro`, `moeda_real`, `caveira`, `pix`, `montanha`, `tigrinho` (no histórico do Git).
+- Aposentados na Etapa 4.16.2 (não reutilize): habilidade `respectcraft:malandragem/labia` (reembolso na leitura),
+  itens/efeitos `agua_de_coco`, `cafezinho`, `guarana`, `pao_de_queijo`, `coxinha`, `brigadeiro` (alias de registro
+  para pão, batata assada, cookie e garrafa de vidro), ícone `skilltree/cafezinho`.
 - Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
   (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
 - Recomende sempre backup dos mundos antes de atualizar.
@@ -325,6 +380,8 @@ bash .github/scripts/server-smoke-test.sh # servidor dedicado: zumbis vanilla, /
 python3 tools/player_anim/bbsync.py      # .bbmodel x .animation.json
 python3 tools/player_anim/test_export.py # proteção do exportador
 python3 tools/fx/check_shaders.py        # shaders fx montados como a Rimulib + glslangValidator (roda no CI)
+python3 tools/holo/make_sigils.py --check # sprites do menu K (sigilos, anel de runas) em dia
+python3 tools/holo/make_icons.py --check  # ícones neutros das seções/habilidades em dia
 python3 tools/rigkit/test_rigkit.py      # validador de rigs, template e gerador em dia (roda no CI)
 python3 tools/rigkit/validate_rig.py --repo  # famílias e bindings do repositório
 python3 tools/scenekit/test_scenekit.py     # kit de autoria de cenas: composição, separação, proteção (roda no CI)
@@ -362,11 +419,13 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
 - Handoffs das etapas em [`docs/handoffs/`](docs/handoffs/README.md): o índice diz etapa, sistema, status e
   limitações. **Abra só o handoff do sistema que a tarefa toca** (nunca todos): rig/Body Layers → Etapa 2; telas,
   criador, roleta, skills, necessidades, finalizações → Etapas 3/3.1; animações e Blockbench → Etapas 4/4.1;
-  contador de derrotas → 4.2; Specialities → 4.7; finalizações com vários rigs, Rimulib e recompensas de chefe
+  contador de derrotas → 4.2; Specialities → 4.7 (histórico); Core Rebirth, Elements e migração → 4.14
+  (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`); remoção dos Birth Traits/Hidratação/Energia e guia de extração do addon →
+  4.14.1 (`HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`); finalizações com vários rigs, Rimulib e recompensas de chefe
   (preparação) → 4.8; legado, saves e ids aposentados → 4.4; marca RespectCraft e protocolo da
   roleta → 4.5; criador limpo, traços de nascimento e Hidratação/Energia inativas → 4.5 revisada; traços por corpo
   (universais × só masculinos) e textos em inglês → 4.6; rebrand técnico (mod id/pacote/comandos/configs) e roda da
-  roleta com chances do servidor → 4.7.1; erro estruturado da roleta e `requestId` → 4.8.2; layout de texto do Hub e do painel Body & Traits → 4.7.2; menu holográfico da
+  roleta com chances do servidor → 4.7.1; erro estruturado da roleta e `requestId` → 4.8.2; layout de texto do Hub e do painel Body & Status → 4.7.2; menu holográfico da
   tecla K (projeção, clique, Rimulib UiApi/FxApi) → 4.8.1; auditoria e plano do menu no mundo → 4.8.3; menu K no mundo
   (âncora, posição, passada no mundo, K/Recall) → 4.8.4-A; clique, arrasto, roda, dicas, dono da entrada e modo cursor
   no mundo → 4.8.4-B; criador e roleta como janelas holográficas, fluxo do primeiro personagem, Skin/Face removidos →
@@ -382,6 +441,11 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   (`HANDOFF_STAGE4_11_FINISHER_CONSOLIDATION_BOSSES.md`); Custom Rig Framework, família `fruit_humanoid_v1`, kit
   Blockbench, validador e manequins → 4.12 (`HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`); integração de assets
   externos e morango → 4.13.1 (`HANDOFF_STAGE4_13_1_STRAWBERRY.md`); autoria conjunta de finalizações (kit de cenas,
-  templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`).
+  templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`); visual arcano do menu K → 4.15
+  (`HANDOFF_STAGE4_15_ARCANE_INTERFACE.md`); silhuetas por seção, sigilos e rolagem até a Bounty Hunt → 4.15.1
+  (`HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md`); remoção de Emoção/cabelo/painel do inventário, ícones neutros e
+  painel Body & Status → 4.16.1 (`HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`); escala de habilidades por atributos,
+  remoção da Lábia e dos seis consumíveis → 4.16.2 (`HANDOFF_STAGE4_16_2_ATTRIBUTE_SCALING.md`, guia
+  `docs/ATTRIBUTE_SCALING_GUIDE.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.
