@@ -331,19 +331,16 @@ public final class SelfTest {
             check(f, fired == (def.delaySeconds() > 0 ? 1 : 0), "efeitos: estágio atrasado " + def.id());
             check(f, com.respectcraft.consumable.ConsumableTimeline.expired(def, def.lifetimeSeconds()), "efeitos: não expira " + def.id());
         }
-        var calm = com.respectcraft.consumable.ConsumableEffects.CHA_CALMANTE;
-        check(f, !calm.effects().isEmpty() && !calm.persistent(), "efeitos: chá calmante (só regeneração)");
-        var tiger = com.respectcraft.consumable.ConsumableEffects.ENERGETICO_DO_TIGRINHO;
-        check(f, tiger.delaySeconds() == 60 && tiger.persistent() && !tiger.delayedEffects().isEmpty(), "efeitos: energético atrasado");
         // Etapa 4.16.2: os seis consumiveis so de Emocao sairam (ids aposentados, alias para itens vanilla).
-        for (String gone : List.of("agua_de_coco", "cafezinho", "guarana", "pao_de_queijo", "coxinha", "brigadeiro")) {
+        for (String gone : List.of("agua_de_coco", "cafezinho", "guarana", "pao_de_queijo", "coxinha", "brigadeiro",
+                "cafe_extraforte", "cha_calmante", "energetico_do_tigrinho")) {
             check(f, com.respectcraft.consumable.ConsumableEffects.get(gone) == null
                     && com.respectcraft.registry.ModItems.RETIRED_ITEM_ALIASES.containsKey(gone), "efeitos: consumível aposentado " + gone);
         }
-        check(f, com.respectcraft.consumable.ConsumableEffects.all().size() == 3
+        check(f, com.respectcraft.consumable.ConsumableEffects.all().isEmpty()
                 && com.respectcraft.consumable.ConsumableEffects.get("pilula_azul") == null
                 && com.respectcraft.consumable.ConsumableEffects.get("laxante_industrial") == null, "efeitos: catálogo do Core");
-        var active = com.respectcraft.consumable.ActiveConsumableEffects.EMPTY.start("cha_calmante").start("cha_calmante");
+        var active = com.respectcraft.consumable.ActiveConsumableEffects.EMPTY.start("demo").start("demo");
         check(f, active.entries().size() == 1, "efeitos: repetir reinicia em vez de acumular");
         Tag at = com.respectcraft.consumable.ActiveConsumableEffects.CODEC.encodeStart(NbtOps.INSTANCE, active).getOrThrow();
         check(f, com.respectcraft.consumable.ActiveConsumableEffects.CODEC.parse(NbtOps.INSTANCE, at).getOrThrow().equals(active), "efeitos: codec");

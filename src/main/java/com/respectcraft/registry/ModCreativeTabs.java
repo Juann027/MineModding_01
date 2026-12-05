@@ -21,7 +21,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.AGUA_VIVA_SPAWN_EGG.get());
                         output.accept(ModItems.AGUA_VIVA_FILHOTE_SPAWN_EGG.get());
                         output.accept(ModItems.STRAWBERRY_SPAWN_EGG.get());
-                        for (var item : ModItems.consumables()) output.accept(item.get());
                         for (var item : com.respectcraft.block.wood.TwistedWoodBlocks.CREATIVE_ORDER) output.accept(item.get());
                         // Etapa 4.14: reliquias de desenvolvimento so com "Operator Items" ligado (pilhas nao geradas: o
                         // servidor sorteia a copia quando ela chega ao inventario)
