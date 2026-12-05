@@ -84,6 +84,12 @@ public sealed interface RelicCondition {
         public String type() { return "equipped_with"; }
     }
 
+    /** Etapa 4.17: o portador tem este Element ativo (Elemental Skill Framework; id completo, ex. respectcraft:water). */
+    record ElementIs(ResourceLocation id) implements RelicCondition {
+        @Override public boolean test(RelicContext ctx) { return id.toString().equals(ctx.element()); }
+        public String type() { return "element"; }
+    }
+
     record Not(RelicCondition condition) implements RelicCondition {
         public boolean test(RelicContext ctx) { return !condition.test(ctx); }
         public String type() { return "not"; }
@@ -97,6 +103,7 @@ public sealed interface RelicCondition {
             case "health_below" -> Codec.DOUBLE.fieldOf("fraction").xmap(HealthBelow::new, HealthBelow::fraction);
             case "health_above" -> Codec.DOUBLE.fieldOf("fraction").xmap(HealthAbove::new, HealthAbove::fraction);
             case "dimension" -> ResourceLocation.CODEC.fieldOf("id").xmap(Dimension::new, Dimension::id);
+            case "element" -> ResourceLocation.CODEC.fieldOf("id").xmap(ElementIs::new, ElementIs::id);
             case "biome" -> RecordCodecBuilder.<Biome>mapCodec(i -> i.group(
                     ResourceLocation.CODEC.optionalFieldOf("id").forGetter(Biome::id),
                     ResourceLocation.CODEC.optionalFieldOf("tag").forGetter(Biome::tag)).apply(i, Biome::new));

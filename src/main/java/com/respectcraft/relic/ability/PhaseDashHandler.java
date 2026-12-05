@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code respectcraft:phase_dash} (Etapa 4.14, prototipo C — Stride Band). Ativa (tecla): impulso na direcao do olhar
  * com alcance aproximado {@code dash_distance} blocos (velocidade calculada no servidor e enviada ao cliente como um
  * empurrao vanilla), gasta uma carga ({@code charges}, cada uma volta depois de {@code recharge}) e protege de dano de
- * queda por {@code fall_guard} segundos. Recusa montado, voando de elytra ou dentro de veiculo.
+ * queda por {@code fall_guard} segundos. Etapa 4.17: {@code params.xp_source} da 1 de XP por impulso nessa fonte. Recusa montado, voando de elytra ou dentro de veiculo.
  */
 final class PhaseDashHandler implements RelicAbilityHandler {
     @Override
@@ -38,6 +38,9 @@ final class PhaseDashHandler implements RelicAbilityHandler {
             level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(), 8, 0.3, 0.05, 0.3, 0.02);
             level.playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.8F, 1.5F);
         }
+        // Etapa 4.17: progressao por uso, opcional (params.xp_source = fonte da progressao da definicao)
+        String xpSource = ctx.ability.params().get("xp_source");
+        if (xpSource != null && !xpSource.isEmpty()) ctx.awardXp(xpSource, 1.0);
         return RelicRules.Result.OK;
     }
 }

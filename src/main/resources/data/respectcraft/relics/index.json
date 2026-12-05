@@ -1,8 +1,11 @@
 {
-  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia.",
+  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia. Etapa 4.17: 'packs' = pacotes de conteudo (data/respectcraft/relics/packs/<id>.json, gerados por tools/relic/import_pack.py), desligaveis por respectcraft-relics-startup.toml.",
   "relics": [
     "dev/resonance_prism",
     "dev/kinetic_aegis",
     "dev/stride_band"
+  ],
+  "packs": [
+    "experimental"
   ]
 }

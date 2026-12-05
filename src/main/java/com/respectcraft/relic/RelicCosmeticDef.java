@@ -23,7 +23,26 @@ import java.util.SplittableRandom;
  * @param qualityGlow     liga a cor a qualidade (copias melhores ficam um pouco mais brilhantes)
  */
 public record RelicCosmeticDef(int gem, int secondary, float hueRange, float saturationRange, float brightnessRange,
-                               float particleRange, List<Variant> variants, boolean qualityGlow) {
+                               float particleRange, List<Variant> variants, boolean qualityGlow, TintMode tintMode) {
+    public RelicCosmeticDef(int gem, int secondary, float hueRange, float saturationRange, float brightnessRange,
+                            float particleRange, List<Variant> variants, boolean qualityGlow) {
+        this(gem, secondary, hueRange, saturationRange, brightnessRange, particleRange, variants, qualityGlow, TintMode.OVERLAY);
+    }
+
+    /**
+     * Como a cor da copia chega a textura (Etapa 4.17). {@code overlay}: a mascara e desenhada por cima, tingida (as
+     * reliquias de desenvolvimento). {@code colorize}: so os texels marcados nas mascaras (primaria e secundaria) trocam
+     * matiz/saturacao, com o brilho original preservado (sombreamento do artista intacto); camada emissiva com a mesma
+     * transformacao. A textura composta e feita uma vez por aparencia, num cache limitado do cliente.
+     */
+    public enum TintMode {
+        OVERLAY, COLORIZE;
+        public static final Codec<TintMode> CODEC = Codec.STRING.xmap(s -> {
+            for (TintMode m : values()) if (m.name().equalsIgnoreCase(s)) return m;
+            return OVERLAY;
+        }, m -> m.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     public record Variant(String id, int weight, int gem, int secondary) {
         public static final Codec<Variant> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Variant::id),
@@ -48,7 +67,8 @@ public record RelicCosmeticDef(int gem, int secondary, float hueRange, float sat
             Codec.FLOAT.optionalFieldOf("brightness_range", DEFAULT.brightnessRange()).forGetter(RelicCosmeticDef::brightnessRange),
             Codec.FLOAT.optionalFieldOf("particle_range", DEFAULT.particleRange()).forGetter(RelicCosmeticDef::particleRange),
             Variant.CODEC.listOf().optionalFieldOf("variants", List.of()).forGetter(RelicCosmeticDef::variants),
-            Codec.BOOL.optionalFieldOf("quality_glow", false).forGetter(RelicCosmeticDef::qualityGlow)
+            Codec.BOOL.optionalFieldOf("quality_glow", false).forGetter(RelicCosmeticDef::qualityGlow),
+            TintMode.CODEC.optionalFieldOf("tint_mode", TintMode.OVERLAY).forGetter(RelicCosmeticDef::tintMode)
     ).apply(i, RelicCosmeticDef::new)).validate(c -> c.problem() == null ? DataResult.success(c) : DataResult.error(c::problem));
 
     public RelicCosmeticDef { variants = List.copyOf(variants); }

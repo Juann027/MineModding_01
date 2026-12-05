@@ -39,8 +39,35 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
                               List<RelicCondition> equipConditions, List<RelicSynergy> synergies,
                               Optional<RelicProgressionDef> progression, RelicAcquisitionDef acquisition,
                               RelicOriginDef origin, RelicCosmeticDef cosmetic, RelicVisualDef visual,
-                              List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses) {
-    public static final Codec<RelicDefinition> CODEC = RecordCodecBuilder.<RelicDefinition>create(i -> i.group(
+                              List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses,
+                              Design design) {
+    /**
+     * Estado de projeto do tipo (Etapa 4.17), mostrado com honestidade no menu K e nos comandos: {@code functional}
+     * (mecanica final), {@code prototype} (mecanica real, numeros provisorios), {@code placeholder} (efeito simples
+     * provisorio; a mecanica do conceito nao existe) ou {@code concept} (sem efeito). {@code pack} = pacote de conteudo
+     * que trouxe a reliquia ({@code ""} = definicao do proprio namespace), usado para desligar o pacote inteiro.
+     */
+    public record Design(String status, String pack) {
+        public static final Design FUNCTIONAL = new Design("functional", "");
+        public static final Codec<Design> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.optionalFieldOf("status", "functional").forGetter(Design::status),
+                Codec.STRING.optionalFieldOf("pack", "").forGetter(Design::pack)).apply(i, Design::new));
+
+        public boolean implemented() { return "functional".equals(status) || "prototype".equals(status); }
+    }
+
+    public RelicDefinition(ResourceLocation id, int version, RelicRarity rarity, String classification,
+                           List<RelicStatDef> stats, List<RelicAbilityDef> abilities, RelicStacking stacking,
+                           List<RelicCondition> equipConditions, List<RelicSynergy> synergies,
+                           Optional<RelicProgressionDef> progression, RelicAcquisitionDef acquisition,
+                           RelicOriginDef origin, RelicCosmeticDef cosmetic, RelicVisualDef visual,
+                           List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses) {
+        this(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies, progression,
+                acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, Design.FUNCTIONAL);
+    }
+
+    // RecordCodecBuilder aceita no maximo 16 campos: o "design" entra por um segundo MapCodec (Codec.mapPair).
+    private static final com.mojang.serialization.MapCodec<RelicDefinition> CORE = RecordCodecBuilder.<RelicDefinition>mapCodec(i -> i.group(
             ResourceLocation.CODEC.fieldOf("id").forGetter(RelicDefinition::id),
             Codec.INT.optionalFieldOf("version", 1).forGetter(RelicDefinition::version),
             RelicRarity.CODEC.optionalFieldOf("rarity", RelicRarity.COMMON).forGetter(RelicDefinition::rarity),
@@ -57,7 +84,16 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
             RelicVisualDef.CODEC.optionalFieldOf("visual", RelicVisualDef.NONE).forGetter(RelicDefinition::visual),
             RelicQuality.Band.CODEC.listOf().optionalFieldOf("quality_bands", RelicQuality.DEFAULT_BANDS).forGetter(RelicDefinition::qualityBands),
             RelicConditionalBonus.CODEC.listOf().optionalFieldOf("conditional", List.of()).forGetter(RelicDefinition::conditionalBonuses)
-    ).apply(i, RelicDefinition::new)).validate(d -> d.problem() == null ? DataResult.success(d) : DataResult.error(d::problem));
+    ).apply(i, RelicDefinition::new));
+
+    public static final Codec<RelicDefinition> CODEC = Codec.mapPair(CORE, Design.CODEC.optionalFieldOf("design", Design.FUNCTIONAL))
+            .xmap(p -> p.getFirst().withDesign(p.getSecond()), d -> com.mojang.datafixers.util.Pair.of(d, d.design()))
+            .codec().validate(d -> d.problem() == null ? DataResult.success(d) : DataResult.error(d::problem));
+
+    public RelicDefinition withDesign(Design d) {
+        return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, d);
+    }
 
     public RelicDefinition {
         stats = List.copyOf(stats);

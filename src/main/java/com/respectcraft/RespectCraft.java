@@ -51,6 +51,8 @@ public final class RespectCraft {
                 com.respectcraft.profile.ElementConfig.SPEC, "respectcraft-element-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
                 com.respectcraft.relic.RelicConfig.SPEC, "respectcraft-relics-server.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.STARTUP,
+                com.respectcraft.relic.RelicPackConfig.SPEC, "respectcraft-relics-startup.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
@@ -69,6 +71,7 @@ public final class RespectCraft {
         com.respectcraft.registry.ModLootFunctions.FUNCTIONS.register(modBus);
         com.respectcraft.relic.ability.RelicAbilityTypes.bootstrap();
         com.respectcraft.relic.Relics.bootstrap();
+        com.respectcraft.status.StatusProviders.register(id("relics"), com.respectcraft.relic.RelicStatusProvider::collect);
         PlayerAnimations.bootstrap();
         Finishers.bootstrap();
         // Etapa 4.12: familias de rig e entidades associadas (manifestos do jar, os dois lados).

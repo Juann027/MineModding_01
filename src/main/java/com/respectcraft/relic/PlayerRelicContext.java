@@ -54,6 +54,12 @@ final class PlayerRelicContext implements RelicContext {
     }
 
     @Override
+    public String element() {
+        var e = profile.born() ? profile.elementOrNull() : null;
+        return e == null ? "" : e.id().toString();
+    }
+
+    @Override
     public int attribute(CharacterAttribute attribute) {
         return profile.born() ? profile.attribute(attribute) : CharacterAttribute.BASE;
     }

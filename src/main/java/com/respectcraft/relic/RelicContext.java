@@ -24,4 +24,6 @@ public interface RelicContext {
     int attribute(CharacterAttribute attribute);
     /** Outra reliquia equipada (nao conta a propria copia) com este id ou esta classificacao. */
     boolean equippedWith(ResourceLocation relic, String classification);
+    /** Etapa 4.17: Element ativo da ficha ({@code respectcraft:fire}), ou "" sem Element. */
+    default String element() { return ""; }
 }
