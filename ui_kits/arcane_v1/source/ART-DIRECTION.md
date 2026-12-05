@@ -1,0 +1,3 @@
+# Art direction
+
+Six distinct palette families: Imperial Arcane, Celestial Observatory, Ancient Codex, Obsidian Reliquary, Alchemical Apparatus, Enchanted Crystal. Dark translucent substrates, stepped metallic rims, faceted gemstone accents and selective bright pixels. Existing sigils should remain underneath frames. WORLD: lower surface alpha and suppress background layers; SCREEN: more opaque surfaces.

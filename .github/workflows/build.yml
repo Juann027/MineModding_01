@@ -46,6 +46,7 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 tools/relic/make_relic_assets.py --check
           python3 tools/relic/import_pack.py relic_packs/experimental --check
+          python3 tools/arcane/import_kit.py --check
 
       - name: Build with Gradle
         run: ./gradlew build

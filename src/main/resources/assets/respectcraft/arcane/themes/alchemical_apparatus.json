@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Alchemical Apparatus' (Stage 4.18). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.alchemical_apparatus",
+  "sprites": {
+    "frame": "frames/alchemical_apparatus",
+    "crest": "ornaments/alchemical_apparatus_crest",
+    "corner": "ornaments/bronze_corner",
+    "material": "materials/oxidized_alloy",
+    "inset": "materials/mystical_wood",
+    "card": "ability-cards/alchemical_apparatus",
+    "progress": {
+      "frame": "progress-bars/alchemical_apparatus_frame",
+      "fill": "progress-bars/alchemical_apparatus_fill"
+    },
+    "pedestal": "showcases/alchemical_apparatus_pedestal",
+    "platform": "showcases/illustrated_alchemical_platform",
+    "ritual": "fusion/ritual_2",
+    "atmosphere": "backgrounds/atmosphere_2",
+    "animations": {
+      "ambient": "animations/seal_pulse",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#b0bf80",
+    "accent_soft": "#648c74",
+    "text": "#eeefb3",
+    "muted": "#c8cf9c",
+    "dim": "#7f9474",
+    "glow": "#d4e39a",
+    "surface": "#172d29"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 1.1,
+    "glow": 0.55
+  }
+}

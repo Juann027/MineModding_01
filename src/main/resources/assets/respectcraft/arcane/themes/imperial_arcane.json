@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Imperial Arcane' (Stage 4.18). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.imperial_arcane",
+  "sprites": {
+    "frame": "frames/imperial_arcane",
+    "crest": "ornaments/imperial_arcane_crest",
+    "corner": "ornaments/bronze_corner",
+    "material": "materials/aged_gold",
+    "inset": "materials/blackened_metal",
+    "card": "ability-cards/imperial_arcane",
+    "progress": {
+      "frame": "progress-bars/imperial_arcane_frame",
+      "fill": "progress-bars/imperial_arcane_fill"
+    },
+    "pedestal": "showcases/imperial_arcane_pedestal",
+    "platform": "showcases/illustrated_celestial_platform",
+    "ritual": "fusion/ritual_1",
+    "atmosphere": "backgrounds/atmosphere_1",
+    "animations": {
+      "ambient": "animations/orbit_spark",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#e6b76a",
+    "accent_soft": "#9c6936",
+    "text": "#ffe7a4",
+    "muted": "#d9b88a",
+    "dim": "#8f7457",
+    "glow": "#f1d58e",
+    "surface": "#261b28"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 1.0,
+    "glow": 0.6
+  }
+}

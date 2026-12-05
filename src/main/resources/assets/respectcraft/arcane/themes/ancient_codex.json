@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Ancient Codex' (Stage 4.18). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.ancient_codex",
+  "sprites": {
+    "frame": "frames/ancient_codex",
+    "crest": "ornaments/ancient_codex_crest",
+    "corner": "ornaments/bronze_corner",
+    "material": "materials/bronze",
+    "inset": "materials/parchment",
+    "card": "ability-cards/ancient_codex",
+    "progress": {
+      "frame": "progress-bars/ancient_codex_frame",
+      "fill": "progress-bars/ancient_codex_fill"
+    },
+    "pedestal": "showcases/ancient_codex_pedestal",
+    "platform": "",
+    "ritual": "fusion/ritual_1",
+    "atmosphere": "backgrounds/atmosphere_1",
+    "animations": {
+      "ambient": "animations/seal_pulse",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#dfa066",
+    "accent_soft": "#a66f42",
+    "text": "#f4d6a1",
+    "muted": "#d8b58a",
+    "dim": "#937157",
+    "glow": "#f0c58a",
+    "surface": "#30251e"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 0.7,
+    "glow": 0.4
+  }
+}

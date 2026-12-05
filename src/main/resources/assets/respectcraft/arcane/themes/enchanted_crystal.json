@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Enchanted Crystal' (Stage 4.18). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.enchanted_crystal",
+  "sprites": {
+    "frame": "frames/enchanted_crystal",
+    "crest": "ornaments/enchanted_crystal_crest",
+    "corner": "ornaments/crystal_corner",
+    "material": "materials/enchanted_glass",
+    "inset": "materials/arcane_crystal",
+    "card": "ability-cards/enchanted_crystal",
+    "progress": {
+      "frame": "progress-bars/enchanted_crystal_frame",
+      "fill": "progress-bars/enchanted_crystal_fill"
+    },
+    "pedestal": "showcases/enchanted_crystal_pedestal",
+    "platform": "showcases/illustrated_crystal_platform",
+    "ritual": "fusion/ritual_3",
+    "atmosphere": "backgrounds/atmosphere_3",
+    "animations": {
+      "ambient": "animations/crystal_energy",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#8dd4d4",
+    "accent_soft": "#4494a9",
+    "text": "#e1ffff",
+    "muted": "#b4e4e8",
+    "dim": "#6d9aa6",
+    "glow": "#bff6ff",
+    "surface": "#142936"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 1.0,
+    "glow": 0.75
+  }
+}

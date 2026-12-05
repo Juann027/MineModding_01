@@ -1,0 +1,24 @@
+{
+  "_comment": "Arcane UI theme index (Stage 4.18). Resource packs add families with their own assets/<ns>/arcane/themes.json.",
+  "themes": [
+    "imperial_arcane",
+    "celestial_observatory",
+    "ancient_codex",
+    "obsidian_reliquary",
+    "alchemical_apparatus",
+    "enchanted_crystal"
+  ],
+  "default": "imperial_arcane",
+  "sections": {
+    "overview": "imperial_arcane",
+    "character": "celestial_observatory",
+    "body": "alchemical_apparatus",
+    "element": "enchanted_crystal",
+    "skills": "imperial_arcane",
+    "alerts": "celestial_observatory",
+    "bounty": "obsidian_reliquary",
+    "quests": "ancient_codex",
+    "relics": "obsidian_reliquary",
+    "forge": "alchemical_apparatus"
+  }
+}
