@@ -580,4 +580,5 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   `docs/RELIC_DEVELOPMENT_GUIDE.md`); consolidação dos PRs #55–#59, inventário animado de relíquias, pacotes de
   relíquias e a Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
+  Evolução das relíquias (Etapas 4.18.0–4.18.4, decisões do dono e pontos de entrada): [`docs/RELIC_EVOLUTION_ROADMAP.md`](docs/RELIC_EVOLUTION_ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

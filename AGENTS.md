@@ -112,4 +112,6 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Etapa 4.17: pacotes de relíquias (`data/<ns>/relics/packs/`, desligáveis em `respectcraft-relics-startup.toml`), a
   Experimental Relic Collection gerada por `tools/relic/import_pack.py relic_packs/experimental` (`--check` no CI; não
   edite os gerados), inventário em grade + vitrine 3D na seção Relics; relíquia nova = dados, nunca código na view.
-  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`.
+  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. Próximas etapas (4.18.x: 3+5 encaixes, acervo
+  exclusivo, maestria, Arcane Forge, fusão cinematográfica, remoção do contador de derrotas): só plano em
+  `docs/RELIC_EVOLUTION_ROADMAP.md`.
