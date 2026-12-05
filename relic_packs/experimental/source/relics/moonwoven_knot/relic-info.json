@@ -1,0 +1,76 @@
+{
+  "id": "moonwoven_knot",
+  "name": "Moonwoven Knot",
+  "lore": "Three threads remember the light from three different moons. At night the loose ends pull upward.",
+  "suggested_rarity": "Uncommon",
+  "potential_mechanic": "Soften a fall and briefly aid movement in moonlight.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "neck",
+    "reference_anchor": [
+      0,
+      23,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.14,
+      -3.03
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/moonwoven_knot/inventory/moonwoven_knot.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/moonwoven_knot/inventory/moonwoven_knot.png",
+    "blockbench": "relics/moonwoven_knot/blockbench/moonwoven_knot.bbmodel",
+    "geometry": "relics/moonwoven_knot/geo/moonwoven_knot.geo.json",
+    "geometry_identifier": "geometry.moonwoven_knot",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/moonwoven_knot/textures/moonwoven_knot.png",
+      "emissive": null,
+      "tint_mask": "relics/moonwoven_knot/textures/moonwoven_knot_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "cloth",
+      "silk",
+      "fringe"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Harvest Moon",
+        "color": "#EFCAAC"
+      },
+      {
+        "name": "Ice Moon",
+        "color": "#A5DCF1"
+      }
+    ],
+    "guidance": "Shift the band and fringe together while retaining the bright central knot.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 14,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

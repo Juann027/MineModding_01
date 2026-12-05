@@ -1,0 +1,90 @@
+{
+  "id": "aeon_prism",
+  "name": "Aeon Prism",
+  "lore": "Six stones were cut from the same dawn in six different worlds. When one goes dark, its world is asleep.",
+  "suggested_rarity": "Legendary",
+  "potential_mechanic": "Mark a return point and later navigate back across dimensions.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "right_wrist",
+    "reference_anchor": [
+      -6,
+      14,
+      0
+    ],
+    "local_position": [
+      0,
+      0,
+      -0.4
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/aeon_prism/inventory/aeon_prism.png",
+    "inventory_animation_metadata": "relics/aeon_prism/inventory/aeon_prism.png.mcmeta",
+    "inventory_static_preview": "relics/aeon_prism/inventory/aeon_prism_static.png",
+    "blockbench": "relics/aeon_prism/blockbench/aeon_prism.bbmodel",
+    "geometry": "relics/aeon_prism/geo/aeon_prism.geo.json",
+    "geometry_identifier": "geometry.aeon_prism",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/aeon_prism/textures/aeon_prism.png",
+      "emissive": "relics/aeon_prism/textures/aeon_prism_emissive.png",
+      "tint_mask": "relics/aeon_prism/textures/aeon_prism_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "mint",
+      "violet",
+      "coral",
+      "blue",
+      "lime",
+      "amber"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "mint",
+      "violet",
+      "coral",
+      "blue",
+      "lime",
+      "amber"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Glacial",
+        "color": "#86C9FF"
+      },
+      {
+        "name": "Dusk",
+        "color": "#E1A1EA"
+      },
+      {
+        "name": "Verdigris",
+        "color": "#A4ECC7"
+      }
+    ],
+    "guidance": "Choose a seed-specific coordinated six-stone palette. Keep separate source hues recognizable.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 19,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

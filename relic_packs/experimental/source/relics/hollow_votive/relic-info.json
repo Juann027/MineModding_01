@@ -1,0 +1,63 @@
+{
+  "id": "hollow_votive",
+  "name": "Hollow Votive",
+  "lore": "A pilgrim paid for a map with this petrified finger. It now curls toward graves whose names have worn away.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Give a subtle directional cue toward haunted landmarks.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "waist_right",
+    "reference_anchor": [
+      -2.5,
+      12,
+      0
+    ],
+    "local_position": [
+      0.0,
+      -0.72,
+      -2.8
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      -20
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/hollow_votive/inventory/hollow_votive.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/hollow_votive/inventory/hollow_votive.png",
+    "blockbench": "relics/hollow_votive/blockbench/hollow_votive.bbmodel",
+    "geometry": "relics/hollow_votive/geo/hollow_votive.geo.json",
+    "geometry_identifier": "geometry.hollow_votive",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/hollow_votive/textures/hollow_votive.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [],
+    "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 11,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

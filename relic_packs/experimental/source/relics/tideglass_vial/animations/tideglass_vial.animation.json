@@ -1,0 +1,40 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.tideglass_vial.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "tide_column": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0.16,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ],
+            "1.8": [
+              0,
+              -0.16,
+              0
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

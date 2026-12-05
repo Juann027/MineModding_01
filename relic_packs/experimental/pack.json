@@ -1,0 +1,1175 @@
+{
+  "_comment": "Experimental Relic Collection: overlay for tools/relic/import_pack.py. Art, geometry, animations and texture layers come from source/ (the delivered GPT Work package, kept verbatim). This file decides how RespectCraft uses them: rarity, class, mechanics (existing ability types only), RNG, cosmetic variants, transform adjustments and texts. Everything here is provisional and replaceable; the core never names these relics.",
+  "format": 1,
+  "id": "experimental",
+  "namespace": "respectcraft",
+  "name": "Experimental Relic Collection",
+  "description": "Twenty provisional relics that validate the inventory, showcase, attachment, cosmetic and ability frameworks. Not survival content.",
+  "source": "source",
+  "pool": "respectcraft:experimental",
+  "defaults": {
+    "dev_only": true,
+    "render_distance": 40,
+    "conflict": "shift",
+    "origin": {
+      "mode": "random",
+      "min_digits": 9,
+      "max_digits": 22
+    },
+    "cosmetic": {
+      "hue_range": 8,
+      "saturation_range": 0.08,
+      "brightness_range": 0.06,
+      "particle_range": 0.2,
+      "tint_mode": "colorize"
+    },
+    "canonical_weight": 50,
+    "palette_weight": 25,
+    "showcase": {
+      "spin": 16
+    }
+  },
+  "lang": {
+    "relic.respectcraft.class.oddity": "Oddity",
+    "relic.respectcraft.class.survival": "Survival",
+    "relic.respectcraft.class.exploration": "Exploration",
+    "relic.respectcraft.stat.luck_bonus": "Luck",
+    "relic.respectcraft.stat.mining_bonus": "Mining Efficiency",
+    "relic.respectcraft.stat.burn_reduction": "Burn Time Reduction",
+    "relic.respectcraft.stat.health_bonus": "Max Health",
+    "relic.respectcraft.stat.terrain_bonus": "Terrain Efficiency",
+    "relic.respectcraft.stat.armor_bonus": "Armor",
+    "relic.respectcraft.stat.night_speed": "Night Speed",
+    "relic.respectcraft.stat.sneak_bonus": "Sneaking Speed",
+    "relic.respectcraft.stat.break_bonus": "Block Break Speed",
+    "relic.respectcraft.stat.fall_reduction": "Fall Damage Reduction",
+    "relic.respectcraft.stat.route_speed": "Movement Speed",
+    "relic.respectcraft.stat.knockback_bonus": "Knockback Resistance",
+    "relic.respectcraft.stat.blast_resist": "Blast Knockback Resistance",
+    "relic.respectcraft.stat.oxygen_bonus": "Air Reserve",
+    "relic.respectcraft.stat.swim_bonus": "Swim Efficiency",
+    "relic.respectcraft.stat.submerged_mining": "Underwater Mining",
+    "relic.respectcraft.stat.attack_bonus": "Attack Damage",
+    "relic.respectcraft.stat.safe_fall": "Safe Fall Distance",
+    "relic.respectcraft.variant.canonical": "Canonical",
+    "relic.respectcraft.rank.wound": "Wound",
+    "relic.respectcraft.rank.ticking": "Ticking",
+    "relic.respectcraft.rank.racing": "Racing",
+    "relic.respectcraft.rank.folded": "Folded",
+    "relic.respectcraft.rank.unfolded": "Unfolded"
+  },
+  "relics": {
+    "clockwork_ventricle": {
+      "rarity": "epic",
+      "classification": "mobility",
+      "status": "prototype",
+      "effect": "Bank pressure in the heart and spend it as dashes: active key, charges that refill over time, a short fall guard after each burst. Every dash teaches the heart a little more.",
+      "stats": [
+        {
+          "id": "dash_distance",
+          "min": 5.0,
+          "max": 9.0,
+          "distribution": "standard",
+          "weight": 2.0,
+          "ceiling": 12.0,
+          "unit": "m",
+          "per_level": 0.03,
+          "scaling": [
+            {
+              "attribute": "agility",
+              "per_point": 0.04
+            }
+          ]
+        },
+        {
+          "id": "charges",
+          "numeric": "integer",
+          "min": 2,
+          "max": 4,
+          "ceiling": 5,
+          "distribution": {
+            "type": "discrete",
+            "steps": [
+              {
+                "q": 0.0,
+                "weight": 60
+              },
+              {
+                "q": 0.5,
+                "weight": 30
+              },
+              {
+                "q": 1.0,
+                "weight": 10
+              }
+            ]
+          }
+        },
+        {
+          "id": "recharge",
+          "min": 3.5,
+          "max": 7.5,
+          "better": "lower",
+          "distribution": "standard",
+          "floor": 1.5,
+          "unit": "s",
+          "per_level": 0.04,
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.03
+            }
+          ]
+        },
+        {
+          "id": "fall_guard",
+          "min": 1.5,
+          "max": 3.0,
+          "distribution": "steady",
+          "ceiling": 4.0,
+          "unit": "s",
+          "weight": 0.5
+        }
+      ],
+      "abilities": [
+        {
+          "id": "burst",
+          "type": "respectcraft:phase_dash",
+          "activation": "active",
+          "charges_stat": "charges",
+          "cooldown_stat": "recharge",
+          "params": {
+            "xp_source": "dash"
+          }
+        }
+      ],
+      "progression": {
+        "max_level": 8,
+        "base_xp": 40,
+        "growth": 1.35,
+        "ranks": [
+          {
+            "id": "wound",
+            "level": 1
+          },
+          {
+            "id": "ticking",
+            "level": 3
+          },
+          {
+            "id": "racing",
+            "level": 6
+          }
+        ],
+        "sources": {
+          "dash": {
+            "xp_per_unit": 1.0,
+            "min_amount": 1.0,
+            "cooldown_ticks": 20,
+            "cap_per_minute": 60
+          }
+        }
+      },
+      "ability_text": {
+        "burst": [
+          "Momentum Burst",
+          "Dash where you look. Uses one charge; charges refill one by one. No fall damage for a moment afterwards."
+        ]
+      },
+      "particles": {
+        "type": "minecraft:dust",
+        "interval": 28,
+        "tinted": true
+      }
+    },
+    "foldwarden_casket": {
+      "rarity": "legendary",
+      "classification": "defense",
+      "status": "prototype",
+      "effect": "Folds part of every heavy blow into the casket. The stored force is released as absorption when you are badly hurt (unlocks at level 3). Grows by blocking real damage.",
+      "stats": [
+        {
+          "id": "mitigation",
+          "min": 0.18,
+          "max": 0.34,
+          "distribution": "standard",
+          "weight": 2.0,
+          "ceiling": 0.5,
+          "unit": "%",
+          "per_level": 0.03,
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.03
+            }
+          ]
+        },
+        {
+          "id": "max_absorb",
+          "min": 3.0,
+          "max": 7.0,
+          "distribution": "standard",
+          "ceiling": 10.0,
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.25,
+              "mode": "add"
+            }
+          ]
+        },
+        {
+          "id": "ward_cooldown",
+          "min": 3.5,
+          "max": 7.0,
+          "better": "lower",
+          "distribution": "standard",
+          "floor": 2.0,
+          "unit": "s",
+          "scaling": [
+            {
+              "attribute": "intelligence",
+              "per_point": 0.03
+            }
+          ]
+        },
+        {
+          "id": "energy_capacity",
+          "min": 8.0,
+          "max": 14.0,
+          "distribution": "steady",
+          "ceiling": 20.0,
+          "per_level": 0.05,
+          "weight": 0.75
+        },
+        {
+          "id": "release_cooldown",
+          "min": 22.0,
+          "max": 36.0,
+          "better": "lower",
+          "distribution": "steady",
+          "floor": 15.0,
+          "unit": "s",
+          "weight": 0.5
+        }
+      ],
+      "abilities": [
+        {
+          "id": "fold",
+          "type": "respectcraft:kinetic_ward",
+          "activation": "reactive",
+          "trigger": "damage_taken",
+          "cooldown_stat": "ward_cooldown",
+          "params": {
+            "min_damage": "2",
+            "key_stat": "mitigation"
+          }
+        },
+        {
+          "id": "unfold",
+          "type": "respectcraft:ward_release",
+          "activation": "passive",
+          "cooldown_stat": "release_cooldown",
+          "unlock_level": 3,
+          "conditions": [
+            {
+              "type": "health_below",
+              "fraction": 0.4
+            }
+          ]
+        }
+      ],
+      "stacking": {
+        "policy": "unique"
+      },
+      "progression": {
+        "max_level": 10,
+        "base_xp": 60,
+        "growth": 1.3,
+        "ranks": [
+          {
+            "id": "folded",
+            "level": 1
+          },
+          {
+            "id": "attuned",
+            "level": 3
+          },
+          {
+            "id": "unfolded",
+            "level": 7
+          }
+        ],
+        "sources": {
+          "damage_prevented": {
+            "xp_per_unit": 2.0,
+            "min_amount": 1.0,
+            "cooldown_ticks": 10,
+            "cap_per_minute": 80
+          }
+        }
+      },
+      "ability_text": {
+        "fold": [
+          "Fold the Blow",
+          "Reactive: part of a heavy hit (2+) is folded away, up to a cap, and stored as energy. Short cooldown."
+        ],
+        "unfold": [
+          "Unfold",
+          "Below 40% health, release stored energy as Absorption. Level 3."
+        ]
+      }
+    },
+    "thunder_stitch": {
+      "rarity": "epic",
+      "classification": "power",
+      "status": "prototype",
+      "effect": "Consecutive melee hits on the same target build static; the stitch discharges it as a burst that can arc to nearby enemies (Shift + key switches focused/arc).",
+      "stats": [
+        {
+          "id": "hits_to_burst",
+          "numeric": "integer",
+          "min": 3,
+          "max": 5,
+          "better": "lower",
+          "weight": 1.5,
+          "distribution": {
+            "type": "discrete",
+            "steps": [
+              {
+                "q": 0.0,
+                "weight": 55
+              },
+              {
+                "q": 0.5,
+                "weight": 35
+              },
+              {
+                "q": 1.0,
+                "weight": 10
+              }
+            ]
+          }
+        },
+        {
+          "id": "burst_damage",
+          "min": 3.5,
+          "max": 6.5,
+          "distribution": "standard",
+          "weight": 2.0,
+          "ceiling": 12.0,
+          "scaling": [
+            {
+              "attribute": "strength",
+              "per_point": 0.05
+            },
+            {
+              "attribute": "intelligence",
+              "per_point": 0.03
+            }
+          ]
+        },
+        {
+          "id": "chain_targets",
+          "numeric": "integer",
+          "min": 1,
+          "max": 3,
+          "distribution": "standard",
+          "ceiling": 4,
+          "group": "arc",
+          "correlation": 0.5
+        },
+        {
+          "id": "chain_range",
+          "min": 3.0,
+          "max": 5.5,
+          "distribution": "steady",
+          "ceiling": 7.0,
+          "weight": 0.5,
+          "unit": "m",
+          "group": "arc",
+          "correlation": 0.5
+        },
+        {
+          "id": "cooldown",
+          "min": 4.0,
+          "max": 7.0,
+          "better": "lower",
+          "distribution": "standard",
+          "floor": 2.0,
+          "unit": "s",
+          "scaling": [
+            {
+              "attribute": "agility",
+              "per_point": 0.03
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "discharge",
+          "type": "respectcraft:resonance",
+          "activation": "reactive",
+          "trigger": "damage_dealt",
+          "cooldown_stat": "cooldown",
+          "modes": [
+            "focused",
+            "chain"
+          ],
+          "exclusive_group": "on_hit_burst",
+          "params": {
+            "key_stat": "burst_damage"
+          }
+        }
+      ],
+      "ability_text": {
+        "discharge": [
+          "Static Discharge",
+          "Hit the same enemy repeatedly to discharge a burst; in arc mode it jumps to nearby hostiles."
+        ]
+      },
+      "modes": {
+        "discharge": {
+          "focused": "Focused",
+          "chain": "Arc"
+        }
+      }
+    },
+    "moonwoven_knot": {
+      "rarity": "uncommon",
+      "classification": "mobility",
+      "status": "prototype",
+      "effect": "Always softens falls. Under the night sky it also quickens your step.",
+      "stats": [
+        {
+          "id": "safe_fall",
+          "min": 1.0,
+          "max": 3.0,
+          "distribution": "standard",
+          "ceiling": 5.0,
+          "unit": "m",
+          "scaling": [
+            {
+              "attribute": "agility",
+              "per_point": 0.05
+            }
+          ]
+        },
+        {
+          "id": "night_speed",
+          "min": 0.04,
+          "max": 0.1,
+          "distribution": "standard",
+          "weight": 1.5,
+          "ceiling": 0.15,
+          "unit": "%",
+          "scaling": [
+            {
+              "attribute": "agility",
+              "per_point": 0.04
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "soft_landing",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.safe_fall_distance",
+            "stat": "safe_fall",
+            "operation": "add"
+          }
+        },
+        {
+          "id": "moonstep",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "conditions": [
+            {
+              "type": "time",
+              "of": "night"
+            }
+          ],
+          "params": {
+            "attribute": "minecraft:generic.movement_speed",
+            "stat": "night_speed",
+            "operation": "multiply_base"
+          }
+        }
+      ],
+      "ability_text": {
+        "soft_landing": [
+          "Soft Landing",
+          "Passive: you can fall further before taking damage."
+        ],
+        "moonstep": [
+          "Moonstep",
+          "At night: faster movement."
+        ]
+      }
+    },
+    "borrowed_gills": {
+      "rarity": "rare",
+      "classification": "exploration",
+      "status": "prototype",
+      "effect": "In water you swim more freely and dig faster.",
+      "stats": [
+        {
+          "id": "swim_bonus",
+          "min": 0.2,
+          "max": 0.45,
+          "distribution": "standard",
+          "weight": 2.0,
+          "ceiling": 0.6,
+          "unit": "%",
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.04
+            }
+          ]
+        },
+        {
+          "id": "submerged_mining",
+          "min": 0.25,
+          "max": 0.6,
+          "distribution": "steady",
+          "ceiling": 0.8,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "gills",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "conditions": [
+            {
+              "type": "in_water"
+            }
+          ],
+          "params": {
+            "attribute": "minecraft:generic.water_movement_efficiency",
+            "stat": "swim_bonus",
+            "operation": "add"
+          }
+        },
+        {
+          "id": "silt_hands",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "conditions": [
+            {
+              "type": "in_water"
+            }
+          ],
+          "params": {
+            "attribute": "minecraft:player.submerged_mining_speed",
+            "stat": "submerged_mining",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "gills": [
+          "Borrowed Gills",
+          "In water: better swimming and turning."
+        ],
+        "silt_hands": [
+          "Silt Hands",
+          "In water: faster mining."
+        ]
+      }
+    },
+    "vermilion_oathseed": {
+      "rarity": "epic",
+      "classification": "power",
+      "status": "prototype",
+      "effect": "A vow made flesh: extra attack damage that grows with Strength and Charisma. The promise mechanic itself is not implemented.",
+      "stats": [
+        {
+          "id": "attack_bonus",
+          "min": 0.8,
+          "max": 2.0,
+          "distribution": "standard",
+          "weight": 2.0,
+          "ceiling": 4.0,
+          "scaling": [
+            {
+              "attribute": "strength",
+              "per_point": 0.06
+            },
+            {
+              "attribute": "charisma",
+              "per_point": 0.04
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "oath",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.attack_damage",
+            "stat": "attack_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "oath": [
+          "Sworn Edge",
+          "Passive: more attack damage; scales with Strength and Charisma."
+        ]
+      }
+    },
+    "tideglass_vial": {
+      "rarity": "rare",
+      "classification": "survival",
+      "status": "placeholder",
+      "effect": "Extra air underwater. Attuned to the Water Element: its bearer also swims more easily.",
+      "stats": [
+        {
+          "id": "oxygen_bonus",
+          "numeric": "integer",
+          "min": 1,
+          "max": 3,
+          "distribution": "standard",
+          "ceiling": 4
+        },
+        {
+          "id": "swim_bonus",
+          "min": 0.08,
+          "max": 0.2,
+          "distribution": "standard",
+          "ceiling": 0.3,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "reserve",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.oxygen_bonus",
+            "stat": "oxygen_bonus",
+            "operation": "add"
+          }
+        },
+        {
+          "id": "tidebound",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "conditions": [
+            {
+              "type": "element",
+              "id": "respectcraft:water"
+            }
+          ],
+          "params": {
+            "attribute": "minecraft:generic.water_movement_efficiency",
+            "stat": "swim_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "reserve": [
+          "Air Reserve",
+          "Passive: you run out of air more slowly."
+        ],
+        "tidebound": [
+          "Tidebound",
+          "Passive, Water Element only: better movement in water."
+        ]
+      }
+    },
+    "aeon_prism": {
+      "rarity": "legendary",
+      "classification": "oddity",
+      "status": "placeholder",
+      "effect": "Slightly better luck.",
+      "stats": [
+        {
+          "id": "luck_bonus",
+          "min": 0.5,
+          "max": 2.0,
+          "distribution": "standard",
+          "ceiling": 3.0,
+          "scaling": [
+            {
+              "attribute": "luck",
+              "per_point": 0.05
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "fortune",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.luck",
+            "stat": "luck_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "fortune": [
+          "Refracted Fortune",
+          "Passive: higher Luck."
+        ]
+      }
+    },
+    "cairn_oracle": {
+      "rarity": "epic",
+      "classification": "exploration",
+      "status": "placeholder",
+      "effect": "Faster mining with the right tool.",
+      "stats": [
+        {
+          "id": "mining_bonus",
+          "min": 2.0,
+          "max": 6.0,
+          "distribution": "standard",
+          "ceiling": 9.0,
+          "scaling": [
+            {
+              "attribute": "intelligence",
+              "per_point": 0.04
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "stonesight",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:player.mining_efficiency",
+            "stat": "mining_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "stonesight": [
+          "Stonesight",
+          "Passive: higher mining efficiency."
+        ]
+      }
+    },
+    "hollow_votive": {
+      "rarity": "rare",
+      "classification": "survival",
+      "status": "placeholder",
+      "effect": "Fire lets go of you sooner.",
+      "stats": [
+        {
+          "id": "burn_reduction",
+          "min": 0.15,
+          "max": 0.4,
+          "distribution": "standard",
+          "ceiling": 0.6,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "cold_wick",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.burning_time",
+            "stat": "burn_reduction",
+            "operation": "multiply_base",
+            "scale": "-1"
+          }
+        }
+      ],
+      "ability_text": {
+        "cold_wick": [
+          "Cold Wick",
+          "Passive: you burn for less time."
+        ]
+      }
+    },
+    "pocket_perihelion": {
+      "rarity": "legendary",
+      "classification": "exploration",
+      "status": "placeholder",
+      "effect": "Faster block breaking.",
+      "stats": [
+        {
+          "id": "break_bonus",
+          "min": 0.08,
+          "max": 0.2,
+          "distribution": "standard",
+          "ceiling": 0.3,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "sunwork",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:player.block_break_speed",
+            "stat": "break_bonus",
+            "operation": "multiply_base"
+          }
+        }
+      ],
+      "ability_text": {
+        "sunwork": [
+          "Sunwork",
+          "Passive: you break blocks faster."
+        ]
+      },
+      "particles": {
+        "type": "minecraft:end_rod",
+        "interval": 40,
+        "tinted": false
+      }
+    },
+    "atlas_of_the_unwalked": {
+      "rarity": "epic",
+      "classification": "exploration",
+      "status": "placeholder",
+      "effect": "Rough terrain slows you less.",
+      "stats": [
+        {
+          "id": "terrain_bonus",
+          "min": 0.15,
+          "max": 0.45,
+          "distribution": "standard",
+          "ceiling": 0.6,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "pathfinder",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.movement_efficiency",
+            "stat": "terrain_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "pathfinder": [
+          "Pathfinder",
+          "Passive: less slowdown on soul sand and similar ground."
+        ]
+      }
+    },
+    "eyebloom_sentinel": {
+      "rarity": "epic",
+      "classification": "defense",
+      "status": "placeholder",
+      "effect": "A little extra armor.",
+      "stats": [
+        {
+          "id": "armor_bonus",
+          "min": 1.0,
+          "max": 3.0,
+          "distribution": "standard",
+          "ceiling": 4.0,
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.05
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "vigil",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.armor",
+            "stat": "armor_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "vigil": [
+          "Vigil",
+          "Passive: extra armor."
+        ]
+      }
+    },
+    "pilgrims_wick": {
+      "rarity": "rare",
+      "classification": "exploration",
+      "status": "placeholder",
+      "effect": "At night you walk a little faster.",
+      "stats": [
+        {
+          "id": "night_speed",
+          "min": 0.03,
+          "max": 0.08,
+          "distribution": "standard",
+          "ceiling": 0.12,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "wayfire",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "conditions": [
+            {
+              "type": "time",
+              "of": "night"
+            }
+          ],
+          "params": {
+            "attribute": "minecraft:generic.movement_speed",
+            "stat": "night_speed",
+            "operation": "multiply_base"
+          }
+        }
+      ],
+      "ability_text": {
+        "wayfire": [
+          "Wayfire",
+          "At night: faster movement."
+        ]
+      },
+      "particles": {
+        "type": "minecraft:small_flame",
+        "interval": 36,
+        "tinted": false
+      }
+    },
+    "bell_of_forgetting": {
+      "rarity": "rare",
+      "classification": "utility",
+      "status": "placeholder",
+      "effect": "You move faster while sneaking.",
+      "stats": [
+        {
+          "id": "sneak_bonus",
+          "min": 0.1,
+          "max": 0.3,
+          "distribution": "standard",
+          "ceiling": 0.4,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "hush",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:player.sneaking_speed",
+            "stat": "sneak_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "hush": [
+          "Hush",
+          "Passive: faster sneaking."
+        ]
+      }
+    },
+    "mossbound_teacup": {
+      "rarity": "uncommon",
+      "classification": "survival",
+      "status": "placeholder",
+      "effect": "A modest increase to max health.",
+      "stats": [
+        {
+          "id": "health_bonus",
+          "numeric": "integer",
+          "min": 1,
+          "max": 3,
+          "distribution": "standard",
+          "ceiling": 4,
+          "scaling": [
+            {
+              "attribute": "vigor",
+              "per_point": 0.05
+            }
+          ]
+        }
+      ],
+      "abilities": [
+        {
+          "id": "steep",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.max_health",
+            "stat": "health_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "steep": [
+          "Steeped",
+          "Passive: higher max health."
+        ]
+      }
+    },
+    "moth_of_the_last_dawn": {
+      "rarity": "rare",
+      "classification": "mobility",
+      "status": "placeholder",
+      "effect": "Falls hurt less.",
+      "stats": [
+        {
+          "id": "fall_reduction",
+          "min": 0.1,
+          "max": 0.3,
+          "distribution": "standard",
+          "ceiling": 0.4,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "flutter",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.fall_damage_multiplier",
+            "stat": "fall_reduction",
+            "operation": "multiply_base",
+            "scale": "-1"
+          }
+        }
+      ],
+      "ability_text": {
+        "flutter": [
+          "Flutter",
+          "Passive: less fall damage."
+        ]
+      }
+    },
+    "compass_of_the_unfound": {
+      "rarity": "rare",
+      "classification": "exploration",
+      "status": "placeholder",
+      "effect": "A slight constant speed boost.",
+      "stats": [
+        {
+          "id": "route_speed",
+          "min": 0.02,
+          "max": 0.06,
+          "distribution": "standard",
+          "ceiling": 0.08,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "bearing",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.movement_speed",
+            "stat": "route_speed",
+            "operation": "multiply_base"
+          }
+        }
+      ],
+      "ability_text": {
+        "bearing": [
+          "True Bearing",
+          "Passive: slightly faster movement."
+        ]
+      }
+    },
+    "mirror_of_the_unspoken": {
+      "rarity": "epic",
+      "classification": "defense",
+      "status": "placeholder",
+      "effect": "Harder to knock back.",
+      "stats": [
+        {
+          "id": "knockback_bonus",
+          "min": 0.1,
+          "max": 0.3,
+          "distribution": "standard",
+          "ceiling": 0.4,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "stillness",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.knockback_resistance",
+            "stat": "knockback_bonus",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "stillness": [
+          "Stillness",
+          "Passive: knockback resistance."
+        ]
+      }
+    },
+    "threshold_fork": {
+      "rarity": "rare",
+      "classification": "defense",
+      "status": "placeholder",
+      "effect": "Explosions push you less.",
+      "stats": [
+        {
+          "id": "blast_resist",
+          "min": 0.15,
+          "max": 0.4,
+          "distribution": "standard",
+          "ceiling": 0.5,
+          "unit": "%"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "grounded",
+          "type": "respectcraft:attribute_bonus",
+          "activation": "passive",
+          "params": {
+            "attribute": "minecraft:generic.explosion_knockback_resistance",
+            "stat": "blast_resist",
+            "operation": "add"
+          }
+        }
+      ],
+      "ability_text": {
+        "grounded": [
+          "Grounded",
+          "Passive: explosion knockback resistance."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "cairn_oracle",
+  "name": "Cairn Oracle",
+  "lore": "The mask came from a cairn with one extra shadow. Its single lit socket watches seams in stone.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Pulse near a concealed chamber entrance or sealed passage.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "face",
+    "reference_anchor": [
+      0,
+      28,
+      0
+    ],
+    "local_position": [
+      0.12,
+      0.05,
+      -4.44
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/cairn_oracle/inventory/cairn_oracle.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/cairn_oracle/inventory/cairn_oracle.png",
+    "blockbench": "relics/cairn_oracle/blockbench/cairn_oracle.bbmodel",
+    "geometry": "relics/cairn_oracle/geo/cairn_oracle.geo.json",
+    "geometry_identifier": "geometry.cairn_oracle",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/cairn_oracle/textures/cairn_oracle.png",
+      "emissive": "relics/cairn_oracle/textures/cairn_oracle_emissive.png",
+      "tint_mask": "relics/cairn_oracle/textures/cairn_oracle_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "rune"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "rune"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Lantern",
+        "color": "#FFC178"
+      },
+      {
+        "name": "Wisp",
+        "color": "#BFB4FF"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

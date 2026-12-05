@@ -1,0 +1,63 @@
+{
+  "id": "vermilion_oathseed",
+  "name": "Vermilion Oathseed",
+  "lore": "Each promise ties a fresh gold stitch around the seed. The hollow beneath the widest stitch warms when a vow is kept.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Grant a temporary boon when a player fulfills a declared promise.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "neck",
+    "reference_anchor": [
+      0,
+      23,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.58,
+      -3.42
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/vermilion_oathseed/inventory/vermilion_oathseed.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/vermilion_oathseed/inventory/vermilion_oathseed.png",
+    "blockbench": "relics/vermilion_oathseed/blockbench/vermilion_oathseed.bbmodel",
+    "geometry": "relics/vermilion_oathseed/geo/vermilion_oathseed.geo.json",
+    "geometry_identifier": "geometry.vermilion_oathseed",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/vermilion_oathseed/textures/vermilion_oathseed.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [],
+    "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}
