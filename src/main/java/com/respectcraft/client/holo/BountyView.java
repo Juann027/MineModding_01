@@ -172,6 +172,7 @@ final class BountyView extends HoloView {
         int col = e.onMe() ? HoloStyle.RED : e.hunting() ? HoloStyle.GREEN : e.mine() ? HoloStyle.GOLD : accent();
         boolean track = e.hunting();
         float h = track ? 52F : 41F;
+        float bwRight = 0F;
         // contrato como edital (Etapa 4.15.1): canto cortado e pe dentado
         c.card(com.respectcraft.ui.HoloSilhouette.Kind.WARRANT, x, y, iw, h, Ui.alpha(col, 0.10F), Ui.alpha(col, 0.02F), Ui.alpha(col, 0.45F), Ui.alpha(col, 0.95F));
         // linha 1: alvo e tempo
@@ -186,13 +187,20 @@ final class BountyView extends HoloView {
         // linha 2: recompensa e pagador
         String reward = e.reward().getCount() + "× " + e.reward().getHoverName().getString();
         String by = tr("gui.respectcraft.holo.bounty.by", e.posterName());
-        float rwMax = iw - 14F - Math.min(c.font.width(by), iw * 0.4F) - 6F;
+        float rx = x + 7F;
+        if (ArcaneDraw.on() && ArcaneDraw.socket(c, ArcaneDraw.Tier.COLLECTION, com.respectcraft.ui.arcane.ArcaneState.EQUIPPED,
+                x + iw - 5F - 22F, y + h - 26F, 0.95F)) {
+            // Etapa 4.18: a pilha guardada no quadro dentro de um encaixe de colecao do kit (canto inferior direito)
+            c.item(e.reward(), x + iw - 5F - 19F, y + h - 23F, 16F);
+            bwRight = 27F;
+        }
+        float rwMax = iw - 14F - bwRight - Math.min(c.font.width(by), iw * 0.4F) - 6F;
         String rs = Ui.fit(c.font, reward, (int) rwMax);
-        c.text(rs, x + 7F, y + 16F, rarityColor(e.reward()), false);
-        c.textRight(Ui.fit(c.font, by, (int) (iw * 0.4F)), x + iw - 5F, y + 16F, c.muted(), false);
+        c.text(rs, rx, y + 16F, rarityColor(e.reward()), false);
+        c.textRight(Ui.fit(c.font, by, (int) (iw * 0.4F)), x + iw - 5F - bwRight, y + 16F, c.muted(), false);
         // linha 3: cacadores e acoes
         c.text(tr("gui.respectcraft.holo.bounty.hunters", e.hunters(), BountyRules.MAX_HUNTERS), x + 7F, y + 29F, c.muted(), false);
-        float bw = 58F, bx = x + iw - 4F - bw, byy = y + 26F;
+        float bw = 58F, bx = x + iw - 4F - bw - bwRight, byy = y + 26F;
         String key = "bounty." + e.shortId();
         if (e.hunting()) {
             c.button(key + ".abandon", tr("gui.respectcraft.holo.bounty.abandon"), bx, byy, bw, 12F, null, HoloStyle.RED, true, false, "",
@@ -215,7 +223,7 @@ final class BountyView extends HoloView {
                 default -> tr("gui.respectcraft.holo.bounty.track", e.distance(),
                         e.direction() >= 0 && e.direction() < 8 ? NoticeRules.WINDS[e.direction()] : "");
             };
-            c.text(Ui.fit(c.font, "⌖ " + t, (int) (iw - 14F)), x + 7F, y + 41F, HoloStyle.GREEN, false);
+            c.text(Ui.fit(c.font, "⌖ " + t, (int) (iw - 14F - bwRight)), x + 7F, y + 41F, HoloStyle.GREEN, false);
         }
         if (c.over(x, y, iw, 22F)) c.tooltip(List.of(Component.literal(e.targetName()).withStyle(ChatFormatting.BOLD),
                 Component.literal(reward).withStyle(s -> s.withColor(rarityColor(e.reward()) & 0xFFFFFF)),

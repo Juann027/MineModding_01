@@ -108,6 +108,18 @@ final class BodyView extends HoloView {
         return y + 28F;
     }
 
+    private static String kitIcon(StatusEntry e) {
+        if (e.harmful()) return "warning";
+        return switch (e.category()) {
+            case RESISTANCE, DEFENSE -> "shield";
+            case IMMUNITY -> "lock";
+            case ABSORPTION -> "heart";
+            case PASSIVE -> "passive";
+            case MODIFIER -> "level";
+            case TEMPORARY -> "hourglass";
+        };
+    }
+
     /** Um cartao: barra de cor, rotulo, valor a direita e a fonte embaixo; dica com os detalhes. Devolve o proximo y. */
     private float row(HoloCanvas c, StatusEntry e, float x, float y, float w) {
         boolean hot = c.over(x, y, w, ROW_H);
@@ -122,10 +134,13 @@ final class BodyView extends HoloView {
         if (e.ticksLeft() != StatusEntry.NO_DURATION) value = StatusRules.duration(e.ticksLeft());
         float valueW = value.isEmpty() ? 0F : c.measure(HoloCanvas.Type.MONO, value, 1.15F);
         String label = e.label().getString() + (e.conditional() ? " *" : "");
-        c.text(Ui.fit(c.font, label, (int) (w - valueW - 20F)), x + 9F, y + 4F, c.text(), false);
+        // Etapa 4.18: icone do kit pela categoria da linha (sem o kit, so a barra de cor)
+        float lx = x + 9F;
+        if (ArcaneDraw.on() && w >= 140F && ArcaneDraw.icon(c, kitIcon(e), x + 8F, y + 4F, 16F, 0.9F)) lx = x + 27F;
+        c.text(Ui.fit(c.font, label, (int) (w - valueW - 20F - (lx - x - 9F))), lx, y + 4F, c.text(), false);
         if (!value.isEmpty()) c.type(HoloCanvas.Type.MONO, value, x + w - 6F - valueW, y + 4F, 1.15F, col);
         String source = e.source().getString();
-        if (!source.isEmpty()) c.text(Ui.fit(c.font, source, (int) (w - 16F)), x + 9F, y + 14F, c.dim(), false);
+        if (!source.isEmpty()) c.text(Ui.fit(c.font, source, (int) (w - 16F - (lx - x - 9F))), lx, y + 14F, c.dim(), false);
         if (hot) c.tooltip(tooltip(e));
         return y + ROW_H;
     }

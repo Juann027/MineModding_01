@@ -77,7 +77,8 @@ final class NoticesView extends HoloView {
             c.card(com.respectcraft.ui.HoloSilhouette.Kind.BEACON, x, y, iw, cardH, Ui.alpha(col, isNew ? 0.14F : 0.07F), Ui.alpha(col, 0.02F),
                     Ui.alpha(col, (isNew ? 0.6F : 0.25F) * pulse + 0.1F), Ui.alpha(col, 0.9F));
             if (isNew) c.glow(x + 9F, y + 9F, 10F, Ui.alpha(col, 0.35F * pulse));
-            c.textCentered(n.kind().glyph(), x + 9.5F, y + 5F, col, false);
+            if (!ArcaneDraw.on() || !ArcaneDraw.icon(c, kitIcon(n.kind()), x + 1.5F, y + 1F, 16F, 0.95F))
+                c.textCentered(n.kind().glyph(), x + 9.5F, y + 5F, col, false);
             String kind = tr(n.kind().translationKey()).toUpperCase(java.util.Locale.ROOT);
             float kx = x + 18F;
             kx += c.caption(kind, kx, y + 5F, Ui.lerpColor(col, c.muted(), 0.25F)) + 6F;
@@ -95,6 +96,21 @@ final class NoticesView extends HoloView {
             y += cardH + 4F;
         }
         return y;
+    }
+
+    /** Etapa 4.18: icone do kit por categoria de aviso (o glifo continua sendo a reserva sem o kit). */
+    static String kitIcon(com.respectcraft.notice.NoticeKind k) {
+        return switch (k) {
+            case SYSTEM -> "book";
+            case WORLD_EVENT -> "eye";
+            case BOSS_SPAWN -> "warning";
+            case BOSS_DEFEAT -> "crown";
+            case PORTAL -> "fusion";
+            case REALM -> "relic";
+            case BOUNTY -> "shield";
+            case QUEST -> "quest";
+            case TIME_WARP -> "hourglass";
+        };
     }
 
     /** "x y z · 120 m NE" no mesmo nivel; "x y z · other dimension" fora dele; null sem local. */
