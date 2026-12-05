@@ -37,6 +37,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -117,6 +118,9 @@ final class RelicsView extends HoloView {
     @Override
     boolean scrollBy(double amount) { return false; }
 
+    /** Altura da informacao principal (nome, selos, origem/qualidade, habilidade, acoes, abas) acima da area da aba. */
+    private static final float PRIMARY_INFO_H = 84F;
+
     /** Nao usado: {@link #draw} faz o layout fixo com rolagens proprias (cofre e abas). */
     @Override
     float body(HoloCanvas c, float w, float viewportHeight, float since) { return 0F; }
@@ -163,7 +167,10 @@ final class RelicsView extends HoloView {
             float rx = x0 + lw + 9F;
             // coluna esquerda: vitrine + informacoes
             c.stage(since, 1);
-            float showH = Math.min(lw * 0.78F, (bottom - top) * 0.42F);
+            // vitrine adaptavel: com uma reliquia selecionada a aba (stats, comparacao) fica com ~66 px no minimo;
+            // em placas altas (modo tela) a vitrine volta a ocupar ate 42% da coluna
+            float avail = bottom - top, maxShow = Math.min(lw * 0.78F, avail * 0.42F);
+            float showH = sel == null ? maxShow : Mth.clamp(avail - PRIMARY_INFO_H - 66F, Math.min(60F, maxShow), maxShow);
             showcase(c, l, sel, x0, top, lw, showH);
             info(c, l, sel, x0, top + showH + 4F, lw, bottom - top - showH - 4F, since);
             // coluna direita: sockets, barra do cofre, grade
@@ -233,30 +240,40 @@ final class RelicsView extends HoloView {
         int edge = Ui.lerpColor(HoloStyle.BRONZE, tone, 0.35F + 0.45F * Math.max(k, isSel ? 1F : 0F));
         c.blade(x, y, w, h, 4F, Ui.alpha(Ui.lerpColor(HoloStyle.GLASS_TOP, tone, 0.06F + 0.1F * k), 0.92F),
                 Ui.alpha(HoloStyle.WELL, 0.95F), Ui.alpha(edge, 0.95F));
-        float cx = x + 20F, cy = y + h / 2F;
+        float cx = x + 15F, cy = y + h / 2F, tx = x + 30F, tw = w - 30F - 4F;
         // encaixe: anel de runas girando devagar quando ocupado
         float ring = v == null ? 0F : HoloAnim.orbit(c.time, 14F, slot * 70F);
-        c.sprite(HoloStyle.RUNE_RING, cx, cy, 34F, ring, Ui.alpha(v == null ? HoloStyle.IRON : tone, v == null ? 0.35F : 0.6F + 0.3F * k), false);
-        c.rhombus(cx, cy, 13F, 13F, Ui.alpha(HoloStyle.WELL, 0.95F), Ui.alpha(Ui.lerpColor(HoloStyle.BRONZE, tone, 0.5F), 0.9F));
-        if (flash > 0F) c.glow(cx, cy, 22F + 10F * (1F - flash), Ui.alpha(tone, 0.7F * flash));
+        c.sprite(HoloStyle.RUNE_RING, cx, cy, 27F, ring, Ui.alpha(v == null ? HoloStyle.IRON : tone, v == null ? 0.35F : 0.6F + 0.3F * k), false);
+        c.rhombus(cx, cy, 11F, 11F, Ui.alpha(HoloStyle.WELL, 0.95F), Ui.alpha(Ui.lerpColor(HoloStyle.BRONZE, tone, 0.5F), 0.9F));
+        if (flash > 0F) c.glow(cx, cy, 20F + 10F * (1F - flash), Ui.alpha(tone, 0.7F * flash));
         // numeral do slot e tecla
-        c.text(HoloStyle.roman(slot + 1), x + w - 4F - c.font.width(HoloStyle.roman(slot + 1)), y + 4F, Ui.alpha(HoloStyle.AGED_GOLD, 0.85F), false);
-        String key = RelicClient.keyBound(slot) ? RelicClient.keyName(slot).getString() : "—";
-        c.textRight(Ui.fit(c.font, key, (int) (w * 0.3F)), x + w - 4F, y + h - 11F, c.dim(), false);
+        String numeral = HoloStyle.roman(slot + 1);
+        c.text(numeral, x + 3F, y + 3F, Ui.alpha(HoloStyle.AGED_GOLD, 0.9F), false);
+        String key = RelicClient.keyBound(slot) ? RelicClient.keyName(slot).getString() : "\u2014";
+        String keyFit = Ui.fit(c.font, key, (int) (w * 0.3F));
+        c.textRight(keyFit, x + w - 4F, y + h - 11F, c.dim(), false);
         if (v == null) {
             // arte de vazio: losango apagado + convite
             c.rhombus(cx, cy, 4F, 6F, 0, Ui.alpha(HoloStyle.IRON, 0.8F));
             String label = candidate != null ? tr("gui.respectcraft.holo.relics.socket_place") : tr("gui.respectcraft.holo.relics.slot_empty");
-            c.text(Ui.fit(c.font, label, (int) (w - 40F - 14F)), x + 37F, y + h / 2F - 4F, candidate != null ? HoloStyle.AGED_GOLD : c.dim(), false);
+            List<String> lines = wordLines(c, label, (int) tw, 2);
+            for (int i = 0; i < lines.size(); i++)
+                c.text(lines.get(i), tx, y + 6F + 10F * i, candidate != null ? HoloStyle.AGED_GOLD : c.dim(), false);
         } else {
             icon(c, def, v, cx - 8F, cy - 8F, 16F, 1F);
-            String name = def == null ? v.instance().definition().getPath() : Component.translatable(def.translationKey()).getString();
-            c.text(Ui.fit(c.font, name, (int) (w - 40F - 14F)), x + 37F, y + 6F, tone, false);
-            c.text(Ui.fit(c.font, status(v), (int) (w - 40F - 22F)), x + 37F, y + 18F, HoloStyle.SILVER, false);
+            String path = v.instance().definition().getPath();
+            String name = def == null ? path.substring(path.lastIndexOf('/') + 1).replace('_', ' ') : Component.translatable(def.translationKey()).getString();
+            // nome em ate duas linhas (a coluna e estreita: tres sockets lado a lado), estado abaixo
+            float ny = y + 4F;
+            for (String line : wordLines(c, name, (int) tw, 2)) {
+                c.text(line, tx, ny, tone, false);
+                ny += 9F;
+            }
+            c.text(Ui.fit(c.font, status(v), (int) (tw - c.font.width(keyFit) - 3F)), tx, Math.max(ny + 1F, y + h - 20F), HoloStyle.SILVER, false);
             // recarga/cargas como barra fina
             float frac = readiness(v);
-            if (frac >= 0F) c.bar(x + 37F, y + h - 9F, w - 40F - 24F, 2F, frac, tone, 0, false);
-            if (hidden) c.text("◌", x + w - 14F, y + 16F, c.dim(), false);
+            if (frac >= 0F) c.bar(tx, y + h - 6F, tw - c.font.width(keyFit) - 4F, 2F, frac, tone, 0, false);
+            if (hidden) c.text("\u25cc", x + w - 14F, y + 16F, c.dim(), false);
         }
         if (pendingReplace == slot) {
             c.fill(x + 6F, y + h - 3F, w - 12F, 1F, Ui.alpha(HoloStyle.EMBER, 0.9F));
@@ -277,6 +294,7 @@ final class RelicsView extends HoloView {
         if (hot && !dragging) {
             List<Component> tip = new ArrayList<>();
             tip.add(Component.translatable("gui.respectcraft.holo.relics.slot", slot + 1).withStyle(ChatFormatting.GOLD));
+            if (pendingReplace == slot) tip.add(Component.translatable("gui.respectcraft.holo.relics.replace_confirm").withStyle(ChatFormatting.RED));
             if (view != null) {
                 tip.add(Component.literal(name(view)));
                 tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_hint").withStyle(ChatFormatting.GRAY));
@@ -596,7 +614,7 @@ final class RelicsView extends HoloView {
         float[] b = RelicModelPainter.bounds(geo, e.model());
         float ext = Math.max(0.05F, Math.max(b[3] - b[0], Math.max(b[4] - b[1], b[5] - b[2])));
         float enter = HoloAnim.enter(menu.time(), selectedAt, 0.45F);
-        float scale = ss * 0.62F / ext * sc.scale() * (0.6F + 0.4F * enter);
+        float scale = ss * 0.5F / ext * sc.scale() * (0.6F + 0.4F * enter);
         RelicCosmeticDef.Look look = RelicLooks.of(def, v.instance().cosmeticSeed(), v.quality());
         double seconds = menu.time() + (v.instance().cosmeticSeed() & 0xFFFF) / 997.0;
         float bob = HoloConfig.motion() > 0F ? (float) Math.sin(menu.time() * 1.6F) * ss * 0.012F : 0F;
@@ -681,15 +699,32 @@ final class RelicsView extends HoloView {
                 slot < 0 && !r.protectedFlag(), false, "", () -> send(Action.WITHDRAW, id, -1));
         y += 17F;
         // ---- secundario: abas
+        // larguras pelo rotulo (o rotulo e desenhado aqui, centrado: o HoloCanvas.button reserva a quina inclinada e
+        // cortaria "Growth"); a aba ativa ganha espaco para o losango; a sobra e repartida
         Tab[] tabs = Tab.values();
-        float tw = (w - (tabs.length - 1) * 2F) / tabs.length;
+        String[] labels = new String[tabs.length];
+        float[] need = new float[tabs.length];
+        float sum = 0F, avail = w - (tabs.length - 1) * 2F;
+        for (int i = 0; i < tabs.length; i++) {
+            labels[i] = tr("gui.respectcraft.holo.relics.tab." + tabs[i].name().toLowerCase(Locale.ROOT));
+            need[i] = c.font.width(labels[i]) + (tab == tabs[i] ? 16F : 8F);
+            sum += need[i];
+        }
+        float spare = (avail - sum) / tabs.length;
+        float tx = x;
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
-            c.button("relics.tab." + t.name(), tr("gui.respectcraft.holo.relics.tab." + t.name().toLowerCase(Locale.ROOT)), x + i * (tw + 2F), y,
-                    tw, 12F, null, accent(), true, tab == t, "", () -> {
-                        tab = t;
-                        infoTarget = infoScroll = 0F;
-                    });
+            float tw = Math.max(12F, need[i] + spare);
+            boolean hot = c.button("relics.tab." + t.name(), "", tx, y, tw, 12F, null, accent(), true, tab == t, "", () -> {
+                tab = t;
+                infoTarget = infoScroll = 0F;
+            });
+            String shown = Ui.fit(c.font, labels[i], (int) (tw - (tab == t ? 12F : 4F)));
+            float textW = c.font.width(shown);
+            c.text(shown, tx + (tw - (tab == t ? 8F : 0F) - textW) / 2F + 1F, y + 2F,
+                    tab == t ? HoloStyle.ICE : hot ? c.text() : c.muted(), false);
+            if (hot && !shown.equals(labels[i])) c.tooltip(List.of(Component.literal(labels[i])));
+            tx += tw + 2F;
         }
         y += 15F;
         // area rolavel da aba (rolagem propria)
@@ -996,6 +1031,7 @@ final class RelicsView extends HoloView {
 
     /** Estado curto da principal habilidade de tecla/reacao: pronta, recarga em s, cargas, ligada. */
     private String status(RelicView v) {
+        if (!v.known() || Relics.get(v.instance().definition()) == null) return tr("gui.respectcraft.holo.relics.inactive");
         long now = clientTime();
         for (AbilityView a : v.abilities()) {
             if (!a.unlocked()) continue;
@@ -1076,10 +1112,49 @@ final class RelicsView extends HoloView {
     }
 
     /** Seletor "◀ valor ▶" compacto. */
+    /**
+     * Quebra por palavras em ate {@code max} linhas de {@code w} px: palavra maior que a linha e encurtada com reticencias
+     * (nunca cortada no meio sem aviso), e o que sobra depois da ultima linha vira reticencias nela.
+     */
+    private static List<String> wordLines(HoloCanvas c, String text, int w, int max) {
+        List<String> out = new ArrayList<>();
+        String[] words = text.trim().split("\\s+");
+        StringBuilder line = new StringBuilder();
+        int i = 0;
+        while (i < words.length && out.size() < max) {
+            String candidate = line.isEmpty() ? words[i] : line + " " + words[i];
+            if (c.font.width(candidate) <= w) {
+                line = new StringBuilder(candidate);
+                i++;
+                continue;
+            }
+            if (line.isEmpty()) { // palavra sozinha maior que a linha
+                out.add(Ui.fit(c.font, words[i], w));
+                i++;
+            } else {
+                out.add(line.toString());
+                line = new StringBuilder();
+            }
+        }
+        if (!line.isEmpty() && out.size() < max) out.add(line.toString());
+        if (i < words.length && !out.isEmpty()) {
+            StringBuilder rest = new StringBuilder(out.remove(out.size() - 1));
+            for (int k = i; k < words.length; k++) rest.append(' ').append(words[k]);
+            out.add(Ui.fit(c.font, rest.toString(), w));
+        }
+        return out;
+    }
+
     private void selector(HoloCanvas c, String key, float x, float y, float w, String value, java.util.function.IntConsumer step) {
         float bw = 12F;
-        c.button(key + ".prev", "‹", x, y, bw, 12F, null, accent(), true, false, "", () -> step.accept(-1));
-        c.button(key + ".next", "›", x + w - bw, y, bw, 12F, null, accent(), true, false, "", () -> step.accept(1));
+        if (c.over(x, y, w, 12F) && !dragging) c.tooltip(List.of(
+                Component.translatable("gui.respectcraft.holo." + key + ".title").withStyle(ChatFormatting.GOLD),
+                Component.literal(value), Component.translatable("gui.respectcraft.holo.relics.selector_hint").withStyle(ChatFormatting.GRAY)));
+        // botoes estreitos demais para o rotulo do HoloCanvas.button: a seta e desenhada por cima
+        boolean hp = c.button(key + ".prev", "", x, y, bw, 12F, null, accent(), true, false, "", () -> step.accept(-1));
+        boolean hn = c.button(key + ".next", "", x + w - bw, y, bw, 12F, null, accent(), true, false, "", () -> step.accept(1));
+        c.textCentered("<", x + bw / 2F + 0.5F, y + 2F, hp ? HoloStyle.ICE : HoloStyle.AGED_GOLD, false);
+        c.textCentered(">", x + w - bw / 2F + 0.5F, y + 2F, hn ? HoloStyle.ICE : HoloStyle.AGED_GOLD, false);
         c.textCentered(Ui.fit(c.font, value, (int) (w - 2F * bw - 4F)), x + w / 2F, y + 2F, c.text(), false);
         HoloZone z = c.zone(x + bw, y, w - 2F * bw, 12F);
         z.click = () -> step.accept(1);

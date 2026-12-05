@@ -97,6 +97,8 @@ final class HoloMenu {
     // holograma do jogador
     private float playerYaw = -24F;
     private float stageAmt;
+    /** Etapa 4.17: meia largura da placa da frente (animada) para o holograma ficar fora das placas largas. */
+    private float dockHalfW = -1F;
     boolean rotatingPlayer;
     boolean playerTouched;
     float playerBoxX0, playerBoxY0, playerBoxX1, playerBoxY1;
@@ -403,6 +405,8 @@ final class HoloMenu {
         boolean reduced = HoloConfig.reducedMotion();
         modalAmt = HoloAnim.approach(modalAmt, modalOpen ? 1F : 0F, reduced ? 40F : 14F, dt);
         stageAmt = HoloAnim.approach(stageAmt, section == Section.CHARACTER ? 1F : 0F, reduced ? 40F : 7F, dt);
+        float half = plateWidth(section) / 2F;
+        dockHalfW = dockHalfW < 0F || reduced ? half : HoloAnim.approach(dockHalfW, half, 8F, dt);
         float target = section.ordinal();
         if (reduced) {
             carousel = target;
@@ -1005,7 +1009,9 @@ final class HoloMenu {
     // ================================================================ holograma do jogador
 
     private float playerScale(float env) {
-        float vis = Math.max(Math.max(dockAvailable ? 1F : 0F, HoloAnim.outCubic(stageAmt)), creatorAmt);
+        // Etapa 4.17: ao lado de uma placa larga sem espaco na esquerda, o holograma recua (aparece de novo nas outras)
+        float room = Mth.clamp((centerX - Math.max(plateW / 2F, dockHalfW) - 44F - 26F) / 30F, 0F, 1F);
+        float vis = Math.max(Math.max(dockAvailable ? room : 0F, HoloAnim.outCubic(stageAmt)), creatorAmt);
         float appear = HoloConfig.reducedMotion() ? HoloAnim.window(time, 0F, 0.15F)
                 : HoloAnim.outBack(HoloAnim.window(time, 0.3F, 0.32F), 1.2F);
         float closeK = closing ? 1F - HoloAnim.inCubic(HoloAnim.window(time - closeStart, 0F, closeDuration())) : 1F;
@@ -1020,7 +1026,7 @@ final class HoloMenu {
      */
     private float[] playerPlacement() {
         float dockH = Math.min(plateMaxH * 0.5F, 112F);
-        float dockX = centerX - plateW / 2F - 44F, dockY = plateTop + plateMaxH - 8F, dockZ = 56F;
+        float dockX = centerX - Math.max(plateW / 2F, dockHalfW) - 44F, dockY = plateTop + plateMaxH - 8F, dockZ = 56F;
         HoloPanel ch = plates[Section.CHARACTER.ordinal()];
         float sx = 10F + CharacterView.stageWidth(ch.w) / 2F;
         Vector3f stage = ch.toLayout(sx, ch.h - 34F, va);
