@@ -46,7 +46,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final float PX = 1F / 16F;
     private static final long PULSE_MS = 650L;
-    private static final Set<ResourceLocation> MISSING = new HashSet<>();
 
     public RelicRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -90,11 +89,7 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
             RelicVisualDef.Element element = def.visual().elements().get(placement.request().element());
             RelicNetworking.VisualEntry entry = entryFor(entries, placement.request().slot());
             if (entry == null) continue;
-            BakedGeoModel geo = GeckoLibCache.getBakedModels().get(element.model());
-            if (geo == null) {
-                if (MISSING.add(element.model())) RespectCraft.LOGGER.error("Relic {} element {}: model {} not found", def.id(), element.id(), element.model());
-                continue;
-            }
+            if (RelicModelPainter.model(def, element) == null) continue;
             RelicAnchors.Point point = RelicAnchors.resolve(placement.anchor(), element.socket().orElse(null));
             if (point == null) continue;
             RelicCosmeticDef.Look look = RelicLooks.of(def, entry.cosmeticSeed(), entry.quality());
@@ -134,14 +129,10 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
             float scale = element.scale() * (1F + 0.3F * pulse);
             stack.scale(scale, scale, scale);
 
-            RelicMeshRenderer.render(stack, geo, buffers.getBuffer(RenderType.entityCutoutNoCull(element.texture())), packedLight, overlay, -1);
-            int gem = look.gem();
-            element.tintMask().ifPresent(mask -> RelicMeshRenderer.render(stack, geo,
-                    buffers.getBuffer(RenderType.entityTranslucent(mask)), packedLight, overlay, 0xFF000000 | (gem & 0xFFFFFF)));
-            int alpha = Math.round(255 * Math.min(1F, glow * (0.75F + 0.25F * pulse)));
-            element.emissive().ifPresent(tex -> RelicMeshRenderer.render(stack, geo,
-                    buffers.getBuffer(RenderType.entityTranslucentEmissive(tex)), LightTexture.FULL_BRIGHT, overlay,
-                    (alpha << 24) | (gem & 0xFFFFFF)));
+            float emissive = Math.min(1F, glow * (0.75F + 0.25F * pulse));
+            // fase por copia (semente cosmetica): duas copias iguais nao animam em sincronia; reequipar nao reinicia
+            double seconds = ageInTicks / 20.0 + (entry.cosmeticSeed() & 0xFFFF) / 997.0;
+            RelicModelPainter.paint(stack, buffers, def, element, look, packedLight, overlay, seconds, emissive);
             stack.popPose();
         }
     }
@@ -178,10 +169,13 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
         if (chest && (part == PlayerPart.RIGHT_ARM)) p.add(-1.0F, 0F, 0F);
         if (chest && (part == PlayerPart.LEFT_ARM)) p.add(1.0F, 0F, 0F);
         if (!player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && (anchor == RelicAnchor.WAIST)) p.add(0F, 0F, -0.6F);
+        if (!player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && anchor == RelicAnchor.LEFT_WAIST) p.add(1.0F, 0F, 0F);
+        if (!player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && anchor == RelicAnchor.RIGHT_WAIST) p.add(-1.0F, 0F, 0F);
+        if (anchor == RelicAnchor.FACE && !player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) p.add(0F, 1.2F, -1.1F);
         if (!player.getItemBySlot(EquipmentSlot.FEET).isEmpty() && (part == PlayerPart.RIGHT_LEG || part == PlayerPart.LEFT_LEG) && p.y > 8F) {
             p.add(0F, 0F, -0.8F);
         }
     }
 
-    public static void clear() { MISSING.clear(); }
+    public static void clear() { RelicModelPainter.clear(); }
 }

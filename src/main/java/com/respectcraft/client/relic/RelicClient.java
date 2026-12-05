@@ -60,6 +60,10 @@ public final class RelicClient {
         container.registerConfig(ModConfig.Type.CLIENT, RelicClientConfig.SPEC, "respectcraft-relics-client.toml");
         modBus.addListener((RegisterKeyMappingsEvent event) -> { for (KeyMapping k : SLOT_KEYS) event.register(k); });
         modBus.addListener(RelicClient::registerColors);
+        modBus.addListener(RelicIcons::registerModels);
+        modBus.addListener(RelicIcons::bake);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> clearVisualCaches()));
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
                 ItemProperties.register(ModItems.RELIC.get(), RespectCraft.id("relic_icon"), (stack, level, entity, seed) -> {
                     RelicDefinition def = RelicItems.definition(stack);
@@ -69,11 +73,18 @@ public final class RelicClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             RelicClientCache.clear();
             RelicLooks.clear();
-            RelicRenderLayer.clear();
+            clearVisualCaches();
         });
         NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent event) -> {
             if (event.getLevel().isClientSide()) RelicClientCache.forget(event.getEntity().getId());
         });
+    }
+
+    /** Caches visuais (animacoes, composicoes de cor, limites dos modelos): logout e recarga de recursos. */
+    public static void clearVisualCaches() {
+        RelicRenderLayer.clear();
+        RelicAnimator.clear();
+        RelicTextureComposer.clear();
     }
 
     /** Nome da tecla do slot como o jogador a configurou (dica do menu K). */
@@ -152,6 +163,13 @@ public final class RelicClient {
         double up, fwd = 0, right = 0;
         switch (anchor) {
             case HEAD -> up = h * 0.98;
+            case FACE -> { up = h * 0.86; fwd = 0.28; }
+            case LEFT_WAIST -> { up = h * 0.4; right = -0.2; fwd = 0.1; }
+            case RIGHT_WAIST -> { up = h * 0.4; right = 0.2; fwd = 0.1; }
+            case FLOAT_LEFT -> { up = h * 0.62; right = -0.5; }
+            case FLOAT_RIGHT -> { up = h * 0.62; right = 0.5; }
+            case FLOAT_LEFT_SHOULDER -> { up = h * 0.95; right = -0.38; }
+            case FLOAT_RIGHT_SHOULDER -> { up = h * 0.95; right = 0.38; }
             case NECK -> { up = h * 0.76; fwd = 0.16; }
             case CHEST -> { up = h * 0.62; fwd = 0.16; }
             case BACK -> { up = h * 0.62; fwd = -0.18; }
