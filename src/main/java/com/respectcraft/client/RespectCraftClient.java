@@ -12,9 +12,7 @@ import com.respectcraft.network.ProfileClientCache;
 import com.respectcraft.client.playergeo.PlayerRigController;
 import com.respectcraft.client.render.AguaVivaRenderer;
 import com.respectcraft.client.render.TwistedWoodRenderers;
-import com.respectcraft.client.testgame.DefeatCounterNameplate;
 import com.respectcraft.network.CharacterAppearanceClientCache;
-import com.respectcraft.network.DefeatCountClientCache;
 import com.respectcraft.network.FinisherVisualClientCache;
 import com.respectcraft.registry.ModEntities;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -77,10 +75,7 @@ public final class RespectCraftClient {
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onTimedEvent);
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onComputeFov);
         modBus.addListener(RespectCraftClient::registerGuiLayers);
-        // LOWEST: decide depois dos outros mods, respeitando quem escondeu o nick pelo RenderNameTagEvent.
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, DefeatCounterNameplate::render);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
-            DefeatCountClientCache.clear();
             CharacterAppearanceClientCache.clear();
             FinisherVisualClientCache.clear();
             PlayerRigController.clear();

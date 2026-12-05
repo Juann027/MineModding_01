@@ -10,6 +10,7 @@ import com.respectcraft.relic.RelicDefinition;
 import com.respectcraft.relic.RelicInstance;
 import com.respectcraft.relic.RelicItems;
 import com.respectcraft.relic.RelicQuality;
+import com.respectcraft.relic.RelicRules;
 import com.respectcraft.relic.RelicVisualDef;
 import com.respectcraft.relic.Relics;
 import com.respectcraft.registry.ModItems;
@@ -43,16 +44,27 @@ import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Entrada de cliente das reliquias (Etapa 4.14): config de visual, teclas dos tres slots, cor do item (mascara de
+ * Entrada de cliente das reliquias (Etapa 4.14): config de visual, teclas de habilidade (Etapa 4.18.0: cinco, pelas
+ * reliquias equipadas com ativa), cor do item (mascara de
  * tingimento = cor da copia), icone do item por tipo, particulas das reliquias equipadas e limpeza no logout. A
  * camada de desenho no jogador e {@link RelicRenderLayer} (registrada em {@code RespectCraftClient.registerPlayerLayers}).
  */
 public final class RelicClient {
-    /** Slot 1 em G (livre no vanilla 1.21.1, na RimuLib 1.3.0 e no Calamidade 0.14.0, que usa V para a Aurora); slots 2 e 3 sem tecla ate o jogador escolher em Controles. */
-    private static final KeyMapping[] SLOT_KEYS = {
-            new KeyMapping("key.respectcraft.relic_slot_1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.respectcraft"),
-            new KeyMapping("key.respectcraft.relic_slot_2", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.respectcraft"),
-            new KeyMapping("key.respectcraft.relic_slot_3", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.respectcraft")};
+    /**
+     * Teclas de habilidade de reliquia (Etapa 4.18.0): a tecla N aciona a N-esima reliquia EQUIPADA que tem habilidade de
+     * tecla, na ordem dos slots (primarios I-III, depois i-v) — slots sem ativa nunca gastam tecla, entao 8 teclas fixas
+     * nao sao necessarias ({@link RelicRules#slotForKey}). A 1 em G (livre no vanilla 1.21.1, na RimuLib 1.3.0 e no
+     * Calamidade, que usa V); as outras sem tecla ate o jogador escolher em Controles. Os nomes {@code relic_slot_1..3}
+     * da 4.14 foram mantidos para as teclas que o jogador ja escolheu continuarem valendo.
+     */
+    private static final KeyMapping[] SLOT_KEYS = new KeyMapping[RelicRules.ABILITY_KEYS];
+
+    static {
+        for (int k = 0; k < SLOT_KEYS.length; k++) {
+            SLOT_KEYS[k] = new KeyMapping("key.respectcraft.relic_slot_" + (k + 1), InputConstants.Type.KEYSYM,
+                    k == 0 ? GLFW.GLFW_KEY_G : InputConstants.UNKNOWN.getValue(), "key.categories.respectcraft");
+        }
+    }
 
     private RelicClient() {}
 
@@ -87,12 +99,26 @@ public final class RelicClient {
         RelicTextureComposer.clear();
     }
 
-    /** Nome da tecla do slot como o jogador a configurou (dica do menu K). */
-    public static net.minecraft.network.chat.Component keyName(int slot) {
-        return SLOT_KEYS[Mth.clamp(slot, 0, SLOT_KEYS.length - 1)].getTranslatedKeyMessage();
+    /** Por slot: a reliquia equipada tem habilidade de tecla (ativa/alternavel)? Lido das definicoes no cache do dono. */
+    public static boolean[] keyedSlots() {
+        boolean[] keyed = new boolean[RelicRules.EQUIP_SLOTS];
+        for (int s = 0; s < keyed.length; s++) {
+            var view = RelicClientCache.equipped(s).orElse(null);
+            RelicDefinition def = view == null ? null : Relics.get(view.instance().definition());
+            if (def != null) for (var a : def.abilities()) if (a.activation().keyed()) keyed[s] = true;
+        }
+        return keyed;
     }
 
-    public static boolean keyBound(int slot) { return !SLOT_KEYS[Mth.clamp(slot, 0, SLOT_KEYS.length - 1)].isUnbound(); }
+    /** Tecla de habilidade que aciona o slot (-1 = nenhuma). */
+    public static int keyForSlot(int slot) { return RelicRules.keyForSlot(slot, keyedSlots()); }
+
+    /** Nome da tecla de habilidade {@code key} como o jogador a configurou (dica do menu K). */
+    public static net.minecraft.network.chat.Component keyName(int key) {
+        return SLOT_KEYS[Mth.clamp(key, 0, SLOT_KEYS.length - 1)].getTranslatedKeyMessage();
+    }
+
+    public static boolean keyBound(int key) { return key >= 0 && key < SLOT_KEYS.length && !SLOT_KEYS[key].isUnbound(); }
 
     private static void registerColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == 1 ? 0xFF000000 | (gemColor(stack) & 0xFFFFFF) : -1, ModItems.RELIC.get());
@@ -110,9 +136,24 @@ public final class RelicClient {
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
+        boolean[] keyed = null;
         for (int i = 0; i < SLOT_KEYS.length; i++) {
             while (SLOT_KEYS[i].consumeClick()) {
-                if (mc.screen == null) PacketDistributor.sendToServer(new RelicNetworking.ActivateRequest(i, Screen.hasShiftDown()));
+                if (mc.screen != null) continue;
+                if (keyed == null) keyed = keyedSlots();
+                int slot = RelicRules.slotForKey(i, keyed);
+                if (slot >= 0) PacketDistributor.sendToServer(new RelicNetworking.ActivateRequest(slot, Screen.hasShiftDown()));
+            }
+        }
+        // Etapa 4.18.0: retorno de combate de reliquia escondida — faisca curta no jogador (sempre, mesmo sem o visual)
+        for (int[] p : RelicClientCache.drainHiddenPulses()) {
+            Entity entity = mc.level.getEntity(p[0]);
+            if (!(entity instanceof AbstractClientPlayer player) || mc.options.particles().get() == ParticleStatus.MINIMAL) continue;
+            if (player == mc.player && mc.options.getCameraType().isFirstPerson() && p[1] != RelicNetworking.PULSE_ACTIVATE) continue;
+            for (int k = 0; k < 6; k++) {
+                mc.level.addParticle(p[1] == RelicNetworking.PULSE_REACT ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT,
+                        player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.6, player.getY() + player.getBbHeight() * (0.4 + 0.4 * player.getRandom().nextDouble()),
+                        player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.6, 0, 0.05, 0);
             }
         }
         if (mc.isPaused() || !RelicClientConfig.show() || !RelicClientConfig.particles()) return;

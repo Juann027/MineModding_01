@@ -34,6 +34,7 @@
   "stacking": {
     "policy": "unique"
   },
+  "equip": "primary",
   "acquisition": {
     "pools": [
       {

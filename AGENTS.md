@@ -12,7 +12,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Comece por** `README.md`, `CLAUDE.md` e só os arquivos do pedido. Não faça auditorias gerais. Handoffs em
   `docs/handoffs/` (índice no `README.md` de lá): leia só o do sistema que a tarefa toca.
 - **Servidor autoritativo:** o cliente envia intenções; cada dado tem um único serviço dono (`ProfileService`,
-  `ConsumableService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
+  `ConsumableService`, `PlayerAnimationService`, `CharacterAppearanceService`, `RelicService`; o `DefeatCounter` saiu na Etapa 4.18.0). Estenda o que existe.
 - **Separação de lado:** `net.minecraft.client.*` só dentro de `com.respectcraft.client`.
 - **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Elements, atributos,
   habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
@@ -60,7 +60,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   (`BountyBoard`, SavedData `respectcraft_bounties`): recompensa = itens da mão principal, paga ao caçador que aceitou
   quando o alvo morre (finalização só com `SUCCESS`), devolvida no cancelamento/expiração. Menu K com sete seções (Alerts e Bounty Hunt no fim).
 - **Finalizações (Etapa 4.8):** cada participante usa o próprio rig (`FinisherParticipants`, `EntityFinisherClip`);
-  sessão sempre com um jogador; contador só de jogador; `BossDefeatEvent` é só preparação (nada concedido).
+  sessão sempre com um jogador; sem contador de derrotas no Core (Etapa 4.18.0); `BossDefeatEvent` é só preparação (nada concedido).
 - **Execuções e chefes (Etapa 4.10.1):** cena concluída = um golpe final real (`FinisherExecution`, dano comum
   `respectcraft:finisher_execution`: loot, XP, estatísticas, totem, PvP e proteções do Minecraft); cancelamento nunca
   executa; `SUCCESS` só com morte confirmada. **Regra permanente:** chefes (`c:bosses` ou `respectcraft:bosses`) morrem
@@ -106,7 +106,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   guias) e `tools/scenekit/` (`compose_scene.py`, `split_scene.py`, gerador protegido, testes, ZIP). Ferramenta externa:
   nada roda no jogo; a cena de teste `respectcraft:dev/authoring_demo` (manequim B) usa os clips separados.
 - **Relíquias (Relic Framework):** pacote `relic` (definições JSON em `data/<ns>/relics/`, cópia = Data Component
-  `respectcraft:relic`, acervo = attachment `respectcraft:relics`, 3 slots). `RelicService` é o único dono; regras puras
+  `respectcraft:relic`, acervo = attachment `respectcraft:relics`, 3 primários + 5 secundários desde a 4.18.0, acervo exclusivo com fila pendente; handoff `HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`). `RelicService` é o único dono; regras puras
   no `RelicSelfTest`; visual no corpo por `client.relic.RelicRenderLayer`; seção Relics do menu K. Rolagens nunca são
   sorteadas de novo. Guia: `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`.
   Etapa 4.17: pacotes de relíquias (`data/<ns>/relics/packs/`, desligáveis em `respectcraft-relics-startup.toml`), a

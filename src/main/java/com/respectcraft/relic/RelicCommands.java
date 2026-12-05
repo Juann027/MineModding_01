@@ -60,8 +60,26 @@ public final class RelicCommands {
                                 .then(Commands.argument("player", EntityArgument.player()).executes(c -> inspectSlot(c, EntityArgument.getPlayer(c, "player"))))))
                         .then(Commands.literal("stored").then(Commands.argument("index", IntegerArgumentType.integer(1))
                                 .executes(c -> inspectStored(c, c.getSource().getPlayerOrException())))))
-                .then(Commands.literal("deposit").executes(c -> result(c, RelicService.depositHand(c.getSource().getPlayerOrException()))))
-                .then(Commands.literal("withdraw").then(Commands.argument("index", IntegerArgumentType.integer(1)).executes(RelicCommands::withdraw)))
+                // Etapa 4.18.0: acervo exclusivo (sem deposit/withdraw); mover entre slots, visibilidade e conflito
+                .then(Commands.literal("move").then(Commands.argument("from", IntegerArgumentType.integer(1, RelicRules.EQUIP_SLOTS))
+                        .then(Commands.argument("to", IntegerArgumentType.integer(1, RelicRules.EQUIP_SLOTS))
+                                .executes(c -> result(c, RelicService.move(c.getSource().getPlayerOrException(),
+                                        IntegerArgumentType.getInteger(c, "from") - 1, IntegerArgumentType.getInteger(c, "to") - 1))))))
+                .then(Commands.literal("visibility")
+                        .then(Commands.literal("all").executes(c -> result(c, RelicService.toggleVisibility(c.getSource().getPlayerOrException(), RelicVisibility.HIDE_ALL))))
+                        .then(Commands.literal("primary").executes(c -> result(c, RelicService.toggleVisibility(c.getSource().getPlayerOrException(), RelicVisibility.HIDE_PRIMARY))))
+                        .then(Commands.literal("secondary").executes(c -> result(c, RelicService.toggleVisibility(c.getSource().getPlayerOrException(), RelicVisibility.HIDE_SECONDARY))))
+                        .then(Commands.literal("slot").then(Commands.argument("slot", IntegerArgumentType.integer(1, RelicRules.EQUIP_SLOTS))
+                                .executes(c -> result(c, RelicService.toggleVisual(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "slot") - 1))))))
+                .then(Commands.literal("conflict")
+                        .then(Commands.literal("per_relic").executes(c -> result(c, RelicService.setConflict(c.getSource().getPlayerOrException(), RelicVisibility.ConflictMode.PER_RELIC))))
+                        .then(Commands.literal("shift").executes(c -> result(c, RelicService.setConflict(c.getSource().getPlayerOrException(), RelicVisibility.ConflictMode.SHIFT))))
+                        .then(Commands.literal("hide").executes(c -> result(c, RelicService.setConflict(c.getSource().getPlayerOrException(), RelicVisibility.ConflictMode.HIDE))))
+                        .then(Commands.literal("fallback").executes(c -> result(c, RelicService.setConflict(c.getSource().getPlayerOrException(), RelicVisibility.ConflictMode.FALLBACK)))))
+                .then(Commands.literal("migrate").executes(c -> migrate(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> migrate(c, EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("loadout").executes(c -> loadout(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> loadout(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("equip").then(Commands.argument("index", IntegerArgumentType.integer(1))
                         .executes(c -> equip(c, -1))
                         .then(Commands.argument("slot", IntegerArgumentType.integer(1, RelicRules.EQUIP_SLOTS))
@@ -155,7 +173,8 @@ public final class RelicCommands {
             ItemStack stack = RelicAcquisition.create(player.serverLevel(), def, "command", player);
             RelicInstance r = RelicItems.instance(stack);
             if (!player.getInventory().add(stack)) player.drop(stack, false);
-            say(c, "Generated " + def.id() + " #" + r.shortId() + " into the inventory of " + player.getGameProfile().getName());
+            say(c, "Generated " + def.id() + " #" + r.shortId() + " as an inventory item for " + player.getGameProfile().getName()
+                    + " (Stage 4.18.0: the exclusive vault absorbs it on the next tick; tests the 4.17 migration)");
         }
         return count;
     }
@@ -163,10 +182,14 @@ public final class RelicCommands {
     private static int storage(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         RelicLoadout l = RelicService.get(player);
         say(c, "Relic storage of " + player.getGameProfile().getName() + ": " + l.storage.size() + "/" + RelicService.capacity()
-                + ", equipped " + l.equippedCount() + "/" + RelicRules.EQUIP_SLOTS);
+                + ", equipped " + l.equippedCount() + "/" + RelicRules.EQUIP_SLOTS + ", pending " + l.pending.size());
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
             RelicInstance r = RelicItems.instance(l.equipped[k]);
-            if (r != null) say(c, " [slot " + (k + 1) + "] " + line(r));
+            if (r != null) say(c, " [slot " + (k + 1) + " " + RelicSlotCategory.of(k).id() + " " + RelicSlotCategory.label(k) + "] " + line(r));
+        }
+        for (int k = 0; k < l.pending.size(); k++) {
+            RelicInstance r = RelicItems.instance(l.pending.get(k));
+            if (r != null) say(c, " [pending " + (k + 1) + "] " + line(r));
         }
         for (int k = 0; k < l.storage.size(); k++) {
             RelicInstance r = RelicItems.instance(l.storage.get(k));
@@ -178,7 +201,8 @@ public final class RelicCommands {
     private static String line(RelicInstance r) {
         RelicDefinition def = Relics.get(r.definition());
         String quality = def == null ? "?" : RelicQuality.percent(RelicQuality.aggregate(def, r.rolls())) + "%";
-        return r.definition() + " #" + r.shortId() + " quality " + quality + " origin #" + r.origin();
+        String kind = def == null ? "" : " " + def.kind().id() + (def.equippable() ? "" : " (not equippable)");
+        return r.definition() + " #" + r.shortId() + kind + " quality " + quality + " origin #" + r.origin();
     }
 
     private static int inspectHeld(CommandContext<CommandSourceStack> c, ServerPlayer player) {
@@ -239,12 +263,27 @@ public final class RelicCommands {
         return 1;
     }
 
-    private static int withdraw(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer player = c.getSource().getPlayerOrException();
+    /** Roda de novo a migracao do login (idempotente): ids unicos, categorias e varredura do inventario. */
+    private static int migrate(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        RelicService.Migration m = RelicService.migrateLoadout(player);
+        RelicService.changed(player, true);
+        say(c, "Relic migration of " + player.getGameProfile().getName() + ": " + m);
+        return 1;
+    }
+
+    /** Estado dos oito encaixes, visibilidade e conflito (teste de multiplayer/visual). */
+    private static int loadout(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         RelicLoadout l = RelicService.get(player);
-        int index = IntegerArgumentType.getInteger(c, "index") - 1;
-        RelicInstance r = index < l.storage.size() ? RelicItems.instance(l.storage.get(index)) : null;
-        return result(c, r == null ? RelicRules.Result.NOT_FOUND : RelicService.withdraw(player, r.instanceId()));
+        say(c, "Relic loadout of " + player.getGameProfile().getName() + " (format " + RelicLoadout.FORMAT + "): visibility "
+                + ((l.visibility & RelicVisibility.HIDE_ALL) != 0 ? "all hidden" : ((l.visibility & RelicVisibility.HIDE_PRIMARY) != 0 ? "primary hidden " : "")
+                + ((l.visibility & RelicVisibility.HIDE_SECONDARY) != 0 ? "secondary hidden" : "")) + ", conflict " + l.conflict.name().toLowerCase(Locale.ROOT)
+                + ", pending " + l.pending.size());
+        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+            RelicInstance r = RelicItems.instance(l.equipped[k]);
+            say(c, " " + RelicSlotCategory.of(k).id() + " " + RelicSlotCategory.label(k) + (l.drawn(k) ? "" : " (hidden)") + ": "
+                    + (r == null ? "-" : line(r)));
+        }
+        return l.equippedCount();
     }
 
     private static int equip(CommandContext<CommandSourceStack> c, int slot) throws CommandSyntaxException {
@@ -398,14 +437,23 @@ public final class RelicCommands {
     private static int combo(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         int index = IntegerArgumentType.getInteger(c, "index") - 1;
         List<RelicDefinition> working = Relics.all().stream().filter(d -> d.design().implemented()).toList();
+        working = working.stream().filter(RelicDefinition::equippable).toList();
         if (working.size() < RelicRules.EQUIP_SLOTS) {
             c.getSource().sendFailure(Component.literal("Not enough implemented relics for a combo"));
             return 0;
         }
         for (int s = 0; s < RelicRules.EQUIP_SLOTS; s++) RelicService.unequip(player, s);
         List<String> names = new ArrayList<>();
+        // Etapa 4.18.0: oito encaixes; cada slot recebe a proxima definicao que a categoria dele aceita
+        int cursor = index * RelicRules.EQUIP_SLOTS;
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
-            RelicDefinition d = working.get((index * RelicRules.EQUIP_SLOTS + k) % working.size());
+            RelicSlotCategory cat = RelicSlotCategory.of(k);
+            RelicDefinition d = null;
+            for (int tries = 0; tries < working.size() && d == null; tries++) {
+                RelicDefinition cand = working.get(cursor++ % working.size());
+                if (cand.allows(cat)) d = cand;
+            }
+            if (d == null) continue;
             RelicLoadout l = RelicService.get(player);
             java.util.UUID id = null;
             for (ItemStack st : l.storage) {
@@ -474,8 +522,9 @@ public final class RelicCommands {
     private static int clear(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         for (int s = 0; s < RelicRules.EQUIP_SLOTS; s++) RelicService.unequip(player, s);
         RelicLoadout l = RelicService.get(player);
-        int n = l.storage.size();
+        int n = l.storage.size() + l.pending.size();
         l.storage.clear();
+        l.pending.clear();
         RelicService.changed(player, true);
         say(c, "Cleared " + n + " stored relics of " + player.getGameProfile().getName() + " (test worlds only)");
         return n;

@@ -1033,10 +1033,10 @@ public final class SelfTest {
             check(f, !miss.valid() && miss.problem() != null, "rigs: clip de jogador ausente é recusado");
             check(f, Finishers.get(missing.id()) == null, "rigs: finalização de teste não registrada");
 
-            // Contador de derrotas: so jogador.
-            check(f, com.respectcraft.testgame.FinisherRules.countsDefeat(P)
-                    && !com.respectcraft.testgame.FinisherRules.countsDefeat(M)
-                    && !com.respectcraft.testgame.FinisherRules.countsDefeat(B), "rigs: contador só para jogador");
+            // Recuperacao caida: so vitima jogador (o contador de derrotas saiu na Etapa 4.18.0).
+            check(f, com.respectcraft.testgame.FinisherRules.playerVictim(P)
+                    && !com.respectcraft.testgame.FinisherRules.playerVictim(M)
+                    && !com.respectcraft.testgame.FinisherRules.playerVictim(B), "rigs: recuperação só para jogador");
             // Cancelamento e limpeza: morte/despawn/saida (ausente), dimensao e distancia cancelam; o resto segue.
             check(f, com.respectcraft.testgame.FinisherRules.abortReason(true, true, true, 1.3) == null, "rigs: cena normal segue");
             check(f, com.respectcraft.testgame.FinisherRules.abortReason(false, true, true, 1.3) != null, "rigs: executor ausente cancela");
@@ -1838,25 +1838,19 @@ public final class SelfTest {
         }
     }
 
-    private static void defeats(List<String> f) {
-        check(f, com.respectcraft.testgame.DefeatCounter.next(0) == 1, "derrotas: 0 -> 1");
-        check(f, com.respectcraft.testgame.DefeatCounter.next(12) == 13, "derrotas: 12 -> 13");
-        check(f, com.respectcraft.testgame.DefeatCounter.next(-5) == 1, "derrotas: negativo vira 0 antes do +1");
-        check(f, com.respectcraft.testgame.DefeatCounter.next(Integer.MAX_VALUE) == Integer.MAX_VALUE,
-                "derrotas: sem estouro no máximo");
-        // Etapa 4.11 (decisao do dono): contador so com SUCCESS; /kill e vazio passam e cancelam a cena.
-        var P = com.respectcraft.finisher.FinisherParticipants.Kind.PLAYER;
-        var M = com.respectcraft.finisher.FinisherParticipants.Kind.MOB;
-        var B = com.respectcraft.finisher.FinisherParticipants.Kind.BOSS;
-        var O = com.respectcraft.finisher.FinisherExecution.Outcome.class.getEnumConstants();
-        boolean onlySuccess = true;
-        for (var outcome : O) {
-            boolean expected = outcome == com.respectcraft.finisher.FinisherExecution.Outcome.SUCCESS;
-            if (com.respectcraft.testgame.FinisherRules.countsDefeat(P, outcome) != expected
-                    || com.respectcraft.testgame.FinisherRules.countsDefeat(M, outcome)
-                    || com.respectcraft.testgame.FinisherRules.countsDefeat(B, outcome)) onlySuccess = false;
+    private static boolean classExists(String name) {
+        try {
+            Class.forName(name, false, SelfTest.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
         }
-        check(f, onlySuccess, "derrotas: só SUCCESS contra jogador conta (FAILED/totem e CANCELLED não; mob/chefe nunca)");
+    }
+
+    private static void defeats(List<String> f) {
+        // Etapa 4.18.0: o contador de derrotas saiu do Core (classe, plaqueta, pacote e persistencia).
+        check(f, !classExists("com.respectcraft.testgame.DefeatCounter")
+                && !classExists("com.respectcraft.network.DefeatCountSyncPayload"), "derrotas: contador removido do Core");
         check(f, !com.respectcraft.testgame.FinisherRules.suppressSessionDamage(true)
                 && com.respectcraft.testgame.FinisherRules.suppressSessionDamage(false),
                 "cena: dano que ignora invulnerabilidade passa; dano comum é descartado");

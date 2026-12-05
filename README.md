@@ -76,10 +76,10 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   Ao expirar (ou se for cancelado antes de alguém aceitar), os itens voltam a quem pagou.
 - **Relíquias (Relic Framework, framework + protótipos de desenvolvimento):** cada cópia de uma relíquia é única — origem
   numa "realidade" (um número só de lore, ex.: `#0958…329`), qualidade, rolagens de stats e cor da gema sorteadas uma
-  vez no servidor e nunca de novo. No máximo **três equipadas** (seção **Relics** do menu K: equipar, guardar, comparar
+  vez no servidor e nunca de novo. Até **oito equipadas — 3 primárias + 5 secundárias** (Etapa 4.18.0; seção **Relics** do menu K: equipar, mover, mostrar/esconder, comparar
   cópias, favoritar, proteger, ver valor sorteado × efetivo); as equipadas aparecem **no corpo** (flutuando, no peito,
-  no pulso, no tornozelo) e acompanham animações e armadura. Habilidades por tecla de slot (slot 1 em **G**, slots 2 e 3
-  sem tecla; **Shift** = ação alternativa). Definições são JSON (`data/<ns>/relics/`); guia em
+  no pulso, no tornozelo) e acompanham animações e armadura. Relíquias e materiais ficam só no cofre do menu K (nunca no inventário). Cinco teclas de habilidade seguem as relíquias
+  equipadas com ativa (a 1 em **G**; **Shift** = ação alternativa). Definições são JSON (`data/<ns>/relics/`); guia em
   [`docs/RELIC_DEVELOPMENT_GUIDE.md`](docs/RELIC_DEVELOPMENT_GUIDE.md). Há três protótipos de desenvolvimento e, desde a
   Etapa 4.17, o pacote desligável **Experimental Relic Collection** (20 relíquias com modelo 3D, animação de repouso,
   ícone animado e cores por cópia; 6 com mecânica, o resto marcado como placeholder), tudo por comando de operador

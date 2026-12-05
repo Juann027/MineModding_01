@@ -49,12 +49,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Unico dono do acervo e do equipamento de reliquias (Etapa 4.14), so servidor. Faz as operacoes validadas (guardar,
- * retirar, equipar, desequipar, visual, favoritos), aplica os efeitos SO das reliquias equipadas (modificadores
+ * equipar, mover, desequipar, visual, favoritos), aplica os efeitos SO das reliquias equipadas (modificadores
  * transitorios {@code respectcraft:relic/...}, passivas, reativas, ativas), guarda recarga/cargas/XP na propria copia e
  * sincroniza: acervo inteiro so com o dono e so quando muda; visual publico com quem ve o jogador.
  *
  * <p>Seguranca de itens: toda operacao roda na thread do servidor e identifica a copia pelo id unico; uma copia sai de um
  * lugar so depois de caber no outro (nada e apagado com o acervo ou o inventario cheios); a copia NUNCA e sorteada de novo.
+ *
+ * <p>Etapa 4.18.0: 3 primarios + 5 secundarios ({@link RelicSlotCategory}), elegibilidade/empilhamento/condicoes por
+ * categoria vindos da definicao, acervo EXCLUSIVO (pilhas de reliquia que entram no inventario comum sao absorvidas —
+ * {@link #absorb} —, acervo cheio = fila pendente persistida, nunca apagada), visibilidade em quatro niveis
+ * ({@link RelicVisibility}, so visual) e migracao do formato de tres slots no login.
  */
 public final class RelicService {
     private static final String MODIFIER_PREFIX = "relic/";
@@ -72,8 +77,14 @@ public final class RelicService {
     public static int capacity() { return RelicConfig.storageCapacity(); }
 
     /** Reliquias equipadas (slot, definicao — nula se o tipo sumiu —, copia). */
-    public static List<RelicRules.Equipped> equipped(ServerPlayer player) {
-        RelicLoadout l = get(player);
+    public static List<RelicRules.Equipped> equipped(ServerPlayer player) { return equipped(get(player)); }
+
+    /**
+     * Reliquias equipadas de um acervo, na ordem dos slots. E a UNICA fonte dos efeitos (avaliacao, passivas, gatilhos,
+     * teclas): nao olha visibilidade nem conflito de ancora — esconder uma reliquia nunca muda a jogabilidade (conferido
+     * no {@code RelicSelfTest}).
+     */
+    public static List<RelicRules.Equipped> equipped(RelicLoadout l) {
         List<RelicRules.Equipped> list = new ArrayList<>(RelicRules.EQUIP_SLOTS);
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
             RelicInstance r = RelicItems.instance(l.equipped[k]);
@@ -149,11 +160,12 @@ public final class RelicService {
     public static void handle(ServerPlayer player, RelicNetworking.ActionRequest request) {
         RelicRules.Result result = switch (request.action()) {
             case REFRESH -> RelicRules.Result.OK;
-            case DEPOSIT_HAND -> depositHand(player);
-            case WITHDRAW -> request.instance().map(id -> withdraw(player, id)).orElse(RelicRules.Result.NOT_FOUND);
             case EQUIP -> request.instance().map(id -> equip(player, id, request.slot())).orElse(RelicRules.Result.NOT_FOUND);
             case UNEQUIP -> unequip(player, request.slot());
+            case MOVE -> move(player, request.arg(), request.slot());
             case TOGGLE_VISUAL -> toggleVisual(player, request.slot());
+            case VISIBILITY -> toggleVisibility(player, request.arg());
+            case CONFLICT -> setConflict(player, RelicVisibility.ConflictMode.byOrdinal(request.arg()));
             case FAVORITE -> request.instance().map(id -> toggleFlag(player, id, RelicInstance.FAVORITE)).orElse(RelicRules.Result.NOT_FOUND);
             case PROTECT -> request.instance().map(id -> toggleFlag(player, id, RelicInstance.PROTECTED)).orElse(RelicRules.Result.NOT_FOUND);
         };
@@ -162,48 +174,80 @@ public final class RelicService {
         syncOwner(player);
     }
 
-    /** Guarda a reliquia da mao principal no acervo. */
-    public static RelicRules.Result depositHand(ServerPlayer player) {
-        ItemStack hand = player.getMainHandItem();
-        if (!RelicItems.isRelic(hand)) return RelicRules.Result.NOT_A_RELIC;
-        if (!hand.has(ModDataComponents.RELIC.get())) RelicAcquisition.rollTemplate(player.serverLevel(), hand, player, "template");
-        if (RelicItems.instance(hand) == null) return RelicRules.Result.UNKNOWN_DEFINITION;
+    /** Onde uma copia absorvida foi parar. */
+    public enum Placement { STORED, PENDING, REJECTED }
+
+    /**
+     * Acervo exclusivo (Etapa 4.18.0): coloca uma pilha de reliquia no acervo do jogador — no cofre se houver espaco,
+     * senao na fila pendente persistida (nunca apagada). Cada unidade da pilha vira uma copia (a primeira mantem a
+     * identidade; uma identidade que o acervo ja guarda e re-identificada sem tocar em rolagens, sementes, origem, XP nem
+     * marcadores). Pilha so com {@code relic_template} e gerada aqui. {@code REJECTED} = nao e reliquia ou o modelo nao
+     * tem definicao (a pilha fica como esta). Quem chama remove a pilha de onde ela estava depois de {@code STORED/PENDING}.
+     */
+    public static Placement absorb(ServerPlayer player, ItemStack relic, String source) {
+        if (!RelicItems.isRelic(relic)) return Placement.REJECTED;
+        if (!relic.has(ModDataComponents.RELIC.get())) RelicAcquisition.rollTemplate(player.serverLevel(), relic, player, source);
+        if (RelicItems.instance(relic) == null) return Placement.REJECTED;
         RelicLoadout l = get(player);
-        if (l.storage.size() >= capacity()) return RelicRules.Result.STORAGE_FULL;
-        ItemStack moved = hand.copyWithCount(1);
-        hand.shrink(1);
-        l.storage.add(migrate(moved));
-        changed(player, false);
-        return RelicRules.Result.OK;
+        Placement where = Placement.STORED;
+        for (int n = 0; n < relic.getCount(); n++) {
+            ItemStack one = migrate(relic.copyWithCount(1));
+            RelicInstance r = RelicItems.instance(one);
+            if (l.holds(r.instanceId())) {
+                UUID fresh = UUID.randomUUID();
+                RespectCraft.LOGGER.warn("Relic {} #{} of {} was already in the relic vault; the extra stack keeps its rolls as #{}",
+                        r.definition(), r.instanceId(), player.getGameProfile().getName(), fresh);
+                one.set(ModDataComponents.RELIC.get(), r.withInstanceId(fresh));
+            }
+            if (l.storage.size() < capacity()) l.storage.add(one);
+            else {
+                l.pending.add(one);
+                where = Placement.PENDING;
+            }
+        }
+        return where;
     }
 
-    /** Coloca uma pilha de reliquia direto no acervo (comandos/aquisicao). Devolve false se nao coube (nada perdido: quem chamou mantem a pilha). */
+    /** Coloca uma pilha de reliquia direto no acervo (comandos/aquisicao): cofre ou fila pendente; false = nao e reliquia. */
     public static boolean store(ServerPlayer player, ItemStack relic) {
-        RelicLoadout l = get(player);
-        if (!RelicItems.isRelic(relic) || l.storage.size() >= capacity()) return false;
-        l.storage.add(migrate(relic.copyWithCount(1)));
+        Placement where = absorb(player, relic, "command");
+        if (where == Placement.REJECTED) return false;
         changed(player, false);
-        return true;
-    }
-
-    /** Retira uma copia do acervo para o inventario comum (so se couber). */
-    public static RelicRules.Result withdraw(ServerPlayer player, UUID id) {
-        RelicLoadout l = get(player);
-        int index = l.storageIndexOf(id);
-        if (index < 0) return l.equippedSlotOf(id) >= 0 ? RelicRules.Result.ALREADY_EQUIPPED : RelicRules.Result.NOT_FOUND;
-        ItemStack stack = l.storage.get(index);
-        RelicInstance r = RelicItems.instance(stack);
-        if (r != null && r.protectedFlag()) return RelicRules.Result.PROTECTED;
-        ItemStack copy = stack.copy();
-        if (!player.getInventory().add(copy) || !copy.isEmpty()) return RelicRules.Result.INVENTORY_FULL;
-        l.storage.remove(index);
-        changed(player, false);
-        return RelicRules.Result.OK;
+        return where == Placement.STORED;
     }
 
     /**
-     * Equipa uma copia do acervo no slot ({@code -1} = primeiro livre). Slot ocupado = troca (a outra volta para o
-     * acervo no mesmo lugar). Quarta reliquia sem slot livre = {@code SLOTS_FULL}.
+     * Uma pilha de reliquia apareceu no inventario comum (pegou do chao, saiu de um bau, comando {@code item}, save da
+     * 4.17): vai para o acervo exclusivo. Chamado pelo {@code RelicItem.inventoryTick} (servidor), uma vez por pilha.
+     */
+    public static void absorbFromInventory(ServerPlayer player, ItemStack stack) {
+        Placement where = absorb(player, stack, "pickup");
+        if (where == Placement.REJECTED) return;
+        RelicDefinition def = RelicItems.definition(stack);
+        Component name = def == null ? Component.translatable("item.respectcraft.relic.unknown") : Component.translatable(def.translationKey());
+        stack.setCount(0);
+        player.displayClientMessage(Component.translatable(where == Placement.STORED ? "msg.respectcraft.relic.absorbed"
+                : "msg.respectcraft.relic.absorbed_pending", name), true);
+        changed(player, false);
+    }
+
+    /** Fila pendente -> acervo, ate a capacidade (ordem de chegada). Devolve quantas entraram. */
+    static int flushPending(RelicLoadout l) {
+        int n = RelicRules.pendingToStore(l.storage.size(), capacity(), l.pending.size());
+        for (int k = 0; k < n; k++) l.storage.add(l.pending.remove(0));
+        return n;
+    }
+
+    /** Guarda uma copia que saiu de um slot: cofre, senao fila pendente (nunca falha, nunca apaga). */
+    private static void putAway(RelicLoadout l, ItemStack stack) {
+        if (l.storage.size() < capacity()) l.storage.add(stack);
+        else l.pending.add(stack);
+    }
+
+    /**
+     * Equipa uma copia do acervo no slot ({@code -1} = primeiro livre da categoria preferida pela definicao). Slot
+     * ocupado = troca (a outra volta para o acervo no mesmo lugar). Elegibilidade, empilhamento e condicoes da categoria
+     * do slot alvo conferidos aqui (recusa com mensagem).
      */
     public static RelicRules.Result equip(ServerPlayer player, UUID id, int slot) {
         RelicLoadout l = get(player);
@@ -214,37 +258,63 @@ public final class RelicService {
         RelicDefinition def = r == null ? null : Relics.get(r.definition());
         if (r == null || def == null) return RelicRules.Result.UNKNOWN_DEFINITION;
         Evaluation eval = evaluate(player);
-        boolean conditions = RelicCondition.all(def.equipConditions(), eval.context(r));
-        RelicRules.Result result = RelicRules.canEquip(def, r, slot, eval.equipped, conditions);
+        int target = slot >= 0 ? slot
+                : RelicRules.autoSlot(def, r, eval.equipped, cat -> RelicCondition.all(def.equipConditions(cat), eval.context(r)));
+        if (target < 0) target = RelicRules.resolveSlot(def, slot, eval.equipped); // nenhum aceita: so para o motivo da recusa
+        RelicSlotCategory category = target < 0 ? null : RelicSlotCategory.of(target);
+        boolean conditions = category != null && RelicCondition.all(def.equipConditions(category), eval.context(r));
+        RelicRules.Result result = target < 0 ? RelicRules.canEquip(def, r, slot, eval.equipped, conditions)
+                : RelicRules.canEquip(def, r, target, eval.equipped, conditions);
         if (!result.ok()) return result;
-        int target = slot >= 0 ? slot : RelicRules.firstFree(eval.equipped);
         ItemStack previous = l.equipped[target];
         if (!previous.isEmpty()) unequipped(player, target, previous);
         l.equipped[target] = stack;
         if (previous.isEmpty()) l.storage.remove(index);
         else l.storage.set(index, previous);
         l.hiddenMask &= ~(1 << target);
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.3F);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F,
+                category == RelicSlotCategory.PRIMARY ? 1.3F : 1.6F);
         changed(player, true);
         pulse(player, target, RelicNetworking.PULSE_CHARGE);
         return RelicRules.Result.OK;
     }
 
-    /** Desequipa para o acervo; acervo cheio = inventario comum; os dois cheios = recusa (nada some). */
+    /** Desequipa para o acervo; acervo cheio = fila pendente (nada vai ao inventario comum, nada some). */
     public static RelicRules.Result unequip(ServerPlayer player, int slot) {
         if (slot < 0 || slot >= RelicRules.EQUIP_SLOTS) return RelicRules.Result.BAD_SLOT;
         RelicLoadout l = get(player);
         ItemStack stack = l.equipped[slot];
         if (stack.isEmpty()) return RelicRules.Result.NOT_FOUND;
-        if (l.storage.size() < capacity()) {
-            l.storage.add(stack);
-        } else {
-            ItemStack copy = stack.copy();
-            if (!player.getInventory().add(copy) || !copy.isEmpty()) return RelicRules.Result.STORAGE_FULL;
-        }
         unequipped(player, slot, stack);
         l.equipped[slot] = ItemStack.EMPTY;
+        putAway(l, stack);
         changed(player, true);
+        return RelicRules.Result.OK;
+    }
+
+    /** Move uma equipada para outro slot (troca se ocupado; as duas validadas na categoria de destino). */
+    public static RelicRules.Result move(ServerPlayer player, int from, int to) {
+        if (from < 0 || from >= RelicRules.EQUIP_SLOTS || to < 0 || to >= RelicRules.EQUIP_SLOTS) return RelicRules.Result.BAD_SLOT;
+        if (from == to) return RelicRules.Result.OK;
+        RelicLoadout l = get(player);
+        RelicInstance a = RelicItems.instance(l.equipped[from]), b = RelicItems.instance(l.equipped[to]);
+        if (a == null) return RelicRules.Result.NOT_FOUND;
+        RelicDefinition da = Relics.get(a.definition()), db = b == null ? null : Relics.get(b.definition());
+        if (da == null || (b != null && db == null)) return RelicRules.Result.UNKNOWN_DEFINITION;
+        Evaluation eval = evaluate(player);
+        boolean ca = RelicCondition.all(da.equipConditions(RelicSlotCategory.of(to)), eval.context(a));
+        boolean cb = b == null || RelicCondition.all(db.equipConditions(RelicSlotCategory.of(from)), eval.context(b));
+        RelicRules.Result result = RelicRules.canMove(eval.equipped, from, to, ca, cb);
+        if (!result.ok()) return result;
+        unequipped(player, from, l.equipped[from]);
+        if (b != null) unequipped(player, to, l.equipped[to]);
+        ItemStack moving = l.equipped[from];
+        l.equipped[from] = l.equipped[to];
+        l.equipped[to] = moving;
+        boolean hidFrom = l.visualHidden(from), hidTo = l.visualHidden(to);
+        l.hiddenMask = (l.hiddenMask & ~(1 << from) & ~(1 << to)) | (hidFrom ? 1 << to : 0) | (hidTo ? 1 << from : 0);
+        changed(player, true);
+        pulse(player, to, RelicNetworking.PULSE_CHARGE);
         return RelicRules.Result.OK;
     }
 
@@ -252,15 +322,35 @@ public final class RelicService {
         if (slot < 0 || slot >= RelicRules.EQUIP_SLOTS) return RelicRules.Result.BAD_SLOT;
         RelicLoadout l = get(player);
         l.hiddenMask ^= 1 << slot;
-        l.revision++;
-        broadcastVisual(player);
+        visualChanged(player);
         return RelicRules.Result.OK;
+    }
+
+    /** Liga/desliga um nivel de visibilidade ({@link RelicVisibility#HIDE_ALL}, {@code HIDE_PRIMARY}, {@code HIDE_SECONDARY}). */
+    public static RelicRules.Result toggleVisibility(ServerPlayer player, int bit) {
+        if (bit != RelicVisibility.HIDE_ALL && bit != RelicVisibility.HIDE_PRIMARY && bit != RelicVisibility.HIDE_SECONDARY) return RelicRules.Result.BAD_SLOT;
+        get(player).visibility ^= bit;
+        visualChanged(player);
+        return RelicRules.Result.OK;
+    }
+
+    public static RelicRules.Result setConflict(ServerPlayer player, RelicVisibility.ConflictMode mode) {
+        get(player).conflict = mode;
+        visualChanged(player);
+        return RelicRules.Result.OK;
+    }
+
+    /** So o visual mudou: nenhum efeito e recalculado (visibilidade nunca muda a jogabilidade). */
+    private static void visualChanged(ServerPlayer player) {
+        get(player).revision++;
+        broadcastVisual(player);
     }
 
     public static RelicRules.Result toggleFlag(ServerPlayer player, UUID id, int flag) {
         RelicLoadout l = get(player);
         int index = l.storageIndexOf(id);
         ItemStack stack = index >= 0 ? l.storage.get(index) : null;
+        if (stack == null && l.pendingIndexOf(id) >= 0) stack = l.pending.get(l.pendingIndexOf(id));
         if (stack == null) {
             int slot = l.equippedSlotOf(id);
             if (slot < 0) return RelicRules.Result.NOT_FOUND;
@@ -293,6 +383,7 @@ public final class RelicService {
 
     /** Depois de toda mudanca do acervo/equipamento: efeitos, dono e (se o visual mudou) quem ve. */
     static void changed(ServerPlayer player, boolean visual) {
+        flushPending(get(player));
         get(player).revision++;
         refreshModifiers(player);
         syncOwner(player);
@@ -301,10 +392,18 @@ public final class RelicService {
 
     // ------------------------------------------------------------------ efeitos
 
-    /** Grupos por tipo (ordem dos slots), so com definicao conhecida. */
-    private static Map<RelicDefinition, List<RelicRules.Equipped>> groups(List<RelicRules.Equipped> equipped) {
-        Map<RelicDefinition, List<RelicRules.Equipped>> map = new LinkedHashMap<>();
-        for (RelicRules.Equipped e : equipped) if (e.def() != null) map.computeIfAbsent(e.def(), d -> new ArrayList<>()).add(e);
+    /**
+     * Grupo de efeito (Etapa 4.18.0): copias do mesmo tipo NA MESMA categoria. As categorias tem empilhamento
+     * independente, entao uma reliquia permitida nas duas age uma vez por categoria (cada uma com a propria politica).
+     */
+    private record Group(RelicDefinition def, RelicSlotCategory category) {}
+
+    /** Grupos por tipo e categoria (ordem dos slots: primarios antes), so com definicao conhecida. */
+    private static Map<Group, List<RelicRules.Equipped>> groups(List<RelicRules.Equipped> equipped) {
+        Map<Group, List<RelicRules.Equipped>> map = new LinkedHashMap<>();
+        for (RelicRules.Equipped e : equipped) {
+            if (e.def() != null) map.computeIfAbsent(new Group(e.def(), e.category()), g -> new ArrayList<>()).add(e);
+        }
         return map;
     }
 
@@ -336,8 +435,8 @@ public final class RelicService {
      */
     private static void forEachActive(ServerPlayer player, Evaluation eval, java.util.function.Predicate<RelicAbilityDef> filter, AbilityVisitor visitor) {
         Set<String> exclusive = new HashSet<>();
-        for (Map.Entry<RelicDefinition, List<RelicRules.Equipped>> group : groups(eval.equipped).entrySet()) {
-            RelicDefinition def = group.getKey();
+        for (Map.Entry<Group, List<RelicRules.Equipped>> group : groups(eval.equipped).entrySet()) {
+            RelicDefinition def = group.getKey().def();
             for (RelicAbilityDef ability : def.abilities()) {
                 if (!filter.test(ability)) continue;
                 RelicAbilityHandler handler = RelicAbilityTypes.get(ability.type());
@@ -370,8 +469,10 @@ public final class RelicService {
                         RelicAbilityHandler.Modifier m = mods.get(k);
                         AttributeInstance instance = player.getAttribute(m.attribute());
                         if (instance == null || !Double.isFinite(m.amount())) continue;
+                        // secundaria ganha sufixo proprio: a mesma reliquia nas duas categorias nao sobrescreve o modificador
+                        String category = ctx.primary.category() == RelicSlotCategory.SECONDARY ? "/secondary" : "";
                         ResourceLocation id = RespectCraft.id(MODIFIER_PREFIX + ctx.def.id().getNamespace() + "/" + ctx.def.id().getPath()
-                                + "/" + ctx.ability.id() + "/" + k);
+                                + "/" + ctx.ability.id() + "/" + k + category);
                         instance.addOrUpdateTransientModifier(new AttributeModifier(id, m.amount(), m.operation()));
                     }
                 });
@@ -509,7 +610,8 @@ public final class RelicService {
         if (handler == null) return RelicRules.Result.NOT_ACTIVE;
         Evaluation eval = evaluate(player);
         List<RelicRules.Equipped> copies = new ArrayList<>();
-        for (RelicRules.Equipped e : eval.equipped) if (e.def() == def) copies.add(e);
+        RelicSlotCategory category = RelicSlotCategory.of(slot);
+        for (RelicRules.Equipped e : eval.equipped) if (e.def() == def && e.category() == category) copies.add(e);
         RelicRules.Equipped self = null;
         for (RelicRules.Equipped e : copies) if (e.slot() == slot) self = e;
         if (self == null) return RelicRules.Result.NOT_FOUND;
@@ -647,7 +749,13 @@ public final class RelicService {
             RelicInstance r = RelicItems.instance(l.equipped[k]);
             equipped.add(r == null ? Optional.empty() : Optional.of(view(eval, r)));
         }
-        PacketDistributor.sendToPlayer(player, new RelicNetworking.LoadoutSync(storage, equipped, l.hiddenMask, capacity()));
+        List<RelicView> pending = new ArrayList<>(l.pending.size());
+        for (ItemStack s : l.pending) {
+            RelicInstance r = RelicItems.instance(s);
+            if (r != null) pending.add(view(eval, r));
+        }
+        PacketDistributor.sendToPlayer(player, new RelicNetworking.LoadoutSync(storage, equipped, l.hiddenMask, capacity(), pending,
+                l.visibility, l.conflict.ordinal()));
     }
 
     private static RelicNetworking.VisualSync visualOf(ServerPlayer player) {
@@ -656,10 +764,11 @@ public final class RelicService {
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
             RelicInstance r = RelicItems.instance(l.equipped[k]);
             RelicDefinition def = r == null ? null : Relics.get(r.definition());
-            if (def == null || l.visualHidden(k) || def.visual().elements().isEmpty()) continue;
+            // so o que o dono deixou visivel sai do servidor: os outros clientes nem sabem do resto
+            if (def == null || !l.drawn(k) || def.visual().elements().isEmpty()) continue;
             entries.add(new RelicNetworking.VisualEntry(k, def.id(), r.cosmeticSeed(), (float) RelicQuality.aggregate(def, r.rolls())));
         }
-        return new RelicNetworking.VisualSync(player.getId(), entries);
+        return new RelicNetworking.VisualSync(player.getId(), entries, l.conflict.ordinal());
     }
 
     public static void broadcastVisual(ServerPlayer player) {
@@ -680,12 +789,24 @@ public final class RelicService {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         RelicLoadout l = get(player);
         l.storage.replaceAll(RelicService::migrate);
+        l.pending.replaceAll(RelicService::migrate);
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) l.equipped[k] = migrate(l.equipped[k]);
+        Migration report = migrateLoadout(player);
+        flushPending(l);
         // Acervo acima da capacidade (config reduzida): nada e apagado, so nao cabe mais nada ate liberar espaco.
         if (l.storage.size() > capacity()) {
             RespectCraft.LOGGER.info("Relic storage of {} holds {} relics (capacity {}); kept all", player.getGameProfile().getName(),
                     l.storage.size(), capacity());
         }
+        if (report.changed()) {
+            RespectCraft.LOGGER.info("Relic loadout of {} (format {} -> {}): {}", player.getGameProfile().getName(), l.loadedFormat,
+                    RelicLoadout.FORMAT, report);
+            if (report.fromInventory() > 0) player.displayClientMessage(Component.translatable("msg.respectcraft.relic.migrated_inventory",
+                    report.fromInventory()), false);
+            if (report.relocated() + report.reidentified() > 0) player.displayClientMessage(Component.translatable("msg.respectcraft.relic.migrated_slots",
+                    report.relocated() + report.reidentified()), false);
+        }
+        l.revision++;
         refreshModifiers(player);
         syncOwner(player);
         broadcastVisual(player);
@@ -713,18 +834,97 @@ public final class RelicService {
         }
     }
 
-    /** Usado pelos comandos: copias novas do tipo direto no acervo (o que nao couber vai ao inventario; o resto, ao chao). */
+    /**
+     * Aquisicao direta (Etapa 4.18.0): copias novas do tipo direto no acervo exclusivo — o que nao couber vai para a fila
+     * pendente persistida (nunca para o inventario comum nem para o chao). Devolve quantas entraram no cofre.
+     */
     public static int giveNew(ServerPlayer player, RelicDefinition def, int count, String source) {
         ServerLevel level = player.serverLevel();
         int stored = 0;
         for (int k = 0; k < count; k++) {
-            ItemStack stack = RelicAcquisition.create(level, def, source, player);
-            if (store(player, stack)) {
-                stored++;
-            } else if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
+            if (absorb(player, RelicAcquisition.create(level, def, source, player), source) == Placement.STORED) stored++;
+        }
+        changed(player, false);
+        return stored;
+    }
+
+    // ------------------------------------------------------------------ Etapa 4.18.0: migracao e validacao
+
+    /** Relatorio da migracao/validacao do login (log do servidor; mensagem ao jogador quando algo mudou de lugar). */
+    public record Migration(boolean legacyFormat, int legacyEquipped, int fromInventory, int relocated, int reidentified, int pending) {
+        public boolean changed() { return legacyFormat || fromInventory > 0 || relocated > 0 || reidentified > 0; }
+
+        @Override
+        public String toString() {
+            return (legacyFormat ? legacyEquipped + " equipped kept in primary I-III; " : "") + fromInventory + " moved from the inventory, "
+                    + relocated + " relocated (slot category), " + reidentified + " duplicate identities re-identified, " + pending + " pending";
+        }
+    }
+
+    /**
+     * No login: (1) identidades repetidas dentro do acervo ganham id novo (rolagens intactas); (2) equipada num slot que a
+     * definicao nao permite mais vai para um slot livre permitido, senao para o acervo/fila (nunca apagada; tipo
+     * desconhecido fica onde esta); (3) pilhas de reliquia no inventario comum (save da 4.17, comando {@code item}) vao
+     * para o acervo exclusivo.
+     */
+    static Migration migrateLoadout(ServerPlayer player) {
+        RelicLoadout l = get(player);
+        boolean legacy = l.loadedFormat < RelicLoadout.FORMAT;
+        int legacyEquipped = legacy ? l.equippedCount() : 0;
+        // (1) identidade unica
+        int reid = 0;
+        Set<UUID> seen = new HashSet<>();
+        List<ItemStack> all = new ArrayList<>();
+        for (ItemStack s : l.equipped) if (!s.isEmpty()) all.add(s);
+        all.addAll(l.storage);
+        all.addAll(l.pending);
+        for (ItemStack s : all) {
+            RelicInstance r = RelicItems.instance(s);
+            if (r == null) continue;
+            if (!seen.add(r.instanceId())) {
+                UUID fresh = UUID.randomUUID();
+                RespectCraft.LOGGER.warn("Relic {} #{} of {} appeared twice in the relic vault; the second copy keeps its rolls as #{}",
+                        r.definition(), r.instanceId(), player.getGameProfile().getName(), fresh);
+                s.set(ModDataComponents.RELIC.get(), r.withInstanceId(fresh));
+                seen.add(fresh);
+                reid++;
             }
         }
-        return stored;
+        // (2) categoria permitida
+        int relocated = 0;
+        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+            RelicInstance r = RelicItems.instance(l.equipped[k]);
+            RelicDefinition def = r == null ? null : Relics.get(r.definition());
+            if (def == null || def.allows(RelicSlotCategory.of(k))) continue;
+            ItemStack stack = l.equipped[k];
+            l.equipped[k] = ItemStack.EMPTY;
+            List<RelicRules.Equipped> now = equipped(l);
+            int target = -1;
+            for (RelicSlotCategory c : def.slots()) {
+                int free = RelicRules.firstFree(c, now);
+                if (free >= 0 && RelicRules.canEquip(def, r, free, now, true).ok()) {
+                    target = free;
+                    break;
+                }
+            }
+            if (target >= 0) l.equipped[target] = stack;
+            else putAway(l, stack);
+            l.hiddenMask &= ~(1 << k);
+            relocated++;
+            RespectCraft.LOGGER.info("Relic {} #{} of {} is not allowed in slot {} any more: {}", def.id(), r.shortId(),
+                    player.getGameProfile().getName(), RelicSlotCategory.label(k), target >= 0 ? "moved to slot " + RelicSlotCategory.label(target) : "stored");
+        }
+        // (3) inventario comum -> acervo exclusivo
+        int fromInventory = 0;
+        var inv = player.getInventory();
+        for (int k = 0; k < inv.getContainerSize(); k++) {
+            ItemStack stack = inv.getItem(k);
+            if (!RelicItems.isRelic(stack)) continue;
+            int count = stack.getCount();
+            if (absorb(player, stack, "migration") == Placement.REJECTED) continue;
+            inv.setItem(k, ItemStack.EMPTY);
+            fromInventory += count;
+        }
+        return new Migration(legacy, legacyEquipped, fromInventory, relocated, reid, l.pending.size());
     }
 }

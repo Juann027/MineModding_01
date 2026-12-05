@@ -1,9 +1,13 @@
 {
-  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia. Etapa 4.17: 'packs' = pacotes de conteudo (data/respectcraft/relics/packs/<id>.json, gerados por tools/relic/import_pack.py), desligaveis por respectcraft-relics-startup.toml.",
+  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia. Etapa 4.17: 'packs' = pacotes de conteudo (data/respectcraft/relics/packs/<id>.json, gerados por tools/relic/import_pack.py), desligaveis por respectcraft-relics-startup.toml. Etapa 4.18.0: dev/materials/* = fixtures da classificacao (material so de criacao, fragmento, catalisador, material funcional).",
   "relics": [
     "dev/resonance_prism",
     "dev/kinetic_aegis",
-    "dev/stride_band"
+    "dev/stride_band",
+    "dev/materials/starlit_shard",
+    "dev/materials/ember_fragment",
+    "dev/materials/binding_catalyst",
+    "dev/materials/volt_coil"
   ],
   "packs": [
     "experimental"

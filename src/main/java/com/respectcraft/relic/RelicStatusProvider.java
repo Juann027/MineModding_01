@@ -24,21 +24,25 @@ public final class RelicStatusProvider {
 
     public static void collect(StatusContext ctx, List<StatusEntry> out) {
         if (ctx.entity() == null) return;
+        // posicional: indice = slot plano 0..7 (null = vazio), para o rotulo "Primary I" / "Secondary iv"
         List<RelicNetworking.RelicView> views = new ArrayList<>();
         if (ctx.clientSide()) {
             RelicNetworking.LoadoutSync l = RelicClientCache.loadout();
             if (l == null) return;
-            for (Optional<RelicNetworking.RelicView> v : l.equipped()) v.ifPresent(views::add);
+            for (Optional<RelicNetworking.RelicView> v : l.equipped()) views.add(v.orElse(null));
         } else if (ctx.entity() instanceof ServerPlayer player) {
             RelicService.Evaluation eval = RelicService.evaluate(player);
             for (ItemStack s : RelicService.get(player).equipped) {
                 RelicInstance r = RelicItems.instance(s);
-                if (r != null) views.add(RelicService.view(eval, r));
+                views.add(r == null ? null : RelicService.view(eval, r));
             }
         }
-        int slot = 0;
-        for (RelicNetworking.RelicView v : views) {
-            slot++;
+        for (int slot = 0; slot < views.size(); slot++) {
+            RelicNetworking.RelicView v = views.get(slot);
+            if (v == null) continue;
+            RelicSlotCategory cat = RelicSlotCategory.of(slot);
+            Component where = cat == null ? Component.literal("#" + (slot + 1))
+                    : Component.translatable("gui.respectcraft.holo.relics.in_slot_named", Component.translatable(cat.translationKey()), RelicSlotCategory.label(slot));
             RelicDefinition def = Relics.get(v.instance().definition());
             if (def == null || !v.known()) continue;
             List<Component> details = new ArrayList<>();
@@ -60,7 +64,7 @@ public final class RelicStatusProvider {
                     .withStyle(ChatFormatting.DARK_GRAY));
             Component value = def.abilities().isEmpty() ? Component.empty() : Component.translatable(def.abilityKey(def.abilities().get(0).id()));
             out.add(new StatusEntry(StatusCategory.PASSIVE, "relics", Component.translatable(def.translationKey()), value,
-                    Component.translatable("gui.respectcraft.status.source.relic", slot), def.rarity().color() | 0xFF000000,
+                    Component.translatable("gui.respectcraft.status.source.relic", where), def.rarity().color() | 0xFF000000,
                     StatusEntry.NO_DURATION, false, conditional, details));
         }
     }

@@ -10,7 +10,7 @@ Leitura rápida do modelo:
 |---|---|---|
 | Definição | `data/<ns>/relics/<caminho>.json` → `relic.RelicDefinition` | o tipo: raridade, stats sorteáveis, habilidades, empilhamento, visual… |
 | Cópia | Data Component `respectcraft:relic` no item `respectcraft:relic` → `relic.RelicInstance` | id único, origem, semente mecânica, semente cosmética, rolagens, XP, estado |
-| Acervo | attachment `respectcraft:relics` → `relic.RelicLoadout` | coleção guardada (capacidade configurável) + **3** slots equipados |
+| Acervo | attachment `respectcraft:relics` → `relic.RelicLoadout` | coleção guardada (capacidade configurável) + **8** encaixes (3 primários + 5 secundários, Etapa 4.18.0) + fila pendente |
 | Dono | `relic.RelicService` | único que equipa, guarda, aplica efeitos, dá XP e sincroniza |
 
 Regras que valem para toda relíquia:
@@ -19,8 +19,12 @@ Regras que valem para toda relíquia:
 - **Nunca sorteia de novo.** As rolagens nascem da semente mecânica na geração; equipar, mover, sair, reiniciar,
   trocar de dimensão ou abrir o menu K não mexem nelas. Stat novo numa versão nova da definição é sorteado **só para
   ele**, de forma determinística (`RelicMigration`); stat removido continua gravado.
-- **Máximo de três equipadas**, várias guardadas (inclusive duplicatas). Guardada não tem efeito nenhum.
-- **Nada some em silêncio.** Sem espaço, a operação é recusada com mensagem; o acervo é mantido na morte; tipo
+- **No máximo oito equipadas** (Etapa 4.18.0: três primárias I–III + cinco secundárias i–v), várias guardadas
+  (inclusive duplicatas). Guardada não tem efeito nenhum. A definição diz em quais categorias entra (`equip`).
+- **Acervo exclusivo** (4.18.0): relíquias e materiais vivem no cofre do menu K, nunca no inventário comum. Uma pilha
+  que chega ao inventário (loot, `relic item`, saves antigos) entra sozinha no cofre; cofre cheio = **fila pendente**
+  persistida, que entra quando houver espaço.
+- **Nada some em silêncio.** Sem espaço, a cópia espera na fila pendente (ou a operação é recusada com mensagem); o acervo é mantido na morte; tipo
   desconhecido (definição removida) fica intacto e reaparece quando a definição voltar.
 - **Origem** (`origin`) é lore: uma sequência de dígitos (zeros à esquerda preservados, até 64 dígitos). Não é dimensão,
   não abre portal, não muda gameplay.
@@ -37,6 +41,33 @@ Escreva em uma frase o que a relíquia faz e escolha:
 
 Raridade, **qualidade intrínseca** (quão boas foram as rolagens desta cópia), **progressão** (nível/XP, opcional) e
 **especialização** (futuro) são eixos separados: nunca derive um do outro.
+
+### Encaixe e tipo de material (Etapa 4.18.0)
+
+Dois eixos **independentes**, ambos opcionais:
+
+- `kind` (classificação de material): `complete` (padrão), `functional_material` (usável sozinha e ingrediente
+  futuro), `fragment`, `crafting_material` (só criação: **nunca** equipa nem tem habilidades; inspecionável no menu),
+  `fusion_catalyst`.
+- `equip` (elegibilidade): atalho `"primary"`, `"secondary"`, `"both"` ou `"none"`, ou objeto:
+
+```json
+"equip": {
+  "slots": ["secondary", "primary"],
+  "secondary": { "stacking": { "policy": "additive", "max_copies": 3 }, "conditions": [ { "type": "night" } ] }
+}
+```
+
+  `slots` é também a ordem de preferência do botão Equip. Sem `equip`, vale o padrão do `kind` (completa e material
+  funcional = as duas; fragmento, catalisador e material só de criação = nenhuma). Cada categoria pode ter
+  `stacking` próprio (`max_copies` ≤ 3 primários / ≤ 5 secundários) e **soma** `conditions` próprias às
+  `equip_conditions` gerais. `unique` vale para o equipamento inteiro; as outras políticas contam cópias dentro da
+  categoria. Efeitos e modificadores de uma definição equipada nas duas categorias são agrupados por categoria.
+- `material` (ponto de extensão, nada o consome ainda): `tags` (grupos de ingrediente, ex.: `"cosmic_gem"`) e `set`
+  (conjunto que forma um artefato). A Arcane Forge (4.18.2) e a fusão (4.18.3) vão ler daqui.
+
+Fixtures de desenvolvimento: `respectcraft:dev/materials/*` (material só de criação, fragmento, catalisador, material
+funcional secundário com passiva).
 
 ## Passo 2 — Crie o JSON da definição
 
@@ -60,7 +91,7 @@ Esqueleto mínimo:
 }
 ```
 
-Campos de topo (todos opcionais menos `id`): `version`, `rarity`, `classification`, `stats`, `abilities`, `stacking`,
+Campos de topo (todos opcionais menos `id`): `version`, `rarity`, `classification`, `kind`, `equip`, `material`, `stats`, `abilities`, `stacking`,
 `equip_conditions`, `synergies`, `conditional`, `progression`, `acquisition`, `origin`, `cosmetic`, `visual`,
 `quality_bands`. O codec recusa a definição inteira (com o motivo no log e em `/respectcraft relic validate`) se algo
 estiver inválido: id repetido, stat referenciado que não existe, limites que não contêm o intervalo, cor inválida…
@@ -216,11 +247,15 @@ está em loot de sobrevivência hoje**; o WorldForge (e outros geradores) entram
 
 ```
 /respectcraft relic validate                         # definições e tipos de habilidade
-/respectcraft relic give <relíquia> [n] [jogador]    # cópias novas direto no acervo
-/respectcraft relic item <relíquia> [jogador]        # cópia como item no inventário
-/respectcraft relic storage [jogador]                # acervo e slots
+/respectcraft relic give <relíquia> [n] [jogador]    # cópias novas direto no acervo (cheio = fila pendente)
+/respectcraft relic item <relíquia> [jogador]        # pilha física no inventário (o acervo exclusivo a absorve no tick seguinte)
+/respectcraft relic storage [jogador]                # acervo, encaixes (categoria/numeral) e fila pendente
+/respectcraft relic loadout [jogador]                # oito encaixes, visibilidade e modo de conflito
+/respectcraft relic migrate [jogador]                # roda de novo a migração do login (idempotente) e mostra o relatório
 /respectcraft relic inspect held|slot <n>|stored <i> # rolagens, qualidade, valores efetivos (camadas), estado
-/respectcraft relic equip <i> [slot] · unequip <slot> · deposit · withdraw <i>
+/respectcraft relic equip <i> [slot 1-8] · unequip <slot> · move <de> <para>
+/respectcraft relic visibility all|primary|secondary|slot <n>   # alterna o visual (nunca a jogabilidade)
+/respectcraft relic conflict per_relic|shift|hide|fallback      # resolução de conflito de âncora do dono
 /respectcraft relic activate <slot> [alternate]      # testa a habilidade sem tecla
 /respectcraft relic xp <slot> <quantidade>           # progressão
 /respectcraft relic report <relíquia> <amostras> [semente]
@@ -316,13 +351,21 @@ do GeckoLib). Âncoras do pacote → do RespectCraft: `face`, `neck`, `chest`, `
 
 `/respectcraft relic packs` · `givepack <pacote> [cópias] [jogador]` · `giveall [jogador]` · `populate <n> [semente]`
 (cópias aleatórias, raridades/qualidades misturadas) · `demo [jogador]` (todas + duplicatas de três tipos) ·
-`combo <n> [jogador]` (equipa o n-ésimo trio de relíquias com mecânica real) · `look <slot>` (variante, cores, desvios,
+`combo <n> [jogador]` (enche os oito encaixes com relíquias de mecânica real que a categoria de cada um aceita) · `look <slot>` (variante, cores, desvios,
 modo de tinta) · `assets` (arquivos citados pelas definições existem no jar) · `clear confirm [jogador]` (só mundos de
 teste) · e os de antes (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`).
 
 ## Menu K (seção Relics)
 
-Relicário: três sockets sempre visíveis (sprite, numeral, tecla, cargas/recarga, arte de vazio; clicar com uma cópia
+**Etapa 4.18.0:** três placas primárias grandes (I–III) e uma faixa gravada de borda pontilhada com cinco encaixes
+secundários menores (i–v); os grupos se distinguem por tamanho, forma e numeral (maiúsculo × minúsculo), não só pela cor.
+Olho por grupo no fim de cada fileira, olho global e modo de conflito no cabeçalho, olho por slot nas ações da cópia
+equipada; arrastar de um encaixe a outro move/troca (o servidor valida as duas categorias); encaixe de categoria não
+aceita fica apagado com a explicação na dica. Seletor de classificação (cabe em primário/secundário e cada tipo de
+material). Material só de criação: inspecionável, sem botão Equip nem aba de habilidades. Sem depósito nem retirada
+(acervo exclusivo); fila pendente aparece no cabeçalho. A prateleira de favoritas divide a segunda fileira.
+
+Até a 4.17.1: três sockets sempre visíveis (sprite, numeral, tecla, cargas/recarga, arte de vazio; clicar com uma cópia
 escolhida equipa ali, ocupado pede segundo clique; arrastar uma célula até o socket equipa; arrastar o socket ao cofre
 desequipa), cofre em grade (células vazias até a capacidade, ornamento por raridade, favorita ★, protegida ◆, rolagem
 própria, só linhas visíveis desenhadas, ordenação/filtro em cache; filtros por favoritas, mesmo tipo, mecânica

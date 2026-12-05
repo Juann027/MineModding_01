@@ -36,9 +36,13 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
  * Representacao fisica das reliquias EQUIPADAS (Etapa 4.14): uma camada do {@code PlayerRenderer} vanilla, depois do
  * rig e das Body Layers. Le so o visual publico sincronizado ({@link RelicClientCache#visuals}), entao vale para o
  * proprio jogador (terceira pessoa, inventario, previa do menu K quando ela usa o renderer de entidade) e para os
- * outros jogadores. Cada elemento e preso ao ancora da propria reliquia (os tres slots nao decidem o lugar), segue a
+ * outros jogadores. Cada elemento e preso ao ancora da propria reliquia (os oito slots nao decidem o lugar), segue a
  * pose da parte do corpo (que o rig GeckoLib atualiza), desvia de armadura, resolve conflitos de ancora sem afetar a
  * jogabilidade e tem estados procedurais: repouso (flutuar/girar), ativada (pulso), recarga (brilho reduzido, so no dono).
+ *
+ * <p>Etapa 4.18.0: ate oito reliquias por jogador (3 primarias + 5 secundarias). A visibilidade escolhida pelo dono ja
+ * vem filtrada do servidor (so o visivel e publicado) e o conflito de ancora segue o modo do dono
+ * ({@link RelicClientCache#conflict}). Nada disso muda a jogabilidade.
  *
  * <p>Custo: nenhum modelo, textura ou controller e criado por quadro (modelos do cache do GeckoLib, aparencias em
  * {@link RelicLooks}); distancia de desenho por reliquia (x config) e nivel de detalhe por elemento.
@@ -81,7 +85,8 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0F);
         boolean own = player == Minecraft.getInstance().player;
-        List<RelicVisualLayout.Placement> placements = RelicVisualLayout.resolve(requests);
+        // Etapa 4.18.0: o modo de conflito e o do DONO (todos os clientes resolvem igual); primarias tem prioridade
+        List<RelicVisualLayout.Placement> placements = RelicVisualLayout.resolve(requests, RelicClientCache.conflict(player.getId()));
         for (int i = 0; i < placements.size(); i++) {
             RelicVisualLayout.Placement placement = placements.get(i);
             if (!placement.visible()) continue;

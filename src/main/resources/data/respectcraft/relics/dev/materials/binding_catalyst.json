@@ -1,0 +1,47 @@
+{
+  "_comment": "Etapa 4.18.0: fixture de desenvolvimento da classificacao de materiais (dev_only, sem loot de sobrevivencia, sem visual no corpo; icone generico do item). Nada consome 'material' ainda: ponto de extensao da Arcane Forge/fusao futuras.",
+  "id": "respectcraft:dev/materials/binding_catalyst",
+  "version": 1,
+  "rarity": "epic",
+  "classification": "oddity",
+  "kind": "fusion_catalyst",
+  "material": {
+    "tags": [
+      "catalyst"
+    ]
+  },
+  "stats": [
+    {
+      "id": "stability",
+      "min": 0.5,
+      "max": 0.95,
+      "distribution": "steady",
+      "unit": "%"
+    }
+  ],
+  "stacking": {
+    "policy": "unique"
+  },
+  "acquisition": {
+    "pools": [
+      {
+        "pool": "respectcraft:dev",
+        "weight": 1
+      }
+    ],
+    "dev_only": true
+  },
+  "origin": {
+    "mode": "random",
+    "min_digits": 8,
+    "max_digits": 14
+  },
+  "cosmetic": {
+    "gem": "#3FD6A8",
+    "secondary": "#3A3F4A",
+    "hue_range": 8
+  },
+  "visual": {
+    "icon": 2
+  }
+}

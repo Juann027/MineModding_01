@@ -43,7 +43,7 @@ public record RelicStacking(Policy policy, int maxCopies, Optional<String> exclu
     ).apply(i, RelicStacking::new)).validate(s -> s.problem() == null ? DataResult.success(s) : DataResult.error(s::problem));
 
     public String problem() {
-        if (maxCopies < 1 || maxCopies > RelicRules.EQUIP_SLOTS) return "stacking.max_copies must be in [1, " + RelicRules.EQUIP_SLOTS + "]";
+        if (maxCopies < 1 || maxCopies > RelicRules.EQUIP_SLOTS) return "stacking.max_copies must be in [1, " + RelicRules.EQUIP_SLOTS + "] (primary at most " + RelicRules.PRIMARY_SLOTS + ", secondary at most " + RelicRules.SECONDARY_SLOTS + ")";
         if (policy == Policy.UNIQUE && maxCopies != 1) return "stacking: policy unique needs max_copies 1";
         if (falloff < 0 || falloff > 1) return "stacking.falloff must be in [0,1]";
         return null;

@@ -26,7 +26,7 @@ import net.minecraft.resources.ResourceLocation;
  * tudo limpo no logout e na recarga de recursos. Nada e criado por quadro: a mesma copia reaproveita a composicao.
  */
 public final class RelicTextureComposer {
-    private static final int MAX = 64;
+    private static final int MAX = 128; // Etapa 4.18.0: ate oito reliquias por jogador visivel
 
     private record Key(ResourceLocation texture, boolean emissive, RelicCosmeticDef.Look look, boolean canonical) {}
 

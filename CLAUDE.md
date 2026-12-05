@@ -3,11 +3,11 @@
 RPG de humor para **Minecraft Java 1.21.1 / NeoForge 21.1.x / Java 21**: criador de personagem, roleta de
 nascimento de **Elements** (Etapa 4.14, Core Rebirth), habilidades, painel Body & Status e consumíveis, rig GeckoLib do jogador com animações sincronizadas,
 finalizações cinematográficas que **executam** o alvo de verdade (Etapa 4.10.1; efeitos visuais pelo motor
-**Calamidade_Awakening**, Etapa 4.10), contador de derrotas, infraestrutura de chefes personalizados (Etapa 4.11),
+**Calamidade_Awakening**, Etapa 4.10), infraestrutura de chefes personalizados (Etapa 4.11),
 avisos holográficos automáticos e caça a recompensa entre jogadores (Etapa 4.11), o Custom Rig Framework com o kit
 Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2), o morango de gameplay com cinco
 finalizações exclusivas e música própria (Etapa 4.13.3), o **Quest Engine** com a Notification HUD V2 e a seção Quests
-(Etapa 4.14), o **Relic Framework** (relíquias com RNG por cópia, três slots equipados, visual físico no corpo; Etapa 4.17:
+(Etapa 4.14), o **Relic Framework** (relíquias com RNG por cópia, 3 primárias + 5 secundárias equipadas (Etapa 4.18.0), acervo exclusivo, visual físico no corpo; Etapa 4.17:
 inventário animado na seção Relics do menu K e o pacote desligável **Experimental Relic Collection**),
 (Etapa 4.9, MVP) a dimensão **Inverted Realm**
 (céu roxo, Madeira Retorcida, agua-vivas) e (Etapa 4.15) a dimensão **Time Warp** (oceano antigo sob neblina densa,
@@ -58,7 +58,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `client.playergeo` | **Rig GeckoLib do jogador.** `PlayerRigLayer` é a primeira camada do `PlayerRenderer` vanilla: lê a pose vanilla, desenha o rig e devolve a pose ao `PlayerModel` (armadura, itens e camadas acompanham). F8 = modo de teste, F9 = aceno. |
 | `client.bodylayer` | **Body Layers**: busto, cabelo, pele, rosto e acessórios como `BodyLayerDefinition` em `BodyLayers`. |
 | `animation` | **Animation Manager.** Animações são dados (`PlayerAnimations`, `PlayerAnimationDef`, `AnimationSequence`); `PlayerAnimationService` é o único que inicia/para; estado sincronizado `PlayerAnimationState` (attachment). Comando `/respectcraft anim`. |
-| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). `DefeatCounter` + `client.testgame.DefeatCounterNameplate` (contador 🍆💦). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Política de seleção por categoria de vítima `FinisherSelection` e pools de NPC `FruitFinishers` (Etapa 4.13.3). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
+| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). O contador de derrotas e a plaqueta saíram na Etapa 4.18.0 (addon futuro conta pelo `FinisherSessionEvent.Completed`). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Política de seleção por categoria de vítima `FinisherSelection` e pools de NPC `FruitFinishers` (Etapa 4.13.3). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
 | `fx`, `client.fx` | **Ponte com o Calamidade_Awakening** (Etapa 4.10). `FinisherFx` é o **único dono** dos efeitos de finalização (registro no construtor do mod, HERO da cena, golpes/quedas nos marcadores, fim/abort); dados em `FinisherFxDef` (campo opcional `FinisherDef.fx()`), regras puras em `FinisherFxRules` (no `SelfTest`). Gancho de mobs `GeoFxKeyframes` (keyframe `calamidade:<efeito>`, lido no servidor). Passes de pós e shaders só em `client.fx.FinisherFxClient` + `assets/respectcraft/shaders/fx/finisher_*.fsh` (com a cópia de `calamidade_fx.glsl`). |
 | `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body (cabelo saiu na Etapa 4.16.1; bits antigos de cabelo no valor empacotado são ignorados); rascunho sem desenho `AppearanceDraft`. |
 | `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Status, Element, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. **Tema arcano (Etapas 4.15/4.15.1):** paleta, símbolos e identidade das seções (`HoloStyle.Theme`) só em `HoloStyle`, componentes (corpo, cartão, lâmina, gema, cristal, medalhão, sprite) só em `HoloCanvas`, silhuetas puras em `ui.HoloSilhouette` (no `SelfTest`). |
@@ -78,7 +78,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `bounty` | **Caça a recompensa** contra jogadores (Etapa 4.11). `BountyService` é o único dono do quadro `BountyBoard` (SavedData do Overworld); contrato `Bounty`; regras puras `BountyRules` (no `SelfTest`); aba Bounty Hunt `client.holo.BountyView` + cache `network.BountyClientCache`; pacotes em `network.HoloNetworking`; comando `/respectcraft bounty`. |
 | `rig`, `client.rig` | **Custom Rig Framework** (Etapa 4.12). Famílias de rig = manifesto `assets/<ns>/rigs/<id>.rig.json` (`RigDefinition`); entidade → família = `rigs/entities/<entidade>.json` (`RigBinding`); catálogo `CustomRigRegistry.GLOBAL` preenchido por `Rigs.bootstrap()` (os dois lados). Clips por família e requisitos de participante em `FinisherDef.rigs()` (`finisher.FinisherRigs`); elegibilidade única `finisher.FinisherEligibility` (+ `FinisherTestMechanic.check`). Partes (ocultar/expor) só por `RigVisuals` (attachment sem save, pacote `network.RigNetworking`); sockets em pose de repouso `RigSockets`. Cliente: `RigGeoModel`/`RigGeoRenderer` genéricos. Base de mob `entity.rig.CustomRigMob`; fixtures `entity.dev.RigMannequinEntity` (`dev_rig_mannequin_a/b`); morango `entity.fruit.StrawberryEntity` (4.13.1) sobre a base de frutas `entity.fruit.FruitMob` (4.13.3: IA neutra, música, spawn; `FruitCommands` = `/respectcraft fruit`; som no cliente `client.fruit.FruitMusicClient`). Comando `/respectcraft rig`. Kit externo em `rigkit/` + `tools/rigkit/`. |
 | `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Etapa 4.13.2, ferramenta externa, nada roda no jogo): projeto conjunto do Blockbench com ATTACKER (jogador, `ATK_`) e VICTIM (CustomRig ou jogador, `VIC_`) no palco do Finisher Engine (`compose_scene.py`), separação em um clip por participante + relatório de eventos (`split_scene.py`), templates/exemplos gerados por `make_templates.py` (protegido por hash). Contrato em `scenekit/CONTRACT.md`. Cena de teste `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: só manequim B, `/respectcraft rig demo <alvo> authoring`). |
-| `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 slots + coleção). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Etapa 4.17: pacotes (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (desenho único do corpo e da vitrine), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (ícone 16×16 por definição), `RelicStatusProvider` (Body & Status). Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
+| `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 primários + 5 secundários + coleção + fila pendente; Etapa 4.18.0: `RelicSlotCategory`, `RelicKind`, `RelicEquipDef`, `RelicMaterialDef`, `RelicVisibility`). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Etapa 4.17: pacotes (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (desenho único do corpo e da vitrine), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (ícone 16×16 por definição), `RelicStatusProvider` (Body & Status). Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
 | `ui.arcane`, `client.holo.ArcaneSkin`/`ArcaneDraw` | **Arcane UI** (Etapa 4.17.1): kit de pixel art do menu K. Núcleo puro `ui.arcane` (`NineSlice`, `ArcaneAnimation`, `ArcaneState`, `ArcaneCatalog`, `ArcaneTheme`/`ArcaneThemes`, `RelicLayout`, `RelicSearch`, `AbilityCardState`; no `ArcaneSelfTest`); dados `assets/<ns>/arcane/catalog.json` (gerado) e `themes.json` + `themes/<id>.json` (seis famílias, à mão); cache no cliente `ArcaneSkin` (recarga de recursos); componentes só em `ArcaneDraw`. Captura de texto no mundo `client.holo.HoloTypingScreen`. Guia `docs/ARCANE_UI_GUIDE.md`. |
 | `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
@@ -90,7 +90,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 - **Separação de lado.** Nada fora de `client` importa `net.minecraft.client.*`. Handlers servidor→cliente são
   registrados por **lambdas** que chamam a classe do cliente (não troque por method reference).
 - **Um dono por dado.** Ficha só por `ProfileService`; consumíveis e efeitos deles só por `ConsumableService`; status mostrado só por `StatusProviders`; animações só por
-  `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; derrotas só por `DefeatCounter`.
+  `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; relíquias só por `RelicService`.
   Não crie sistemas paralelos para algo que já existe — estenda o existente.
 - **Sem estado de mundo em `static`.** Estáticos só para caches visuais do cliente, limpos no logout.
 - **Sincronização multiplayer:** login, respawn, troca de dimensão, `StartTracking` e quando o valor muda. Nunca a
@@ -220,12 +220,27 @@ sistema em que vai mexer; veja o fim deste arquivo).
   nascem da semente mecânica na geração (`RelicRng`, só `SplittableRandom`) e **nunca** são sorteadas de novo (equipar,
   mover, logout, reinício, dimensão, menu K); versão nova da definição só completa stats novos (`RelicMigration`).
   Origem = texto de dígitos (lore, até 64, zeros à esquerda preservados; não é dimensão). Raridade, qualidade intrínseca,
-  progressão e especialização são eixos separados. **No máximo três equipadas**; guardadas não têm efeito; nada é
+  progressão e especialização são eixos separados. **No máximo oito equipadas: 3 primárias (slots 0–2, I–III) + 5
+  secundárias (3–7, i–v)** (Etapa 4.18.0, não configurável); guardadas não têm efeito; nada é
   apagado em silêncio (recusa com mensagem; acervo mantido na morte; tipo desconhecido fica intacto). Modificadores
   `respectcraft:relic/...` transitórios. Visual: elemento vai para o próprio âncora (slot não decide o lugar), segue as
   partes do `PlayerModel`, tingimento por máscara × cor da semente cosmética (nunca PNG por cópia), conflito de âncora
   nunca afeta a jogabilidade. Protótipos `respectcraft:dev/*` são **só de desenvolvimento** (`dev_only`, sem loot de
   sobrevivência); não distribua relíquias nem crie artefatos de franquias sem pedido. Curios/OctoLib não são dependências.
+- **Relic Equipment Expansion (Etapa 4.18.0):** elegibilidade (`equip`: primary/secondary/both/none ou objeto com
+  `stacking`/`conditions` por categoria) é **separada** da classificação de material (`kind`: complete,
+  functional_material, fragment, crafting_material, fusion_catalyst); `crafting_material` nunca equipa nem tem
+  habilidade (o Codec recusa). `unique` vale para o equipamento inteiro; outras políticas contam por categoria; efeitos
+  agrupados por (definição, categoria); Equip automático (`RelicRules.autoSlot`) pula a categoria no limite. **Acervo
+  exclusivo:** sem deposit/withdraw; `RelicItem.inventoryTick` absorve pilhas do inventário para o cofre
+  (`RelicService.absorb`), cofre cheio = fila `pending` persistida (nunca apagada, entra sozinha); identidade repetida
+  ganha id novo (rolagens intactas). `RelicLoadout` formato 2 (`format`, `visibility`, `conflict`, `pending`); saves da
+  4.17.1 abrem com as 3 equipadas em I–III; migração no login (`RelicService.migrateLoadout`, idempotente).
+  Visibilidade (global/categoria/slot) e modo de conflito são do **dono**, filtrados no servidor antes do `VisualSync`;
+  nunca mudam a jogabilidade (`RelicService.equipped(loadout)` ignora o visual) e o pulso de combate de relíquia
+  escondida vira faísca. Cinco teclas: a N-ésima equipada com ativa (`RelicRules.slotForKey`). `material` (tags/set) é
+  só ponto de extensão (Forge/fusão futuras): não implemente receitas. Fixtures `respectcraft:dev/materials/*`.
+  Handoff 4.18.0.
 - **Política de seleção de finalizações (Etapa 4.13.3, permanente):** `finisher.FinisherSelection` (regra pura, usada
   por `Finishers.pickFor`), separada da compatibilidade técnica (`FinisherTargeting`/`FinisherEligibility`). **PLAYER:** só
   comuns (`FinisherTargeting.Category.GENERIC`) com desbloqueio; consentimento/PvP/times como antes; o futuro seletor
@@ -279,10 +294,12 @@ sistema em que vai mexer; veja o fim deste arquivo).
   Keyframe `calamidade:<efeito>` em animação de mob só dispara por `GeoFxKeyframes.triggerAnim` no servidor (nunca por
   handler de keyframe no cliente). `SkillEffect.Kind.VISUAL_FX` existe, mas nenhuma habilidade o usa e `SkillService`
   não o aplica. Antes de usar algo novo do Calamidade/RimuLib, confira com `javap` no jar.
-- **Contador de derrotas:** +1 para o alvo **jogador** só em `FinisherTestMechanic.complete` e só com execução
-  `SUCCESS` (Etapa 4.11; `FAILED`/totem e `abort` nunca contam; `FinisherRules.countsDefeat(kind, outcome)`). Dano com
-  `bypasses_invulnerability` (`/kill`, vazio) a um participante cancela a cena e passa; outro dano é descartado. (`FinisherRules.countsDefeat`: mob e chefe nunca têm contador, estatística ou plaqueta). A plaqueta
-  replica a matemática do `renderNameTag` 1.21.1; ícones são a fonte bitmap `respectcraft:defeat_icons`, não emoji.
+- **Sem contador de derrotas (Etapa 4.18.0):** `DefeatCounter`, a plaqueta `DefeatCounterNameplate`, o pacote
+  `defeat_count_sync`, a fonte `respectcraft:defeat_icons` e `/respectcraft test defeats` saíram do Core (vão para um
+  addon, que conta pelo `FinisherSessionEvent.Completed` com `SUCCESS`). Não reintroduza. A chave
+  `respectcraft_special_defeats` é apagada do `persistentData` no login. Dano com `bypasses_invulnerability` (`/kill`,
+  vazio) a um participante cancela a cena e passa; outro dano é descartado. Vítima jogador que sobrevive ao golpe final
+  volta à recuperação caída (`FinisherRules.playerVictim`).
 - **Sem necessidades (Etapa 4.16.1):** Emoção, Hidratação e Energia saíram do Core (com `MOOD_BONUS`/`NEED_RATE`);
   `cantil` e `rede` ficaram sem efeito (degraus da árvore). Na 4.16.2 a Lábia saiu (1 SP devolvido uma vez na leitura,
   `CoreRebirthMigration`) e os seis consumíveis inertes saíram do registro (pilhas antigas viram itens vanilla por
@@ -323,7 +340,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   (4.15.1) continuam: o kit entra dentro delas. WORLD = superfícies translúcidas, sem arte ilustrada grande, vitrine de
   relíquias à **esquerda**; SCREEN = mais opaco, cantos/plataformas ilustrados, vitrine à **direita** (`RelicLayout`).
   Faixas animadas com amostragem própria (`ArcaneAnimation`, sem `.mcmeta`), por tempo e com movimento reduzido.
-  Prateleira de favoritas na seção Relics **não** é tipo de equipamento (o framework tem os três encaixes). Arcane Forge:
+  Prateleira de favoritas na seção Relics **não** é tipo de equipamento (o framework tem os oito encaixes: placas primárias + faixa secundária, `RelicLayout.secondary`). Arcane Forge:
   não existe sistema de forja/fusão — não invente tela nem mecânica sem pedido (só os componentes existem).
 - **Menu K holográfico (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C):** desenho e clique/hover usam as mesmas matrizes do quadro
   (`HoloPanel`); conteúdo novo entra numa `HoloView` desenhada com `HoloCanvas` (regiões registradas no desenho) e
@@ -452,7 +469,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | Dado | Onde fica |
 |---|---|
 | `respectcraft:character_profile`, `respectcraft:needs` (lápide desde 4.16.1), `respectcraft:need_effects` (consumíveis), `respectcraft:player_animation` | attachments (`ModAttachments`); nomes de campos dos Codecs também são estáveis (incl. `birth_element`, `current_element`, `element_migration`; `birth_speciality`/`current_speciality` só lidos para migrar; `birth_traits`, `hidratacao` e `energia` aposentados na 4.14.1 — ignorados, não reutilize) |
-| `respectcraft_character_appearance_v1`, `respectcraft_special_defeats`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
+| `respectcraft_character_appearance_v1`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
 | `respectcraft_boss_finisher_credit`, `respectcraft_boss_defeat_posted` | `persistentData` de entidades chefe (Etapa 4.8) |
 | `respectcraft_realm_return` | `persistentData` do jogador: volta do `/respectcraft realm leave` (Etapa 4.9) |
 | `respectcraft_bounties` (campos `bounties`, `pending_returns` e os do Codec de `Bounty`) | SavedData do Overworld (`data/respectcraft_bounties.dat`): contratos abertos e recompensas a devolver (Etapa 4.11) |
@@ -463,7 +480,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | attachment `respectcraft:quests` (campos `version`, `quests`, e de cada missão `state`, `progress`, `discovered_at`, `accepted_at`, `finished_at`, `cooldown_until`, `completions`, `tracked`, `signature`), ids das missões (`respectcraft:journey/a_journey_begins`, `respectcraft:secret/a_fruitful_encounter`, `respectcraft:journey/beyond_the_unknown`) e ids dos objetivos delas | jogador (Etapa 4.14; `respectcraft:quest_requests` não é salvo) |
 | tipo de dano `respectcraft:finisher_execution` (mensagens `death.attack.respectcraft.finisher_execution*`), tag de entidade `respectcraft:bosses` | dados (Etapa 4.10.1) |
 | ids `respectcraft:experimental/*` (relíquias do pacote), id de pacote `respectcraft:experimental`, campos `design`, `showcase`, `icon_texture`, `animation`, `secondary_mask`, `tint_mode` das definições, âncoras `left_waist`/`right_waist`/`face`/`float_left_shoulder`/`float_right_shoulder` (Etapa 4.17) | dados / cópias salvas |
-| attachment `respectcraft:relics` (campos `storage`, `equipped`, `hidden`), Data Components `respectcraft:relic` (campos do Codec de `RelicInstance`) e `respectcraft:relic_template`, item `respectcraft:relic`, função de loot `respectcraft:roll_relic`, tipo de dano `respectcraft:relic_resonance`, ids de relíquias/stats/habilidades/modos (`respectcraft:dev/*`) | registries / dados / cópias (Relic Framework); `respectcraft:relic_runtime` não é salvo |
+| attachment `respectcraft:relics` (campos `storage`, `equipped`, `hidden`; Etapa 4.18.0: `visibility`, `conflict`, `pending`, `format`), campos `equip`, `kind`, `material` das definições e os valores de `RelicSlotCategory`/`RelicKind`/`ConflictMode`, ids `respectcraft:dev/materials/*`, Data Components `respectcraft:relic` (campos do Codec de `RelicInstance`) e `respectcraft:relic_template`, item `respectcraft:relic`, função de loot `respectcraft:roll_relic`, tipo de dano `respectcraft:relic_resonance`, ids de relíquias/stats/habilidades/modos (`respectcraft:dev/*`) | registries / dados / cópias (Relic Framework); `respectcraft:relic_runtime` não é salvo |
 | itens/blocos `respectcraft:anomalous_*` (incl. `anomalous_pocket_watch`), fluidos `respectcraft:anomalous_water`/`flowing_anomalous_water`, tipo de fluido `respectcraft:anomalous_water`, block entities `respectcraft:anomalous_chest|anomalous_bed|anomalous_sign`, materiais de armadura `respectcraft:anomalous_*`, `Boat.Type` `respectcraft:anomalous_oak` (enum `RESPECTCRAFT_ANOMALOUS_OAK`), processador `respectcraft:anomalous_palette` | registries, chunks e inventários (Etapa 4.15.6) |
 | dimensão `respectcraft:time_warp`, biomas `respectcraft:time_warp_ocean`/`time_warp_island`, estruturas `respectcraft:time_warp_house`/`time_warp_settlement`, tipo de estrutura `respectcraft:time_warp_dwelling`, peças `respectcraft:time_warp_building` (NBT `Kind`, `Seed`) e `respectcraft:time_warp_path`, conquistas `respectcraft:time_warp/*`, missão `respectcraft:secret/echoes_of_an_old_world`, `persistentData["respectcraft_time_warp"]` (`exposure`, `stage`, `last_travel`, `last_event`, `entered_at`, `anchor`) | pasta do mundo, chunks e jogador (Etapa 4.15); o attachment `respectcraft:time_warp_session` não é salvo |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
@@ -488,6 +505,8 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
   (alias para garrafa de vidro; catálogo de consumíveis do Core vazio) e os ícones `skilltree/` com nome em português
   (`amazonia`, `cafe_extraforte`, `chimarrao`, `estadio`, `favela`, `jumento`, `niobio`, `picanha`, `sertao`, `trevo`,
   `vacina`, `vira_lata`; `reliquia` virou `relic`), trocados pelos ícones neutros.
+- Aposentados na Etapa 4.18.0 (não reutilize): chave `respectcraft_special_defeats` do `persistentData` (apagada no
+  login), pacote `respectcraft:defeat_count_sync`, fonte `respectcraft:defeat_icons`.
 - Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
   (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
 - Recomende sempre backup dos mundos antes de atualizar.
@@ -599,7 +618,8 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   `docs/RELIC_DEVELOPMENT_GUIDE.md`); consolidação dos PRs #55–#59, inventário animado de relíquias, pacotes de
   relíquias e a Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`); Arcane UI (kit de
   pixel art, temas, componentes, seção Relics refeita, busca) → 4.17.1 (`HANDOFF_STAGE4_17_1_ARCANE_UI.md`, guia
-  `docs/ARCANE_UI_GUIDE.md`).
+  `docs/ARCANE_UI_GUIDE.md`); oito encaixes (3 primários + 5 secundários), acervo exclusivo, classificação de material,
+  visibilidade e remoção do contador de derrotas → 4.18.0 (`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
   Evolução das relíquias (Etapas 4.18.0–4.18.4, decisões do dono e pontos de entrada): [`docs/RELIC_EVOLUTION_ROADMAP.md`](docs/RELIC_EVOLUTION_ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

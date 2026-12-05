@@ -26,20 +26,12 @@ public final class FinisherRules {
     public static final double MAX_SESSION_DISTANCE_SQUARED = 16.0D;
 
     /**
-     * Etapa 4.8: o contador de derrotas (caveira) e so de JOGADOR. Mob ou chefe vencido nunca ganha contador,
-     * estatistica nem plaqueta; jogador vencido por mob continua contando, como antes.
+     * Vitima jogador (Etapa 4.18.0; antes {@code countsDefeat}): so ela volta a recuperacao caida quando sobrevive ao golpe
+     * final. O contador de derrotas saiu do Core; um addon conta pelo {@code FinisherSessionEvent.Completed} com
+     * {@code SUCCESS}.
      */
-    public static boolean countsDefeat(com.respectcraft.finisher.FinisherParticipants.Kind victim) {
+    public static boolean playerVictim(com.respectcraft.finisher.FinisherParticipants.Kind victim) {
         return victim == com.respectcraft.finisher.FinisherParticipants.Kind.PLAYER;
-    }
-
-    /**
-     * Etapa 4.11 (decisao do dono): o contador so sobe com a morte CONFIRMADA pelo golpe final (SUCCESS). Totem,
-     * protecao, PvP desligado ou invulnerabilidade (FAILED) e cancelamento nunca contam.
-     */
-    public static boolean countsDefeat(com.respectcraft.finisher.FinisherParticipants.Kind victim,
-                                       com.respectcraft.finisher.FinisherExecution.Outcome outcome) {
-        return countsDefeat(victim) && outcome == com.respectcraft.finisher.FinisherExecution.Outcome.SUCCESS;
     }
 
     /**

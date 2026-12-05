@@ -58,6 +58,10 @@ PART_PIVOT = {
 }
 RARITIES = ("common", "uncommon", "rare", "epic", "legendary", "mythic")
 STATUSES = ("functional", "prototype", "placeholder", "concept")
+# Etapa 4.18.0: elegibilidade de encaixe e classificacao de material (mesmas regras do RelicDefinition/RelicKind)
+KINDS = ("complete", "functional_material", "fragment", "crafting_material", "fusion_catalyst")
+EQUIP_SHORT = ("primary", "secondary", "both", "none")
+SLOT_COUNT = {"primary": 3, "secondary": 5}
 
 
 class Problems(list):
@@ -225,6 +229,39 @@ def validate_relic(rid, info, src, overlay, anchors, probs):
             probs.err(where, f"ability {ab['id']}: params.stat '{st}' is not a stat")
         if ab["id"] not in (overlay.get("ability_text") or {}):
             probs.warn(where, f"ability {ab['id']}: no ability_text (name/description)")
+    validate_equip(where, overlay, probs)
+
+
+def validate_equip(where, overlay, probs):
+    """Etapa 4.18.0: 'equip' (atalho ou objeto) e 'kind' coerentes; material so de criacao nunca equipa nem tem habilidades."""
+    kind = overlay.get("kind", "complete")
+    if kind not in KINDS:
+        probs.err(where, f"kind must be one of {KINDS}")
+        return
+    equip = overlay.get("equip")
+    if equip is None:
+        slots = ["primary", "secondary"] if kind in ("complete", "functional_material") else []
+    elif isinstance(equip, str):
+        if equip not in EQUIP_SHORT:
+            probs.err(where, f"equip must be one of {EQUIP_SHORT} or an object")
+            return
+        slots = {"both": ["primary", "secondary"], "none": []}.get(equip, [equip])
+    elif isinstance(equip, dict):
+        slots = equip.get("slots", ["primary", "secondary"])
+        for c in slots:
+            if c not in SLOT_COUNT:
+                probs.err(where, f"equip.slots: unknown category '{c}'")
+        for c, n in SLOT_COUNT.items():
+            mc = ((equip.get(c) or {}).get("stacking") or {}).get("max_copies")
+            if mc is not None and not 1 <= mc <= n:
+                probs.err(where, f"equip.{c}.stacking.max_copies must be in [1, {n}]")
+    else:
+        probs.err(where, "equip must be a string or an object")
+        return
+    if kind == "crafting_material" and slots:
+        probs.err(where, "kind crafting_material can never occupy an equipment slot (equip must be none)")
+    if kind == "crafting_material" and overlay.get("abilities"):
+        probs.err(where, "kind crafting_material cannot have abilities")
 
 
 # ------------------------------------------------------------------------------------------------ geracao
@@ -302,7 +339,7 @@ def build_definition(pack, rid, info, overlay, anchors, has):
         "abilities": overlay.get("abilities", []),
         "stacking": overlay.get("stacking", {"policy": "unique"}),
     }
-    for k in ("equip_conditions", "synergies", "conditional", "progression", "quality_bands"):
+    for k in ("equip", "kind", "material", "equip_conditions", "synergies", "conditional", "progression", "quality_bands"):
         if k in overlay:
             d[k] = overlay[k]
     d["acquisition"] = {"pools": [{"pool": pack.get("pool", f"{ns}:{pk}"), "weight": overlay.get("weight", 1)}],

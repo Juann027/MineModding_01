@@ -1,7 +1,8 @@
 # RespectCraft — Relic Evolution Roadmap (Etapas 4.18.x)
 
-Documento **só de planejamento** da evolução do Relic Framework depois da Etapa 4.17. Nada das Etapas 4.18.x está
-implementado. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
+Documento de planejamento da evolução do Relic Framework depois da Etapa 4.17. **A Etapa 4.18.0 está implementada**
+(seção 1, handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)); as
+Etapas 4.18.1–4.18.4 continuam só planejadas. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
 `CLAUDE.md`. Autoria de relíquias hoje: [`RELIC_DEVELOPMENT_GUIDE.md`](RELIC_DEVELOPMENT_GUIDE.md).
 
 Leia **só a seção da etapa** em que vai trabalhar. Cada etapa, quando começar, ganha handoff próprio em
@@ -73,6 +74,23 @@ habilidade. Nada das etapas 4.18.x foi implementado. As telas novas das 4.18.x (
 ---
 
 ## 1. Etapa 4.18.0 — Relic Equipment Expansion
+
+**Status: Implementado** (handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)).
+
+| Capacidade | Status | Onde |
+|---|---|---|
+| 3 primários (I–III) + 5 secundários (i–v), elegibilidade por definição (`equip`), empilhamento e condições por categoria | Implementado · Validado (`RelicSelfTest`) | `RelicSlotCategory`, `RelicEquipDef`, `RelicRules.canEquip/canMove` |
+| Classificação de material separada da elegibilidade (`kind`: complete, functional_material, fragment, crafting_material, fusion_catalyst) + ponto de extensão `material` (tags/set) | Implementado · Validado | `RelicKind`, `RelicMaterialDef`, fixtures `dev/materials/*` |
+| Acervo exclusivo: aquisição direta, absorção de pilhas do inventário, fila pendente persistida, identidade repetida re-identificada (rolagens intactas), migração 4.17.1 → 4.18.0 | Implementado · Validado (selftest + servidor) | `RelicService.absorb/migrateLoadout`, `RelicLoadout` formato 2 |
+| Visibilidade global/categoria/slot + modo de conflito do dono (todos os clientes) e faísca de combate de relíquia escondida | Implementado · Validado (selftest + dois clientes reais) | `RelicVisibility`, `RelicVisualLayout.resolve(..., mode)`, `RelicClientCache` |
+| Cinco teclas de habilidade (N-ésima equipada com ativa) | Implementado | `RelicRules.slotForKey`, `RelicClient` |
+| Remoção do contador de derrotas (commit separado) | Implementado · Validado (smoke test) | `FinisherRules.playerVictim`; lista de aposentados no `CLAUDE.md` |
+| Seção Relics: placas primárias + faixa secundária, olhos por grupo/slot/global, conflito, filtro de classificação, materiais sem ações de equipamento | Implementado · Validado (cliente real, WORLD e SCREEN) | `RelicsView`, `RelicLayout` |
+
+Decisões tomadas na etapa (delegadas ao implementador pelo roadmap): `withdraw`/`deposit` **removidos** (o acervo é
+exclusivo; o comando `relic item` ainda gera uma pilha física para testar a absorção); a fila pendente não tem limite e
+nunca descarta; `unique` vale para o equipamento inteiro, as outras políticas contam por categoria; teclas = cinco, pela
+ordem dos slots com ativa.
 
 ### Decisões do dono (obrigatórias)
 
@@ -261,3 +279,5 @@ missões, chefes).
    `RelicRenderLayer` com visibilidade; (f) remoção do `DefeatCounter` (commit separado).
 3. Validação: `./gradlew build`, smoke test, `import_pack.py --check`; um cliente real para a view e um segundo para
    render multiplayer.
+
+(Concluída: ver o handoff da 4.18.0. A próxima entrada é a seção 2, Etapa 4.18.1.)

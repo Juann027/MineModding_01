@@ -18,10 +18,13 @@ import com.respectcraft.relic.RelicDefinition;
 import com.respectcraft.relic.RelicInstance;
 import com.respectcraft.relic.RelicItem;
 import com.respectcraft.relic.RelicItems;
+import com.respectcraft.relic.RelicKind;
 import com.respectcraft.relic.RelicProgression;
 import com.respectcraft.relic.RelicQuality;
 import com.respectcraft.relic.RelicRarity;
 import com.respectcraft.relic.RelicRules;
+import com.respectcraft.relic.RelicSlotCategory;
+import com.respectcraft.relic.RelicVisibility;
 import com.respectcraft.relic.RelicStatDef;
 import com.respectcraft.relic.RelicVisualDef;
 import com.respectcraft.relic.Relics;
@@ -63,6 +66,13 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
  * busca por texto ({@link RelicSearch}), vitrine com o painel/pedestal/plataforma do tema, cartoes de habilidade
  * ({@link AbilityCardState}) e barra de progresso do tema. Com o kit desligado tudo volta ao desenho procedural da 4.17.
  *
+ * <p>Etapa 4.18.0: tres placas primarias grandes (I-III) e uma faixa gravada com cinco encaixes secundarios menores (i-v,
+ * numerais minusculos: os grupos se distinguem por tamanho, forma e numeral, nunca so pela cor), olho de visibilidade por
+ * grupo (fim de cada fileira), olho global e modo de conflito no cabecalho, olho por slot nas acoes. Arrastar de um
+ * encaixe a outro move/troca (o servidor valida as duas categorias). Seletor de classificacao (elegibilidade e tipo de
+ * material); material so de criacao e inspecionavel sem acoes de equipamento nem aba de habilidades. Sem deposito nem
+ * retirada: o cofre e exclusivo.
+ *
  * <p>Nada aqui conhece uma reliquia especifica: tudo vem da definicao (icone, modelo, vitrine, textos). So apresentacao:
  * le {@link RelicClientCache} e pede tudo por {@link RelicNetworking.ActionRequest} (id unico da copia); o servidor
  * decide.
@@ -74,6 +84,28 @@ final class RelicsView extends HoloView {
     private enum Filter { ALL, FAVORITES, SAME_TYPE, WORKING }
     private enum Tab { OVERVIEW, STATS, ABILITIES, PROGRESS, ORIGIN }
     private enum Pane { VAULT, INSPECT }
+    /** Etapa 4.18.0: filtro por elegibilidade de encaixe e por tipo de material. */
+    private enum Classify {
+        ALL, PRIMARY, SECONDARY, COMPLETE, FUNCTIONAL_MATERIAL, FRAGMENT, CRAFTING_MATERIAL, FUSION_CATALYST;
+
+        boolean accepts(RelicDefinition def) {
+            if (this == ALL) return true;
+            if (def == null) return false;
+            return switch (this) {
+                case PRIMARY -> def.allows(RelicSlotCategory.PRIMARY);
+                case SECONDARY -> def.allows(RelicSlotCategory.SECONDARY);
+                default -> def.kind().name().equals(name());
+            };
+        }
+
+        String label() {
+            return switch (this) {
+                case ALL -> tr("gui.respectcraft.holo.relics.classify.all");
+                case PRIMARY, SECONDARY -> tr("gui.respectcraft.holo.relics.classify.fits", tr(RelicSlotCategory.valueOf(name()).translationKey()));
+                default -> tr(RelicKind.valueOf(name()).translationKey());
+            };
+        }
+    }
 
     private static final float CELL = 22F, CELL_GAP = 3F;
 
@@ -83,9 +115,10 @@ final class RelicsView extends HoloView {
     private Sort sort = Sort.RARITY;
     private Filter filter = Filter.ALL;
     private int rarityFilter = -1;
+    private Classify classify = Classify.ALL;
     private Tab tab = Tab.OVERVIEW;
     private Pane pane = Pane.VAULT;
-    private float selectedAt = -1e9F, equipFlash[] = {-1e9F, -1e9F, -1e9F};
+    private float selectedAt = -1e9F, equipFlash[] = new float[RelicRules.EQUIP_SLOTS];
     private int pendingReplace = -1;
     private float pendingAt;
 
@@ -120,7 +153,10 @@ final class RelicsView extends HoloView {
     private String cacheKey = "";
     private List<RelicView> cache = List.of();
 
-    RelicsView(HoloMenu menu) { super(menu, HoloCharacterScreen.Section.RELICS); }
+    RelicsView(HoloMenu menu) {
+        super(menu, HoloCharacterScreen.Section.RELICS);
+        java.util.Arrays.fill(equipFlash, -1e9F);
+    }
 
     @Override
     boolean wide() { return true; }
@@ -177,6 +213,10 @@ final class RelicsView extends HoloView {
         PacketDistributor.sendToServer(new RelicNetworking.ActionRequest(action, Optional.ofNullable(id), slot));
     }
 
+    private static void send(Action action, UUID id, int slot, int arg) {
+        PacketDistributor.sendToServer(new RelicNetworking.ActionRequest(action, Optional.ofNullable(id), slot, arg));
+    }
+
     @Override
     float headerRight(HoloCanvas c, float w) {
         RelicNetworking.LoadoutSync l = RelicClientCache.loadout();
@@ -185,7 +225,32 @@ final class RelicsView extends HoloView {
         String s = tr("gui.respectcraft.holo.relics.count", eq, RelicRules.EQUIP_SLOTS, l == null ? 0 : l.storage().size(), l == null ? 0 : l.capacity());
         float pw = c.font.width(s) + 8F;
         c.pill(s, w - 10F - pw, 7F, eq > 0 ? accent() : HoloStyle.PLAQUE);
-        return w - 14F - pw;
+        float right = w - 14F - pw;
+        if (l == null) return right;
+        // Etapa 4.18.0: fila pendente (acervo cheio; nada e apagado), olho global e modo de conflito de ancora
+        if (!l.pending().isEmpty()) {
+            String ps = tr("gui.respectcraft.holo.relics.pending", l.pending().size());
+            float qw = c.font.width(ps) + 8F;
+            right -= qw;
+            c.pill(ps, right, 7F, 0xFF6A3A2A);
+            if (c.over(right, 6F, qw, 12F)) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.relics.pending_hint", l.pending().size())));
+            right -= 4F;
+        }
+        float bs = 20F, by = 3F;
+        RelicVisibility.ConflictMode mode = RelicVisibility.ConflictMode.byOrdinal(l.conflict());
+        right -= bs;
+        ArcaneDraw.iconButton(c, "relics.conflict", "toggle", "\u21c4", right, by, bs, true, mode != RelicVisibility.ConflictMode.PER_RELIC,
+                List.of(Component.translatable("gui.respectcraft.holo.relics.conflict").withStyle(ChatFormatting.GOLD),
+                        Component.translatable(mode.translationKey()),
+                        Component.translatable("gui.respectcraft.holo.relics.conflict_hint").withStyle(ChatFormatting.GRAY)),
+                HoloStyle.SILVER, () -> send(Action.CONFLICT, null, -1, (mode.ordinal() + 1) % RelicVisibility.ConflictMode.values().length));
+        right -= bs + 3F;
+        boolean allHidden = (l.visibility() & RelicVisibility.HIDE_ALL) != 0;
+        ArcaneDraw.iconButton(c, "relics.vis.all", "eye", allHidden ? "\u25cc" : "\u25c9", right, by, bs, true, allHidden,
+                visibilityTip("gui.respectcraft.holo.relics.vis.all", !allHidden), HoloStyle.SILVER,
+                () -> send(Action.VISIBILITY, null, -1, RelicVisibility.HIDE_ALL));
+        if (allHidden) c.fill(right + 2F, by + bs / 2F, bs - 4F, 1F, Ui.alpha(HoloStyle.EMBER, 0.9F));
+        return right - 4F;
     }
 
     // ================================================================================================ desenho
@@ -214,12 +279,13 @@ final class RelicsView extends HoloView {
         if (wide) {
             // vitrine a esquerda no mundo (a placa flutua ao lado do jogador), a direita na tela (conceitos do kit)
             RelicLayout lay = RelicLayout.compute(x0, top, right - x0, bottom - top, c.menu.world, 6, sel != null);
-            float[] sc = lay.showcase(), in = lay.info(), pr = lay.primary(), sh = lay.shelf(), tb = lay.toolbar(), va = lay.vault();
+            float[] sc = lay.showcase(), in = lay.info(), pr = lay.primary(), se = lay.secondary(), sh = lay.shelf(), tb = lay.toolbar(), va = lay.vault();
             c.stage(since, 1);
             showcase(c, l, sel, sc[0], sc[1], sc[2], sc[3]);
             info(c, l, sel, in[0], in[1], in[2], in[3], since);
             c.stage(since, 2);
             socketRow(c, l, pr[0], pr[1], pr[2], pr[3]);
+            secondaryRow(c, l, se[0], se[1], se[2], se[3]);
             shelf(c, l, sh[0], sh[1], sh[2], sh[3], lay.shelfCount());
             c.stage(since, 3);
             toolbar(c, l, tb[0], tb[1], tb[2]);
@@ -234,6 +300,8 @@ final class RelicsView extends HoloView {
             c.stage(since, 1);
             float sh = socketRow(c, l, x0, top, right - x0, RelicLayout.PRIMARY_H);
             float y = top + sh + 4F;
+            secondaryRow(c, l, x0, y, Math.min(right - x0, RelicLayout.SECONDARY_W), RelicLayout.SECONDARY_ROW_H);
+            y += RelicLayout.SECONDARY_ROW_H + 4F;
             float half = (right - x0 - 4F) / 2F;
             c.button("relics.pane.vault", tr("gui.respectcraft.holo.relics.pane.vault"), x0, y, half, 13F, null, accent(), true,
                     pane == Pane.VAULT, "", () -> pane = Pane.VAULT);
@@ -265,26 +333,166 @@ final class RelicsView extends HoloView {
         xpKey = key;
     }
 
+    private static List<Component> visibilityTip(String key, boolean visible) {
+        return List.of(Component.translatable(key).withStyle(ChatFormatting.GOLD),
+                Component.translatable(visible ? "gui.respectcraft.holo.relics.vis.shown" : "gui.respectcraft.holo.relics.vis.hidden"),
+                Component.translatable("gui.respectcraft.holo.relics.vis.hint").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Olho de um grupo (fim da fileira): esconde so o visual das primarias ou das secundarias. */
+    private void groupEye(HoloCanvas c, RelicNetworking.LoadoutSync l, RelicSlotCategory cat, float x, float y) {
+        int bit = RelicVisibility.categoryBit(cat);
+        boolean hidden = (l.visibility() & bit) != 0;
+        ArcaneDraw.iconButton(c, "relics.vis." + cat.id(), "eye", hidden ? "\u25cc" : "\u25c9", x, y, 20F, true, hidden,
+                visibilityTip("gui.respectcraft.holo.relics.vis." + cat.id(), !hidden), HoloStyle.SILVER,
+                () -> send(Action.VISIBILITY, null, -1, bit));
+        if (hidden) c.fill(x + 3F, y + 10F, 14F, 1F, Ui.alpha(HoloStyle.EMBER, 0.9F));
+    }
+
+    /** A copia escolhida (do cofre) pode entrar nesta categoria? */
+    private static boolean fits(RelicView candidate, RelicSlotCategory cat) {
+        if (candidate == null) return true;
+        RelicDefinition def = Relics.get(candidate.instance().definition());
+        return def != null && def.allows(cat);
+    }
+
     /** Tema arcano da secao quando o kit esta ligado (null = desenho procedural). */
     private ArcaneTheme kit() { return ArcaneDraw.on() ? arcane() : null; }
 
     // ------------------------------------------------------------------------------------------------ sockets
 
-    /** Os tres sockets: icone, numeral, tecla, raridade, cargas/recarga, arte de vazio; alvo de clique e de soltar. */
+    /**
+     * As tres placas primarias (I-III): icone, numeral, tecla, raridade, cargas/recarga, arte de vazio; alvo de clique e
+     * de soltar. O olho do grupo fica no fim da fileira.
+     */
     private float socketRow(HoloCanvas c, RelicNetworking.LoadoutSync l, float x, float y, float w, float h) {
-        float gap = 5F, sw = (w - 2F * (gap)) / 3F;
+        float gap = 5F, sw = (w - RelicLayout.GROUP_TOGGLE_W - 3F * gap) / RelicRules.PRIMARY_SLOTS;
         RelicView sel = find(l, selected);
         boolean selStored = sel != null && slotOf(l, sel.instance().instanceId()) < 0;
-        for (int s = 0; s < RelicRules.EQUIP_SLOTS; s++) {
+        groupEye(c, l, RelicSlotCategory.PRIMARY, x + w - 20F, y + 2F);
+        if (c.over(x + w - 20F, y + 23F, 20F, 16F)) c.tooltip(List.of(Component.translatable(RelicSlotCategory.PRIMARY.translationKey()).withStyle(ChatFormatting.GOLD),
+                Component.translatable("gui.respectcraft.holo.relics.group.primary_hint").withStyle(ChatFormatting.GRAY)));
+        c.textCentered("I", x + w - 10F, y + h - 13F, Ui.alpha(HoloStyle.AGED_GOLD, 0.8F), false);
+        for (int s = 0; s < RelicRules.PRIMARY_SLOTS; s++) {
             Optional<RelicView> v = s < l.equipped().size() ? l.equipped().get(s) : Optional.empty();
             float px = x + s * (sw + gap);
             sockets[s][0] = c.panelX(px);
             sockets[s][1] = c.panelY(y);
             sockets[s][2] = sw;
             sockets[s][3] = h;
-            socket(c, l, s, v.orElse(null), (l.hiddenMask() & (1 << s)) != 0, px, y, sw, h, selStored ? sel : null);
+            socket(c, l, s, v.orElse(null), !l.drawn(s), px, y, sw, h, selStored ? sel : null);
         }
         return h;
+    }
+
+    /**
+     * Faixa secundaria (Etapa 4.18.0): cinco encaixes menores (i-v) numa faixa gravada de borda pontilhada — forma, tamanho
+     * e numeral minusculo diferentes das placas primarias. Olho do grupo no fim.
+     */
+    private void secondaryRow(HoloCanvas c, RelicNetworking.LoadoutSync l, float x, float y, float w, float h) {
+        RelicView sel = find(l, selected);
+        boolean selStored = sel != null && slotOf(l, sel.instance().instanceId()) < 0;
+        ArcaneTheme t = kit();
+        int line = Ui.alpha(t != null ? t.palette().dim() : HoloStyle.BRONZE, 0.75F);
+        c.fill(x, y, w, h, Ui.alpha(t != null ? t.palette().surface() : HoloStyle.WELL, 0.35F));
+        c.managed(() -> {
+            for (float xx = x + 1F; xx < x + w - 1F; xx += 3F) {
+                c.fill(xx, y, 1F, 1F, line);
+                c.fill(xx, y + h - 1F, 1F, 1F, line);
+            }
+            for (float yy = y + 2F; yy < y + h - 1F; yy += 3F) {
+                c.fill(x, yy, 1F, 1F, line);
+                c.fill(x + w - 1F, yy, 1F, 1F, line);
+            }
+        });
+        float s = RelicLayout.SECONDARY_SIZE, gap = RelicLayout.SECONDARY_GAP;
+        for (int i = 0; i < RelicRules.SECONDARY_SLOTS; i++) {
+            int slot = RelicSlotCategory.SECONDARY.first + i;
+            Optional<RelicView> v = slot < l.equipped().size() ? l.equipped().get(slot) : Optional.empty();
+            float px = x + 4F + i * (s + gap), py = y + 2F;
+            sockets[slot][0] = c.panelX(px);
+            sockets[slot][1] = c.panelY(py);
+            sockets[slot][2] = s;
+            sockets[slot][3] = s;
+            secondarySocket(c, l, slot, v.orElse(null), !l.drawn(slot), px, py, selStored ? sel : null);
+            c.textCentered(RelicSlotCategory.label(slot), px + s / 2F, py + s + 1F, Ui.alpha(HoloStyle.AGED_GOLD, 0.8F), false);
+        }
+        float ex = x + w - RelicLayout.GROUP_TOGGLE_W + 1F;
+        groupEye(c, l, RelicSlotCategory.SECONDARY, ex, y + 2F);
+        c.textCentered("i", ex + 10F, y + h - 10F, Ui.alpha(HoloStyle.AGED_GOLD, 0.8F), false);
+        if (c.over(ex, y + 20F, 18F, 12F)) c.tooltip(List.of(Component.translatable(RelicSlotCategory.SECONDARY.translationKey()).withStyle(ChatFormatting.GOLD),
+                Component.translatable("gui.respectcraft.holo.relics.group.secondary_hint").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private void secondarySocket(HoloCanvas c, RelicNetworking.LoadoutSync l, int slot, RelicView v, boolean hidden, float x, float y,
+                                 RelicView candidate) {
+        float s = RelicLayout.SECONDARY_SIZE;
+        RelicDefinition def = v == null ? null : Relics.get(v.instance().definition());
+        int tone = def == null ? HoloStyle.IRON : tone(def.rarity());
+        boolean allowed = fits(candidate, RelicSlotCategory.SECONDARY);
+        boolean isSel = v != null && v.instance().instanceId().equals(selected);
+        boolean hot = c.over(x, y, s, s);
+        boolean dropTarget = dragging && dragFromSlot != slot && c.panel.cursorX >= c.panelX(x) && c.panel.cursorX < c.panelX(x + s)
+                && c.panel.cursorY >= c.panelY(y) && c.panel.cursorY < c.panelY(y + s);
+        float k = c.hoverAnim("relics.socket" + slot, hot || dropTarget);
+        float flash = HoloAnim.flash(c.time, equipFlash[slot], 0.8F);
+        ArcaneTheme t = kit();
+        float alpha = candidate != null && !allowed ? 0.4F : 1F;
+        ArcaneState st = ArcaneState.of(allowed || candidate == null, v != null && def == null, false, isSel, hot || dropTarget, v != null, v == null);
+        if (t == null || !ArcaneDraw.socket(c, ArcaneDraw.Tier.SECONDARY, st, x, y, alpha)) {
+            c.fill(x, y, s, s, Ui.alpha(Ui.lerpColor(HoloStyle.WELL, tone, 0.08F + 0.12F * k), 0.9F * alpha));
+            // contorno em losango nos cantos (forma propria das secundarias, sem depender da cor)
+            c.frame(x, y, s, s, Ui.alpha(Ui.lerpColor(HoloStyle.BRONZE, tone, 0.4F + 0.5F * k), 0.95F * alpha));
+            c.rhombus(x + s / 2F, y + s / 2F, 4F, 4F, 0, Ui.alpha(HoloStyle.IRON, v == null ? 0.7F : 0F));
+            if (isSel) c.frame(x - 1F, y - 1F, s + 2F, s + 2F, HoloStyle.BRIGHT_GOLD);
+        }
+        if (flash > 0F) c.glow(x + s / 2F, y + s / 2F, 14F + 8F * (1F - flash), Ui.alpha(tone, 0.6F * flash));
+        if (v != null) {
+            icon(c, def, v, x + 4F, y + 4F - k, 16F, def == null ? 0.45F : 1F);
+            if (isSel && t != null) ArcaneDraw.anim(c, t, t.sprites().select(), x + 4F, y + 4F, 16F, 0F, 0.8F, true);
+            float frac = readiness(v);
+            if (frac >= 0F) c.bar(x + 2F, y + s - 2F, s - 4F, 1F, frac, tone, 0, false);
+            if (hidden) c.text("\u25cc", x + s - 7F, y - 1F, c.dim(), false);
+        } else if (candidate != null && allowed) c.glow(x + s / 2F, y + s / 2F, 9F, Ui.alpha(HoloStyle.AGED_GOLD, 0.25F + 0.15F * HoloAnim.pulse(c.time, 1.4F, slot * 0.2F)));
+        if (pendingReplace == slot) c.fill(x + 2F, y + s, s - 4F, 1F, Ui.alpha(HoloStyle.EMBER, 0.9F));
+        HoloZone z = c.zone(x, y, s, s);
+        final RelicView view = v;
+        z.drag = new HoloZone.Drag() {
+            @Override public void press(float px, float py) { beginDrag(view == null ? null : view.instance().instanceId(), slot, px, py); }
+            @Override public void move(float px, float py) { moveDrag(px, py); }
+            @Override public void release(float px, float py, boolean click) {
+                if (click || !dragging) {
+                    endDrag();
+                    socketClick(l, slot, view, candidate);
+                } else dropAt(px, py);
+            }
+        };
+        if (hot && !dragging) c.tooltip(socketTip(slot, view, candidate, allowed));
+    }
+
+    /** Dica comum de um encaixe (primario ou secundario). */
+    private List<Component> socketTip(int slot, RelicView view, RelicView candidate, boolean allowed) {
+        RelicSlotCategory cat = RelicSlotCategory.of(slot);
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("gui.respectcraft.holo.relics.slot_named", Component.translatable(cat.translationKey()), RelicSlotCategory.label(slot))
+                .withStyle(ChatFormatting.GOLD));
+        if (pendingReplace == slot) tip.add(Component.translatable("gui.respectcraft.holo.relics.replace_confirm").withStyle(ChatFormatting.RED));
+        if (view != null && candidate != null && !allowed) tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_wrong_category",
+                name(candidate), Component.translatable(cat.translationKey())).withStyle(ChatFormatting.RED));
+        if (view != null) {
+            tip.add(Component.literal(name(view)));
+            tip.add(Component.literal(status(view)).withStyle(ChatFormatting.GRAY));
+            int key = RelicClient.keyForSlot(slot);
+            if (key >= 0) tip.add(Component.translatable("gui.respectcraft.holo.relics.key", RelicClient.keyBound(key)
+                    ? RelicClient.keyName(key) : Component.translatable("gui.respectcraft.holo.relics.key_unbound")).withStyle(ChatFormatting.DARK_AQUA));
+            if (!RelicClientCache.loadout().drawn(slot)) tip.add(Component.translatable("gui.respectcraft.holo.relics.vis.hidden").withStyle(ChatFormatting.DARK_GRAY));
+            tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_hint").withStyle(ChatFormatting.GRAY));
+        } else if (candidate != null) {
+            if (!allowed) tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_wrong_category", name(candidate),
+                    Component.translatable(cat.translationKey())).withStyle(ChatFormatting.RED));
+            else tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_place_hint", name(candidate)).withStyle(ChatFormatting.GRAY));
+        } else tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_empty_hint").withStyle(ChatFormatting.GRAY));
+        return tip;
     }
 
     private void socket(HoloCanvas c, RelicNetworking.LoadoutSync l, int slot, RelicView v, boolean hidden, float x, float y, float w, float h,
@@ -293,7 +501,8 @@ final class RelicsView extends HoloView {
         int tone = def == null ? HoloStyle.IRON : tone(def.rarity());
         boolean isSel = v != null && v.instance().instanceId().equals(selected);
         boolean hot = c.over(x, y, w, h);
-        boolean dropTarget = dragging && dragFromSlot < 0 && c.panel.cursorX >= c.panelX(x) && c.panel.cursorX < c.panelX(x + w)
+        boolean allowed = fits(candidate, RelicSlotCategory.PRIMARY);
+        boolean dropTarget = dragging && dragFromSlot != slot && c.panel.cursorX >= c.panelX(x) && c.panel.cursorX < c.panelX(x + w)
                 && c.panel.cursorY >= c.panelY(y) && c.panel.cursorY < c.panelY(y + h);
         float k = c.hoverAnim("relics.socket" + slot, hot || dropTarget);
         float flash = HoloAnim.flash(c.time, equipFlash[slot], 0.8F);
@@ -330,23 +539,25 @@ final class RelicsView extends HoloView {
             c.text(numeral, x + 3F, y + 3F, Ui.alpha(HoloStyle.AGED_GOLD, 0.9F), false);
         }
         float nameW = t != null ? tw - c.font.width(numeral) - 3F : tw;
-        String key = RelicClient.keyBound(slot) ? RelicClient.keyName(slot).getString() : "\u2014";
+        int keyIndex = RelicClient.keyForSlot(slot);
+        String key = keyIndex < 0 ? "" : RelicClient.keyBound(keyIndex) ? RelicClient.keyName(keyIndex).getString() : "\u2014";
         String keyFit = Ui.fit(c.font, key, (int) (w * 0.3F));
         c.textRight(keyFit, x + w - 4F, y + h - 11F, c.dim(), false);
         if (v == null) {
             // arte de vazio: losango apagado (o encaixe vazio do kit ja e a arte) + convite
             if (t == null) c.rhombus(cx, cy, 4F, 6F, 0, Ui.alpha(HoloStyle.IRON, 0.8F));
-            String label = candidate != null ? tr("gui.respectcraft.holo.relics.socket_place") : tr("gui.respectcraft.holo.relics.slot_empty");
+            String label = candidate == null ? tr("gui.respectcraft.holo.relics.slot_empty")
+                    : allowed ? tr("gui.respectcraft.holo.relics.socket_place") : tr("gui.respectcraft.holo.relics.socket_not_here");
             List<String> lines = wordLines(c, label, (int) nameW, 2);
             for (int i = 0; i < lines.size(); i++)
-                c.text(lines.get(i), tx, y + 6F + 10F * i, candidate != null ? HoloStyle.AGED_GOLD : c.dim(), false);
+                c.text(lines.get(i), tx, y + 6F + 10F * i, candidate == null ? c.dim() : allowed ? HoloStyle.AGED_GOLD : HoloStyle.EMBER, false);
         } else {
             icon(c, def, v, cx - 8F, cy - 8F, 16F, 1F);
             String path = v.instance().definition().getPath();
             String name = def == null ? path.substring(path.lastIndexOf('/') + 1).replace('_', ' ') : Component.translatable(def.translationKey()).getString();
             // nome em ate duas linhas (a coluna e estreita: tres sockets lado a lado), estado abaixo
             float ny = y + 4F;
-            for (String line : wordLines(c, name, (int) nameW, nameW < 30F ? 0 : 2)) {
+            for (String line : wordLines(c, name, (int) nameW, nameW < 14F ? 0 : nameW < 30F ? 1 : 2)) {
                 c.text(line, tx, ny, tone, false);
                 ny += 9F;
             }
@@ -372,21 +583,11 @@ final class RelicsView extends HoloView {
                 } else dropAt(px, py);
             }
         };
-        if (hot && !dragging) {
-            List<Component> tip = new ArrayList<>();
-            tip.add(Component.translatable("gui.respectcraft.holo.relics.slot", slot + 1).withStyle(ChatFormatting.GOLD));
-            if (pendingReplace == slot) tip.add(Component.translatable("gui.respectcraft.holo.relics.replace_confirm").withStyle(ChatFormatting.RED));
-            if (view != null) {
-                tip.add(Component.literal(name(view)));
-                tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_hint").withStyle(ChatFormatting.GRAY));
-            } else if (candidate != null) {
-                tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_place_hint", name(candidate)).withStyle(ChatFormatting.GRAY));
-            } else tip.add(Component.translatable("gui.respectcraft.holo.relics.socket_empty_hint").withStyle(ChatFormatting.GRAY));
-            c.tooltip(tip);
-        }
+        if (hot && !dragging) c.tooltip(socketTip(slot, view, candidate, allowed));
     }
 
     private void socketClick(RelicNetworking.LoadoutSync l, int slot, RelicView occupant, RelicView candidate) {
+        if (candidate != null && !fits(candidate, RelicSlotCategory.of(slot))) return; // a dica ja explica
         if (candidate != null) {
             if (occupant != null && pendingReplace != slot) {
                 // substituicao segura: segundo clique confirma
@@ -406,11 +607,12 @@ final class RelicsView extends HoloView {
 
     /**
      * Prateleira secundaria (Etapa 4.17.1): as copias marcadas como favoritas no cofre, em encaixes secundarios do kit, para
-     * escolher/arrastar ate um socket. Nao e um tipo de equipamento (o framework tem so os tres encaixes); encaixes vazios
-     * convidam a marcar favoritas.
+     * escolher/arrastar ate um socket. Nao e um tipo de equipamento (os encaixes sao os oito do framework); encaixes vazios
+     * convidam a marcar favoritas. Etapa 4.18.0: divide a segunda fileira com os encaixes secundarios.
      */
     private void shelf(HoloCanvas c, RelicNetworking.LoadoutSync l, float x, float y, float w, float h, int count) {
         if (count <= 0 || h < RelicLayout.SECONDARY_SIZE) return;
+        y -= (h - RelicLayout.SECONDARY_SIZE) / 2F - 2F; // alinhada aos encaixes secundarios (topo da fileira)
         ArcaneTheme t = kit();
         shelfCache.clear();
         for (RelicView v : filteredAll(l)) {
@@ -464,10 +666,13 @@ final class RelicsView extends HoloView {
         }
     }
 
-    /** Busca (campo + deposito da mao) e os tres seletores; devolve o y logo abaixo ({@link RelicLayout#TOOLBAR_H}). */
+    /**
+     * Busca (campo + seletor de classificacao, Etapa 4.18.0: sem deposito da mao, o cofre e exclusivo) e os tres seletores;
+     * devolve o y logo abaixo ({@link RelicLayout#TOOLBAR_H}).
+     */
     private float toolbar(HoloCanvas c, RelicNetworking.LoadoutSync l, float x, float y, float w) {
         ArcaneTheme t = kit();
-        float rowH = 20F, fw = w - rowH - 3F;
+        float rowH = 20F, fw = (float) Math.floor(w * 0.58F);
         // campo de busca
         boolean hot = c.over(x, y, fw, rowH);
         float k = c.hoverAnim("relics.search", hot || searchFocus);
@@ -511,13 +716,17 @@ final class RelicsView extends HoloView {
         if (hot) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.relics.search").withStyle(ChatFormatting.GOLD),
                 Component.translatable(menu.world ? "gui.respectcraft.holo.relics.search_hint_world" : "gui.respectcraft.holo.relics.search_hint")
                         .withStyle(ChatFormatting.GRAY)));
-        // deposito da mao principal (o servidor confere o item)
-        boolean holding = c.mc.player != null && RelicItems.isRelic(c.mc.player.getMainHandItem());
-        List<Component> tip = holding
-                ? List.of(Component.translatable("gui.respectcraft.holo.relics.deposit", c.mc.player.getMainHandItem().getHoverName().getString()))
-                : List.of(Component.translatable("gui.respectcraft.holo.relics.deposit_none").withStyle(ChatFormatting.GRAY));
-        ArcaneDraw.iconButton(c, "relics.deposit", "deposit", "+", x + fw + 3F, y, rowH, holding, false, tip, HoloStyle.GOLD,
-                () -> send(Action.DEPOSIT_HAND, null, -1));
+        // Etapa 4.18.0: classificacao (elegibilidade de encaixe e tipo de material), icone de filtro do kit a esquerda
+        float fx = x + fw + 3F, fwid = w - fw - 3F;
+        if (t != null && ArcaneDraw.icon(c, "filter", fx, y + 2F, 16F, classify == Classify.ALL ? 0.6F : 1F)) {
+            fx += 17F;
+            fwid -= 17F;
+        }
+        selector(c, "relics.classify", fx, y + 4F, fwid, classify.label(),
+                dir -> {
+                    classify = Classify.values()[Math.floorMod(classify.ordinal() + dir, Classify.values().length)];
+                    gridTarget = 0F;
+                });
         y += rowH + 3F;
         float gap = 4F, third = (w - 2F * gap) / 3F;
         selector(c, "relics.sort", x, y, third, tr("gui.respectcraft.holo.relics.sort." + sort.name().toLowerCase(Locale.ROOT)),
@@ -536,7 +745,7 @@ final class RelicsView extends HoloView {
         int cols = Math.max(1, (int) ((w - 4F + CELL_GAP) / (CELL + CELL_GAP)));
         float gridW = cols * (CELL + CELL_GAP) - CELL_GAP;
         float gx = x + (w - gridW) / 2F;
-        boolean showEmpty = filter == Filter.ALL && rarityFilter < 0 && query.isEmpty();
+        boolean showEmpty = filter == Filter.ALL && rarityFilter < 0 && query.isEmpty() && classify == Classify.ALL;
         int total = showEmpty ? Math.max(list.size(), l.capacity()) : list.size();
         int rows = (total + cols - 1) / cols;
         float contentH = rows * (CELL + CELL_GAP);
@@ -710,14 +919,21 @@ final class RelicsView extends HoloView {
         int from = dragFromSlot;
         endDrag();
         if (id == null) return;
+        int target = -1;
+        for (int s = 0; s < sockets.length; s++) {
+            float[] r = sockets[s];
+            if (r[2] > 0F && px >= r[0] && px < r[0] + r[2] && py >= r[1] && py < r[1] + r[3]) target = s;
+        }
         if (from < 0) {
-            for (int s = 0; s < sockets.length; s++) {
-                float[] r = sockets[s];
-                if (px >= r[0] && px < r[0] + r[2] && py >= r[1] && py < r[1] + r[3]) {
-                    equipFlash[s] = menu.time();
-                    send(Action.EQUIP, id, s); // ocupado: o servidor troca com seguranca (o antigo volta ao cofre)
-                    return;
-                }
+            if (target >= 0 && fits(find(RelicClientCache.loadout(), id), RelicSlotCategory.of(target))) {
+                equipFlash[target] = menu.time();
+                send(Action.EQUIP, id, target); // ocupado: o servidor troca com seguranca (o antigo volta ao cofre)
+            }
+        } else if (target >= 0) {
+            // Etapa 4.18.0: encaixe -> encaixe = mover/trocar (o servidor valida as duas categorias e as regras)
+            if (target != from) {
+                equipFlash[target] = menu.time();
+                send(Action.MOVE, null, target, from);
             }
         } else if (px >= vaultRect[0] && px < vaultRect[0] + vaultRect[2] && py >= vaultRect[1] && py < vaultRect[1] + vaultRect[3]) {
             send(Action.UNEQUIP, null, from);
@@ -877,7 +1093,10 @@ final class RelicsView extends HoloView {
         String status = def.design().status();
         if (!"functional".equals(status)) px += c.pill(tr("gui.respectcraft.holo.relics.design." + status), px, y,
                 def.design().implemented() ? HoloStyle.PLAQUE : 0xFF4A3A3A) + 3F;
-        if (slot >= 0) c.pill(tr("gui.respectcraft.holo.relics.in_slot", slot + 1), px, y, accent());
+        // Etapa 4.18.0: tipo de material (quando nao e reliquia completa) e o encaixe onde esta
+        if (def.kind() != RelicKind.COMPLETE) px += c.pill(tr(def.kind().translationKey()), px, y, 0xFF3A4048) + 3F;
+        if (slot >= 0) c.pill(tr("gui.respectcraft.holo.relics.in_slot_named", tr(RelicSlotCategory.of(slot).translationKey()),
+                RelicSlotCategory.label(slot)), px, y, accent());
         y += 13F;
         RelicQuality.Band band = RelicQuality.band(def.qualityBands(), v.quality());
         c.text(Ui.fit(c.font, "#" + shortOrigin(r.origin()), (int) (w * 0.5F)), x, y, HoloStyle.ARCANE, false);
@@ -888,7 +1107,7 @@ final class RelicsView extends HoloView {
         y += 10F;
         c.bar(x, y, w, 3F, v.quality(), Ui.lerpColor(band.color() | 0xFF000000, HoloStyle.AGED_GOLD, 0.3F), 0, false);
         y += 6F;
-        if (!def.abilities().isEmpty()) {
+        if (!def.abilities().isEmpty() && def.kind().mayHaveAbilities()) {
             RelicAbilityDef a = def.abilities().get(0);
             String kind = tr("gui.respectcraft.holo.relics.activation." + a.activation().name().toLowerCase(Locale.ROOT));
             c.text(Ui.fit(c.font, Component.translatable(def.abilityKey(a.id())).getString() + " · " + kind, (int) w), x, y,
@@ -903,44 +1122,42 @@ final class RelicsView extends HoloView {
             float bh = 20F, aw = (w - 2F * bh - 9F) / 2F, ah = 16F, ay = y + 2F;
             if (slot >= 0) ArcaneDraw.actionButton(c, "relics.d.unequip", "action", tr("gui.respectcraft.holo.relics.unequip"), "unequip",
                     x, ay, aw, ah, true, false, HoloStyle.GARNET, () -> send(Action.UNEQUIP, null, slot));
-            else ArcaneDraw.actionButton(c, "relics.d.equip", "action", tr("gui.respectcraft.holo.relics.equip"), "equip", x, ay, aw, ah,
-                    true, false, HoloStyle.VERDIGRIS, () -> {
-                        int target = firstFree(l);
-                        if (target >= 0) equipFlash[target] = menu.time();
-                        send(Action.EQUIP, id, -1);
-                    });
+            else if (def.equippable()) {
+                ArcaneDraw.actionButton(c, "relics.d.equip", "action", equipLabel(def), "equip", x, ay, aw, ah,
+                        firstFree(l, def) >= 0, false, HoloStyle.VERDIGRIS, () -> equipPreferred(l, def, id));
+                if (c.over(x, ay, aw, ah)) c.tooltip(equipTip(def));
+            }
+            else craftingOnly(c, def, x, ay, aw, ah);
             ArcaneDraw.iconButton(c, "relics.d.fav", "star", r.favorite() ? "\u2605" : "\u2606", x + aw + 3F, y, bh, true, r.favorite(),
                     List.of(Component.translatable("gui.respectcraft.holo.relics.favorite")), HoloStyle.GOLD, () -> send(Action.FAVORITE, id, -1));
             ArcaneDraw.iconButton(c, "relics.d.lock", "lock", r.protectedFlag() ? "\u25c6" : "\u25c7", x + aw + bh + 6F, y, bh, true,
                     r.protectedFlag(), List.of(Component.translatable("gui.respectcraft.holo.relics.protect")), HoloStyle.SILVER,
                     () -> send(Action.PROTECT, id, -1));
-            ArcaneDraw.actionButton(c, "relics.d.withdraw", "action", tr("gui.respectcraft.holo.relics.withdraw"), "withdraw",
-                    x + aw + 2F * bh + 9F, ay, aw, ah, slot < 0 && !r.protectedFlag(), false, accent(), () -> send(Action.WITHDRAW, id, -1));
+            secondAction(c, l, def, id, slot, x + aw + 2F * bh + 9F, ay, aw, ah, true);
             y += bh + 4F;
         } else {
             float bw = (w - 6F) / 3F;
             if (slot >= 0) c.button("relics.d.unequip", tr("gui.respectcraft.holo.relics.unequip"), x, y, bw, 13F, null, HoloStyle.GARNET, true, false, "",
                     () -> send(Action.UNEQUIP, null, slot));
-            else c.button("relics.d.equip", tr("gui.respectcraft.holo.relics.equip"), x, y, bw, 13F, null, HoloStyle.VERDIGRIS, true, false, "",
-                    () -> {
-                        int target = firstFree(l);
-                        if (target >= 0) equipFlash[target] = menu.time();
-                        send(Action.EQUIP, id, -1);
-                    });
+            else if (def.equippable()) c.button("relics.d.equip", equipLabel(def), x, y, bw, 13F, null, HoloStyle.VERDIGRIS,
+                    firstFree(l, def) >= 0, false, "", () -> equipPreferred(l, def, id));
+            else craftingOnly(c, def, x, y, bw, 13F);
             c.button("relics.d.fav", r.favorite() ? "\u2605" : "\u2606", x + bw + 3F, y, bw * 0.5F - 1.5F, 13F, null, HoloStyle.GOLD, true, r.favorite(), "",
                     () -> send(Action.FAVORITE, id, -1));
             c.button("relics.d.lock", r.protectedFlag() ? "\u25c6" : "\u25c7", x + bw * 1.5F + 4.5F, y, bw * 0.5F - 1.5F, 13F, null, HoloStyle.SILVER, true,
                     r.protectedFlag(), "", () -> send(Action.PROTECT, id, -1));
             if (c.over(x + bw + 3F, y, bw * 0.5F, 13F)) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.relics.favorite")));
             if (c.over(x + bw * 1.5F + 4.5F, y, bw * 0.5F, 13F)) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.relics.protect")));
-            c.button("relics.d.withdraw", tr("gui.respectcraft.holo.relics.withdraw"), x + 2F * (bw + 3F), y, bw, 13F, null, accent(),
-                    slot < 0 && !r.protectedFlag(), false, "", () -> send(Action.WITHDRAW, id, -1));
+            secondAction(c, l, def, id, slot, x + 2F * (bw + 3F), y, bw, 13F, false);
             y += 17F;
         }
         // ---- secundario: abas
         // larguras pelo rotulo (o rotulo e desenhado aqui, centrado: o HoloCanvas.button reserva a quina inclinada e
         // cortaria "Growth"); a aba ativa ganha espaco para o losango; a sobra e repartida
-        Tab[] tabs = Tab.values();
+        // Etapa 4.18.0: sem aba de habilidades para material so de criacao (nada a ativar nem a mostrar)
+        Tab[] tabs = def.kind().mayHaveAbilities() ? Tab.values()
+                : java.util.Arrays.stream(Tab.values()).filter(tt -> tt != Tab.ABILITIES).toArray(Tab[]::new);
+        if (tab == Tab.ABILITIES && !def.kind().mayHaveAbilities()) tab = Tab.OVERVIEW;
         boolean kitTabs = th != null && ArcaneDraw.sprite("buttons/action_normal").isPresent();
         String[] labels = new String[tabs.length];
         float[] need = new float[tabs.length];
@@ -988,6 +1205,66 @@ final class RelicsView extends HoloView {
         y += kitTabs ? 19F : 15F;
         // area rolavel da aba (rolagem propria)
         tabArea(c, l, v, def, x, y, w, limit - y);
+    }
+
+    /** "Equip" (com a categoria quando so uma e permitida): primeiro livre na ordem de preferencia da definicao. */
+    private static String equipLabel(RelicDefinition def) { return tr("gui.respectcraft.holo.relics.equip"); }
+
+    /** Dica do Equip: categorias aceitas, na ordem de preferencia. */
+    private static List<Component> equipTip(RelicDefinition def) {
+        return List.of(Component.translatable("gui.respectcraft.holo.relics.equip_tip",
+                String.join(" · ", def.slots().stream().map(cat -> tr(cat.translationKey())).toList())).withStyle(ChatFormatting.GRAY));
+    }
+
+    private void equipPreferred(RelicNetworking.LoadoutSync l, RelicDefinition def, UUID id) {
+        int target = firstFree(l, def);
+        if (target < 0) return;
+        equipFlash[target] = menu.time();
+        send(Action.EQUIP, id, -1); // o servidor escolhe (pula a categoria que esta no limite de copias)
+    }
+
+    /** Material so de criacao: no lugar do Equip, um aviso inerte (inspecionavel, nunca equipavel). */
+    private void craftingOnly(HoloCanvas c, RelicDefinition def, float x, float y, float w, float h) {
+        c.fill(x, y, w, h, Ui.alpha(HoloStyle.WELL, 0.6F));
+        c.frame(x, y, w, h, Ui.alpha(HoloStyle.IRON, 0.7F));
+        c.textCentered(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.not_equippable"), (int) w - 6), x + w / 2F, y + (h - 8F) / 2F, c.dim(), false);
+        if (c.over(x, y, w, h)) c.tooltip(List.of(Component.translatable(def.kind().translationKey()).withStyle(ChatFormatting.GOLD),
+                Component.translatable("gui.respectcraft.holo.relics.not_equippable_hint." + def.kind().id()).withStyle(ChatFormatting.GRAY)));
+    }
+
+    /**
+     * Segunda acao (Etapa 4.18.0, no lugar do antigo "Take out"): equipada = mostrar/esconder o visual deste slot; guardada
+     * e aceita nas duas categorias = equipar na outra categoria; senao, inerte.
+     */
+    private void secondAction(HoloCanvas c, RelicNetworking.LoadoutSync l, RelicDefinition def, UUID id, int slot, float x, float y, float w,
+                              float h, boolean kitButtons) {
+        String label;
+        String icon;
+        boolean enabled;
+        Runnable action;
+        if (slot >= 0) {
+            boolean hidden = (l.hiddenMask() & (1 << slot)) != 0;
+            label = tr(hidden ? "gui.respectcraft.holo.relics.show_visual" : "gui.respectcraft.holo.relics.hide_visual");
+            icon = "eye";
+            enabled = true;
+            action = () -> send(Action.TOGGLE_VISUAL, null, slot);
+            if (c.over(x, y, w, h)) c.tooltip(visibilityTip("gui.respectcraft.holo.relics.vis.slot", !hidden));
+        } else if (def.slots().size() > 1) {
+            RelicSlotCategory other = def.slots().get(1);
+            label = tr(other.translationKey());
+            icon = "equip";
+            int target = firstFree(l, other);
+            if (c.over(x, y, w, h)) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.relics.equip_to", tr(other.translationKey()))));
+            enabled = target >= 0;
+            action = () -> {
+                equipFlash[target] = menu.time();
+                send(Action.EQUIP, id, target);
+            };
+        } else {
+            return;
+        }
+        if (kitButtons) ArcaneDraw.actionButton(c, "relics.d.second", "action", label, icon, x, y, w, h, enabled, false, accent(), action);
+        else c.button("relics.d.second", label, x, y, w, h, null, accent(), enabled, false, "", action);
     }
 
     private void tabArea(HoloCanvas c, RelicNetworking.LoadoutSync l, RelicView v, RelicDefinition def, float x, float y, float w, float h) {
@@ -1040,6 +1317,20 @@ final class RelicsView extends HoloView {
                 y += c.wrap(Component.translatable(concept), x, y, w - 4F, 6, c.dim()) + 4F;
             }
         }
+        // Etapa 4.18.0: classificacao (tipo de material e encaixes permitidos) e o ponto de extensao de criacao/fusao
+        c.caption(tr("gui.respectcraft.holo.relics.classification"), x, y, c.dim());
+        y += 11F;
+        String slots = def.slots().isEmpty() ? tr("relic.respectcraft.slot.none")
+                : String.join(" · ", def.slots().stream().map(cat -> tr(cat.translationKey())).toList());
+        c.text(Ui.fit(c.font, tr(def.kind().translationKey()) + " — " + slots, (int) (w - 4F)), x, y, c.text(), false);
+        y += 11F;
+        if (!def.material().tags().isEmpty() || def.material().set().isPresent()) {
+            String mat = String.join(", ", def.material().tags()) + def.material().set().map(st -> (def.material().tags().isEmpty() ? "" : " · ")
+                    + tr("gui.respectcraft.holo.relics.material_set", st)).orElse("");
+            c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.material_tags", mat), (int) (w - 4F)), x, y, c.muted(), false);
+            y += 11F;
+        }
+        y += 3F;
         // destaque: ate tres stats principais
         int n = 0;
         for (RelicStatDef stat : def.stats()) {
@@ -1371,7 +1662,7 @@ final class RelicsView extends HoloView {
 
     private List<RelicView> filtered(RelicNetworking.LoadoutSync l) {
         RelicView sel = find(l, selected);
-        String key = sort + "|" + filter + "|" + rarityFilter + "|" + (filter == Filter.SAME_TYPE && sel != null ? sel.instance().definition() : "")
+        String key = sort + "|" + filter + "|" + classify + "|" + rarityFilter + "|" + (filter == Filter.SAME_TYPE && sel != null ? sel.instance().definition() : "")
                 + "|" + query;
         if (l == cacheSync && key.equals(cacheKey)) return cache;
         List<RelicView> list = new ArrayList<>();
@@ -1381,6 +1672,7 @@ final class RelicsView extends HoloView {
             if (filter == Filter.SAME_TYPE && (sel == null || !sel.instance().definition().equals(v.instance().definition()))) continue;
             if (filter == Filter.WORKING && (def == null || !def.design().implemented())) continue;
             if (rarityFilter >= 0 && (def == null || def.rarity().ordinal() != rarityFilter)) continue;
+            if (!classify.accepts(def)) continue;
             if (!query.isEmpty() && !RelicSearch.matches(query, v.instance().origin(), name(v), v.instance().definition().toString(),
                     def == null ? "" : Component.translatable(def.rarity().translationKey()).getString())) continue;
             list.add(v);
@@ -1420,8 +1712,18 @@ final class RelicsView extends HoloView {
         return -1F;
     }
 
-    private static int firstFree(RelicNetworking.LoadoutSync l) {
-        for (int i = 0; i < l.equipped().size(); i++) if (l.equipped().get(i).isEmpty()) return i;
+    /** Primeiro encaixe livre que a definicao aceita, na ordem de preferencia dela ({@code equip.slots}). */
+    private static int firstFree(RelicNetworking.LoadoutSync l, RelicDefinition def) {
+        if (def == null) return -1;
+        for (RelicSlotCategory cat : def.slots()) {
+            int free = firstFree(l, cat);
+            if (free >= 0) return free;
+        }
+        return -1;
+    }
+
+    private static int firstFree(RelicNetworking.LoadoutSync l, RelicSlotCategory cat) {
+        for (int i = cat.first; i < cat.first + cat.count && i < l.equipped().size(); i++) if (l.equipped().get(i).isEmpty()) return i;
         return -1;
     }
 

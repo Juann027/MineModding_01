@@ -1,18 +1,28 @@
 package com.respectcraft.ui.arcane;
 
+import com.respectcraft.relic.RelicRules;
+
 /**
  * Layout of the wide Relics plate (Stage 4.17.1), pure and checked by the self-test across sizes. Two columns: the
  * <b>presentation column</b> (selected-relic showcase on top, layered information below) and the <b>collection column</b>
  * (primary equipment sockets, the secondary shelf, the toolbar with search, the collection grid). WORLD puts the
  * showcase on the left (the panel floats beside the player), SCREEN on the right, as in the kit's relic concepts.
  *
- * <p>The number of primary sockets is the framework's ({@code RelicRules.EQUIP_SLOTS}); the shelf only shows existing
- * copies (favorites), it is not an equipment tier. Rectangles are {@code {x, y, w, h}} in plate-local units.
+ * <p>Stage 4.18.0: the equipment is the framework's — three large primary plates (I-III) on the first row and the five
+ * smaller secondary sockets (i-v) in an engraved strip on the second row ({@link #secondary}); the favorites shelf shares
+ * that row to the right ({@link #shelf}, only existing copies, never an equipment tier). Rectangles are
+ * {@code {x, y, w, h}} in plate-local units.
  */
-public record RelicLayout(float[] showcase, float[] info, float[] primary, float[] shelf, int shelfCount, float[] toolbar,
-                          float[] vault, float dividerX, boolean showcaseLeft) {
+public record RelicLayout(float[] showcase, float[] info, float[] primary, float[] secondary, float[] shelf, int shelfCount,
+                          float[] toolbar, float[] vault, float dividerX, boolean showcaseLeft) {
     public static final float PRIMARY_H = 40F, SHELF_H = 28F, TOOLBAR_H = 36F, GAP = 9F;
     public static final float SECONDARY_SIZE = 24F, SECONDARY_GAP = 5F;
+    /** Secondary row: 24 px sockets plus the lowercase numeral line under them. */
+    public static final float SECONDARY_ROW_H = 34F;
+    /** Room reserved at the end of a group for its visibility toggle (eye). */
+    public static final float GROUP_TOGGLE_W = 22F;
+    /** Width of the secondary strip: five sockets, padding and the group toggle. */
+    public static final float SECONDARY_W = RelicRules.SECONDARY_SLOTS * (SECONDARY_SIZE + SECONDARY_GAP) - SECONDARY_GAP + 8F + GROUP_TOGGLE_W;
     /** Height of the always-visible info block (name, seals, quality, actions, tabs) above the tab area. */
     public static final float PRIMARY_INFO_H = 98F;
 
@@ -31,15 +41,18 @@ public record RelicLayout(float[] showcase, float[] info, float[] primary, float
         float[] showcase = {lx, y, lw, showH};
         float[] info = {lx, y + showH + 4F, lw, Math.max(0F, h - showH - 4F)};
         float[] primary = {cx, y, cw, PRIMARY_H};
-        int fit = (int) Math.floor((cw - 40F + SECONDARY_GAP) / (SECONDARY_SIZE + SECONDARY_GAP));
+        float ry = y + PRIMARY_H + 4F;
+        float[] secondary = {cx, ry, Math.min(cw, SECONDARY_W), SECONDARY_ROW_H};
+        float shelfX = cx + secondary[2] + 6F, shelfW = Math.max(0F, cx + cw - shelfX);
+        int fit = (int) Math.floor((shelfW - 22F + SECONDARY_GAP) / (SECONDARY_SIZE + SECONDARY_GAP));
         int count = Math.max(0, Math.min(shelfMax, fit));
-        float[] shelf = {cx, y + PRIMARY_H + 4F, cw, SHELF_H};
-        float ty = shelf[1] + SHELF_H + 4F;
+        float[] shelf = {Math.min(shelfX, cx + cw), ry, shelfW, SECONDARY_ROW_H};
+        float ty = ry + SECONDARY_ROW_H + 4F;
         float[] toolbar = {cx, ty, cw, TOOLBAR_H};
         float vy = ty + TOOLBAR_H + 3F;
         float[] vault = {cx, vy, cw, Math.max(0F, y + h - vy)};
         float divider = showcaseLeft ? x + lw + GAP / 2F : x + cw + GAP / 2F;
-        return new RelicLayout(showcase, info, primary, shelf, count, toolbar, vault, divider, showcaseLeft);
+        return new RelicLayout(showcase, info, primary, secondary, shelf, count, toolbar, vault, divider, showcaseLeft);
     }
 
     /** Columns of the collection grid for a cell size and gap inside {@code width}. */
@@ -66,9 +79,11 @@ public record RelicLayout(float[] showcase, float[] info, float[] primary, float
 
     /** Self-check used by the self-test: every region inside the box and no two regions overlapping. */
     public boolean valid(float x, float y, float w, float h) {
-        float[][] all = {showcase, info, primary, shelf, toolbar, vault};
+        float[][] all = {showcase, info, primary, secondary, shelf, toolbar, vault};
         for (float[] r : all) if (!inside(r, x, y, w, h)) return false;
         for (int i = 0; i < all.length; i++) for (int j = i + 1; j < all.length; j++) if (overlap(all[i], all[j])) return false;
+        // the five secondary sockets always fit their strip (the primary row is split by the view into three plates)
+        if (secondary[2] < RelicRules.SECONDARY_SLOTS * (SECONDARY_SIZE + SECONDARY_GAP) - SECONDARY_GAP) return false;
         return showcaseLeft ? showcase[0] < primary[0] : showcase[0] > primary[0];
     }
 

@@ -33,6 +33,10 @@ import net.minecraft.resources.ResourceLocation;
  * @param visual          icone e elementos fisicos no jogador
  * @param qualityBands    faixas de qualidade (padrao {@link RelicQuality#DEFAULT_BANDS})
  * @param conditionalBonuses modificadores condicionais de stats (JSON {@code conditional})
+ * @param design          estado de projeto e pacote (Etapa 4.17)
+ * @param equip           elegibilidade de encaixe (Etapa 4.18.0; vazio = padrao do {@code kind})
+ * @param kind            classificacao de material (Etapa 4.18.0; padrao {@code complete})
+ * @param material        ponto de extensao de criacao/fusao (Etapa 4.18.0; nada o consome ainda)
  */
 public record RelicDefinition(ResourceLocation id, int version, RelicRarity rarity, String classification,
                               List<RelicStatDef> stats, List<RelicAbilityDef> abilities, RelicStacking stacking,
@@ -40,7 +44,7 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
                               Optional<RelicProgressionDef> progression, RelicAcquisitionDef acquisition,
                               RelicOriginDef origin, RelicCosmeticDef cosmetic, RelicVisualDef visual,
                               List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses,
-                              Design design) {
+                              Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material) {
     /**
      * Estado de projeto do tipo (Etapa 4.17), mostrado com honestidade no menu K e nos comandos: {@code functional}
      * (mecanica final), {@code prototype} (mecanica real, numeros provisorios), {@code placeholder} (efeito simples
@@ -63,10 +67,21 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
                            RelicOriginDef origin, RelicCosmeticDef cosmetic, RelicVisualDef visual,
                            List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses) {
         this(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies, progression,
-                acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, Design.FUNCTIONAL);
+                acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, Design.FUNCTIONAL, Optional.empty(),
+                RelicKind.COMPLETE, RelicMaterialDef.NONE);
     }
 
-    // RecordCodecBuilder aceita no maximo 16 campos: o "design" entra por um segundo MapCodec (Codec.mapPair).
+    /** Campos que nao cabem no primeiro grupo do Codec (limite de 16): estado de projeto e classificacao (4.18.0). */
+    private record Extra(Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material) {
+        static final com.mojang.serialization.MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Design.CODEC.optionalFieldOf("design", Design.FUNCTIONAL).forGetter(Extra::design),
+                RelicEquipDef.CODEC.optionalFieldOf("equip").forGetter(Extra::equip),
+                RelicKind.CODEC.optionalFieldOf("kind", RelicKind.COMPLETE).forGetter(Extra::kind),
+                RelicMaterialDef.CODEC.optionalFieldOf("material", RelicMaterialDef.NONE).forGetter(Extra::material)
+        ).apply(i, Extra::new));
+    }
+
+    // RecordCodecBuilder aceita no maximo 16 campos: design/equip/kind/material entram por um segundo MapCodec (Codec.mapPair).
     private static final com.mojang.serialization.MapCodec<RelicDefinition> CORE = RecordCodecBuilder.<RelicDefinition>mapCodec(i -> i.group(
             ResourceLocation.CODEC.fieldOf("id").forGetter(RelicDefinition::id),
             Codec.INT.optionalFieldOf("version", 1).forGetter(RelicDefinition::version),
@@ -86,14 +101,51 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
             RelicConditionalBonus.CODEC.listOf().optionalFieldOf("conditional", List.of()).forGetter(RelicDefinition::conditionalBonuses)
     ).apply(i, RelicDefinition::new));
 
-    public static final Codec<RelicDefinition> CODEC = Codec.mapPair(CORE, Design.CODEC.optionalFieldOf("design", Design.FUNCTIONAL))
-            .xmap(p -> p.getFirst().withDesign(p.getSecond()), d -> com.mojang.datafixers.util.Pair.of(d, d.design()))
+    public static final Codec<RelicDefinition> CODEC = Codec.mapPair(CORE, Extra.CODEC)
+            .xmap(p -> p.getFirst().withExtra(p.getSecond()), d -> com.mojang.datafixers.util.Pair.of(d, new Extra(d.design(), d.equip(), d.kind(), d.material())))
             .codec().validate(d -> d.problem() == null ? DataResult.success(d) : DataResult.error(d::problem));
 
     public RelicDefinition withDesign(Design d) {
         return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
-                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, d);
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, d, equip, kind, material);
     }
+
+    private RelicDefinition withExtra(Extra e) {
+        return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, e.design(), e.equip(), e.kind(), e.material());
+    }
+
+    /** Copia com outra elegibilidade/classificacao (testes e ferramentas). */
+    public RelicDefinition withClassification(Optional<RelicEquipDef> nextEquip, RelicKind nextKind, RelicMaterialDef nextMaterial) {
+        return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, design, nextEquip, nextKind, nextMaterial);
+    }
+
+    // ------------------------------------------------------------------ Etapa 4.18.0: encaixes e classificacao
+
+    /** Categorias em que esta definicao pode ser equipada, na ordem de preferencia (vazio = nunca equipa). */
+    public List<RelicSlotCategory> slots() { return equip.map(RelicEquipDef::slots).orElseGet(kind::defaultSlots); }
+
+    public boolean equippable() { return !slots().isEmpty(); }
+
+    public boolean allows(RelicSlotCategory category) { return slots().contains(category); }
+
+    /** Empilhamento efetivo da categoria: o override do {@code equip}, senao o geral. */
+    public RelicStacking stacking(RelicSlotCategory category) {
+        return equip.flatMap(e -> e.rules(category).stacking()).orElse(stacking);
+    }
+
+    /** Condicoes para equipar na categoria: as gerais + as proprias da categoria. */
+    public List<RelicCondition> equipConditions(RelicSlotCategory category) {
+        List<RelicCondition> extra = equip.map(e -> e.rules(category).conditions()).orElse(List.of());
+        if (extra.isEmpty()) return equipConditions;
+        List<RelicCondition> all = new java.util.ArrayList<>(equipConditions);
+        all.addAll(extra);
+        return all;
+    }
+
+    /** Ingrediente de criacao/fusao futura (por natureza do material ou por {@code material.tags}). */
+    public boolean ingredient() { return kind.ingredient() || material.declared(); }
 
     public RelicDefinition {
         stats = List.copyOf(stats);
@@ -102,11 +154,18 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
         synergies = List.copyOf(synergies);
         qualityBands = List.copyOf(qualityBands);
         conditionalBonuses = List.copyOf(conditionalBonuses);
+        if (design == null) design = Design.FUNCTIONAL;
+        if (equip == null) equip = Optional.empty();
+        if (kind == null) kind = RelicKind.COMPLETE;
+        if (material == null) material = RelicMaterialDef.NONE;
     }
 
     /** Coerencia entre as partes (ids unicos, stats referenciados existem...). {@code null} = ok. */
     public String problem() {
         if (version < 1) return "version must be >= 1";
+        if (!kind.mayEquip() && !slots().isEmpty()) return "kind " + kind.id() + " can never occupy an equipment slot (equip must be none)";
+        if (!kind.mayHaveAbilities() && !abilities.isEmpty()) return "kind " + kind.id() + " cannot have abilities";
+        if (equip.isPresent() && equip.get().problem() != null) return equip.get().problem();
         Set<String> statIds = new HashSet<>();
         for (RelicStatDef s : stats) if (!statIds.add(s.id())) return "duplicate stat id " + s.id();
         Set<String> abilityIds = new HashSet<>();
