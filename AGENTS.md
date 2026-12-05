@@ -112,9 +112,11 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Etapa 4.17: pacotes de relíquias (`data/<ns>/relics/packs/`, desligáveis em `respectcraft-relics-startup.toml`), a
   Experimental Relic Collection gerada por `tools/relic/import_pack.py relic_packs/experimental` (`--check` no CI; não
   edite os gerados), inventário em grade + vitrine 3D na seção Relics; relíquia nova = dados, nunca código na view.
-  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`.
-- **Arcane UI (Etapa 4.18):** kit original intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é o
+  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. Próximas etapas (4.18.x: 3+5 encaixes, acervo
+  exclusivo, maestria, Arcane Forge, fusão cinematográfica, remoção do contador de derrotas): só plano em
+  `docs/RELIC_EVOLUTION_ROADMAP.md`.
+- **Arcane UI (Etapa 4.17.1):** kit original intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é o
   único caminho para `textures/gui/arcane/` + `arcane/catalog.json` (`--check` no CI; não edite os gerados). Temas =
   dados (`assets/<ns>/arcane/themes*.json`); núcleo puro em `ui.arcane` (no `ArcaneSelfTest`); desenho só em
   `client.holo.ArcaneDraw` (cada componente devolve `false` sem o kit e a view desenha a reserva procedural); cache
-  `client.holo.ArcaneSkin`. Guia `docs/ARCANE_UI_GUIDE.md`; handoff `docs/handoffs/HANDOFF_STAGE4_18_ARCANE_UI.md`.
+  `client.holo.ArcaneSkin`. Guia `docs/ARCANE_UI_GUIDE.md`; handoff `docs/handoffs/HANDOFF_STAGE4_17_1_ARCANE_UI.md`.

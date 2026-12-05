@@ -9,7 +9,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
- * Arcane UI resources on the client (Stage 4.18): the catalog and theme families of every namespace, reloaded with the
+ * Arcane UI resources on the client (Stage 4.17.1): the catalog and theme families of every namespace, reloaded with the
  * resource packs (F3+T picks up a new theme file) and kept as one immutable {@link ArcaneThemes} snapshot. This is a
  * visual cache of resource data only (no world state). Problems are logged once per reload; drawing never throws: a
  * missing sprite makes the component fall back to the procedural Arcane Interface.

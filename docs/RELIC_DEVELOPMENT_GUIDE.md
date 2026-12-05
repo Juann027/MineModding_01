@@ -130,7 +130,7 @@ Cada item de `abilities`:
 | `exclusive_group` | de várias relíquias equipadas, só a primeira do grupo age |
 | `params` | texto livre para o handler (`key_stat` escolhe a cópia principal quando há duplicatas) |
 | `player_animation` | id de `PlayerAnimations` tocado na ativação (pelo `PlayerAnimationService`) |
-| `icon` | Etapa 4.18, opcional, só visual: textura 16×16 completa do cartão de habilidade no menu K (ex.: `respectcraft:textures/gui/relic_ability/burst.png`); sem ela o cartão usa o ícone do Arcane UI pelo tipo de ativação |
+| `icon` | Etapa 4.17.1, opcional, só visual: textura 16×16 completa do cartão de habilidade no menu K (ex.: `respectcraft:textures/gui/relic_ability/burst.png`); sem ela o cartão usa o ícone do Arcane UI pelo tipo de ativação |
 
 Condições (`"type"`): `health_below`/`health_above` (`fraction`), `sneaking`, `sprinting`, `moving`, `airborne`,
 `in_water`, `dimension` (`id`), `biome` (`id` ou `tag`), `time` (`of`: `day`/`night`), `nearby_entities` (`radius` ≤ 32,

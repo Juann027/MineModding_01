@@ -1,7 +1,7 @@
 package com.respectcraft.ui.arcane;
 
 /**
- * Frame selection of the Arcane UI sprite strips (Stage 4.18): frames stacked vertically, timing in game ticks per frame
+ * Frame selection of the Arcane UI sprite strips (Stage 4.17.1): frames stacked vertically, timing in game ticks per frame
  * (catalog {@code ticksPerFrame}), driven by real time in seconds so it is frame-rate independent. GUI textures are not
  * animated by {@code .png.mcmeta} (that only works for atlas sprites), so the UI samples the strip itself.
  *

@@ -1,7 +1,7 @@
 package com.respectcraft.ui.arcane;
 
 /**
- * Interaction states of the Arcane UI components (Stage 4.18). One precedence for every widget: disabled > locked >
+ * Interaction states of the Arcane UI components (Stage 4.17.1). One precedence for every widget: disabled > locked >
  * pressed > selected > hover > equipped > empty > normal. Kit textures exist per family of widget (buttons: normal,
  * hover, pressed, selected, disabled; sockets: empty, hover, selected, locked, equipped); {@link #button()} and
  * {@link #socket()} map every state onto the texture that family has, so a widget never asks for a missing file.

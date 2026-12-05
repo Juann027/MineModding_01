@@ -1,7 +1,7 @@
 package com.respectcraft.ui.arcane;
 
 /**
- * Layout of the wide Relics plate (Stage 4.18), pure and checked by the self-test across sizes. Two columns: the
+ * Layout of the wide Relics plate (Stage 4.17.1), pure and checked by the self-test across sizes. Two columns: the
  * <b>presentation column</b> (selected-relic showcase on top, layered information below) and the <b>collection column</b>
  * (primary equipment sockets, the secondary shelf, the toolbar with search, the collection grid). WORLD puts the
  * showcase on the left (the panel floats beside the player), SCREEN on the right, as in the kit's relic concepts.

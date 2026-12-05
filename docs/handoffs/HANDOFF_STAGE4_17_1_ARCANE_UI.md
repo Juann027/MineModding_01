@@ -1,8 +1,12 @@
-# Handoff — Etapa 4.18: Arcane UI (kit de pixel art no menu K)
+# Handoff — Etapa 4.17.1: Arcane UI (kit de pixel art no menu K)
 
 Branch: `claude/wizardly-fermi-dx7rvt` (a partir da `main` em `a9205fd`). `mod_version` continua `0.5.7` (nenhuma
 release pedida). Sem dependências novas. Guia completo: [`docs/ARCANE_UI_GUIDE.md`](../ARCANE_UI_GUIDE.md).
 Mudanças resumidas: [`CHANGELOG.md`](../../CHANGELOG.md).
+
+**Numeração:** desenvolvida como "Etapa 4.18" e reclassificada como **4.17.1** na consolidação (camada visual da
+Etapa 4.17). A **4.18.0 é mecânica** (Relic Equipment Expansion) e continua não implementada; o plano 4.18.0–4.18.4 está
+em [`docs/RELIC_EVOLUTION_ROADMAP.md`](../RELIC_EVOLUTION_ROADMAP.md). Nada de jogabilidade nova nesta etapa.
 
 ## 1. Auditoria (antes de implementar)
 
@@ -100,7 +104,7 @@ framework e separação cliente/servidor (o pedido de relíquia só carrega inte
 ## 8. Validação visual no jogo (cliente real)
 
 Feita com cliente e servidor reais sob Xvfb (renderização por software). Evidências em
-[`docs/evidencias/etapa4_18/`](../evidencias/etapa4_18/):
+[`docs/evidencias/etapa4_17_1/`](../evidencias/etapa4_17_1/):
 
 | Arquivo | O que mostra |
 |---|---|

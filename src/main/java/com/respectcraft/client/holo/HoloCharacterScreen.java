@@ -411,7 +411,7 @@ public final class HoloCharacterScreen extends RespectScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Etapa 4.18: campo de texto focado (busca de reliquias) recebe as teclas antes dos atalhos do menu
+        // Etapa 4.17.1: campo de texto focado (busca de reliquias) recebe as teclas antes dos atalhos do menu
         HoloView typing = menu.modalOpen || menu.closing ? null : menu.view(menu.section());
         if (typing != null && typing.typing()) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER

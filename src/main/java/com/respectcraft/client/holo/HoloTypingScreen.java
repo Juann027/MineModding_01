@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Etapa 4.18: captura de texto do modo mundo (busca do cofre de reliquias). O menu no mundo nao captura o teclado (WASD
+ * Etapa 4.17.1: captura de texto do modo mundo (busca do cofre de reliquias). O menu no mundo nao captura o teclado (WASD
  * continua andando), entao focar um campo de texto abre esta tela minima, como o chat: nao pausa, nao desenha fundo,
  * os paineis continuam no mundo; cada tecla vai para a mesma view (o mesmo estado da tela de reserva). Enter, Esc ou um
  * clique terminam a digitacao e devolvem o mouse ao jogo.

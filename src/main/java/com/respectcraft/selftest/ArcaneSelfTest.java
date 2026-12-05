@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Arcane UI (Stage 4.18), pure rules run by {@code /respectcraft selftest}: nine-slice math (corners at native size,
+ * Arcane UI (Stage 4.17.1), pure rules run by {@code /respectcraft selftest}: nine-slice math (corners at native size,
  * tiled edges, exact coverage, minimum sizes), progress fill, animation frame selection (frame-rate independent,
  * reduced motion, one-shots), interaction states, the shipped catalog and themes (every sprite resolves to a PNG of
  * the catalogued size in the jar, every section has a family, contrast), missing-resource fallback, the relic layout

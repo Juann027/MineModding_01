@@ -34,7 +34,7 @@ final class HoloSettings {
     void draw(HoloCanvas c, float w, float h) {
         c.body(com.respectcraft.ui.HoloSilhouette.Kind.SEAL, w, h, HoloStyle.VIOLET, null, 0);
         c.alpha = c.panel.contentAlpha;
-        // abas das paginas, a direita do titulo; com quatro paginas (Etapa 4.18) o titulo encolhe e, se ainda faltar
+        // abas das paginas, a direita do titulo; com quatro paginas (Etapa 4.17.1) o titulo encolhe e, se ainda faltar
         // espaco, as abas dividem a largura que sobra (o botao encurta o rotulo e mostra a dica)
         Page[] pages = Page.values();
         String title = HoloView.tr(KEY + "title").toUpperCase(Locale.ROOT);
@@ -165,7 +165,7 @@ final class HoloSettings {
     }
 
     /**
-     * Etapa 4.18: Arcane UI. Kit on/off, the theme family (auto = per section, or one for every section), the decorative
+     * Etapa 4.17.1: Arcane UI. Kit on/off, the theme family (auto = per section, or one for every section), the decorative
      * intensity, and a live preview of the chosen family (frame, progress bar, ability card, sockets) drawn with the
      * same components the sections use.
      */

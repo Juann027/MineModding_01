@@ -58,7 +58,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
  * lado de duplicatas). Equipar: clicar no socket com uma copia escolhida, o botao Equip ou arrastar a celula ate o
  * socket; arrastar o socket de volta ao cofre desequipa. Placa larga quando ha espaco; estreita = sub-vistas.
  *
- * <p>Etapa 4.18 (Arcane UI): layout pelo {@link RelicLayout} (vitrine a esquerda no mundo, a direita na tela), sockets
+ * <p>Etapa 4.17.1 (Arcane UI): layout pelo {@link RelicLayout} (vitrine a esquerda no mundo, a direita na tela), sockets
  * do kit (primario = os tres encaixes do framework, secundario = prateleira das favoritas, colecao = cofre) com estados,
  * busca por texto ({@link RelicSearch}), vitrine com o painel/pedestal/plataforma do tema, cartoes de habilidade
  * ({@link AbilityCardState}) e barra de progresso do tema. Com o kit desligado tudo volta ao desenho procedural da 4.17.
@@ -107,7 +107,7 @@ final class RelicsView extends HoloView {
     private final float[][] sockets = new float[RelicRules.EQUIP_SLOTS][4];
     private final float[] vaultRect = new float[4];
 
-    // Etapa 4.18: busca (texto), prateleira e XP
+    // Etapa 4.17.1: busca (texto), prateleira e XP
     private String query = "";
     private boolean searchFocus;
     private float xpFlowAt = -1e9F;
@@ -306,7 +306,7 @@ final class RelicsView extends HoloView {
         float ring = v == null ? 0F : HoloAnim.orbit(c.time, 14F, slot * 70F);
         String numeral = HoloStyle.roman(slot + 1);
         if (t != null) {
-            // Etapa 4.18: encaixe primario do kit (32 px nativos) com estado; anel de runas mantido por tras
+            // Etapa 4.17.1: encaixe primario do kit (32 px nativos) com estado; anel de runas mantido por tras
             float px = x + 5F, py = (float) Math.floor(cy - 16F);
             cx = px + 16F;
             tx = px + 36F;
@@ -405,7 +405,7 @@ final class RelicsView extends HoloView {
     // ------------------------------------------------------------------------------------------------ cofre
 
     /**
-     * Prateleira secundaria (Etapa 4.18): as copias marcadas como favoritas no cofre, em encaixes secundarios do kit, para
+     * Prateleira secundaria (Etapa 4.17.1): as copias marcadas como favoritas no cofre, em encaixes secundarios do kit, para
      * escolher/arrastar ate um socket. Nao e um tipo de equipamento (o framework tem so os tres encaixes); encaixes vazios
      * convidam a marcar favoritas.
      */
@@ -609,7 +609,7 @@ final class RelicsView extends HoloView {
         ArcaneTheme t = kit();
         if (t != null && ArcaneDraw.socket(c, ArcaneDraw.Tier.COLLECTION,
                 ArcaneState.of(true, def == null, false, isSel, hot, false, false), x, y - lift, 1F)) {
-            // Etapa 4.18: encaixe de colecao do kit; a raridade fica no canto e no brilho das raras
+            // Etapa 4.17.1: encaixe de colecao do kit; a raridade fica no canto e no brilho das raras
             c.fill(x + 2F, y - lift + 2F, 3F, 1F, tone);
             c.fill(x + 2F, y - lift + 2F, 1F, 3F, tone);
         } else {
@@ -750,7 +750,7 @@ final class RelicsView extends HoloView {
             c.frame(x, y, w, h, Ui.alpha(HoloStyle.BRONZE, 0.65F));
         }
         float cx = x + w / 2F, cy = y + h * 0.5F, r = Math.min(w, h) * 0.42F;
-        // Etapa 4.18: circulo ritual do tema por tras (estatico) e particulas do tema nos cantos
+        // Etapa 4.17.1: circulo ritual do tema por tras (estatico) e particulas do tema nos cantos
         if (t != null && h >= 56F) ArcaneDraw.ritual(c, t, cx, cy, 0.32F);
         RelicDefinition def = v == null ? null : Relics.get(v.instance().definition());
         RelicVisualDef.Showcase sc = def == null ? RelicVisualDef.Showcase.DEFAULT : def.visual().showcase();
@@ -1103,7 +1103,7 @@ final class RelicsView extends HoloView {
     }
 
     /**
-     * Cartao de habilidade do tema (Etapa 4.18): moldura 40x54 do kit com o icone da habilidade (o {@code icon} da
+     * Cartao de habilidade do tema (Etapa 4.17.1): moldura 40x54 do kit com o icone da habilidade (o {@code icon} da
      * definicao ou o do kit pelo tipo de ativacao), o nivel de desbloqueio no ancora de rank, fase pelo
      * {@link AbilityCardState} (bloqueada, adormecida, recarga, ligada, pronta) e o texto ao lado. Tudo vem do que o
      * servidor sincronizou: sem estado sincronizado nao ha recarga nem cargas inventadas.

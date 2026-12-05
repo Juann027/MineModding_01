@@ -119,6 +119,14 @@ raros, conquistas, Skill Trees, eventos, segredos, progressão dimensional. Não
 existem (ex. `SkillService`); cada categoria mantém as próprias regras de gameplay. O plano de desbloqueio da 4.10.1
 (`HANDOFF_STAGE4_10_1_TRUE_EXECUTIONS.md`) é o ponto de partida para finalizações.
 
+## 5.1 Relic Evolution (Etapas 4.18.0–4.18.4) — **planejado**
+
+Etapa 4.17 consolidada (PR #61, `ef30e480`): inventário animado, pacotes de relíquias, Experimental Relic Collection
+(temporária, removível). Próximas etapas — 3 primárias + 5 secundárias e acervo exclusivo (4.18.0, inclui remover o
+contador de derrotas do jogador), maestria e escala por atributos (4.18.1), Arcane Forge (4.18.2), fusão cinematográfica
+(4.18.3), sinergias e conteúdo (4.18.4) — com decisões do dono, critérios de aceite e pontos de entrada em
+[`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Não implementar sem pedido.
+
 ## 6. Active Ability System
 
 > **Relíquias (Relic Framework):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
@@ -142,7 +150,7 @@ Menu holográfico de acesso rápido (radial, carrossel, painel compacto ou outro
 finalização, equipar/ativar poderes, invocar montarias, acessar desbloqueios e atalhos configuráveis. Reutiliza a
 renderização, entrada, navegação e interação do menu K; sem UI paralela.
 
-## 7.1 Arcane UI — **base implementada na Etapa 4.18**
+## 7.1 Arcane UI — **base implementada na Etapa 4.17.1**
 
 Kit de pixel art (Arcane UI Asset Kit V1) integrado ao menu K: catálogo, seis famílias de tema em dados, componentes
 reutilizáveis, WORLD/SCREEN, seção Relics refeita e toques por seção (guia `docs/ARCANE_UI_GUIDE.md`). Próximos passos:

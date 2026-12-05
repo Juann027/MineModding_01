@@ -68,7 +68,7 @@ final class ElementView extends HoloView {
             float ny = y + 20F;
             // Icone provisorio neutro (sem arte definitiva ainda): quadrado na cor do Element.
             float sw = Math.max(6F, nameH - 6F);
-            // Etapa 4.18: energia cristalina do tema em volta da gema (faixa animada do kit; parada com movimento reduzido)
+            // Etapa 4.17.1: energia cristalina do tema em volta da gema (faixa animada do kit; parada com movimento reduzido)
             if (ArcaneDraw.on()) ArcaneDraw.anim(c, arcane(), arcane() == null ? "" : arcane().sprites().ambient(),
                     x + 8F + sw / 2F - 12F, ny + sw / 2F - 12F, 24F, 0F, 0.7F, true);
             c.rhombus(x + 8F + sw / 2F, ny + sw / 2F, sw / 2F + 1F, sw / 2F + 1F, Ui.alpha(sp.color(), 0.95F), Ui.alpha(HoloStyle.ICE, 0.6F));

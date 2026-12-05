@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 /**
- * Component library of the Arcane UI (Stage 4.18): draws the asset kit's pieces on a holographic panel surface, in the
+ * Component library of the Arcane UI (Stage 4.17.1): draws the asset kit's pieces on a holographic panel surface, in the
  * panel's local units, for both shells (WORLD and SCREEN draw panels the same way). Every method returns {@code false}
  * when its sprite is not available (kit off in the Display panel, resource missing, theme without that optional
  * layer), and the caller keeps its procedural Arcane Interface drawing: nothing depends on the kit being present.

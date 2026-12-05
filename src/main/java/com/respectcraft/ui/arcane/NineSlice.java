@@ -1,7 +1,7 @@
 package com.respectcraft.ui.arcane;
 
 /**
- * Nine-slice math of the Arcane UI (Stage 4.18), pure and checked by the self-test. Corners are always copied at their
+ * Nine-slice math of the Arcane UI (Stage 4.17.1), pure and checked by the self-test. Corners are always copied at their
  * native size (never scaled); edges are <b>tiled</b> in whole source pieces (the last one cut, never stretched), so
  * studs and runes on the rims keep their pixel spacing; the centre is stretched (it is a flat translucent fill in every
  * kit frame). Sizes smaller than the corners are raised to {@link #fitWidth}/{@link #fitHeight}: a frame never squashes

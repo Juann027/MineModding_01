@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * Everything the Arcane UI reads from resources (Stage 4.18), as one immutable snapshot: the merged sprite catalog of
+ * Everything the Arcane UI reads from resources (Stage 4.17.1), as one immutable snapshot: the merged sprite catalog of
  * every namespace, the theme families and which family each K-menu section wears.
  *
  * <p>Files per namespace (all optional except in {@code respectcraft}):

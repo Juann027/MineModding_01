@@ -98,7 +98,7 @@ final class NoticesView extends HoloView {
         return y;
     }
 
-    /** Etapa 4.18: icone do kit por categoria de aviso (o glifo continua sendo a reserva sem o kit). */
+    /** Etapa 4.17.1: icone do kit por categoria de aviso (o glifo continua sendo a reserva sem o kit). */
     static String kitIcon(com.respectcraft.notice.NoticeKind k) {
         return switch (k) {
             case SYSTEM -> "book";

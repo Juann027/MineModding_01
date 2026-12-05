@@ -27,7 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param exclusiveGroup grupo exclusivo de habilidade: de varias reliquias equipadas, so a primeira do grupo age
  * @param params         parametros do handler (texto; numeros como texto)
  * @param playerAnimation animacao do jogador (Animation Manager) ao ativar, opcional
- * @param icon           Etapa 4.18: textura 16x16 do cartao de habilidade no menu K (opcional; sem ela o cartao usa o
+ * @param icon           Etapa 4.17.1: textura 16x16 do cartao de habilidade no menu K (opcional; sem ela o cartao usa o
  *                       icone do kit pelo tipo de ativacao). So visual.
  */
 public record RelicAbilityDef(String id, ResourceLocation type, Activation activation, Optional<Trigger> trigger,

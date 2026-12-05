@@ -52,7 +52,7 @@ final class CharacterView extends HoloView {
                 Ui.alpha(Ui.lerpColor(HoloStyle.WELL, accent(), 0.15F), 0.6F), Ui.alpha(accent(), 0.45F), Ui.alpha(accent(), 0.9F));
         c.gridIn(arch, x + 4F, y + 4F, 16F, 0x0CF1D58E);
         c.sprite(HoloStyle.RUNE_RING, x + sw / 2F, y + sh - 22F, Math.min(sw * 0.9F, 70F), 0F, Ui.alpha(accent(), 0.28F), true);
-        // Etapa 4.18: pedestal da familia do tema sob o holograma (o jogador 3D fica por cima, na passada propria)
+        // Etapa 4.17.1: pedestal da familia do tema sob o holograma (o jogador 3D fica por cima, na passada propria)
         if (ArcaneDraw.on() && sh >= 120F) ArcaneDraw.pedestal(c, arcane(), x + sw / 2F, y + sh - 30F, sw - 10F, sh * 0.3F);
         c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + sh * 0.22F + 4F, c.muted());
         String hint = tr("gui.respectcraft.holo.drag_rotate");

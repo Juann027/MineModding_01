@@ -1,5 +1,5 @@
 {
-  "_comment": "Arcane UI theme family 'Celestial Observatory' (Stage 4.18). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "_comment": "Arcane UI theme family 'Celestial Observatory' (Stage 4.17.1). Hand-written data: sprites are ids of arcane/catalog.json.",
   "name": "gui.respectcraft.arcane.theme.celestial_observatory",
   "sprites": {
     "frame": "frames/celestial_observatory",

@@ -190,7 +190,7 @@ final class BountyView extends HoloView {
         float rx = x + 7F;
         if (ArcaneDraw.on() && ArcaneDraw.socket(c, ArcaneDraw.Tier.COLLECTION, com.respectcraft.ui.arcane.ArcaneState.EQUIPPED,
                 x + iw - 5F - 22F, y + h - 26F, 0.95F)) {
-            // Etapa 4.18: a pilha guardada no quadro dentro de um encaixe de colecao do kit (canto inferior direito)
+            // Etapa 4.17.1: a pilha guardada no quadro dentro de um encaixe de colecao do kit (canto inferior direito)
             c.item(e.reward(), x + iw - 5F - 19F, y + h - 23F, 16F);
             bwRight = 27F;
         }

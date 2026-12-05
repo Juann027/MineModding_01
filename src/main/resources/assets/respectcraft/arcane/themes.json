@@ -1,5 +1,5 @@
 {
-  "_comment": "Arcane UI theme index (Stage 4.18). Resource packs add families with their own assets/<ns>/arcane/themes.json.",
+  "_comment": "Arcane UI theme index (Stage 4.17.1). Resource packs add families with their own assets/<ns>/arcane/themes.json.",
   "themes": [
     "imperial_arcane",
     "celestial_observatory",

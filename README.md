@@ -85,7 +85,7 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   ícone animado e cores por cópia; 6 com mecânica, o resto marcado como placeholder), tudo por comando de operador
   (`/respectcraft relic give|givepack|demo`), sem loot de sobrevivência. A seção Relics mostra encaixes, cofre em
   grade e uma vitrine 3D que gira.
-- **Arcane UI (Etapa 4.18):** o menu K ganhou a arte do *Arcane UI Asset Kit*: seis famílias de tema (Imperial Arcane,
+- **Arcane UI (Etapa 4.17.1):** o menu K ganhou a arte do *Arcane UI Asset Kit*: seis famílias de tema (Imperial Arcane,
   Celestial Observatory, Ancient Codex, Obsidian Reliquary, Alchemical Apparatus, Enchanted Crystal), uma por seção ou
   uma para tudo (página **Arcane** do Display). A seção Relics foi refeita: encaixes com estados, prateleira das
   favoritas, cofre com **busca por texto**, vitrine com pedestal, cartões de habilidade e barra de XP do tema; no mundo a

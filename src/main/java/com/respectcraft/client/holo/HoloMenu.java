@@ -201,7 +201,7 @@ final class HoloMenu {
     boolean dockAvailable() { return dockAvailable; }
 
     /**
-     * Etapa 4.18: foca o campo de texto de uma view. Tela: as teclas da {@link HoloCharacterScreen} vao para a view
+     * Etapa 4.17.1: foca o campo de texto de uma view. Tela: as teclas da {@link HoloCharacterScreen} vao para a view
      * enquanto ela digita. Mundo: abre a {@link HoloTypingScreen} (captura como o chat, sem pausar nem tirar os paineis).
      */
     void beginTyping(HoloView v) {

@@ -1,7 +1,7 @@
 package com.respectcraft.ui.arcane;
 
 /**
- * What an ability card shows (Stage 4.18), derived only from the values the server synced for that ability
+ * What an ability card shows (Stage 4.17.1), derived only from the values the server synced for that ability
  * ({@code RelicNetworking.AbilityView}) and the client clock. Pure: no fake numbers. When the server sent no state for
  * an ability (definition known, copy not synced yet) the card is {@link Phase#UNKNOWN} and shows no cooldown or charges.
  *

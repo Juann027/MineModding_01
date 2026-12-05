@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * One Arcane UI theme family (Stage 4.18): Imperial Arcane, Celestial Observatory, Ancient Codex, Obsidian Reliquary,
+ * One Arcane UI theme family (Stage 4.17.1): Imperial Arcane, Celestial Observatory, Ancient Codex, Obsidian Reliquary,
  * Alchemical Apparatus, Enchanted Crystal, or any family a resource pack adds as
  * {@code assets/<ns>/arcane/themes/<name>.json}. A theme only <b>chooses</b>: sprites by catalog id, a palette by role,
  * and the WORLD/SCREEN presentation numbers. Every component and every section is shared; no screen is duplicated per

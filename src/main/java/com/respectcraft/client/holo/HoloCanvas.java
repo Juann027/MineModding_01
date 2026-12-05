@@ -44,7 +44,7 @@ final class HoloCanvas {
     float opacity = 1F;
     float time, dt;
     private final Map<String, float[]> hover = new HashMap<>();
-    /** Etapa 4.18: momento do ultimo clique por chave de botao (estado "pressionado" curto do Arcane UI). */
+    /** Etapa 4.17.1: momento do ultimo clique por chave de botao (estado "pressionado" curto do Arcane UI). */
     final Map<String, Float> pressed = new HashMap<>();
 
     void bind(GuiGraphics g, HoloPanel panel, HoloMenu menu, float time, float dt) {

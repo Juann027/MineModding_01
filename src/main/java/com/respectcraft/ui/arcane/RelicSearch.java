@@ -4,7 +4,7 @@ import java.text.Normalizer;
 import java.util.Locale;
 
 /**
- * Text search of the relic collection (Stage 4.18), pure: the query is split into words and <b>every</b> word must
+ * Text search of the relic collection (Stage 4.17.1), pure: the query is split into words and <b>every</b> word must
  * be found in one of the fields (localized name, id, rarity, type/ability names), case- and accent-insensitive. A word
  * starting with {@code #} matches the origin digits only. Empty query = everything. Nothing here touches gameplay; the
  * server never sees the query.

@@ -1,4 +1,4 @@
-# Arcane UI — guia (Etapa 4.18)
+# Arcane UI — guia (Etapa 4.17.1)
 
 O menu K usa o **Arcane UI Asset Kit V1** (pixel art entregue pela direção de arte) sobre a Arcane Interface procedural
 das Etapas 4.15/4.15.1. O kit é **dado**: catálogo de sprites, famílias de tema em JSON e componentes reutilizáveis que

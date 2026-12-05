@@ -134,7 +134,7 @@ final class BodyView extends HoloView {
         if (e.ticksLeft() != StatusEntry.NO_DURATION) value = StatusRules.duration(e.ticksLeft());
         float valueW = value.isEmpty() ? 0F : c.measure(HoloCanvas.Type.MONO, value, 1.15F);
         String label = e.label().getString() + (e.conditional() ? " *" : "");
-        // Etapa 4.18: icone do kit pela categoria da linha (sem o kit, so a barra de cor)
+        // Etapa 4.17.1: icone do kit pela categoria da linha (sem o kit, so a barra de cor)
         float lx = x + 9F;
         if (ArcaneDraw.on() && w >= 140F && ArcaneDraw.icon(c, kitIcon(e), x + 8F, y + 4F, 16F, 0.9F)) lx = x + 27F;
         c.text(Ui.fit(c.font, label, (int) (w - valueW - 20F - (lx - x - 9F))), lx, y + 4F, c.text(), false);

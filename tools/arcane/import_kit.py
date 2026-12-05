@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arcane UI Asset Kit V1 -> runtime resources of the K menu (Stage 4.18).
+"""Arcane UI Asset Kit V1 -> runtime resources of the K menu (Stage 4.17.1).
 
 The kit delivered by the art pass lives untouched in ``ui_kits/arcane_v1/source/`` (PNGs, catalog, concepts, contact
 sheets, the source atlas). This script is the only path from it to the game:

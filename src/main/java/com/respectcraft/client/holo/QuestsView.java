@@ -231,7 +231,7 @@ final class QuestsView extends HoloView {
         c.fill(tx, y, tw, 1F, Ui.alpha(col, 0.3F));
         y += 4F;
         y += c.wrap(v.description(), tx, y, tw, 5, c.muted()) + 4F;
-        // Etapa 4.18: progresso total da missao na barra do tema (codice), so com os objetivos que o servidor mandou
+        // Etapa 4.17.1: progresso total da missao na barra do tema (codice), so com os objetivos que o servidor mandou
         if (themedProgress()) {
             int done = 0, total = 0;
             for (QuestNetworking.ObjectiveView o : v.objectives()) {

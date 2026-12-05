@@ -315,7 +315,7 @@ final class SkillsView extends HoloView {
             c.g.pose().translate(nx, ny, 0F);
             c.g.pose().scale(scale, scale, 1F);
             int frame = s == State.OWNED ? 2 : s == State.AVAILABLE ? 1 : 0;
-            // Etapa 4.18: base do no = encaixe secundario do kit pelo estado (bloqueada, disponivel, comprada, escolhida)
+            // Etapa 4.17.1: base do no = encaixe secundario do kit pelo estado (bloqueada, disponivel, comprada, escolhida)
             com.respectcraft.ui.arcane.ArcaneState ks = com.respectcraft.ui.arcane.ArcaneState.of(true, s == State.LOCKED, false,
                     def.id().equals(pending) || equippedSlot >= 0 || chosenFinisher, def == hovered, s == State.OWNED, false);
             if (!ArcaneDraw.on() || !ArcaneDraw.socket(c, ArcaneDraw.Tier.SECONDARY, ks, -12F, -12F, superseded ? 0.55F : 1F)) {

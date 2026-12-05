@@ -46,7 +46,7 @@ abstract class HoloView {
 
     void tick() {}
 
-    // ---------------------------------------------------------------- Etapa 4.18: campo de texto (busca)
+    // ---------------------------------------------------------------- Etapa 4.17.1: campo de texto (busca)
     /** A view esta recebendo texto (campo focado). */
     boolean typing() { return false; }
     /** Texto atual do campo (dica da captura do modo mundo). */
@@ -67,11 +67,11 @@ abstract class HoloView {
         return true;
     }
 
-    /** Etapa 4.18: familia de tema do Arcane UI desta secao (null sem o kit carregado). */
+    /** Etapa 4.17.1: familia de tema do Arcane UI desta secao (null sem o kit carregado). */
     com.respectcraft.ui.arcane.ArcaneTheme arcane() { return ArcaneSkin.theme(section); }
 
     /**
-     * Etapa 4.18: camadas de fundo da placa (depois do corpo/sigilo, antes do conteudo): atmosfera do tema dentro da
+     * Etapa 4.17.1: camadas de fundo da placa (depois do corpo/sigilo, antes do conteudo): atmosfera do tema dentro da
      * area util e, no modo tela, cantoneiras ilustradas por baixo do conteudo (nunca cobrem texto ou controles).
      */
     void arcaneBackdrop(HoloCanvas c, float w, float h) {
@@ -144,7 +144,7 @@ abstract class HoloView {
         if (mw <= right - x - 6F) c.type(HoloCanvas.Type.LABEL, motto, x + 0.5F, 16.5F, 0.7F, Ui.lerpColor(c.dim(), accent(), 0.35F));
         c.alpha = c.panel.contentAlpha;
         c.divider(30F, HEADER - 2F, w - 40F, accent());
-        // Etapa 4.18: brasao da familia de tema no meio da divisoria, so quando nao encosta no titulo nem no canto direito
+        // Etapa 4.17.1: brasao da familia de tema no meio da divisoria, so quando nao encosta no titulo nem no canto direito
         float titleEnd = x + c.measure(HoloCanvas.Type.LABEL, title, size);
         if (ArcaneDraw.on() && titleEnd + 22F < w / 2F - 16F && right > w / 2F + 22F) ArcaneDraw.crest(c, arcane(), w / 2F, HEADER - 2F);
     }
