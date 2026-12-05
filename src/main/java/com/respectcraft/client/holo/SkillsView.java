@@ -315,10 +315,15 @@ final class SkillsView extends HoloView {
             c.g.pose().translate(nx, ny, 0F);
             c.g.pose().scale(scale, scale, 1F);
             int frame = s == State.OWNED ? 2 : s == State.AVAILABLE ? 1 : 0;
-            HoloSurface.accumulate();
-            c.g.setColor(1F, 1F, 1F, superseded ? 0.55F * c.alpha : c.alpha);
-            c.g.blit(NODE, -13, -13, frame * 26, 0, 26, 26, 78, 26);
-            c.g.setColor(1F, 1F, 1F, 1F);
+            // Etapa 4.17.1: base do no = encaixe secundario do kit pelo estado (bloqueada, disponivel, comprada, escolhida)
+            com.respectcraft.ui.arcane.ArcaneState ks = com.respectcraft.ui.arcane.ArcaneState.of(true, s == State.LOCKED, false,
+                    def.id().equals(pending) || equippedSlot >= 0 || chosenFinisher, def == hovered, s == State.OWNED, false);
+            if (!ArcaneDraw.on() || !ArcaneDraw.socket(c, ArcaneDraw.Tier.SECONDARY, ks, -12F, -12F, superseded ? 0.55F : 1F)) {
+                HoloSurface.accumulate();
+                c.g.setColor(1F, 1F, 1F, superseded ? 0.55F * c.alpha : c.alpha);
+                c.g.blit(NODE, -13, -13, frame * 26, 0, 26, 26, 78, 26);
+                c.g.setColor(1F, 1F, 1F, 1F);
+            }
             c.icon(def.icon(), -8F, -8F, 16F, s == State.LOCKED ? 0.38F : superseded ? 0.55F : 1F);
             c.g.pose().popPose();
 

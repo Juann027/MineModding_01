@@ -37,6 +37,10 @@ public final class HoloConfig {
     public static final ModConfigSpec.DoubleValue TRACKER_OPACITY;
     // Etapa 4.16.1: Holographic UI Phenomena
     public static final ModConfigSpec.DoubleValue PHENOMENA;
+    // Etapa 4.17.1: Arcane UI (asset kit, familias de tema)
+    public static final ModConfigSpec.BooleanValue ARCANE_SKIN;
+    public static final ModConfigSpec.ConfigValue<String> ARCANE_THEME;
+    public static final ModConfigSpec.DoubleValue ARCANE_DECOR;
 
     /** Etapa 4.8.4-A: holograma no mundo (padrao) ou a tela da 4.8.1 (reserva temporaria de desenvolvimento). */
     public enum Mode { WORLD, SCREEN }
@@ -94,6 +98,14 @@ public final class HoloConfig {
         PHENOMENA = b.comment("Intensity of holographic phenomena (static, glitch, haunted, danger, low power, Time Warp interference).",
                 "0 = never distort the interface. Purely visual; reduced motion and high contrast are respected on top of this.")
                 .defineInRange("phenomenaIntensity", 1.0, 0.0, 1.0);
+        // Etapa 4.17.1
+        ARCANE_SKIN = b.comment("Arcane UI: draw the menu with the illustrated asset kit (frames, sockets, cards, bars).",
+                "Off = the procedural look of Stage 4.15 (lighter on very weak GPUs). Purely visual.").define("arcaneSkin", true);
+        ARCANE_THEME = b.comment("Arcane UI theme family for every section, e.g. respectcraft:obsidian_reliquary.",
+                "\"auto\" = each section wears its own family (Quests = Ancient Codex, Relics = Obsidian Reliquary...).")
+                .define("arcaneTheme", "auto");
+        ARCANE_DECOR = b.comment("Arcane UI: intensity of the decorative layers (atmosphere, illustrated corners, crests, ambient sparks).",
+                "0 = none; functional parts (sockets, cards, bars, text) always stay.").defineInRange("arcaneDecor", 1.0, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }
@@ -141,6 +153,17 @@ public final class HoloConfig {
     public static float trackerOpacity() { return d(TRACKER_OPACITY, 0.75F); }
     /** Etapa 4.16.1: intensidade dos fenomenos holograficos (0 = nenhum). */
     public static float phenomenaIntensity() { return d(PHENOMENA, 1F); }
+
+    // Etapa 4.17.1: Arcane UI
+    public static boolean arcaneSkin() { return !SPEC.isLoaded() || ARCANE_SKIN.get(); }
+    public static String arcaneTheme() { return SPEC.isLoaded() ? ARCANE_THEME.get() : "auto"; }
+    /** Ornamentos efetivos (metade com alto contraste: o vidro fica limpo). */
+    public static float arcaneDecor() {
+        float v = d(ARCANE_DECOR, 1F);
+        return highContrast() ? v * 0.5F : v;
+    }
+    public static float rawArcaneDecor() { return d(ARCANE_DECOR, 1F); }
+    static void setArcaneTheme(String id) { if (SPEC.isLoaded()) ARCANE_THEME.set(id); }
 
     private static float d(ModConfigSpec.DoubleValue v, float fallback) {
         return SPEC.isLoaded() ? (float) (double) v.get() : fallback;

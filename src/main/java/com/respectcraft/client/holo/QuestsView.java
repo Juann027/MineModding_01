@@ -209,6 +209,8 @@ final class QuestsView extends HoloView {
         return Math.max(y, top + h);
     }
 
+    private boolean themedProgress() { return ArcaneDraw.on() && ArcaneDraw.progressHeight(arcane()) > 0F; }
+
     private float detailHeight(HoloCanvas c, QuestView v, float iw) {
         float h = 4F + Math.min(5, c.lineCount(v.description(), iw - 14F)) * 10F + 4F;
         h += 12F + v.objectives().size() * 15F;
@@ -218,6 +220,7 @@ final class QuestsView extends HoloView {
             for (Component r : v.requirements()) h += Math.min(3, c.lineCount(r, iw - 20F)) * 10F;
         }
         if (v.remainingTicks() >= 0 || v.has(QuestView.REPEATABLE)) h += 11F;
+        if (themedProgress()) h += ArcaneDraw.progressHeight(arcane()) + 4F;
         return h + 22F;
     }
 
@@ -228,6 +231,16 @@ final class QuestsView extends HoloView {
         c.fill(tx, y, tw, 1F, Ui.alpha(col, 0.3F));
         y += 4F;
         y += c.wrap(v.description(), tx, y, tw, 5, c.muted()) + 4F;
+        // Etapa 4.17.1: progresso total da missao na barra do tema (codice), so com os objetivos que o servidor mandou
+        if (themedProgress()) {
+            int done = 0, total = 0;
+            for (QuestNetworking.ObjectiveView o : v.objectives()) {
+                total += Math.max(1, o.count());
+                done += Math.min(Math.max(0, o.value()), Math.max(1, o.count()));
+            }
+            if (ArcaneDraw.progress(c, arcane(), tx, y, tw, total == 0 ? 0F : done / (float) total, -1F))
+                y += ArcaneDraw.progressHeight(arcane()) + 4F;
+        }
         // objetivos
         c.caption(tr("gui.respectcraft.holo.quests.objectives"), tx, y + 1F, Ui.lerpColor(col, c.muted(), 0.3F));
         y += 12F;

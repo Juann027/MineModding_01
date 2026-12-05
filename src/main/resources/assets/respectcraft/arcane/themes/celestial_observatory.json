@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Celestial Observatory' (Stage 4.17.1). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.celestial_observatory",
+  "sprites": {
+    "frame": "frames/celestial_observatory",
+    "crest": "ornaments/celestial_observatory_crest",
+    "corner": "ornaments/celestial_corner",
+    "material": "materials/celestial_silver",
+    "inset": "materials/astral_void",
+    "card": "ability-cards/celestial_observatory",
+    "progress": {
+      "frame": "progress-bars/celestial_observatory_frame",
+      "fill": "progress-bars/celestial_observatory_fill"
+    },
+    "pedestal": "showcases/celestial_observatory_pedestal",
+    "platform": "showcases/illustrated_celestial_platform",
+    "ritual": "fusion/ritual_0",
+    "atmosphere": "backgrounds/atmosphere_0",
+    "animations": {
+      "ambient": "animations/celestial_dust",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#b0a5e4",
+    "accent_soft": "#806d9d",
+    "text": "#edf4ff",
+    "muted": "#c3c4e4",
+    "dim": "#7f86a8",
+    "glow": "#d6cdff",
+    "surface": "#111b33"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 0.8,
+    "glow": 0.7
+  }
+}

@@ -1,0 +1,7 @@
+# Integration guide
+
+Use nearest-neighbor textures. Draw atmosphere then existing sigils, frame, contents, ornaments, interactive overlays. See ASSET-CATALOG.json for exact dimensions. For frames use documented nine-slice insets, never scale corner details independently. Sockets draw the actual item icon centered above the base. Relic concept: primary top, secondary middle, collection grid below, showcase left in WORLD or right in SCREEN; add localized names, XP, rarity and actions as separate runtime text. The SVG boards are editable and use embedded production PNGs, not runtime assets. Overlay the illustrated corners on the nine-slice frames at fixed native scale; flip as needed, avoiding mirror of asymmetrical runes. Animation sheets use 16x16 frames stacked vertically. No runtime schema assumed.
+
+## Remaining polish
+
+Illustrated assets are isolated from an original generated art sheet, then resampled and chroma-keyed. Inspect for residual magenta fringe on dark or light backgrounds; the miniature illustrated ornaments may need hand cleanup. Basic pixel components and layout thumbnails are prototypes. The non-relic section studies share a common thumbnail pattern and need individual art-direction passes. The eight animation strips show simple orbit patterns; replace repeated motion with distinct bespoke animation before a final release. The material surfaces are provisional and seamless repetition has not been visually verified. There are only sixteen initial interface icons. No in-game integration tests were performed.

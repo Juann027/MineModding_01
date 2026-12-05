@@ -72,6 +72,7 @@ public final class SelfTest {
             ScalingSelfTest.run(f);
             RelicSelfTest.run(f);
             QuestSelfTest.run(f);
+            ArcaneSelfTest.run(f);
             timeWarp(f);
             anomalous(f);
             holoPhenomena(f);
