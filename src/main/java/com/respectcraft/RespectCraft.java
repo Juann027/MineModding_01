@@ -15,7 +15,6 @@ import com.respectcraft.registry.ModSounds;
 import com.respectcraft.skill.Skills;
 import com.respectcraft.character.CharacterAppearanceService;
 import com.respectcraft.testgame.FinisherTestMechanic;
-import com.respectcraft.testgame.DefeatCounter;
 import com.respectcraft.testgame.TestGameCommands;
 import com.respectcraft.network.TestGameNetworking;
 import com.respectcraft.registry.ModAttachments;
@@ -99,12 +98,10 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(CharacterAppearanceService::onStartTracking);
         NeoForge.EVENT_BUS.addListener(CharacterAppearanceService::onClone);
         NeoForge.EVENT_BUS.addListener(CharacterAppearanceService::onRespawn);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onLogin);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onLogout);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onStartTracking);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onClone);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onRespawn);
-        NeoForge.EVENT_BUS.addListener(DefeatCounter::onChangedDimension);
+        // Etapa 4.18.0: o contador de derrotas saiu do Core (vai para um addon); a chave antiga
+        // respectcraft_special_defeats e aposentada e apagada do persistentData no login (nao reutilize).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
+                event.getEntity().getPersistentData().remove("respectcraft_special_defeats"));
         NeoForge.EVENT_BUS.addListener(FinisherTestMechanic::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(FinisherTestMechanic::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(FinisherTestMechanic::onDeath);

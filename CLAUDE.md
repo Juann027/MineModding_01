@@ -3,7 +3,7 @@
 RPG de humor para **Minecraft Java 1.21.1 / NeoForge 21.1.x / Java 21**: criador de personagem, roleta de
 nascimento de **Elements** (Etapa 4.14, Core Rebirth), habilidades, painel Body & Status e consumíveis, rig GeckoLib do jogador com animações sincronizadas,
 finalizações cinematográficas que **executam** o alvo de verdade (Etapa 4.10.1; efeitos visuais pelo motor
-**Calamidade_Awakening**, Etapa 4.10), contador de derrotas, infraestrutura de chefes personalizados (Etapa 4.11),
+**Calamidade_Awakening**, Etapa 4.10), infraestrutura de chefes personalizados (Etapa 4.11),
 avisos holográficos automáticos e caça a recompensa entre jogadores (Etapa 4.11), o Custom Rig Framework com o kit
 Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2), o morango de gameplay com cinco
 finalizações exclusivas e música própria (Etapa 4.13.3), o **Quest Engine** com a Notification HUD V2 e a seção Quests
@@ -58,7 +58,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `client.playergeo` | **Rig GeckoLib do jogador.** `PlayerRigLayer` é a primeira camada do `PlayerRenderer` vanilla: lê a pose vanilla, desenha o rig e devolve a pose ao `PlayerModel` (armadura, itens e camadas acompanham). F8 = modo de teste, F9 = aceno. |
 | `client.bodylayer` | **Body Layers**: busto, cabelo, pele, rosto e acessórios como `BodyLayerDefinition` em `BodyLayers`. |
 | `animation` | **Animation Manager.** Animações são dados (`PlayerAnimations`, `PlayerAnimationDef`, `AnimationSequence`); `PlayerAnimationService` é o único que inicia/para; estado sincronizado `PlayerAnimationState` (attachment). Comando `/respectcraft anim`. |
-| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). `DefeatCounter` + `client.testgame.DefeatCounterNameplate` (contador 🍆💦). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Política de seleção por categoria de vítima `FinisherSelection` e pools de NPC `FruitFinishers` (Etapa 4.13.3). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
+| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). O contador de derrotas e a plaqueta saíram na Etapa 4.18.0 (addon futuro conta pelo `FinisherSessionEvent.Completed`). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Política de seleção por categoria de vítima `FinisherSelection` e pools de NPC `FruitFinishers` (Etapa 4.13.3). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
 | `fx`, `client.fx` | **Ponte com o Calamidade_Awakening** (Etapa 4.10). `FinisherFx` é o **único dono** dos efeitos de finalização (registro no construtor do mod, HERO da cena, golpes/quedas nos marcadores, fim/abort); dados em `FinisherFxDef` (campo opcional `FinisherDef.fx()`), regras puras em `FinisherFxRules` (no `SelfTest`). Gancho de mobs `GeoFxKeyframes` (keyframe `calamidade:<efeito>`, lido no servidor). Passes de pós e shaders só em `client.fx.FinisherFxClient` + `assets/respectcraft/shaders/fx/finisher_*.fsh` (com a cópia de `calamidade_fx.glsl`). |
 | `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body (cabelo saiu na Etapa 4.16.1; bits antigos de cabelo no valor empacotado são ignorados); rascunho sem desenho `AppearanceDraft`. |
 | `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Status, Element, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. **Tema arcano (Etapas 4.15/4.15.1):** paleta, símbolos e identidade das seções (`HoloStyle.Theme`) só em `HoloStyle`, componentes (corpo, cartão, lâmina, gema, cristal, medalhão, sprite) só em `HoloCanvas`, silhuetas puras em `ui.HoloSilhouette` (no `SelfTest`). |
@@ -90,7 +90,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 - **Separação de lado.** Nada fora de `client` importa `net.minecraft.client.*`. Handlers servidor→cliente são
   registrados por **lambdas** que chamam a classe do cliente (não troque por method reference).
 - **Um dono por dado.** Ficha só por `ProfileService`; consumíveis e efeitos deles só por `ConsumableService`; status mostrado só por `StatusProviders`; animações só por
-  `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; derrotas só por `DefeatCounter`.
+  `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; relíquias só por `RelicService`.
   Não crie sistemas paralelos para algo que já existe — estenda o existente.
 - **Sem estado de mundo em `static`.** Estáticos só para caches visuais do cliente, limpos no logout.
 - **Sincronização multiplayer:** login, respawn, troca de dimensão, `StartTracking` e quando o valor muda. Nunca a
@@ -279,10 +279,12 @@ sistema em que vai mexer; veja o fim deste arquivo).
   Keyframe `calamidade:<efeito>` em animação de mob só dispara por `GeoFxKeyframes.triggerAnim` no servidor (nunca por
   handler de keyframe no cliente). `SkillEffect.Kind.VISUAL_FX` existe, mas nenhuma habilidade o usa e `SkillService`
   não o aplica. Antes de usar algo novo do Calamidade/RimuLib, confira com `javap` no jar.
-- **Contador de derrotas:** +1 para o alvo **jogador** só em `FinisherTestMechanic.complete` e só com execução
-  `SUCCESS` (Etapa 4.11; `FAILED`/totem e `abort` nunca contam; `FinisherRules.countsDefeat(kind, outcome)`). Dano com
-  `bypasses_invulnerability` (`/kill`, vazio) a um participante cancela a cena e passa; outro dano é descartado. (`FinisherRules.countsDefeat`: mob e chefe nunca têm contador, estatística ou plaqueta). A plaqueta
-  replica a matemática do `renderNameTag` 1.21.1; ícones são a fonte bitmap `respectcraft:defeat_icons`, não emoji.
+- **Sem contador de derrotas (Etapa 4.18.0):** `DefeatCounter`, a plaqueta `DefeatCounterNameplate`, o pacote
+  `defeat_count_sync`, a fonte `respectcraft:defeat_icons` e `/respectcraft test defeats` saíram do Core (vão para um
+  addon, que conta pelo `FinisherSessionEvent.Completed` com `SUCCESS`). Não reintroduza. A chave
+  `respectcraft_special_defeats` é apagada do `persistentData` no login. Dano com `bypasses_invulnerability` (`/kill`,
+  vazio) a um participante cancela a cena e passa; outro dano é descartado. Vítima jogador que sobrevive ao golpe final
+  volta à recuperação caída (`FinisherRules.playerVictim`).
 - **Sem necessidades (Etapa 4.16.1):** Emoção, Hidratação e Energia saíram do Core (com `MOOD_BONUS`/`NEED_RATE`);
   `cantil` e `rede` ficaram sem efeito (degraus da árvore). Na 4.16.2 a Lábia saiu (1 SP devolvido uma vez na leitura,
   `CoreRebirthMigration`) e os seis consumíveis inertes saíram do registro (pilhas antigas viram itens vanilla por
@@ -452,7 +454,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | Dado | Onde fica |
 |---|---|
 | `respectcraft:character_profile`, `respectcraft:needs` (lápide desde 4.16.1), `respectcraft:need_effects` (consumíveis), `respectcraft:player_animation` | attachments (`ModAttachments`); nomes de campos dos Codecs também são estáveis (incl. `birth_element`, `current_element`, `element_migration`; `birth_speciality`/`current_speciality` só lidos para migrar; `birth_traits`, `hidratacao` e `energia` aposentados na 4.14.1 — ignorados, não reutilize) |
-| `respectcraft_character_appearance_v1`, `respectcraft_special_defeats`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
+| `respectcraft_character_appearance_v1`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
 | `respectcraft_boss_finisher_credit`, `respectcraft_boss_defeat_posted` | `persistentData` de entidades chefe (Etapa 4.8) |
 | `respectcraft_realm_return` | `persistentData` do jogador: volta do `/respectcraft realm leave` (Etapa 4.9) |
 | `respectcraft_bounties` (campos `bounties`, `pending_returns` e os do Codec de `Bounty`) | SavedData do Overworld (`data/respectcraft_bounties.dat`): contratos abertos e recompensas a devolver (Etapa 4.11) |
@@ -488,6 +490,8 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
   (alias para garrafa de vidro; catálogo de consumíveis do Core vazio) e os ícones `skilltree/` com nome em português
   (`amazonia`, `cafe_extraforte`, `chimarrao`, `estadio`, `favela`, `jumento`, `niobio`, `picanha`, `sertao`, `trevo`,
   `vacina`, `vira_lata`; `reliquia` virou `relic`), trocados pelos ícones neutros.
+- Aposentados na Etapa 4.18.0 (não reutilize): chave `respectcraft_special_defeats` do `persistentData` (apagada no
+  login), pacote `respectcraft:defeat_count_sync`, fonte `respectcraft:defeat_icons`.
 - Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
   (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
 - Recomende sempre backup dos mundos antes de atualizar.

@@ -705,23 +705,16 @@ public final class FinisherTestMechanic {
         PAIR_COOLDOWNS.put(new Pair(s.attacker.getUUID(), s.target.getUUID()),
                 now + FinisherRules.SAME_PAIR_COOLDOWN_TICKS);
         VICTIM_COOLDOWNS.put(s.target.getUUID(), now + FinisherRules.VICTIM_COOLDOWN_TICKS);
-        // Contador so de jogador: mob e chefe vencidos nunca recebem contador.
-        boolean counts = FinisherRules.countsDefeat(FinisherParticipants.kindOf(s.target));
+        // Vitima jogador que sobrevive (totem, protecao) volta a recuperacao caida; mob e chefe nao.
+        boolean playerVictim = FinisherRules.playerVictim(FinisherParticipants.kindOf(s.target));
         // Etapa 4.10.1: golpe final real, com os participantes ja liberados (o dano nao cai mais na trava da sessao).
         String targetName = name(s.target);
         FinisherExecution.Result result = FinisherExecution.execute(s.attacker, s.target, s.finisher);
         if (!result.killConfirmed()) restoreMusic(s);
         RespectCraft.LOGGER.info("Finisher {} by {} on {} ({}): {} ({})", s.finisher.id(), FinisherParticipants.typeId(s.attacker),
                 FinisherParticipants.typeId(s.target), targetName, result.outcome(), result.detail());
-        // Etapa 4.11 (decisao do dono): o contador so sobe com SUCCESS (morte confirmada). O jogador morto continua
-        // sendo o mesmo objeto ate o respawn (o Clone copia o persistentData), entao o incremento vale.
-        if (FinisherRules.countsDefeat(FinisherParticipants.kindOf(s.target), result.outcome())
-                && s.target instanceof ServerPlayer player) {
-            int updated = DefeatCounter.increment(player);
-            RespectCraft.LOGGER.info("Defeat counter of {} = {}", player.getGameProfile().getName(), updated);
-            message(player, "Special TEST defeat recorded (" + updated + ").");
-        }
-        if (!result.killConfirmed() && counts && s.target instanceof ServerPlayer player && player.isAlive()
+        // Etapa 4.18.0: o contador de derrotas saiu do Core; um addon conta pelo FinisherSessionEvent.Completed (SUCCESS).
+        if (!result.killConfirmed() && playerVictim && s.target instanceof ServerPlayer player && player.isAlive()
                 && !s.finisher.recoveryInScene()) {
             // Sobreviveu (totem, protecao): fica caida durante a recuperacao, como antes desta etapa.
             INCAPACITATED.put(player.getUUID(), new Incapacitated(player.position(), now + FinisherRules.INCAPACITATED_TICKS, player.level().dimension()));

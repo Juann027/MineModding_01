@@ -18,11 +18,6 @@ public final class TestGameNetworking {
                 (payload, context) -> CharacterAppearanceClientCache.receive(payload)
         );
         event.registrar("1").playToClient(
-                DefeatCountSyncPayload.TYPE,
-                DefeatCountSyncPayload.STREAM_CODEC,
-                (payload, context) -> DefeatCountClientCache.receive(payload)
-        );
-        event.registrar("1").playToClient(
                 FinisherVisualSyncPayload.TYPE,
                 FinisherVisualSyncPayload.STREAM_CODEC,
                 (payload, context) -> FinisherVisualClientCache.receive(payload)
