@@ -414,6 +414,39 @@ final class Holo3D {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
     }
 
+    /** Desenho de um modelo 3D de secao (Etapa 4.17): recebe a pose ja no ponto do painel e os buffers do jogo. */
+    interface ModelPainter {
+        void paint(PoseStack stack, MultiBufferSource buffers);
+    }
+
+    /**
+     * Modelo 3D preso a uma placa (vitrine de reliquias): {@code mv} = visao * modelo da placa (local do painel, Y para
+     * baixo); ({@code x}, {@code y}) no painel, {@code lift} unidades na frente da face; {@code scale} unidades de
+     * painel por bloco. O painter recebe o espaco do modelo GeckoLib (Y para cima, -Z virado para quem olha), com as
+     * mesmas luzes da previa do jogador; o lote e fechado aqui (nada de estado sobrando).
+     */
+    void model(Matrix4f mv, float x, float y, float lift, float scale, ModelPainter painter) {
+        Minecraft mc = Minecraft.getInstance();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.setShaderLights(LIGHT_0, LIGHT_1);
+        poseStack.pushPose();
+        poseStack.setIdentity();
+        poseStack.mulPose(mv);
+        poseStack.translate(x, y, lift);
+        poseStack.scale(scale, scale, scale);
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180F));
+        entityDrawn = true;
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        try {
+            painter.paint(poseStack, buffers);
+            buffers.endBatch();
+        } finally {
+            poseStack.popPose();
+        }
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    }
+
     Vector3f scratch() { return d; }
     Vector3f scratchB() { return b; }
     Vector3f scratchC() { return cc; }

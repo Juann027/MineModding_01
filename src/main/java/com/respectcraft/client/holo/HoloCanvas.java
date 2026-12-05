@@ -181,6 +181,40 @@ final class HoloCanvas {
         g.setColor(1F, 1F, 1F, 1F);
     }
 
+    /**
+     * Etapa 4.17: sprite do atlas de blocos/itens (icone de reliquia: 16x16, animado pelo atlas com o .mcmeta), sempre
+     * em pixels inteiros e filtro mais-proximo, sem tingir. {@code a} multiplica a opacidade.
+     */
+    void atlasSprite(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, float x, float y, float size, float a) {
+        float k = a * alpha;
+        if (k <= 0.01F || sprite == null) return;
+        g.flush();
+        HoloSurface.accumulate();
+        g.setColor(1F, 1F, 1F, k);
+        g.pose().pushPose();
+        g.pose().translate(Math.round(x), Math.round(y), 0F);
+        float s = Math.max(1F, Math.round(size)) / 16F;
+        g.pose().scale(s, s, 1F);
+        g.blit(0, 0, 0, 16, 16, sprite);
+        g.pose().popPose();
+        g.flush();
+        g.setColor(1F, 1F, 1F, 1F);
+    }
+
+    /** Etapa 4.17: item desenhado pelo renderizador (reserva quando nao ha sprite proprio). */
+    void item(net.minecraft.world.item.ItemStack stack, float x, float y, float size) {
+        if (!visible() || stack.isEmpty()) return;
+        g.flush();
+        HoloSurface.accumulate();
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0F);
+        g.pose().scale(size / 16F, size / 16F, 1F);
+        g.renderItem(stack, 0, 0);
+        g.pose().popPose();
+        g.flush();
+        HoloSurface.accumulate();
+    }
+
     // ---------------------------------------------------------------- silhuetas e projecao (Etapa 4.15.1)
 
     private final java.util.Set<ResourceLocation> smoothed = new java.util.HashSet<>();

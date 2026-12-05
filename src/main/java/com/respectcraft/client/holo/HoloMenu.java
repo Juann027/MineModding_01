@@ -186,6 +186,15 @@ final class HoloMenu {
 
     Section section() { return section; }
     HoloView view(Section s) { return views[s.ordinal()]; }
+
+    /**
+     * Etapa 4.17: largura da placa de uma secao. Secoes {@link HoloView#wide()} (Relics: vitrine + sockets + cofre)
+     * usam ate ~78% do layout quando ha espaco; as outras ficam com a largura comum do arco.
+     */
+    float plateWidth(Section s) {
+        if (!view(s).wide() || layoutW < 420F) return plateW;
+        return Math.max(plateW, Math.min(layoutW - 40F, Math.min(560F, layoutW * 0.78F)));
+    }
     float time() { return time; }
     boolean dockAvailable() { return dockAvailable; }
 
@@ -415,7 +424,7 @@ final class HoloMenu {
             float hover = p == hotPanel && s != section && !closing ? 1F : 0F;
             float lift = HoloAnim.clamp01(hover);
             float radius = plateRadius(abs) - lift * eyeZ * 0.05F;
-            onArc(p, a * ARC_STEP, radius, plateTop + 12F * Math.min(1F, abs), plateW, p.h);
+            onArc(p, a * ARC_STEP, radius, plateTop + 12F * Math.min(1F, abs), plateWidth(s), p.h);
             // leve inclinacao das placas de lado: parecem penduradas no arco, nao alinhadas a tela
             p.pitch = 3F * Math.min(1F, abs);
             float side = abs <= 1F ? HoloAnim.lerp(abs, 1F, 0.62F) : 0.62F * HoloAnim.clamp01(2.05F - abs);
@@ -731,7 +740,7 @@ final class HoloMenu {
             // placas de lado mostram o conteudo de verdade, mas sem hover: um clique nelas so traz a placa para a frente
             boolean hot = p.hot;
             if (!active) p.hot = false;
-            drawPanel(g, p, density, contentScale, mipmaps, plateW, plateMaxH, () -> v.draw(canvas, p.w, p.h, time - 0.16F));
+            drawPanel(g, p, density, contentScale, mipmaps, plateWidth(s), plateMaxH, () -> v.draw(canvas, p.w, p.h, time - 0.16F));
             p.hot = hot;
             HoloPanel chip = chips[s.ordinal()];
             drawPanel(g, chip, density, contentScale, mipmaps, chipW, chipH, () -> navView.drawChip(canvas, s, chip.w, chip.h, active));
@@ -790,6 +799,9 @@ final class HoloMenu {
         boolean fxOn = fx.active() || fx.tintAmount > 0.001F || fx.alpha < 0.999F;
         backDecor(env, motion);
         drawPlayer(env);
+        // Etapa 4.17: modelos 3D das secoes (vitrine de reliquias), so na placa da frente e com o conteudo visivel
+        HoloPanel front = plates[section.ordinal()];
+        if (front.visible && front.contentAlpha > 0.4F && !closing && !popup.visible && !modal.visible) view(section).draw3D(r3d, front);
 
         drawOrder.clear();
         for (HoloPanel p : all) if (p.visible && p.alpha > 0.003F && p.surface.ready()) drawOrder.add(p);
