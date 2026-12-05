@@ -1,6 +1,5 @@
 package com.respectcraft.profile;
 
-import java.util.List;
 import java.util.random.RandomGenerator;
 
 /** Regras da roleta de nascimento (puras; quem chama e sempre o servidor). */
@@ -13,17 +12,16 @@ public final class BirthRoulette {
     public static final int FREE_REROLLS = 1;
 
     /**
-     * Resultado de um nascimento (Etapa 4.7): a Speciality sorteada (raridade primeiro), os seis atributos e os
-     * tracos de nascimento. Specialities nao dao bonus de atributo nem efeito; os tracos sao sorteados a parte.
+     * Resultado de um nascimento: o Element sorteado (raridade primeiro) e os seis atributos. Elements nao dao
+     * bonus de atributo nem efeito. Nada mais e sorteado (os tracos de nascimento sairam do Core na Etapa 4.14.1).
      * As origens sociais ({@link BirthOrigin}) nao sao mais sorteadas: so existem em fichas antigas.
      */
-    public record Result(Speciality speciality, int[] attributes, List<BirthTrait> traits) {
+    public record Result(Element element, int[] attributes) {
         public Result {
-            if (speciality == null) throw new IllegalArgumentException("birth without speciality");
-            traits = traits == null ? List.of() : List.copyOf(traits);
+            if (element == null) throw new IllegalArgumentException("birth without element");
         }
 
-        public SpecialityRarity rarity() { return speciality.rarity(); }
+        public ElementRarity rarity() { return element.rarity(); }
     }
 
     /**
@@ -99,22 +97,22 @@ public final class BirthRoulette {
     }
 
     /** Sorteio com a distribuicao aprovada (testes e ferramentas puras). */
-    public static Result roll(RandomGenerator random, BirthTrait.Body body) {
-        return roll(random, body, SpecialityOdds.DEFAULT, null);
+    public static Result roll(RandomGenerator random) {
+        return roll(random, ElementOdds.DEFAULT, null);
     }
 
     /**
-     * Sorteio do nascimento (o servidor passa a distribuicao da config). Ordem: raridade, Speciality dentro da
-     * raridade, atributos, tracos. {@code forcedRarity} so vem do teste administrativo; null = sorteio normal.
-     * O corpo filtra quais tracos (e Specialities) podem sair.
+     * Sorteio do nascimento (o servidor passa a distribuicao da config). Ordem: raridade, Element dentro da
+     * raridade, atributos. {@code forcedRarity} so vem do teste administrativo; null = sorteio normal. O corpo do
+     * personagem nao participa: todo Element pode sair para qualquer corpo.
      */
-    public static Result roll(RandomGenerator random, BirthTrait.Body body, SpecialityOdds odds, SpecialityRarity forcedRarity) {
-        SpecialityRoll.Result picked = forcedRarity == null
-                ? SpecialityRoll.roll(random, odds, Specialities.CATALOG, body)
-                : SpecialityRoll.pickWithin(random, forcedRarity, Specialities.CATALOG, body);
-        if (!picked.hasSpeciality()) {
-            // Nunca redistribui: no catalogo oficial toda raridade tem Speciality (o autoteste garante).
-            throw new IllegalStateException("no speciality registered for rarity " + picked.rarity().id());
+    public static Result roll(RandomGenerator random, ElementOdds odds, ElementRarity forcedRarity) {
+        ElementRoll.Result picked = forcedRarity == null
+                ? ElementRoll.roll(random, odds, Elements.catalog())
+                : ElementRoll.pickWithin(random, forcedRarity, Elements.catalog());
+        if (!picked.hasElement()) {
+            // Nunca redistribui: no catalogo oficial toda raridade tem Element (o autoteste garante).
+            throw new IllegalStateException("no element registered for rarity " + picked.rarity().id());
         }
         CharacterAttribute[] all = CharacterAttribute.values();
         int[] values = new int[all.length];
@@ -129,8 +127,7 @@ public final class BirthRoulette {
             }
         }
         for (int i = 0; i < values.length; i++) values[i] = CharacterAttribute.clamp(values[i]);
-        // Tracos depois dos atributos: independentes da Speciality; o corpo so filtra quais podem sair.
-        return new Result(picked.speciality(), values, BirthTrait.roll(random, body));
+        return new Result(picked.element(), values);
     }
 
     /** Pontos de habilidade iniciais: 2, mais 1 a cada 2 pontos de Inteligencia acima da base. */

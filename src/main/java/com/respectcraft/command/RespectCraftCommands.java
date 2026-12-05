@@ -8,18 +8,17 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.respectcraft.animation.PlayerAnimationCommands;
 import com.respectcraft.finisher.FinisherDef;
 import com.respectcraft.finisher.Finishers;
-import com.respectcraft.needs.Need;
-import com.respectcraft.needs.NeedsService;
+import com.respectcraft.consumable.ConsumableService;
 import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.ProfileService;
-import com.respectcraft.profile.Specialities;
-import com.respectcraft.profile.Speciality;
-import com.respectcraft.profile.SpecialityConfig;
-import com.respectcraft.profile.SpecialityOdds;
-import com.respectcraft.profile.SpecialityRarity;
-import com.respectcraft.profile.SpecialityRoll;
+import com.respectcraft.profile.Elements;
+import com.respectcraft.profile.Element;
+import com.respectcraft.profile.ElementConfig;
+import com.respectcraft.profile.ElementOdds;
+import com.respectcraft.profile.ElementRarity;
+import com.respectcraft.profile.ElementRoll;
 import com.respectcraft.selftest.SelfTest;
 import com.respectcraft.skill.SkillDef;
 import com.respectcraft.skill.SkillService;
@@ -48,17 +47,26 @@ public final class RespectCraftCommands {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("respectcraft")
                 .then(Commands.literal("profile").executes(c -> profile(c, c.getSource().getPlayerOrException())))
+                // Etapa 4.16.1: as mesmas linhas do painel Body & Status (diagnostico; o proprio jogador ou, com permissao 2, outro).
+                .then(Commands.literal("status").executes(c -> status(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+                                .executes(c -> status(c, EntityArgument.getPlayer(c, "player")))))
+                // Etapa 4.16.2: escala por atributos (mesma avaliacao do gameplay e do menu K).
+                .then(Commands.literal("scaling").executes(c -> scaling(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.literal("registry").requires(s -> s.hasPermission(2)).executes(RespectCraftCommands::scalingRegistry))
+                        .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+                                .executes(c -> scaling(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("skills").then(Commands.literal("list").executes(RespectCraftCommands::listSkills)))
                 .then(Commands.literal("finishers").executes(RespectCraftCommands::listFinishers)
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .requires(source -> source.hasPermission(2))
                                 .executes(RespectCraftCommands::finisherEligibility)))
                 .then(Commands.literal("selftest").requires(s -> s.hasPermission(2)).executes(RespectCraftCommands::selfTest))
-                .then(Commands.literal("speciality").requires(s -> s.hasPermission(2))
-                        .then(Commands.literal("list").executes(RespectCraftCommands::listSpecialities))
-                        .then(Commands.literal("odds").executes(RespectCraftCommands::specialityOdds))
+                .then(Commands.literal("element").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("list").executes(RespectCraftCommands::listElements))
+                        .then(Commands.literal("odds").executes(RespectCraftCommands::elementOdds))
                         .then(Commands.literal("simulate").then(Commands.argument("rolls", IntegerArgumentType.integer(1, 1_000_000))
-                                .executes(RespectCraftCommands::specialitySimulate))))
+                                .executes(RespectCraftCommands::elementSimulate))))
                 .then(Commands.literal("admin").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("profile").then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> profile(c, EntityArgument.getPlayer(c, "player")))))
@@ -67,13 +75,13 @@ public final class RespectCraftCommands {
                                         .executes(RespectCraftCommands::setPoints))))
                         .then(Commands.literal("roulette").then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> forceRoll(c, null))
-                                // Teste administrativo: forca so a raridade (a Speciality sai dentro dela).
+                                // Teste administrativo: forca so a raridade (a Element sai dentro dela).
                                 .then(Commands.argument("rarity", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(
-                                                SpecialityRarity.values()).map(SpecialityRarity::id), b))
+                                                ElementRarity.values()).map(ElementRarity::id), b))
                                         .executes(c -> {
                                             String id = StringArgumentType.getString(c, "rarity");
-                                            SpecialityRarity rarity = SpecialityRarity.byId(id);
+                                            ElementRarity rarity = ElementRarity.byId(id);
                                             if (rarity == null) {
                                                 c.getSource().sendFailure(Component.literal("Unknown rarity: " + id));
                                                 return 0;
@@ -106,14 +114,21 @@ public final class RespectCraftCommands {
                         .then(Commands.literal("effect").then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                                                com.respectcraft.needs.NeedEffects.all().stream().map(com.respectcraft.needs.NeedEffectDef::id), b))
-                                        .executes(RespectCraftCommands::applyNeedEffect))))
-                        .then(Commands.literal("need").then(Commands.argument("player", EntityArgument.player())
-                                .then(Commands.argument("type", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                                                java.util.Arrays.stream(Need.ACTIVE).map(Need::id), b))
-                                        .then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
-                                                .executes(RespectCraftCommands::setNeed))))))
+                                                com.respectcraft.consumable.ConsumableEffects.all().stream().map(com.respectcraft.consumable.ConsumableEffect::id), b))
+                                        .executes(RespectCraftCommands::applyConsumableEffect))))
+                        .then(Commands.literal("element")
+                                .then(Commands.literal("replace").then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("slot", StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("primary", "secondary"), b))
+                                                .then(Commands.argument("element", ResourceLocationArgument.id())
+                                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Elements.ids(), b))
+                                                        .executes(RespectCraftCommands::adminReplaceElement)))))
+                                .then(Commands.literal("secondary").then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("unlocked", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                                .executes(RespectCraftCommands::adminSecondarySlot)))))
+                        .then(Commands.literal("skill_cast").then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("slot", IntegerArgumentType.integer(1, com.respectcraft.profile.ElementLoadout.ACTIVE_SLOTS))
+                                        .executes(RespectCraftCommands::adminCastSkill)))))
                 .then(PlayerAnimationCommands.node())
                 .then(TestGameCommands.node())
                 // Etapa 4.9: acesso de teste ao Inverted Realm (sem portal ainda).
@@ -126,20 +141,87 @@ public final class RespectCraftCommands {
                 .then(com.respectcraft.relic.RelicCommands.node()));
     }
 
+    /** Linhas do painel Body & Status do jogador, calculadas no servidor pelos mesmos provedores do cliente. */
+    private static int status(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        java.util.List<com.respectcraft.status.StatusContext.Pending> pending = new java.util.ArrayList<>();
+        for (var e : ConsumableService.activeEffects(player).entries()) {
+            var def = com.respectcraft.consumable.ConsumableEffects.get(e.id());
+            if (def != null) pending.add(new com.respectcraft.status.StatusContext.Pending(def, def.lifetimeSeconds() - e.elapsed()));
+        }
+        var entries = com.respectcraft.status.StatusProviders.collect(
+                new com.respectcraft.status.StatusContext(ProfileService.get(player), player, pending));
+        StringBuilder sb = new StringBuilder("Status of " + player.getGameProfile().getName() + ": " + entries.size() + " line(s)");
+        for (var e : entries) {
+            sb.append("\n[").append(e.category().name().toLowerCase(java.util.Locale.ROOT))
+                    .append(e.group().isEmpty() ? "" : ":" + e.group()).append("] ")
+                    .append(e.label().getString()).append(" = ").append(e.value().getString());
+            if (!e.source().getString().isEmpty()) sb.append(" (").append(e.source().getString()).append(")");
+            if (e.conditional()) sb.append(" *conditional");
+        }
+        String text = sb.toString();
+        c.getSource().sendSuccess(() -> Component.literal(text), false);
+        return entries.size();
+    }
+
+    /** Etapa 4.16.2: valores escalados das habilidades compradas (componentes: o cliente traduz). */
+    private static int scaling(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        CharacterProfile p = ProfileService.get(player);
+        var ctx = com.respectcraft.scaling.ScalingContext.of(p);
+        int count = 0;
+        c.getSource().sendSuccess(() -> Component.translatable("command.respectcraft.scaling.header", player.getDisplayName()), false);
+        for (String id : p.allSkills()) {
+            var def = com.respectcraft.skill.Skills.get(id);
+            if (def == null) continue;
+            for (var owner : com.respectcraft.scaling.ScalingRegistry.linkedTo(def)) {
+                count++;
+                c.getSource().sendSuccess(() -> Component.translatable(def.translationKey())
+                        .append(" [" + owner.kind().name().toLowerCase(java.util.Locale.ROOT) + "]"), false);
+                for (Component line : com.respectcraft.scaling.ScalingText.describe(owner.scaling(), ctx)) {
+                    c.getSource().sendSuccess(() -> line, false);
+                }
+            }
+        }
+        if (count == 0) c.getSource().sendSuccess(() -> Component.translatable("command.respectcraft.scaling.none"), false);
+        return count;
+    }
+
+    /** Etapa 4.16.2: donos com escala registrados e o valor de cada propriedade com todos os atributos no neutro (3). */
+    private static int scalingRegistry(CommandContext<CommandSourceStack> c) {
+        var owners = com.respectcraft.scaling.ScalingRegistry.all();
+        int[] neutral = new int[CharacterAttribute.values().length];
+        java.util.Arrays.fill(neutral, CharacterAttribute.BASE);
+        var ctx = com.respectcraft.scaling.ScalingContext.of(neutral);
+        StringBuilder sb = new StringBuilder("Scaling owners (" + owners.size() + "):");
+        for (var owner : owners) {
+            sb.append("\n").append(owner.key()).append(":");
+            for (var v : owner.scaling().evaluate(ctx).all()) {
+                sb.append(" ").append(v.property().id().getPath()).append("=").append(v.formatted());
+                if (v.property().hasMax()) sb.append("(max ").append(v.property().format().format(v.property().max())).append(")");
+                if (!v.property().attributes().isEmpty()) {
+                    sb.append("[").append(v.property().attributes().stream().map(CharacterAttribute::id)
+                            .collect(Collectors.joining("+"))).append("]");
+                }
+            }
+        }
+        String text = sb.toString();
+        c.getSource().sendSuccess(() -> Component.literal(text), false);
+        return owners.size();
+    }
+
     private static int profile(CommandContext<CommandSourceStack> c, ServerPlayer player) {
         CharacterProfile p = ProfileService.get(player);
         String attrs = java.util.Arrays.stream(CharacterAttribute.values())
                 .map(a -> a.id() + "=" + p.attribute(a)).collect(Collectors.joining(", "));
-        var n = NeedsService.get(player);
-        String needs = java.util.Arrays.stream(Need.ACTIVE)
-                .map(need -> need.id() + "=" + n.percent(need) + "%").collect(Collectors.joining(", "));
+        String sec = p.elemental().secondaryUnlocked()
+                ? " secondary=" + (p.elemental().secondary().isEmpty() ? "-" : p.elemental().secondary().element())
+                : "";
         c.getSource().sendSuccess(() -> Component.literal(player.getGameProfile().getName() + ": born=" + p.born()
-                + " speciality=" + (p.birthSpeciality().isEmpty() ? "-" : p.birthSpeciality())
-                + " current=" + (p.currentSpeciality().isEmpty() ? "-" : p.currentSpeciality())
+                + " element=" + (p.birthElement().isEmpty() ? "-" : p.birthElement())
+                + " current=" + (p.currentElement().isEmpty() ? "-" : p.currentElement()) + sec
                 + " legacy_origin=" + (p.origin().isEmpty() ? "-" : p.origin()) + " rerolls=" + p.rerolls()
                 + " points=" + p.skillPoints() + " skills=" + p.skills().size()
-                + " traits=" + (p.traits().isEmpty() ? "-" : String.join(",", p.traits()))
-                + "\n" + attrs + "\n" + needs + "\neffects=" + NeedsService.activeEffects(player).entries()), false);
+                + " elemental_skills=" + p.elemental().allSkills().size()
+                + "\n" + attrs + "\neffects=" + ConsumableService.activeEffects(player).entries()), false);
         return 1;
     }
 
@@ -155,51 +237,50 @@ public final class RespectCraftCommands {
         return Finishers.all().size();
     }
 
-    /** Catalogo de Specialities por raridade (ids). */
-    private static int listSpecialities(CommandContext<CommandSourceStack> c) {
-        StringBuilder sb = new StringBuilder("Specialities (" + Speciality.values().length + "):");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
-            sb.append("\n ").append(rarity.id()).append(": ").append(Specialities.CATALOG.inRarity(rarity).stream()
-                    .map(Speciality::id).collect(Collectors.joining(", ")));
+    /** Catalogo de Elements por raridade (ids). */
+    private static int listElements(CommandContext<CommandSourceStack> c) {
+        StringBuilder sb = new StringBuilder("Elements (" + Elements.all().size() + "):");
+        for (ElementRarity rarity : ElementRarity.values()) {
+            sb.append("\n ").append(rarity.id()).append(": ").append(Elements.catalog().inRarity(rarity).stream()
+                    .map(Element::id).collect(Collectors.joining(", ")));
         }
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
-        return Speciality.values().length;
+        return Elements.all().size();
     }
 
-    /** Chances de raridade ativas (config do servidor) e quantas Specialities ha em cada raridade. */
-    private static int specialityOdds(CommandContext<CommandSourceStack> c) {
-        SpecialityOdds odds = SpecialityConfig.odds();
-        String error = SpecialityConfig.error();
-        StringBuilder sb = new StringBuilder("Speciality rarity odds"
+    /** Chances de raridade ativas (config do servidor) e quantas Elements ha em cada raridade. */
+    private static int elementOdds(CommandContext<CommandSourceStack> c) {
+        ElementOdds odds = ElementConfig.odds();
+        String error = ElementConfig.error();
+        StringBuilder sb = new StringBuilder("Element rarity odds"
                 + (error == null ? "" : " (config invalid: " + error + "; using defaults)") + ":");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
-            sb.append("\n ").append(rarity.id()).append(" = ").append(SpecialityOdds.formatPercent(odds.permille(rarity)))
-                    .append(" (specialities: ").append(Specialities.CATALOG.inRarity(rarity).size()).append(")");
+        for (ElementRarity rarity : ElementRarity.values()) {
+            sb.append("\n ").append(rarity.id()).append(" = ").append(ElementOdds.formatPercent(odds.permille(rarity)))
+                    .append(" (elements: ").append(Elements.catalog().inRarity(rarity).size()).append(")");
         }
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
         return 1;
     }
 
-    /** Simula sorteios de Speciality no servidor (nao grava nada na ficha). */
-    private static int specialitySimulate(CommandContext<CommandSourceStack> c) {
+    /** Simula sorteios de Element no servidor (nao grava nada na ficha). */
+    private static int elementSimulate(CommandContext<CommandSourceStack> c) {
         int rolls = IntegerArgumentType.getInteger(c, "rolls");
-        SpecialityOdds odds = SpecialityConfig.odds();
+        ElementOdds odds = ElementConfig.odds();
         java.util.random.RandomGenerator random = com.respectcraft.profile.BirthRoulette.newRandom();
-        int[] counts = new int[SpecialityRarity.values().length];
+        int[] counts = new int[ElementRarity.values().length];
         int empty = 0;
         for (int i = 0; i < rolls; i++) {
-            SpecialityRoll.Result result = SpecialityRoll.roll(random, odds, Specialities.CATALOG,
-                    com.respectcraft.profile.BirthTrait.Body.MALE);
+            ElementRoll.Result result = ElementRoll.roll(random, odds, Elements.catalog());
             counts[result.rarity().ordinal()]++;
-            if (!result.hasSpeciality()) empty++;
+            if (!result.hasElement()) empty++;
         }
-        StringBuilder sb = new StringBuilder("Speciality simulation (" + rolls + " rolls):");
-        for (SpecialityRarity rarity : SpecialityRarity.values()) {
+        StringBuilder sb = new StringBuilder("Element simulation (" + rolls + " rolls):");
+        for (ElementRarity rarity : ElementRarity.values()) {
             sb.append("\n ").append(rarity.id()).append(" = ").append(counts[rarity.ordinal()])
                     .append(String.format(java.util.Locale.ROOT, " (%.2f%%, expected %s)",
-                            100.0 * counts[rarity.ordinal()] / rolls, SpecialityOdds.formatPercent(odds.permille(rarity))));
+                            100.0 * counts[rarity.ordinal()] / rolls, ElementOdds.formatPercent(odds.permille(rarity))));
         }
-        sb.append("\nRolls with no Speciality in the rolled rarity: ").append(empty);
+        sb.append("\nRolls with no Element in the rolled rarity: ").append(empty);
         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
         return rolls;
     }
@@ -223,13 +304,13 @@ public final class RespectCraftCommands {
         return 1;
     }
 
-    private static int forceRoll(CommandContext<CommandSourceStack> c, SpecialityRarity forcedRarity) throws CommandSyntaxException {
+    private static int forceRoll(CommandContext<CommandSourceStack> c, ElementRarity forcedRarity) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         // Giro forcado pelo admin: nao concede novo giro ao jogador (mantem o que ele tinha; antes do nascimento, 1).
         CharacterProfile before = ProfileService.get(player);
         BirthRoulette.Result result = ProfileService.roll(player,
                 before.born() ? before.rerolls() : BirthRoulette.FREE_REROLLS, forcedRarity);
-        c.getSource().sendSuccess(() -> Component.literal("Roulette: " + result.speciality().id() + " ("
+        c.getSource().sendSuccess(() -> Component.literal("Roulette: " + result.element().id() + " ("
                 + result.rarity().id() + (forcedRarity == null ? "" : ", forced by admin") + ") "
                 + java.util.Arrays.toString(result.attributes())), true);
         return 1;
@@ -238,9 +319,7 @@ public final class RespectCraftCommands {
     private static int reset(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         ProfileService.set(player, CharacterProfile.DEFAULT);
-        NeedsService.set(player, com.respectcraft.needs.Needs.DEFAULT);
-        NeedsService.clearEffects(player);
-        NeedsService.sync(player);
+        ConsumableService.clearEffects(player);
         c.getSource().sendSuccess(() -> Component.literal("Character sheet of " + player.getGameProfile().getName() + " reset."), true);
         return 1;
     }
@@ -308,32 +387,59 @@ public final class RespectCraftCommands {
         return eligible;
     }
 
-    private static int setNeed(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(c, "player");
-        Need need = Need.byId(StringArgumentType.getString(c, "type"));
-        if (need == null || !need.active()) {
-            c.getSource().sendFailure(Component.literal("Unknown or inactive need."));
-            return 0;
-        }
-        int value = IntegerArgumentType.getInteger(c, "value");
-        NeedsService.set(player, NeedsService.get(player).with(need, value * 100));
-        NeedsService.sync(player);
-        c.getSource().sendSuccess(() -> Component.literal(need.id() + " = " + value + "%"), true);
-        return 1;
-    }
-
     /** Aplica o efeito de um consumivel como se o jogador o tivesse consumido (teste). */
-    private static int applyNeedEffect(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+    private static int applyConsumableEffect(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(c, "player");
         String id = StringArgumentType.getString(c, "id");
-        var def = com.respectcraft.needs.NeedEffects.get(id);
+        var def = com.respectcraft.consumable.ConsumableEffects.get(id);
         if (def == null) {
             c.getSource().sendFailure(Component.literal("Unknown effect: " + id));
             return 0;
         }
-        NeedsService.consume(player, def);
+        ConsumableService.consume(player, def);
         c.getSource().sendSuccess(() -> Component.literal("Effect applied: " + id + " (active: "
-                + NeedsService.activeEffects(player).entries().size() + ")"), true);
+                + ConsumableService.activeEffects(player).entries().size() + ")"), true);
+        return 1;
+    }
+
+    private static int adminReplaceElement(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        String slotRaw = StringArgumentType.getString(c, "slot");
+        var slot = com.respectcraft.profile.ElementSlot.byId(slotRaw);
+        if (slot == null) {
+            c.getSource().sendFailure(Component.literal("Unknown slot: " + slotRaw + " (expected primary or secondary)."));
+            return 0;
+        }
+        String elementId = ResourceLocationArgument.getId(c, "element").toString();
+        var result = ProfileService.replaceElement(player, slot, elementId);
+        if (!result.succeeded()) {
+            c.getSource().sendFailure(Component.literal("Could not replace element (" + result.outcome() + ")."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Replaced " + slot.id() + " element of "
+                + player.getGameProfile().getName() + " with " + elementId
+                + " (refunded " + result.refundedPoints() + " SP, removed " + result.removedSkills().size() + " skills)."), true);
+        return 1;
+    }
+
+    private static int adminSecondarySlot(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        boolean unlocked = com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "unlocked");
+        ProfileService.setSecondaryUnlocked(player, unlocked);
+        c.getSource().sendSuccess(() -> Component.literal("Secondary element slot for "
+                + player.getGameProfile().getName() + ": " + (unlocked ? "unlocked" : "locked") + "."), true);
+        return 1;
+    }
+
+    private static int adminCastSkill(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(c, "player");
+        int slot = IntegerArgumentType.getInteger(c, "slot") - 1;
+        if (!com.respectcraft.skill.active.ActiveSkillService.castSlot(player, slot)) {
+            c.getSource().sendFailure(Component.literal("Could not cast active skill in slot " + (slot + 1) + "."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("Cast active skill in slot " + (slot + 1) + " for "
+                + player.getGameProfile().getName() + "."), true);
         return 1;
     }
 }

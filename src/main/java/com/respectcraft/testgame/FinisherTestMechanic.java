@@ -58,7 +58,7 @@ import java.util.UUID;
  * FINISHER DE COMBATE NAO EXPLICITO PARA TESTES DE SINCRONIZACAO.
  * A vitima jogador deve aceitar CADA convite; para teste com mob, opt-in e revogavel.
  * Shift desmonta/cancela; /stopitstopnow funciona durante a cena e recuperacao.
- * Apenas servidor modifica estado e pontuacao. Nenhuma animacao sexual implementada.
+ * Apenas servidor modifica estado e pontuacao.
  *
  * <p>Etapa 4.8 (varios rigs): cada participante resolve o proprio clip por {@link FinisherParticipants} — rig do
  * jogador, rig GeckoLib proprio da entidade ({@code triggerAnim} no controlador dela) ou parado. Combinacoes sem
@@ -105,6 +105,8 @@ public final class FinisherTestMechanic {
         final Map<String, Boolean> targetParts;
         final java.util.List<PartEvent> partEvents = new java.util.ArrayList<>();
         int partCursor;
+        /** Etapa 4.16.2: valores escalados da finalizacao, fixados no inicio da cena (ON_ACTIVATION). */
+        com.respectcraft.scaling.ScalingSnapshot scaling = com.respectcraft.scaling.ScalingSnapshot.NONE;
 
         Session(LivingEntity attacker, LivingEntity target, FinisherDef finisher, FinisherParticipants.Interaction interaction,
                 FinisherParticipants.Clip attackerClip, FinisherParticipants.Clip targetClip,
@@ -337,6 +339,19 @@ public final class FinisherTestMechanic {
         if (attacker instanceof ServerPlayer player && target instanceof ServerPlayer victim && !victim.canHarmPlayer(player)) {
             return StartResult.refused("PvP is not allowed between you and " + name(victim) + " (server PvP setting or team rules).");
         }
+        // Etapa 4.16: finalizacoes elementais exigem o Element equipado e a habilidade correspondente desbloqueada.
+        if (finisher != null && finisher.isElemental()) {
+            if (!(attacker instanceof ServerPlayer player)) {
+                return StartResult.refused("Only players can use elemental finishers.");
+            }
+            var profile = ProfileService.get(player);
+            if (!profile.hasElement(finisher.requiredElement())) {
+                return StartResult.refused("Finisher " + finisher.id().getPath() + " requires the " + finisher.requiredElement() + " element.");
+            }
+            if (finisher.requiresSkill() != null && !profile.hasSkill(finisher.requiresSkill().toString())) {
+                return StartResult.refused("Finisher " + finisher.id().getPath() + " requires unlocking its skill first.");
+            }
+        }
         return null;
     }
 
@@ -368,6 +383,18 @@ public final class FinisherTestMechanic {
         return verdict.eligible() ? new StartResult(true, "Eligible.") : StartResult.refused("Could not start: " + verdict.problem() + ".");
     }
 
+    /** A entidade esta participando de uma cena de finalizacao ativa agora? */
+    public static boolean inSession(LivingEntity entity) {
+        return entity != null && SESSIONS.containsKey(entity.getUUID());
+    }
+
+    private static net.minecraft.resources.ResourceLocation preferredFinisherOf(ServerPlayer player) {
+        String skillId = ProfileService.get(player).elemental().finisher();
+        if (skillId == null || skillId.isEmpty()) return null;
+        var skill = com.respectcraft.skill.Skills.get(skillId);
+        return skill == null ? null : skill.finisherId().orElse(null);
+    }
+
     private static StartResult start(LivingEntity attacker, LivingEntity target, FinisherDef chosen, boolean force) {
         // Primeiro: sem jogador nao ha sessao (ela so avanca no tick do jogador), seja qual for a distancia.
         Optional<FinisherParticipants.Interaction> interaction = FinisherParticipants.interaction(
@@ -382,6 +409,8 @@ public final class FinisherTestMechanic {
         FinisherDef finisher = chosen != null ? chosen : attacker instanceof ServerPlayer player
                 ? Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
                         skill -> ProfileService.get(player).hasSkill(skill.toString()),
+                        ProfileService.get(player)::hasElement,
+                        preferredFinisherOf(player),
                         com.respectcraft.profile.BirthRoulette.newRandom(),
                         // Etapa 4.12: so sorteia o que os rigs dos dois lados suportam (requisitos, clips).
                         def -> FinisherEligibility.evaluate(def, attacker, target).eligible()).orElse(null)
@@ -402,6 +431,13 @@ public final class FinisherTestMechanic {
         }
         FinisherParticipants.Clip attackerClip = attackerRes.clip().get();
         FinisherParticipants.Clip targetClip = targetRes.clip().get();
+        // Etapa 4.16: cancela qualquer conjuracao de habilidade ativa dos participantes antes de entrar na cena.
+        if (attacker instanceof ServerPlayer a) {
+            com.respectcraft.skill.active.ActiveSkillService.cancel(a, com.respectcraft.skill.active.ActiveSkillDef.CancelReason.FINISHER);
+        }
+        if (target instanceof ServerPlayer v) {
+            com.respectcraft.skill.active.ActiveSkillService.cancel(v, com.respectcraft.skill.active.ActiveSkillDef.CancelReason.FINISHER);
+        }
         // Palco: vitima de frente para o executor, a distancia do palco (1,15 entre jogadores; maior se as caixas de
         // colisao se sobrepuserem; ou a do alinhamento do clip/palco do tipo de entidade), se houver espaco.
         var alignment = FinisherParticipants.alignment(attackerClip, FinisherParticipants.typeId(attacker),
@@ -419,6 +455,10 @@ public final class FinisherTestMechanic {
         long now = attacker.level().getGameTime();
         Session session = new Session(attacker, target, finisher, interaction.get(), attackerClip, targetClip,
                 targetAnchor, attackerYaw, targetYaw, now + finisher.durationTicks());
+        if (attacker instanceof ServerPlayer scaler) {
+            session.scaling = com.respectcraft.scaling.ScalingRegistry.snapshot(com.respectcraft.scaling.ScalingRegistry.OwnerKind.FINISHER,
+                    finisher.id(), com.respectcraft.scaling.ScalingContext.of(com.respectcraft.profile.ProfileService.get(scaler)));
+        }
         SESSIONS.put(attacker.getUUID(), session);
         SESSIONS.put(target.getUUID(), session);
         PENDING.remove(target.getUUID());
@@ -662,6 +702,8 @@ public final class FinisherTestMechanic {
         if (!result.killConfirmed() && s.target instanceof ServerPlayer player && player.isAlive()) {
             message(player, "You survived the execution (" + result.detail() + ").");
         }
+        // Etapa 4.16.2: propriedades proprias da finalizacao so depois de morte confirmada (SUCCESS).
+        if (result.killConfirmed()) com.respectcraft.finisher.FinisherScalingHooks.fireExecuted(s.finisher, s.attacker, s.target, s.scaling);
         if (s.attacker instanceof ServerPlayer player) {
             message(player, result.killConfirmed() ? "Execution complete: " + targetName + " was killed."
                     : "Execution failed: " + targetName + " survived (" + result.detail() + ").");

@@ -41,17 +41,17 @@ import org.lwjgl.glfw.GLFW;
 public final class HoloCharacterScreen extends RespectScreen {
     /** Secoes do menu, na ordem do arco. */
     public enum Section {
-        OVERVIEW("overview", "carteira_trabalho", HoloStyle.CYAN, false),
-        CHARACTER("character", "identidade_dinheiro", HoloStyle.CYAN_SOFT, true),
-        BODY("body", "penico", HoloStyle.GREEN, false),
-        SPECIALITY("speciality", "moeda_real", HoloStyle.VIOLET, false),
-        SKILLS("skills", "niobio", HoloStyle.GOLD, true),
+        OVERVIEW("overview", "tome", HoloStyle.CYAN, false),
+        CHARACTER("character", "scroll", HoloStyle.CYAN_SOFT, true),
+        BODY("body", "vacina", HoloStyle.GREEN, false),
+        ELEMENT("element", "prism", HoloStyle.VIOLET, false),
+        SKILLS("skills", "niobio", HoloStyle.BRONZE, true),
         /** Etapa 4.11: historico dos avisos holograficos automaticos. */
         ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),
         /** Etapa 4.11: caca a recompensa contra outros jogadores. */
-        BOUNTY("bounty", "caveira", 0xFFFF9A3C, false),
-        /** Etapa 4.14: reliquias (tres slots, colecao, detalhes por copia). */
-        RELICS("relics", "reliquia", 0xFF7FE0FF, false);
+        BOUNTY("bounty", "skull", HoloStyle.EMBER, false),
+        /** Relic Framework: reliquias (tres slots, colecao, detalhes por copia). */
+        RELICS("relics", "reliquia", HoloStyle.GOLD, false);
 
         final String id;
         final ResourceLocation icon;
@@ -225,7 +225,7 @@ public final class HoloCharacterScreen extends RespectScreen {
 
     /** Escurecimento leve do mundo com vinheta (alem da passada do Rimulib), sem desfoque. */
     private void backdrop2D(GuiGraphics g, float k) {
-        int top = Ui.alpha(0xFF020812, 0.42F * k), mid = Ui.alpha(0xFF04101C, 0.18F * k), bottom = Ui.alpha(0xFF02060C, 0.5F * k);
+        int top = Ui.alpha(0xFF0A0806, 0.42F * k), mid = Ui.alpha(0xFF140F0A, 0.18F * k), bottom = Ui.alpha(0xFF070504, 0.5F * k);
         g.fillGradient(0, 0, width, height / 2, top, mid);
         g.fillGradient(0, height / 2, width, height, mid, bottom);
     }

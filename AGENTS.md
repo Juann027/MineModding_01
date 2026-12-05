@@ -12,15 +12,28 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Comece por** `README.md`, `CLAUDE.md` e só os arquivos do pedido. Não faça auditorias gerais. Handoffs em
   `docs/handoffs/` (índice no `README.md` de lá): leia só o do sistema que a tarefa toca.
 - **Servidor autoritativo:** o cliente envia intenções; cada dado tem um único serviço dono (`ProfileService`,
-  `NeedsService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
+  `ConsumableService`, `PlayerAnimationService`, `CharacterAppearanceService`, `DefeatCounter`). Estenda o que existe.
 - **Separação de lado:** `net.minecraft.client.*` só dentro de `com.respectcraft.client`.
-- **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Specialities, atributos,
-  necessidades, habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
-- **Personagem:** atributos (`CharacterAttribute`), necessidades (`Need`; ativas = Coom, Bexiga, Intestino, Emoção;
-  Hidratação/Energia são legadas e inativas) e traços de nascimento (`BirthTrait`) são sistemas separados. Origem/Speciality não
-  é traço; Specialities não têm efeito (Etapa 4.7). A roda da roleta tem fatias iguais (só visual) e mostra as chances reais
-  do servidor (`SpecialityOddsSync`, Etapa 4.7.1). Traço sem efeito aprovado não ganha bônus. Elegibilidade (`BirthTrait.Eligibility`) só filtra sorteios novos
-  pelo corpo do criador; traço gravado nunca é apagado (Etapa 4.6).
+- **Saves:** não renomeie ids persistidos (attachments, chaves de `persistentData`, ids de origens, Elements, atributos,
+  habilidades, itens e entidades). Id aposentado → alias em `profile.LegacyOriginIds` + `SelfTest`.
+- **Core Rebirth (Etapa 4.14):** o Core não tem conteúdo adulto (nem oculto ou desativado); isso será um addon
+  opcional separado, que depende do Core (nunca o contrário). Não reintroduza Coom/Bexiga/Intestino, Specialities de
+  fetiche, Birth Traits (removidos todos na 4.14.1), elegibilidade por corpo ou ícones 🍆💦. Guia de extração:
+  `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`.
+- **Personagem:** atributos (`CharacterAttribute`) e Element são sistemas separados; a Emoção (e o pacote `needs`)
+  saiu na Etapa 4.16.1 (attachment `respectcraft:needs` só como lápide que descarta o save antigo). Status efetivo
+  (resistências, imunidades/absorção, passivas, temporários) só por `status.StatusProviders` (addons:
+  `StatusProviders.register`; passiva nova descreve a si mesma por `PassiveDef.status`). A
+  roleta sorteia só um `Element` e os atributos; o corpo do criador não participa do sorteio. Ela sorteia um `Element`
+  (registro `Elements`, aberto a addons; 18 no Core; raridade Mythic = antiga BONER); Elements não têm efeito ainda.
+  Fichas antigas migram por `profile.CoreRebirthMigration` (raridade preservada). A roda tem fatias iguais (só
+  visual) e mostra as chances reais do servidor (`ElementOddsSync`). `birth_traits`, `hidratacao` e `energia` de saves
+  antigos são ignorados na leitura (Etapa 4.14.1).
+- **Escala por atributos (Etapa 4.16.2):** pacote `scaling` (guia `docs/ATTRIBUTE_SCALING_GUIDE.md`). Cada habilidade,
+  passiva, ativa ou finalização declara as próprias propriedades escaláveis (`.scaling(...)`, `ScalingRegistry`); valores
+  só pela avaliação pura sobre a ficha (`ScalingEvaluator`/`ScalingCache`), fixados na ativação para ativas/finalizações
+  e dinâmicos (cacheados) para passivas. Menu K e Body & Status descrevem com `ScalingText` (sem conta da interface).
+  Lábia e os seis consumíveis da Emoção saíram (reembolso/alias de registro).
 - **Idioma:** texto visível ao jogador em inglês, só em `en_us.json` (não recrie `pt_br.json`). Código, comentários,
   docs e ids continuam como estão.
 - **Tema:** eleições, política, partidos, mandatos, urna, economia e símbolos nacionais foram removidos; não
@@ -52,7 +65,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   (`HoloWorld`: placas paradas no mundo, jogador anda/pula/olha; K invoca/dispensa, R chama de volta; sem `Screen`).
   Clique/arrasto/roda pela mira (Alt segurado = modo cursor) via `HoloWorldInput`: o dono do botão é decidido no aperto
   e nada atravessa uma placa para o mundo (sem ataque, mineração, uso, balanço ou troca de slot). A
-  tela `HoloCharacterScreen` é só reserva temporária (`mode = "SCREEN"`). Criador (só Body, Hairstyle, Hair Color) e
+  tela `HoloCharacterScreen` é só reserva temporária (`mode = "SCREEN"`). Criador (só Body; cabelo saiu na 4.16.1) e
   roleta são janelas holográficas do mesmo arco (`CreatorView`, `RouletteView`); no modo mundo as telas antigas nunca
   abrem. Lógica sem desenho única: `AppearanceDraft`, `RouletteSession`/`ui.RouletteMachine`. A árvore de habilidades é a seção Skills.
   Os antigos `CharacterHubScreen`/`SkillTreeScreen` não existem mais.
@@ -75,7 +88,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Finisher Scene Authoring Kit (Etapa 4.13.2):** `scenekit/` (templates conjuntos jogador × CustomRig/PvP, contrato,
   guias) e `tools/scenekit/` (`compose_scene.py`, `split_scene.py`, gerador protegido, testes, ZIP). Ferramenta externa:
   nada roda no jogo; a cena de teste `respectcraft:dev/authoring_demo` (manequim B) usa os clips separados.
-- **Relíquias (Etapa 4.14):** pacote `relic` (definições JSON em `data/<ns>/relics/`, cópia = Data Component
+- **Relíquias (Relic Framework):** pacote `relic` (definições JSON em `data/<ns>/relics/`, cópia = Data Component
   `respectcraft:relic`, acervo = attachment `respectcraft:relics`, 3 slots). `RelicService` é o único dono; regras puras
   no `RelicSelfTest`; visual no corpo por `client.relic.RelicRenderLayer`; seção Relics do menu K. Rolagens nunca são
   sorteadas de novo. Guia: `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`.

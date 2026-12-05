@@ -73,9 +73,9 @@ final class NoticesView extends HoloView {
             int bodyLines = Math.min(3, c.lineCount(n.body(), iw - 22F));
             float cardH = 25F + bodyLines * 10F + (loc == null ? 0F : 11F);
             float pulse = isNew ? 0.75F + 0.25F * (float) Math.sin(c.time * 3F) : 0.5F;
-            c.fill(x, y, iw, cardH, Ui.alpha(col, isNew ? 0.11F : 0.05F));
-            c.frame(x, y, iw, cardH, Ui.alpha(col, (isNew ? 0.6F : 0.25F) * pulse + 0.1F));
-            c.fill(x, y, 2F, cardH, Ui.alpha(col, 0.9F));
+            // aviso como flamula (Etapa 4.15.1)
+            c.card(com.respectcraft.ui.HoloSilhouette.Kind.BEACON, x, y, iw, cardH, Ui.alpha(col, isNew ? 0.14F : 0.07F), Ui.alpha(col, 0.02F),
+                    Ui.alpha(col, (isNew ? 0.6F : 0.25F) * pulse + 0.1F), Ui.alpha(col, 0.9F));
             if (isNew) c.glow(x + 9F, y + 9F, 10F, Ui.alpha(col, 0.35F * pulse));
             c.textCentered(n.kind().glyph(), x + 9.5F, y + 5F, col, false);
             String kind = tr(n.kind().translationKey()).toUpperCase(java.util.Locale.ROOT);

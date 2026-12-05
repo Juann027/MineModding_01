@@ -48,8 +48,12 @@ abstract class HoloView {
         return true;
     }
 
+    /** Cor do sigilo do fundo (Element pinta com a cor do Element da ficha). */
+    int motifColor() { return accent(); }
+
     void draw(HoloCanvas c, float w, float h, float since) {
-        c.glass(w, h, accent());
+        HoloStyle.Theme theme = HoloStyle.theme(section);
+        c.body(theme.shape(), w, h, accent(), theme, motifColor());
         if (HoloConfig.motion() > 0F) c.scan(w, h, ((c.time * 0.16F) % 1.4F) / 1.2F, accent());
         c.alpha = c.panel.contentAlpha;
         header(c, w, since);
@@ -74,25 +78,35 @@ abstract class HoloView {
             float barH = Math.max(14F, viewportHeight * viewportHeight / contentHeight);
             float barY = top + (viewportHeight - barH) * (scroll / max);
             c.alpha = c.panel.contentAlpha;
-            c.fill(w - 4F, top, 1F, viewportHeight, Ui.alpha(accent(), 0.15F));
-            c.fill(w - 5F, barY, 3F, barH, Ui.alpha(accent(), 0.7F));
+            // trilho pontilhado e cursor de lamina com gema (Etapa 4.15.1)
+            float tx = w - 5F;
+            c.managed(() -> {
+                for (float yy = top; yy < top + viewportHeight; yy += 4F) c.fill(tx, yy, 1F, 1F, Ui.alpha(HoloStyle.IRON, 0.9F));
+            });
+            c.blade(tx - 2F, barY, 5F, barH, 2F, Ui.alpha(accent(), 0.75F), Ui.alpha(accent(), 0.35F), 0);
+            c.rhombus(tx + 0.5F, barY + barH / 2F, 2F, 3F, Ui.alpha(HoloStyle.ICE, 0.9F), 0);
         }
     }
 
-    /** Numero da secao (fonte MONO), titulo (LABEL) e uma informacao opcional a direita. */
+    /**
+     * Cabecalho (Etapa 4.15.1): medalhao com o numeral romano saindo do canto da silhueta, titulo (LABEL) com o lema
+     * da secao embaixo e uma informacao opcional a direita; a divisoria de inscricao fecha o bloco.
+     */
     void header(HoloCanvas c, float w, float since) {
         float k = c.reveal(since, 0, 0F);
         c.alpha = c.panel.contentAlpha * k;
-        String index = String.format(Locale.ROOT, "%02d", section.ordinal() + 1);
-        float x = 10F;
-        x += c.type(HoloCanvas.Type.MONO, index, x, 10F, 1.15F, accent()) + 7F;
-        c.fill(x - 4F, 8F, 1F, 11F, Ui.alpha(accent(), 0.5F));
+        float x = 31F;
         String title = Component.translatable(section.key()).getString().toUpperCase(Locale.ROOT);
         float right = headerRight(c, w);
         float size = c.fitSize(HoloCanvas.Type.LABEL, title, 1.3F, 0.8F, right - x - 8F);
-        c.type(HoloCanvas.Type.LABEL, title, x, 10F, size, c.text());
+        c.titleTab(x + c.measure(HoloCanvas.Type.LABEL, title, size) + 10F, HEADER - 3F, accent());
+        c.medallion(15F, 13F, 23F, accent(), HoloStyle.roman(section.ordinal() + 1));
+        c.type(HoloCanvas.Type.LABEL, title, x, 6F, size, c.text());
+        String motto = tr(HoloStyle.theme(section).motto()).toUpperCase(Locale.ROOT);
+        float mw = c.measure(HoloCanvas.Type.LABEL, motto, 0.7F);
+        if (mw <= right - x - 6F) c.type(HoloCanvas.Type.LABEL, motto, x + 0.5F, 16.5F, 0.7F, Ui.lerpColor(c.dim(), accent(), 0.35F));
         c.alpha = c.panel.contentAlpha;
-        c.divider(8F, HEADER - 2F, w - 16F, accent());
+        c.divider(30F, HEADER - 2F, w - 40F, accent());
     }
 
     /** Desenha algo no canto direito do cabecalho e devolve a borda esquerda ocupada. */

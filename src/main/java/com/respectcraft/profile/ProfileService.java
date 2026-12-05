@@ -1,7 +1,6 @@
 package com.respectcraft.profile;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.character.CharacterAppearanceService;
 import com.respectcraft.network.GameplayNetworking;
 import com.respectcraft.registry.ModAttachments;
 import com.respectcraft.registry.ModSounds;
@@ -133,35 +132,20 @@ public final class ProfileService {
     }
 
     /**
-     * Mesmo giro, com a raridade da Speciality forcada. {@code forcedRarity} nao nulo so vem do teste
+     * Mesmo giro, com a raridade da Element forcada. {@code forcedRarity} nao nulo so vem do teste
      * administrativo ({@code /respectcraft admin roulette <player> <rarity>}, permissao 2); o jogador nunca escolhe.
      */
-    public static BirthRoulette.Result roll(ServerPlayer player, int rerollsLeft, SpecialityRarity forcedRarity) {
+    public static BirthRoulette.Result roll(ServerPlayer player, int rerollsLeft, ElementRarity forcedRarity) {
         RandomGenerator random = BirthRoulette.newRandom();
-        BirthRoulette.Result result = BirthRoulette.roll(random, body(player), SpecialityConfig.odds(), forcedRarity);
+        BirthRoulette.Result result = BirthRoulette.roll(random, ElementConfig.odds(), forcedRarity);
         CharacterProfile next = get(player).withBirth(result, rerollsLeft);
         player.getPersistentData().remove(LEGACY_LAST_ROLL_KEY);
         set(player, next);
         celebrate(player);
-        RespectCraft.LOGGER.info("Roleta de nascimento: {} nasceu {} ({}{}) {} tracos={}", player.getGameProfile().getName(),
-                result.speciality().id(), result.rarity().id(), forcedRarity == null ? "" : ", raridade forcada pelo admin",
-                java.util.Arrays.toString(result.attributes()), next.traits());
+        RespectCraft.LOGGER.info("Roleta de nascimento: {} nasceu {} ({}{}) {}", player.getGameProfile().getName(),
+                result.element().id(), result.rarity().id(), forcedRarity == null ? "" : ", raridade forcada pelo admin",
+                java.util.Arrays.toString(result.attributes()));
         return result;
-    }
-
-    /** Corpo escolhido no Character Creator (aparencia salva no servidor); sem aparencia = masculino. */
-    public static BirthTrait.Body body(ServerPlayer player) {
-        return BirthTrait.Body.fromBodyType(CharacterAppearanceService.get(player).bodyType());
-    }
-
-    /**
-     * Chamado quando a aparencia salva muda: mantem o resultado ainda nao confirmado coerente com o corpo
-     * ({@link CharacterProfile#withTraitsCoherentWith}). Resultado confirmado nao muda.
-     */
-    public static void onBodyChanged(ServerPlayer player) {
-        CharacterProfile profile = get(player);
-        CharacterProfile next = profile.withTraitsCoherentWith(body(player));
-        if (next != profile) set(player, next);
     }
 
     /** Som e particulas de "nascimento", vistos e ouvidos por quem estiver perto. */
@@ -183,12 +167,12 @@ public final class ProfileService {
 
     /** Chances de raridade ativas (config do servidor) para a roleta exibir; o cliente nunca as escolhe. */
     public static void syncOdds(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, GameplayNetworking.SpecialityOddsSync.of(SpecialityConfig.odds()));
+        PacketDistributor.sendToPlayer(player, GameplayNetworking.ElementOddsSync.of(ElementConfig.odds()));
     }
 
-    /** Config das Specialities recarregada (arquivo editado com o servidor aberto): reenvia as chances a todos. */
+    /** Config das Elements recarregada (arquivo editado com o servidor aberto): reenvia as chances a todos. */
     public static void onConfigReload(net.neoforged.fml.event.config.ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() != SpecialityConfig.SPEC) return;
+        if (event.getConfig().getSpec() != ElementConfig.SPEC) return;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         server.execute(() -> {
@@ -196,8 +180,81 @@ public final class ProfileService {
         });
     }
 
+    /**
+     * Core Rebirth (Etapa 4.14): conclui a migracao de uma ficha com Speciality antiga. Sorteia no servidor um Element
+     * da <b>mesma raridade</b> (raridade desconhecida = chances normais da config) e grava so
+     * isso ({@link CharacterProfile#withMigratedElement}). Sem Element registrado na raridade, a migracao continua
+     * pendente (nunca redistribui) e o erro vai para o log. Chamado no login, antes de sincronizar a ficha.
+     */
+    public static void resolveElementMigration(ServerPlayer player) {
+        CharacterProfile profile = get(player);
+        if (!profile.hasPendingElementMigration()) return;
+        try {
+            RandomGenerator random = BirthRoulette.newRandom();
+            ElementRarity rarity = CoreRebirthMigration.rarityOf(profile.elementMigration());
+            ElementRoll.Result picked = rarity == null
+                    ? ElementRoll.roll(random, ElementConfig.odds(), Elements.catalog())
+                    : ElementRoll.pickWithin(random, rarity, Elements.catalog());
+            if (!picked.hasElement()) {
+                RespectCraft.LOGGER.error("Element migration for {} kept pending: no element registered for rarity {}",
+                        player.getGameProfile().getName(), picked.rarity().id());
+                return;
+            }
+            set(player, profile.withMigratedElement(picked.element()));
+            RespectCraft.LOGGER.info("Core Rebirth: {} migrated to element {} ({}; pending was {})",
+                    player.getGameProfile().getName(), picked.element().id(), picked.rarity().id(), profile.elementMigration());
+            player.sendSystemMessage(Component.translatable("msg.respectcraft.element.migrated",
+                    Component.translatable(picked.element().translationKey()),
+                    Component.translatable(picked.rarity().translationKey())));
+        } catch (RuntimeException e) {
+            // Nunca derruba o login por causa de dado legado: a migracao fica pendente para o proximo login.
+            RespectCraft.LOGGER.error("Element migration for {} failed; kept pending", player.getGameProfile().getName(), e);
+        }
+    }
+
+    /**
+     * Etapa 4.16: substituicao atomica e autoritativa de um Element no espaco indicado.
+     * Remove todos os desbloqueios da arvore substituida, devolve 100% dos Skill Points investidos nela,
+     * cancela habilidades ativas em andamento/cooldowns da arvore substituida, recalcula modificadores de atributo
+     * e sincroniza a ficha. Preserva atributos, XP, nivel, habilidades convencionais e o outro espaco elemental.
+     * Pedidos repetidos ou com o mesmo Element nao alteram nada (zero duplicacao de pontos).
+     */
+    public static CharacterProfile.ReplaceResult replaceElement(ServerPlayer player, ElementSlot slot, String newElementId) {
+        if (newElementId != null && !newElementId.isEmpty() && Elements.get(newElementId) == null) {
+            return new CharacterProfile.ReplaceResult(CharacterProfile.ReplaceOutcome.INVALID_ELEMENT, get(player), 0, java.util.List.of());
+        }
+        CharacterProfile current = get(player);
+        CharacterProfile.ReplaceResult result = current.replaceElement(slot, newElementId);
+        if (!result.succeeded()) {
+            sync(player);
+            return result;
+        }
+        com.respectcraft.skill.active.ActiveSkillService.onElementReplaced(player, result.removedSkills());
+        set(player, result.profile());
+        RespectCraft.LOGGER.info("Element replaced for {} ({}): -> {} (refunded {} SP, removed {} skills)",
+                player.getGameProfile().getName(), slot.id(),
+                newElementId == null || newElementId.isEmpty() ? "<empty>" : newElementId,
+                result.refundedPoints(), result.removedSkills().size());
+        return result;
+    }
+
+    /**
+     * Etapa 4.16: libera ou tranca o espaco secundario (preparacao para progressao de fim de jogo e comandos de teste).
+     * Trancar o espaco devolve integralmente os pontos investidos nele e cancela suas ativas.
+     */
+    public static void setSecondaryUnlocked(ServerPlayer player, boolean unlocked) {
+        CharacterProfile current = get(player);
+        if (unlocked == current.elemental().secondaryUnlocked()) return;
+        java.util.List<String> removed = unlocked ? java.util.List.of() : current.elemental().secondary().skills();
+        if (!removed.isEmpty()) {
+            com.respectcraft.skill.active.ActiveSkillService.onElementReplaced(player, removed);
+        }
+        set(player, current.withSecondaryUnlocked(unlocked));
+    }
+
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            resolveElementMigration(player);
             SkillService.refreshModifiers(player);
             syncOdds(player);
             sync(player);

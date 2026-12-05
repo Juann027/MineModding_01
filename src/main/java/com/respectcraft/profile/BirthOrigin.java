@@ -1,7 +1,7 @@
 package com.respectcraft.profile;
 
 /**
- * Origens sociais LEGADAS (ate a Etapa 4.6). Desde a Etapa 4.7 a roleta sorteia {@link Speciality}; estas origens
+ * Origens sociais LEGADAS (ate a Etapa 4.6). Desde a Etapa 4.7 a roleta sorteia {@link Element}; estas origens
  * nao sao mais sorteadas e so existem para exibir fichas antigas (o bonus delas ja esta nos atributos gravados).
  * Os ids sao persistidos (nao renomear; ids aposentados ficam em {@link LegacyOriginIds}).
  * Puro: sem classes do Minecraft.
@@ -12,10 +12,10 @@ public enum BirthOrigin {
     SERTAO("sertao", 17, 0xFFC9A04A, "sertao", 1, 0, 2, 0, 0, 0),
     PAMPA("pampa", 14, 0xFF6FA35A, "chimarrao", 2, 0, 1, 0, 0, 0),
     AMAZONIA("amazonia", 13, 0xFF2E9E5B, "amazonia", 0, 1, 1, 0, 0, 1),
-    CLASSE_MEDIA("classe_media", 17, 0xFF5C88C9, "carteira_trabalho", 0, 0, 0, 2, 1, 0),
+    CLASSE_MEDIA("classe_media", 17, 0xFF5C88C9, "tome", 0, 0, 0, 2, 1, 0),
     INTELECTUAL("intelectual", 9, 0xFF8B6FD6, "cafe_extraforte", -1, 0, 0, 3, 0, 1),
     FAMILIA_ARTISTICA("familia_artistica", 6, 0xFFB43C3C, "trevo", 0, 0, -1, 0, 3, 1),
-    BERCO_DE_OURO("berco_de_ouro", 4, 0xFFF2CF4A, "moeda_real", 0, 0, -1, 1, 2, 2);
+    BERCO_DE_OURO("berco_de_ouro", 4, 0xFFF2CF4A, "prism", 0, 0, -1, 1, 2, 2);
 
     private final String id;
     private final int weight;

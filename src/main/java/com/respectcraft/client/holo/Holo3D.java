@@ -247,6 +247,36 @@ final class Holo3D {
         path(m, w, h, half, false, 1F, sharp);
     }
 
+    /**
+     * Contorno que segue a silhueta (Etapa 4.15.1): desenhado ate {@code progress} a partir do primeiro vertice nos
+     * dois sentidos, com a mesma faixa larga de brilho e a linha fina do contorno retangular.
+     */
+    void outline(Matrix4f m, float[] poly, float progress, int color, float glow) {
+        if (progress <= 0.001F || batch == null || poly == null || poly.length < 6) return;
+        float half = com.respectcraft.ui.HoloSilhouette.perimeter(poly) / 2F * Math.min(1F, progress);
+        int soft = Ui.alpha(color, 0.22F * glow);
+        int sharp = Ui.alpha(color, 0.85F * Math.min(1F, glow + 0.2F));
+        polyPath(m, poly, half, true, 5F, soft);
+        polyPath(m, poly, half, false, 5F, soft);
+        polyPath(m, poly, half, true, 1F, sharp);
+        polyPath(m, poly, half, false, 1F, sharp);
+    }
+
+    private void polyPath(Matrix4f m, float[] poly, float length, boolean forward, float t, int color) {
+        int n = poly.length / 2;
+        float left = length;
+        for (int step = 0; step < n && left > 0; step++) {
+            int i = forward ? step : (n - step) % n;
+            int j = forward ? (step + 1) % n : (n - step - 1 + n) % n;
+            float x1 = poly[2 * i], y1 = poly[2 * i + 1], x2 = poly[2 * j], y2 = poly[2 * j + 1];
+            float seg = (float) Math.hypot(x2 - x1, y2 - y1);
+            if (seg <= 0F) continue;
+            float k = Math.min(1F, left / seg);
+            segment(m, x1, y1, x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, t, color, color);
+            left -= seg;
+        }
+    }
+
     private void path(Matrix4f m, float w, float h, float length, boolean clockwise, float t, int color) {
         float[][] pts = clockwise
                 ? new float[][]{{0, 0}, {w, 0}, {w, h}, {0, h}}

@@ -2,8 +2,7 @@ package com.respectcraft.registry;
 
 import com.respectcraft.RespectCraft;
 import com.respectcraft.animation.PlayerAnimationTracker;
-import com.respectcraft.needs.ActiveNeedEffects;
-import com.respectcraft.needs.Needs;
+import com.respectcraft.consumable.ActiveConsumableEffects;
 import com.respectcraft.profile.CharacterProfile;
 import java.util.function.Supplier;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -25,15 +24,36 @@ public final class ModAttachments {
                     () -> AttachmentType.builder(() -> CharacterProfile.DEFAULT)
                             .serialize(CharacterProfile.CODEC).copyOnDeath().build());
 
-    /** Necessidades do corpo. Salvas, mas NAO copiadas na morte: o jogador renasce com os valores padrao. */
-    public static final Supplier<AttachmentType<Needs>> NEEDS =
+    /**
+     * Etapa 4.16.1: serializador de lapide. Le qualquer valor antigo e o descarta; nunca grava nada (devolve null),
+     * entao o dado some do save na proxima gravacao sem erro no log.
+     */
+    public static final net.neoforged.neoforge.attachment.IAttachmentSerializer<net.minecraft.nbt.Tag, net.minecraft.util.Unit> RETIRED =
+            new net.neoforged.neoforge.attachment.IAttachmentSerializer<>() {
+                @Override
+                public net.minecraft.util.Unit read(net.neoforged.neoforge.attachment.IAttachmentHolder holder,
+                                                     net.minecraft.nbt.Tag tag, net.minecraft.core.HolderLookup.Provider provider) {
+                    return net.minecraft.util.Unit.INSTANCE;
+                }
+
+                @Override
+                public net.minecraft.nbt.Tag write(net.minecraft.util.Unit attachment, net.minecraft.core.HolderLookup.Provider provider) {
+                    return null;
+                }
+            };
+
+    /**
+     * Etapa 4.16.1: lapide do antigo attachment {@code respectcraft:needs} (a Emocao, removida). Continua registrado so
+     * para que saves antigos sejam lidos em silencio ({@link #RETIRED}). Nao use nem reaproveite o id.
+     */
+    public static final Supplier<AttachmentType<net.minecraft.util.Unit>> RETIRED_NEEDS =
             ATTACHMENT_TYPES.register("needs",
-                    () -> AttachmentType.builder(() -> Needs.DEFAULT).serialize(Needs.CODEC).build());
+                    () -> AttachmentType.builder(() -> net.minecraft.util.Unit.INSTANCE).serialize(RETIRED).build());
 
     /** Efeitos de consumiveis em andamento (Etapa 3.1). Salvos, nao copiados na morte. Id estavel. */
-    public static final Supplier<AttachmentType<ActiveNeedEffects>> NEED_EFFECTS =
+    public static final Supplier<AttachmentType<ActiveConsumableEffects>> NEED_EFFECTS =
             ATTACHMENT_TYPES.register("need_effects",
-                    () -> AttachmentType.builder(() -> ActiveNeedEffects.EMPTY).serialize(ActiveNeedEffects.CODEC).build());
+                    () -> AttachmentType.builder(() -> ActiveConsumableEffects.EMPTY).serialize(ActiveConsumableEffects.CODEC).build());
 
     /**
      * Etapa 4.10: efeitos do Calamidade agendados por keyframes {@code calamidade:} de uma animacao GeckoLib

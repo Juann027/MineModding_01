@@ -9,8 +9,8 @@ import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Rascunho do criador de personagem, sem desenho (Etapa 4.8.4-C): Body, Hairstyle e Hair Color (Skin e Face foram
- * removidos; a aparencia salva usa sempre a pele e o rosto da skin da conta). A previa e so local
+ * Rascunho do criador de personagem, sem desenho (Etapa 4.8.4-C): so Body (Skin e Face foram removidos na 4.8.4-C e
+ * o cabelo na 4.16.1; a aparencia salva usa sempre a pele e o rosto da skin da conta). A previa e so local
  * ({@link CharacterAppearanceClientCache#setPreview}); nada e salvo antes de Save, e o criador so termina quando o
  * servidor confirma a aparencia pedida (sincronizacao com {@code revision} maior), com timeout de
  * {@link #TIMEOUT_TICKS}. Uma unica implementacao para a tela antiga (reserva) e a placa holografica.
@@ -20,7 +20,7 @@ public final class AppearanceDraft {
 
     public enum State { EDITING, SAVING, SAVED, ERROR }
 
-    private int bodyType, hairStyle, hairColor;
+    private int bodyType;
     private State state = State.EDITING;
     private int requested;
     private long revisionBefore;
@@ -31,8 +31,6 @@ public final class AppearanceDraft {
         CharacterAppearance current = mc.player == null ? CharacterAppearance.defaults()
                 : CharacterAppearanceClientCache.confirmed(mc.player.getUUID());
         bodyType = current.bodyType();
-        hairStyle = current.hairStyle();
-        hairColor = current.hairColor();
         preview();
     }
 
@@ -43,20 +41,14 @@ public final class AppearanceDraft {
     }
 
     public int bodyType() { return bodyType; }
-    public int hairStyle() { return hairStyle; }
-    public int hairColor() { return hairColor; }
     public State state() { return state; }
     public boolean saving() { return state == State.SAVING; }
 
     public void setBodyType(int v) { bodyType = wrap(v, CharacterAppearance.BODY_IDS.length); edited(); }
-    public void setHairStyle(int v) { hairStyle = wrap(v, CharacterAppearance.HAIR_IDS.length); edited(); }
-    public void setHairColor(int v) { hairColor = wrap(v, CharacterAppearance.COLOR_IDS.length); edited(); }
 
     public void randomize() {
         RandomSource r = RandomSource.create();
         bodyType = r.nextInt(CharacterAppearance.BODY_IDS.length);
-        hairStyle = r.nextInt(CharacterAppearance.HAIR_IDS.length);
-        hairColor = r.nextInt(CharacterAppearance.COLOR_IDS.length);
         edited();
     }
 
@@ -69,7 +61,7 @@ public final class AppearanceDraft {
 
     /** Aparencia do rascunho (pele e rosto da conta). */
     public CharacterAppearance appearance() {
-        return new CharacterAppearance(true, bodyType, hairStyle, hairColor, CharacterAppearance.SKIN_FROM_ACCOUNT,
+        return new CharacterAppearance(true, bodyType, CharacterAppearance.SKIN_FROM_ACCOUNT,
                 CharacterAppearance.FACE_FROM_ACCOUNT);
     }
 

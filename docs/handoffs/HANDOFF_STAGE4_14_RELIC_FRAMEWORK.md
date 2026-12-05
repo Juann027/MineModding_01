@@ -1,6 +1,16 @@
 # Handoff — Etapa 4.14: Relic Framework, RNG multiversal e equipamento físico
 
 Status: **implementado** na branch `claude/hopeful-meitner-p59ju8` (sem merge na `main`; aguarda aprovação do dono).
+
+> **Consolidação (2026-12-05).** A branch recebeu a `main` consolidada (Etapas 4.14 Core Rebirth → 4.16.2 Attribute
+> Scaling, PR #60). O número "4.14" desta etapa colide com o Core Rebirth na `main`: a numeração definitiva fica para o
+> dono (os nomes de arquivo foram mantidos). Ajustes da integração, sem mudar o comportamento das relíquias: seção
+> Relics no tema arcano (`HoloStyle.theme`: silhueta `ALTAR`, sigilo `sigil_relics.png` de `tools/holo/make_sigils.py`,
+> lema, acento `HoloStyle.GOLD`), config `respectcraft-relics-server.toml` ao lado da `respectcraft-element-server.toml`,
+> `RelicSelfTest` depois de `ElementalSelfTest`/`ScalingSelfTest`. Onde este texto diz que não existe Elemental Skill
+> Framework, isso valia para a base 4.13.2: hoje ele existe (4.16), mas a condição de elemento das relíquias continua
+> como ponto de extensão, e as relíquias leem os atributos da ficha como o pacote `scaling` (sem usar
+> `ScalableProperty`). Ligar essas peças é decisão do dono.
 Guia de autoria: [`docs/RELIC_DEVELOPMENT_GUIDE.md`](../RELIC_DEVELOPMENT_GUIDE.md).
 
 Código e assets originais do RespectCraft. O commit do Octo-Studios citado no pedido foi só referência de arquitetura:

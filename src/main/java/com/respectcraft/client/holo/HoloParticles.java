@@ -55,7 +55,7 @@ final class HoloParticles {
             float v = speed * (0.35F + random.nextFloat() * 0.85F);
             add(SPARK, px, py, pz, (float) Math.cos(a) * v, (float) Math.sin(a) * v - speed * 0.2F, e * v * 0.6F,
                     0.35F + random.nextFloat() * 0.55F, 1.1F + random.nextFloat() * 1.3F,
-                    random.nextFloat() < 0.3F ? 0xFFFFFFFF : pcolor);
+                    random.nextFloat() < 0.3F ? HoloStyle.ICE : pcolor);
         }
     }
 
@@ -128,7 +128,7 @@ final class HoloParticles {
             viewLayout.transformPosition(eye.set(x[i], y[i], z[i]));
             float s = size[i] * uiScale;
             r.glow(eye.x, eye.y, eye.z, s * 3.2F, Ui.alpha(color[i], 0.45F * a));
-            r.glow(eye.x, eye.y, eye.z, s * 1.1F, Ui.alpha(0xFFFFFFFF, 0.8F * a));
+            r.glow(eye.x, eye.y, eye.z, s * 1.1F, Ui.alpha(HoloStyle.ICE, 0.8F * a));
         }
     }
 }

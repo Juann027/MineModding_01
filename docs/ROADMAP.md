@@ -103,7 +103,7 @@ existem (ex. `SkillService`); cada categoria mantém as próprias regras de game
 
 ## 6. Active Ability System
 
-> **Relíquias (Etapa 4.14):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
+> **Relíquias (Relic Framework):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
 > alternáveis; cargas, recarga, modos, condições reutilizáveis) com tecla por slot. Elas são do item equipado, não do
 > personagem; o sistema abaixo continua futuro e pode reaproveitar `relic.ability` (condições, recargas) quando chegar.
 > Pendências das relíquias: fontes de sobrevivência (loot, chefes, WorldForge), conteúdo real (só há três protótipos
@@ -158,3 +158,16 @@ Regras a definir. Interage com a caça a recompensa (ex.: membro da party como a
 - **Numeração "4.11":** mantida a histórica; as duas etapas são "4.11 (finisher)" e "4.11 (avisos)".
 - **Recompensa × crédito de morte:** mantido o crédito vanilla (`getKillCredit`) em `BountyService.onDeath`, inclusive
   quando a morte final é `/kill` (também durante uma cena).
+
+## Habilidades elementais e addon adulto (depois do Core Rebirth, Etapa 4.14)
+
+- **Habilidades elementais:** os 18 Elements já são sorteados e gravados (`profile.Elements`), mas não têm
+  habilidades, perks nem arte. As habilidades devem usar a infraestrutura existente (`Skills`/`SkillEffect`,
+  `SkillService`), com ícones definitivos no lugar do quadrado colorido.
+- **Addon adulto opcional:** projeto separado, que registra o próprio conteúdo pelas APIs do Core
+  (`Elements.register`, `Skills.register`, eventos). O Core nunca depende dele. Ponto de partida do código antigo:
+  commits `b05530f` (conteúdo adulto) e `581dff9` (Birth Traits, elegibilidade por corpo, Hidratação/Energia). O que
+  falta no Core para ele (registro genérico de medidores, evento de nascimento, registro público de consumíveis) está
+  em `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`; só entra no Core com pedido e sem nada adulto.
+- **Canteen e Porch Hammock** (`sobrevivencia/cantil`, `sobrevivencia/rede`) estão sem efeito desde a 4.14.1: decidir
+  efeitos novos, custo ou remoção (com reembolso).

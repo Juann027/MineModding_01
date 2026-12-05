@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Secao 02 "Character": palco transparente onde o proprio jogador (rig GeckoLib, Body Layers, skin Classic/Slim)
  * fica de pe em 3D na frente do painel, girado por arrasto, e a ficha da aparencia confirmada pelo servidor com o
- * atalho para o Character Creator (Etapa 4.8.4-C: a janela holografica; so Body, Hairstyle e Hair Color).
+ * atalho para o Character Creator (Etapa 4.8.4-C: a janela holografica; so Body desde a 4.16.1).
  */
 final class CharacterView extends HoloView {
     /** Arrasto horizontal no palco = giro do holograma do jogador (so visual). */
@@ -47,14 +47,12 @@ final class CharacterView extends HoloView {
         // ---- palco: janela com grade; o jogador 3D e desenhado na passada em perspectiva, na frente daqui
         c.stage(since, i++);
         float sh = viewportHeight - 6F;
-        c.fill(x, y, sw, sh, 0x50020A14);
-        c.frame(x, y, sw, sh, Ui.alpha(accent(), 0.3F));
-        c.g.drawManaged(() -> {
-            for (float gx = x + 12; gx < x + sw; gx += 16) c.fill(gx, y + 1, 1, sh - 2, 0x0C8FEFFF);
-            for (float gy = y + 12; gy < y + sh; gy += 16) c.fill(x + 1, gy, sw - 2, 1, 0x0C8FEFFF);
-        });
-        c.brackets(x + 3, y + 3, sw - 6, sh - 6, 6F, Ui.alpha(accent(), 0.8F));
-        c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + 6F, c.muted());
+        // Etapa 4.15.1: palco em janela de arco gotico, com grade gravada so dentro do arco e o sigilo do espelho ao fundo
+        var arch = c.card(com.respectcraft.ui.HoloSilhouette.Kind.ARCH, x, y, sw, sh, Ui.alpha(HoloStyle.WELL, 0.55F),
+                Ui.alpha(Ui.lerpColor(HoloStyle.WELL, accent(), 0.15F), 0.6F), Ui.alpha(accent(), 0.45F), Ui.alpha(accent(), 0.9F));
+        c.gridIn(arch, x + 4F, y + 4F, 16F, 0x0CF1D58E);
+        c.sprite(HoloStyle.RUNE_RING, x + sw / 2F, y + sh - 22F, Math.min(sw * 0.9F, 70F), 0F, Ui.alpha(accent(), 0.28F), true);
+        c.caption(tr("gui.respectcraft.holo.hologram"), x + 7F, y + sh * 0.22F + 4F, c.muted());
         String hint = tr("gui.respectcraft.holo.drag_rotate");
         c.text(Ui.fit(c.font, hint, (int) (sw - 12)), x + 6F, y + sh - 12F, c.dim(), false);
         // arrastar no palco gira o holograma (no mundo nao ha caixa de tela em volta dele; na tela a caixa vem antes)
@@ -87,13 +85,10 @@ final class CharacterView extends HoloView {
                 : CharacterAppearanceClientCache.confirmed(player.getUUID());
         String k = "gui.respectcraft.creator.";
         iy = row(c, since, i++, ix, iy, iw, tr(k + "body"), tr(k + "body." + CharacterAppearance.BODY_IDS[look.bodyType()]), 0);
-        iy = row(c, since, i++, ix, iy, iw, tr(k + "hair"), tr(k + "hair." + CharacterAppearance.HAIR_IDS[look.hairStyle()]), 0);
-        iy = row(c, since, i++, ix, iy, iw, tr(k + "hair_color"), tr(k + "color." + CharacterAppearance.COLOR_IDS[look.hairColor()]),
-                CharacterAppearance.COLOR_ARGB[look.hairColor()]);
         iy += 6F;
         c.stage(since, i++);
         boolean hot = c.button("ch.edit", tr("gui.respectcraft.holo.edit_appearance"), ix, iy, Math.min(iw, 150F), 16F,
-                SkillDef.iconTexture("identidade_dinheiro"), HoloStyle.CYAN, true, false, "", menu::openCreator);
+                SkillDef.iconTexture("scroll"), HoloStyle.CYAN, true, false, "", menu::openCreator);
         if (hot) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.edit_appearance").withStyle(ChatFormatting.BOLD),
                 Component.translatable("gui.respectcraft.holo.edit_appearance.desc").withStyle(ChatFormatting.GRAY)));
         iy += 22F;

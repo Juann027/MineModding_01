@@ -5,7 +5,7 @@ import com.respectcraft.profile.BirthRoulette;
 import com.respectcraft.profile.CharacterAttribute;
 import com.respectcraft.profile.CharacterProfile;
 import com.respectcraft.profile.RouletteLayout;
-import com.respectcraft.profile.Speciality;
+import com.respectcraft.profile.Element;
 
 /**
  * Maquina de estados da roleta de nascimento, sem desenho e sem classes de cliente (Etapa 4.8.4-C): a mesma para a
@@ -74,10 +74,10 @@ public final class RouletteMachine {
 
     public static boolean hasResult(CharacterProfile p) { return p.hasBirthResult(); }
 
-    /** Rotacao em que a fatia da raridade da Speciality da ficha fica sob o ponteiro (ficha legada: topo). */
+    /** Rotacao em que a fatia da raridade da Element da ficha fica sob o ponteiro (ficha legada: topo). */
     public static float restingAngle(CharacterProfile p) {
-        Speciality speciality = p.specialityOrNull();
-        return speciality == null ? 0 : RouletteLayout.restingRotation(speciality.rarity(), p.rollCount());
+        Element element = p.elementOrNull();
+        return element == null ? 0 : RouletteLayout.restingRotation(element.rarity(), p.rollCount());
     }
 
     // ================================================================ estado para a casca
