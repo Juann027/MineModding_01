@@ -216,7 +216,7 @@ final class RouletteView extends HoloPopup {
         String spinId = "spin";
         String spinLabel = spinId.equals(armed) ? HoloView.tr(KEY + "confirm") : session.spinLabel().getString();
         float spinW = (aw - 6F) * 0.52F;
-        boolean spinHot = c.button("rl.spin", spinLabel, x, by, spinW, 20F, SkillDef.iconTexture("trevo"), HoloStyle.GREEN,
+        boolean spinHot = c.button("rl.spin", spinLabel, x, by, spinW, 20F, SkillDef.iconTexture("dice"), HoloStyle.GREEN,
                 canSpin, spinId.equals(armed), "", () -> {
                     if (reroll) armOr(spinId, this::spin);
                     else spin();

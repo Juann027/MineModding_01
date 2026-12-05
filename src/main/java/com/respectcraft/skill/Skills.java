@@ -27,17 +27,17 @@ public final class Skills {
     private static final ResourceLocation KNOCKBACK_RES = ResourceLocation.withDefaultNamespace("generic.knockback_resistance");
 
     // ------------------------------------------------------------- Combate
-    public static final SkillDef PUNHOS = register("combate/punhos_de_aco", SkillBranch.COMBATE, 1, 0, 0, "estadio",
+    public static final SkillDef PUNHOS = register("combate/punhos_de_aco", SkillBranch.COMBATE, 1, 0, 0, "swords",
             List.of(), SkillEffect.add(ATTACK, 1));
     public static final SkillDef PELE_GROSSA = register("combate/pele_grossa", SkillBranch.COMBATE, 1, 1, -1, "shield",
             List.of(PUNHOS), SkillEffect.add(ARMOR, 2));
-    public static final SkillDef FOLEGO = register("combate/folego", SkillBranch.COMBATE, 1, 1, 1, "picanha",
+    public static final SkillDef FOLEGO = register("combate/folego", SkillBranch.COMBATE, 1, 1, 1, "shield",
             List.of(PUNHOS), SkillEffect.add(HEALTH, 4));
-    public static final SkillDef RASTEIRA = register("combate/rasteira", SkillBranch.COMBATE, 2, 2, -1, "jumento",
+    public static final SkillDef RASTEIRA = register("combate/rasteira", SkillBranch.COMBATE, 2, 2, -1, "mountain",
             List.of(PELE_GROSSA), SkillEffect.finisher(Finishers.RASTEIRA_ID), SkillEffect.add(KNOCKBACK_RES, 0.1));
-    public static final SkillDef RACA = register("combate/raca", SkillBranch.COMBATE, 2, 2, 1, "vira_lata",
+    public static final SkillDef RACA = register("combate/raca", SkillBranch.COMBATE, 2, 2, 1, "skull",
             List.of(FOLEGO), SkillEffect.multiply(ATTACK_SPEED, 0.1));
-    public static final SkillDef MITO = register("combate/mito", SkillBranch.COMBATE, 3, 3, 0, "favela",
+    public static final SkillDef MITO = register("combate/mito", SkillBranch.COMBATE, 3, 3, 0, "mask",
             List.of(RASTEIRA, RACA), SkillEffect.add(ATTACK, 2), SkillEffect.add(HEALTH, 4));
 
     // ------------------------------------------------------- Sobrevivencia
@@ -45,11 +45,11 @@ public final class Skills {
     // tinha recebe os pontos de volta na leitura da ficha (profile.CoreRebirthMigration). Nao reutilize os ids.
     // Etapa 4.14.1: cantil e rede ficaram SEM efeito (so mexiam na Hidratacao/Energia, removidas) e continuam como
     // degraus da arvore ate o dono aprovar efeitos novos; sertanejo e rolezinho perderam so a parte legada.
-    public static final SkillDef CANTIL = register("sobrevivencia/cantil", SkillBranch.SOBREVIVENCIA, 1, 0, 0, "chimarrao",
+    public static final SkillDef CANTIL = register("sobrevivencia/cantil", SkillBranch.SOBREVIVENCIA, 1, 0, 0, "tome",
             List.of());
-    public static final SkillDef REDE = register("sobrevivencia/rede", SkillBranch.SOBREVIVENCIA, 1, 1, -1, "sertao",
+    public static final SkillDef REDE = register("sobrevivencia/rede", SkillBranch.SOBREVIVENCIA, 1, 1, -1, "mountain",
             List.of(CANTIL));
-    public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "vacina",
+    public static final SkillDef VACINADO = register("sobrevivencia/vacinado", SkillBranch.SOBREVIVENCIA, 2, 2, -1, "shield",
             List.of(REDE), SkillEffect.add(HEALTH, 4));
     public static final SkillDef SERTANEJO = register("sobrevivencia/sertanejo", SkillBranch.SOBREVIVENCIA, 3, 3, 0, "mountain",
             List.of(VACINADO), SkillEffect.multiply(SPEED, 0.05));
@@ -57,15 +57,15 @@ public final class Skills {
     // ---------------------------------------------------------- Malandragem
     public static final SkillDef JEITINHO = register("malandragem/jeitinho", SkillBranch.MALANDRAGEM, 1, 0, 0, "mask",
             List.of(), SkillEffect.add(LUCK, 1));
-    public static final SkillDef GINGA = register("malandragem/ginga", SkillBranch.MALANDRAGEM, 1, 1, -1, "estadio",
+    public static final SkillDef GINGA = register("malandragem/ginga", SkillBranch.MALANDRAGEM, 1, 1, -1, "swords",
             List.of(JEITINHO), SkillEffect.multiply(SPEED, 0.05));
     // Etapa 4.16.2: labia (sem efeito desde a 4.16.1) saiu; quem a tinha recebe o ponto de volta uma vez na leitura da
     // ficha (profile.CoreRebirthMigration). Tigrinho passou a depender de Jeitinho. Nao reutilize o id.
-    public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "favela",
+    public static final SkillDef ROLEZINHO = register("malandragem/rolezinho", SkillBranch.MALANDRAGEM, 2, 2, -1, "mask",
             List.of(GINGA), SkillEffect.multiply(SPEED, 0.05));
     public static final SkillDef TIGRINHO = register("malandragem/tigrinho", SkillBranch.MALANDRAGEM, 2, 2, 1, "dice",
             List.of(JEITINHO), SkillEffect.add(LUCK, 2));
-    public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "niobio",
+    public static final SkillDef NIOBIO = register("malandragem/niobio", SkillBranch.MALANDRAGEM, 3, 3, 0, "prism",
             List.of(ROLEZINHO, TIGRINHO), SkillEffect.add(LUCK, 1), SkillEffect.add(HEALTH, 2));
 
     private Skills() {}

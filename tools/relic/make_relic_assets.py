@@ -8,7 +8,7 @@ Gera, de forma deterministica (mesma entrada = mesmos bytes):
                        assets/respectcraft/textures/relic/<relic>_glow.png (emissivo: brilho da gema, tingido)
   - icones do item     assets/respectcraft/textures/item/relic/<icon>_frame.png + <icon>_gem.png (camada 1 = tingida)
   - modelos do item    assets/respectcraft/models/item/relic*.json (override respectcraft:relic_icon)
-  - icone da secao K   assets/respectcraft/textures/item/skilltree/reliquia.png
+  - icone da secao K   assets/respectcraft/textures/item/skilltree/relic.png
 
 Nada aqui e copiado de outro projeto: as formas sao cubos simples desenhados para estes prototipos. O tingimento por
 copia NUNCA gera PNG por copia: a mascara e branca e o renderer a multiplica pela cor da semente cosmetica.
@@ -226,7 +226,7 @@ def outputs():
         files[f"textures/item/relic/{kind}_gem.png"] = png_bytes(gem)
     for path, obj in item_models().items():
         files[path] = json_bytes(obj)
-    files["textures/item/skilltree/reliquia.png"] = png_bytes(section_icon())
+    files["textures/item/skilltree/relic.png"] = png_bytes(section_icon())
     return files
 
 

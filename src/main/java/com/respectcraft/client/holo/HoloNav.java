@@ -45,7 +45,7 @@ final class HoloNav {
         boolean born = p.born();
         action(c, "act.edit", bx, 3F, bs, SkillDef.iconTexture("scroll"), null, HoloStyle.CYAN_SOFT,
                 "gui.respectcraft.hub.edit", "", menu::openCreator);
-        action(c, "act.birth", bx + (bs + 1F), 3F, bs, SkillDef.iconTexture("trevo"), null, born ? HoloStyle.GOLD : HoloStyle.GREEN,
+        action(c, "act.birth", bx + (bs + 1F), 3F, bs, SkillDef.iconTexture("dice"), null, born ? HoloStyle.GOLD : HoloStyle.GREEN,
                 born ? "gui.respectcraft.hub.birth_done" : "gui.respectcraft.hub.birth", born ? "" : "!", menu::openRoulette);
         // Etapa 4.11: avisos holograficos (selo = nao lidos) leva a secao Alerts.
         int unread = com.respectcraft.network.NoticeClientCache.unread();
