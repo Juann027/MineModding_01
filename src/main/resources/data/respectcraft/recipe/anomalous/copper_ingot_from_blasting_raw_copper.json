@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "respectcraft_anomalous_copper_ingot",
+  "ingredient": {
+    "item": "respectcraft:anomalous_raw_copper"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_copper_ingot"
+  }
+}

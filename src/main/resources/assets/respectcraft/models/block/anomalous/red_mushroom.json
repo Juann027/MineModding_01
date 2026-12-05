@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "respectcraft:block/time_warp/anomalous_red_mushroom",
+    "particle": "#cross"
+  },
+  "render_type": "minecraft:cutout"
+}

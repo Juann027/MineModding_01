@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "respectcraft_anomalous_sugar",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_sugar_cane"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_sugar"
+  }
+}

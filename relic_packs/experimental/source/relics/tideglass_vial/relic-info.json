@@ -1,0 +1,77 @@
+{
+  "id": "tideglass_vial",
+  "name": "Tideglass Vial",
+  "lore": "The tide rises into the upper vessel on a dry day. On a wet day, the hourglass borrows a breath from the sea.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Store a limited reserve of air for underwater exploration.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "neck",
+    "reference_anchor": [
+      0,
+      23,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.91,
+      -3.36
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/tideglass_vial/inventory/tideglass_vial.png",
+    "inventory_animation_metadata": "relics/tideglass_vial/inventory/tideglass_vial.png.mcmeta",
+    "inventory_static_preview": "relics/tideglass_vial/inventory/tideglass_vial_static.png",
+    "blockbench": "relics/tideglass_vial/blockbench/tideglass_vial.bbmodel",
+    "geometry": "relics/tideglass_vial/geo/tideglass_vial.geo.json",
+    "geometry_identifier": "geometry.tideglass_vial",
+    "animation": "relics/tideglass_vial/animations/tideglass_vial.animation.json",
+    "idle_animation_identifier": "animation.tideglass_vial.idle",
+    "textures": {
+      "base": "relics/tideglass_vial/textures/tideglass_vial.png",
+      "emissive": "relics/tideglass_vial/textures/tideglass_vial_emissive.png",
+      "tint_mask": "relics/tideglass_vial/textures/tideglass_vial_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "foam"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "tide",
+      "foam"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Brineglass",
+        "color": "#8ADBA1"
+      },
+      {
+        "name": "Night Tide",
+        "color": "#A5ABFF"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 15,
+    "bones": 2,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:finisher_execution"
+    "respectcraft:finisher_execution",
+    "respectcraft:relic_resonance"
   ]
 }

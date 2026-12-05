@@ -1,0 +1,80 @@
+{
+  "id": "pocket_perihelion",
+  "name": "Pocket Perihelion",
+  "lore": "A fallen astronomer trapped noon in her pocket. Its little moons still remember the directions home.",
+  "suggested_rarity": "Legendary",
+  "potential_mechanic": "Carry a small light source and reveal routes through dark terrain.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "float_right",
+    "reference_anchor": [
+      -8.03,
+      20.6,
+      0
+    ],
+    "local_position": [
+      -4.08,
+      1.01,
+      -1.36
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/pocket_perihelion/inventory/pocket_perihelion.png",
+    "inventory_animation_metadata": "relics/pocket_perihelion/inventory/pocket_perihelion.png.mcmeta",
+    "inventory_static_preview": "relics/pocket_perihelion/inventory/pocket_perihelion_static.png",
+    "blockbench": "relics/pocket_perihelion/blockbench/pocket_perihelion.bbmodel",
+    "geometry": "relics/pocket_perihelion/geo/pocket_perihelion.geo.json",
+    "geometry_identifier": "geometry.pocket_perihelion",
+    "animation": "relics/pocket_perihelion/animations/pocket_perihelion.animation.json",
+    "idle_animation_identifier": "animation.pocket_perihelion.idle",
+    "textures": {
+      "base": "relics/pocket_perihelion/textures/pocket_perihelion.png",
+      "emissive": "relics/pocket_perihelion/textures/pocket_perihelion_emissive.png",
+      "tint_mask": "relics/pocket_perihelion/textures/pocket_perihelion_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "core",
+      "corona"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "sun",
+      "corona",
+      "core",
+      "flare"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Blue Hour",
+        "color": "#90E0FA"
+      },
+      {
+        "name": "Copper Dawn",
+        "color": "#FFA079"
+      }
+    ],
+    "guidance": "Shift the photosphere and corona together. Keep the central hotspot brighter.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 3,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

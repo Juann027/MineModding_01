@@ -1,0 +1,80 @@
+{
+  "id": "foldwarden_casket",
+  "name": "Foldwarden Casket",
+  "lore": "Each frame encloses fewer corners than the one outside it. The lock can be opened only from the side that has gone missing.",
+  "suggested_rarity": "Legendary",
+  "potential_mechanic": "Briefly contain a target or unstable object in folded space.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "float_left",
+    "reference_anchor": [
+      8.18,
+      19.2,
+      0
+    ],
+    "local_position": [
+      3.22,
+      0.36,
+      -1.24
+    ],
+    "rotation_xyz_degrees": [
+      11,
+      -14,
+      11
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/foldwarden_casket/inventory/foldwarden_casket.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/foldwarden_casket/inventory/foldwarden_casket.png",
+    "blockbench": "relics/foldwarden_casket/blockbench/foldwarden_casket.bbmodel",
+    "geometry": "relics/foldwarden_casket/geo/foldwarden_casket.geo.json",
+    "geometry_identifier": "geometry.foldwarden_casket",
+    "animation": "relics/foldwarden_casket/animations/foldwarden_casket.animation.json",
+    "idle_animation_identifier": "animation.foldwarden_casket.idle",
+    "textures": {
+      "base": "relics/foldwarden_casket/textures/foldwarden_casket.png",
+      "emissive": "relics/foldwarden_casket/textures/foldwarden_casket_emissive.png",
+      "tint_mask": "relics/foldwarden_casket/textures/foldwarden_casket_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "glyph"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "glyph"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Breach",
+        "color": "#FC9ABF"
+      },
+      {
+        "name": "Rift",
+        "color": "#A6A2FF"
+      },
+      {
+        "name": "Null",
+        "color": "#A7E6B1"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 24,
+    "bones": 2,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

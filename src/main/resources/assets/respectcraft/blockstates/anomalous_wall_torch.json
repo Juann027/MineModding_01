@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "respectcraft:block/anomalous/wall_torch"
+    },
+    "facing=north": {
+      "model": "respectcraft:block/anomalous/wall_torch",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "respectcraft:block/anomalous/wall_torch",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "respectcraft:block/anomalous/wall_torch",
+      "y": 180
+    }
+  }
+}

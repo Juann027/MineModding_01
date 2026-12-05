@@ -1,0 +1,45 @@
+ANOMALOUS POCKET WATCH — RESPECTCRAFT
+
+Asset ID: respectcraft:anomalous_pocket_watch
+Display name: Anomalous Pocket Watch
+Target: Minecraft Java 1.21.1 / NeoForge / GeckoLib 4.9.3.
+
+Copy the assets/ folder into src/main/resources/ in RespectCraft.
+Keep model_sources/ at the repository root for future Blockbench editing.
+
+FILES
+  assets/respectcraft/geo/item/anomalous_pocket_watch.geo.json
+  assets/respectcraft/animations/item/anomalous_pocket_watch.animation.json
+  assets/respectcraft/textures/item/anomalous_pocket_watch.png
+  assets/respectcraft/models/item/anomalous_pocket_watch.json
+
+The animation JSON is the actual Blockbench export, unmodified. The original
+geo model and .bbmodel are included under model_sources/. The runtime geometry
+copy uses format_version 1.21.0, recognized by installed GeckoLib 4.9.3, and
+identifier geometry.anomalous_pocket_watch. No cubes, pivots or UVs were
+modified. The model has 163 cubes, 21 bones, UV units 128x128 and a 256x256
+embedded texture (2x UV scaling, intentional in the source).
+
+ANIMATIONS (exact asset names; do not invent different clips)
+  animation.pocket_watch.closed          loop 1.0s
+  animation.pocket_watch.open            hold_on_last_frame 0.8s
+  animation.pocket_watch.idle            loop 12.0s
+  animation.pocket_watch.temporal_error  loop 3.0s
+  animation.pocket_watch.close           hold_on_last_frame 0.6s
+
+Recommended sequence: closed at rest; open on accepted item use; then
+temporal_error while the watch charges; close on cancellation or after
+successful travel. The gameplay charge remains 60 server ticks total.
+If open is played sequentially, temporal_error can play at about 1.36x
+speed for the remaining 2.2s, preserving its full clip in that period.
+Apply the Calamidade activation VFX only at the real validated event.
+Use idle when appropriate; no animation named charge or activate exists.
+
+Reutilize TimeWarpTravel and the GeckoLib item rendering pattern already
+used by the project. Preserve arrival, recovery and the 3.33x travel ratio.
+Validate the actual item in inventory, first-person and third-person;
+the provided Blockbench display transforms are included as authored.
+
+Structural validation: all five animation clips exported, all animated
+bones present in the geometry, the embedded texture extracted intact.
+Actual in-game rendering is pending integration into RespectCraft.

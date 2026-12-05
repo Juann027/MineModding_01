@@ -1,0 +1,75 @@
+{
+  "id": "borrowed_gills",
+  "name": "Borrowed Gills",
+  "lore": "A reef keeper bartered these fins for three songs. They still open when their wearer dives.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Improve mobility and turning underwater.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "neck",
+    "reference_anchor": [
+      0,
+      23,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.18,
+      -2.93
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/borrowed_gills/inventory/borrowed_gills.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/borrowed_gills/inventory/borrowed_gills.png",
+    "blockbench": "relics/borrowed_gills/blockbench/borrowed_gills.bbmodel",
+    "geometry": "relics/borrowed_gills/geo/borrowed_gills.geo.json",
+    "geometry_identifier": "geometry.borrowed_gills",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/borrowed_gills/textures/borrowed_gills.png",
+      "emissive": null,
+      "tint_mask": "relics/borrowed_gills/textures/borrowed_gills_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "fin",
+      "edge"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Kelpfin",
+        "color": "#A9D883"
+      },
+      {
+        "name": "Pearlfin",
+        "color": "#E9A6C2"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 15,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

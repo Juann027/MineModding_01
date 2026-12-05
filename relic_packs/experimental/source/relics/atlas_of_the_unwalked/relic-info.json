@@ -1,0 +1,74 @@
+{
+  "id": "atlas_of_the_unwalked",
+  "name": "Atlas of the Unwalked",
+  "lore": "Its last page maps the ground the reader has never touched. It adds a coastline every time the spine creaks.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Reveal hints toward unexplored terrain or points of interest.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "back",
+    "reference_anchor": [
+      0,
+      18.3,
+      0
+    ],
+    "local_position": [
+      0,
+      0.12,
+      2.98
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      180,
+      -12
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/atlas_of_the_unwalked/inventory/atlas_of_the_unwalked.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/atlas_of_the_unwalked/inventory/atlas_of_the_unwalked.png",
+    "blockbench": "relics/atlas_of_the_unwalked/blockbench/atlas_of_the_unwalked.bbmodel",
+    "geometry": "relics/atlas_of_the_unwalked/geo/atlas_of_the_unwalked.geo.json",
+    "geometry_identifier": "geometry.atlas_of_the_unwalked",
+    "animation": "relics/atlas_of_the_unwalked/animations/atlas_of_the_unwalked.animation.json",
+    "idle_animation_identifier": "animation.atlas_of_the_unwalked.idle",
+    "textures": {
+      "base": "relics/atlas_of_the_unwalked/textures/atlas_of_the_unwalked.png",
+      "emissive": null,
+      "tint_mask": "relics/atlas_of_the_unwalked/textures/atlas_of_the_unwalked_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "path"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Marsh Chart",
+        "color": "#ACCB64"
+      },
+      {
+        "name": "Glacier Chart",
+        "color": "#8BCBEC"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 19,
+    "bones": 3,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_netherite_block",
+    "respectcraft:anomalous_emerald_block",
+    "respectcraft:anomalous_diamond_block",
+    "respectcraft:anomalous_gold_block",
+    "respectcraft:anomalous_iron_block"
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_button"
+    "respectcraft:twisted_button",
+    "respectcraft:anomalous_oak_button"
   ]
 }

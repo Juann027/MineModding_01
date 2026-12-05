@@ -97,6 +97,8 @@ final class HoloMenu {
     // holograma do jogador
     private float playerYaw = -24F;
     private float stageAmt;
+    /** Etapa 4.17: meia largura da placa da frente (animada) para o holograma ficar fora das placas largas. */
+    private float dockHalfW = -1F;
     boolean rotatingPlayer;
     boolean playerTouched;
     float playerBoxX0, playerBoxY0, playerBoxX1, playerBoxY1;
@@ -133,7 +135,8 @@ final class HoloMenu {
         this.section = initial == null ? Section.OVERVIEW : initial;
         this.carousel = section.ordinal();
         this.views = new HoloView[]{new OverviewView(this), new CharacterView(this), new BodyView(this),
-                new ElementView(this), new SkillsView(this), new NoticesView(this), new BountyView(this)};
+                new ElementView(this), new SkillsView(this), new NoticesView(this), new BountyView(this),
+                new QuestsView(this), new RelicsView(this)};
         for (Section s : Section.values()) {
             plates[s.ordinal()] = new HoloPanel("plate_" + s.id, true);
             chips[s.ordinal()] = new HoloPanel("chip_" + s.id, true);
@@ -170,13 +173,13 @@ final class HoloMenu {
         headerW = Math.min(plateW + 80F, layoutW - 20F);
         chipH = small ? 16F : 18F;
         chipsY = oy + effH - chipH - (small ? 7F : 16F);
-        // Etapa 4.11: sete secoes; a fileira pode passar um pouco da placa e o chip estreito vira so icone (HoloNav).
+        // Etapa 4.11: sete secoes (4.14.3: oito); a fileira pode passar um pouco da placa e o chip estreito vira so icone (HoloNav).
         chipW = Math.min(74F, (Math.min(layoutW - 30F, plateW + 130F)) / Section.values().length - 5F);
         plateTop = headerY + headerH + (small ? 8F : 12F);
         plateMaxH = chipsY - (small ? 8F : 14F) - plateTop;
         dockAvailable = layoutW >= 420F && effH >= 220F;
         floorY = layoutH + 10F;
-        float mw = Math.min(236F, layoutW - 40F), mh = Math.min(196F, effH - 24F);
+        float mw = Math.min(246F, layoutW - 40F), mh = Math.min(232F, effH - 24F);
         modal.rect((layoutW - mw) / 2F, (layoutH - mh) / 2F, mw, mh);
         for (HoloPanel p : plates) p.h = 0F; // fitHeight escolhe a altura no proximo quadro, sem animar
     }
@@ -185,6 +188,15 @@ final class HoloMenu {
 
     Section section() { return section; }
     HoloView view(Section s) { return views[s.ordinal()]; }
+
+    /**
+     * Etapa 4.17: largura da placa de uma secao. Secoes {@link HoloView#wide()} (Relics: vitrine + sockets + cofre)
+     * usam ate ~78% do layout quando ha espaco; as outras ficam com a largura comum do arco.
+     */
+    float plateWidth(Section s) {
+        if (!view(s).wide() || layoutW < 420F) return plateW;
+        return Math.max(plateW, Math.min(layoutW - 40F, Math.min(560F, layoutW * 0.78F)));
+    }
     float time() { return time; }
     boolean dockAvailable() { return dockAvailable; }
 
@@ -393,6 +405,8 @@ final class HoloMenu {
         boolean reduced = HoloConfig.reducedMotion();
         modalAmt = HoloAnim.approach(modalAmt, modalOpen ? 1F : 0F, reduced ? 40F : 14F, dt);
         stageAmt = HoloAnim.approach(stageAmt, section == Section.CHARACTER ? 1F : 0F, reduced ? 40F : 7F, dt);
+        float half = plateWidth(section) / 2F;
+        dockHalfW = dockHalfW < 0F || reduced ? half : HoloAnim.approach(dockHalfW, half, 8F, dt);
         float target = section.ordinal();
         if (reduced) {
             carousel = target;
@@ -414,7 +428,7 @@ final class HoloMenu {
             float hover = p == hotPanel && s != section && !closing ? 1F : 0F;
             float lift = HoloAnim.clamp01(hover);
             float radius = plateRadius(abs) - lift * eyeZ * 0.05F;
-            onArc(p, a * ARC_STEP, radius, plateTop + 12F * Math.min(1F, abs), plateW, p.h);
+            onArc(p, a * ARC_STEP, radius, plateTop + 12F * Math.min(1F, abs), plateWidth(s), p.h);
             // leve inclinacao das placas de lado: parecem penduradas no arco, nao alinhadas a tela
             p.pitch = 3F * Math.min(1F, abs);
             float side = abs <= 1F ? HoloAnim.lerp(abs, 1F, 0.62F) : 0.62F * HoloAnim.clamp01(2.05F - abs);
@@ -730,7 +744,7 @@ final class HoloMenu {
             // placas de lado mostram o conteudo de verdade, mas sem hover: um clique nelas so traz a placa para a frente
             boolean hot = p.hot;
             if (!active) p.hot = false;
-            drawPanel(g, p, density, contentScale, mipmaps, plateW, plateMaxH, () -> v.draw(canvas, p.w, p.h, time - 0.16F));
+            drawPanel(g, p, density, contentScale, mipmaps, plateWidth(s), plateMaxH, () -> v.draw(canvas, p.w, p.h, time - 0.16F));
             p.hot = hot;
             HoloPanel chip = chips[s.ordinal()];
             drawPanel(g, chip, density, contentScale, mipmaps, chipW, chipH, () -> navView.drawChip(canvas, s, chip.w, chip.h, active));
@@ -776,18 +790,29 @@ final class HoloMenu {
         }
     }
 
+    /** Etapa 4.16.1: fenomenos do menu (um visual por quadro, reutilizado; sem aviso). */
+    private final HoloPhenomena.Look fxLook = new HoloPhenomena.Look(0);
+    private org.joml.Matrix4f fxMatrix;
+    private final HoloPhenomena.Sink fxSink = (x, y, w, h, c) -> r3d.rect(fxMatrix, x, y, w, h, c, c);
+
     private void draw3D() {
         float env = envelope();
         float motion = HoloConfig.motion();
+        // Fenomenos sao so por cima: o conteudo, as matrizes dos paineis e as regioes de clique nao mudam.
+        HoloPhenomena.Look fx = HoloPhenomena.apply(fxLook.reset(HoloStyle.CYAN), null, time);
+        boolean fxOn = fx.active() || fx.tintAmount > 0.001F || fx.alpha < 0.999F;
         backDecor(env, motion);
         drawPlayer(env);
+        // Etapa 4.17: modelos 3D das secoes (vitrine de reliquias), so na placa da frente e com o conteudo visivel
+        HoloPanel front = plates[section.ordinal()];
+        if (front.visible && front.contentAlpha > 0.4F && !closing && !popup.visible && !modal.visible) view(section).draw3D(r3d, front);
 
         drawOrder.clear();
         for (HoloPanel p : all) if (p.visible && p.alpha > 0.003F && p.surface.ready()) drawOrder.add(p);
         drawOrder.sort(Comparator.comparingDouble(p -> p.depth));
         for (HoloPanel p : drawOrder) {
             float u = p.surface.u(p.w), v0 = p.surface.vBottom(p.h);
-            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha);
+            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha * fx.alpha);
         }
 
         // contornos, varreduras, feixes, pedestal e mira
@@ -795,11 +820,16 @@ final class HoloMenu {
         for (HoloPanel p : drawOrder) {
             float glow = 0.55F + 0.45F * motion;
             if (p.hot) glow += 0.35F;
+            int accent = fx.tintAmount > 0F ? Ui.lerpColor(p.accent, fx.tint, fx.tintAmount) : p.accent;
+            if (fxOn) {
+                fxMatrix = p.modelView;
+                HoloPhenomena.overlay(fx, p.w, p.h, p.alpha, accent, fxSink);
+            }
             float outlineK = p.outline * Math.min(1F, p.alpha * 1.5F);
             if (p.shape != null && Math.abs(p.shapeW - p.w) < 0.5F && Math.abs(p.shapeH - p.h) < 0.5F) {
-                r3d.outline(p.modelView, p.shape, outlineK, p.accent, glow * p.alpha);
+                r3d.outline(p.modelView, p.shape, outlineK, accent, glow * p.alpha * fx.alpha);
             } else {
-                r3d.outline(p.modelView, p.w, p.h, outlineK, p.accent, glow * p.alpha);
+                r3d.outline(p.modelView, p.w, p.h, outlineK, accent, glow * p.alpha * fx.alpha);
             }
             if (p.sweep >= 0F && p.sweep < 1F) {
                 float y = p.h * p.sweep;
@@ -979,7 +1009,9 @@ final class HoloMenu {
     // ================================================================ holograma do jogador
 
     private float playerScale(float env) {
-        float vis = Math.max(Math.max(dockAvailable ? 1F : 0F, HoloAnim.outCubic(stageAmt)), creatorAmt);
+        // Etapa 4.17: ao lado de uma placa larga sem espaco na esquerda, o holograma recua (aparece de novo nas outras)
+        float room = Mth.clamp((centerX - Math.max(plateW / 2F, dockHalfW) - 44F - 26F) / 30F, 0F, 1F);
+        float vis = Math.max(Math.max(dockAvailable ? room : 0F, HoloAnim.outCubic(stageAmt)), creatorAmt);
         float appear = HoloConfig.reducedMotion() ? HoloAnim.window(time, 0F, 0.15F)
                 : HoloAnim.outBack(HoloAnim.window(time, 0.3F, 0.32F), 1.2F);
         float closeK = closing ? 1F - HoloAnim.inCubic(HoloAnim.window(time - closeStart, 0F, closeDuration())) : 1F;
@@ -994,7 +1026,7 @@ final class HoloMenu {
      */
     private float[] playerPlacement() {
         float dockH = Math.min(plateMaxH * 0.5F, 112F);
-        float dockX = centerX - plateW / 2F - 44F, dockY = plateTop + plateMaxH - 8F, dockZ = 56F;
+        float dockX = centerX - Math.max(plateW / 2F, dockHalfW) - 44F, dockY = plateTop + plateMaxH - 8F, dockZ = 56F;
         HoloPanel ch = plates[Section.CHARACTER.ordinal()];
         float sx = 10F + CharacterView.stageWidth(ch.w) / 2F;
         Vector3f stage = ch.toLayout(sx, ch.h - 34F, va);

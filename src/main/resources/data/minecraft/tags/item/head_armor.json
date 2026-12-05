@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_leather_helmet",
+    "respectcraft:anomalous_chainmail_helmet",
+    "respectcraft:anomalous_golden_helmet",
+    "respectcraft:anomalous_iron_helmet",
+    "respectcraft:anomalous_diamond_helmet",
+    "respectcraft:anomalous_netherite_helmet",
+    "respectcraft:anomalous_turtle_helmet"
+  ]
+}

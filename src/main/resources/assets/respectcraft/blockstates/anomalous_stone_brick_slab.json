@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "respectcraft:block/anomalous/stone_brick_slab"
+    },
+    "type=double": {
+      "model": "respectcraft:block/anomalous/stone_bricks"
+    },
+    "type=top": {
+      "model": "respectcraft:block/anomalous/stone_brick_slab_top"
+    }
+  }
+}

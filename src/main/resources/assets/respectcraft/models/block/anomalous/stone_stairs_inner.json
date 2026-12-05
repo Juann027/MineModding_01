@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_stone",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_stone",
+    "top": "respectcraft:block/time_warp/anomalous_stone"
+  }
+}

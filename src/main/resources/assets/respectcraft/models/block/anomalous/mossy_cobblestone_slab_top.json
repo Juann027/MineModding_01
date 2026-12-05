@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_mossy_cobblestone",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_mossy_cobblestone",
+    "top": "respectcraft:block/time_warp/anomalous_mossy_cobblestone"
+  }
+}

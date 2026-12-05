@@ -65,10 +65,16 @@ public final class SelfTest {
             finisherFx(f);
             holoGeometry(f);
             notices(f);
+            noticesV2(f);
             bounties(f);
             RigSelfTest.run(f);
             ElementalSelfTest.run(f);
             ScalingSelfTest.run(f);
+            RelicSelfTest.run(f);
+            QuestSelfTest.run(f);
+            timeWarp(f);
+            anomalous(f);
+            holoPhenomena(f);
         } catch (RuntimeException e) {
             f.add("exceção: " + e);
         }
@@ -107,6 +113,148 @@ public final class SelfTest {
                 && ElementOdds.DEFAULT.permille(ElementRarity.RARE) == 200 && ElementOdds.DEFAULT.permille(ElementRarity.EPIC) == 100
                 && ElementOdds.DEFAULT.permille(ElementRarity.LEGENDARY) == 30 && ElementOdds.DEFAULT.permille(ElementRarity.MYTHIC) == 5,
                 "roda: chances padrão aprovadas 41.5/25/20/10/3/0.5");
+    }
+
+    /**
+     * Etapa 4.15: Time Warp. Escala 3,33:1 nos dois sentidos e nos dois sinais (fator pela formula do vanilla, aplicado
+     * uma vez), borda, estagios de exposicao (0-60-120-180 s), recuperacao, carga do relogio, cooldown e o espacamento
+     * dos acontecimentos (estavel quase nunca, critico mais vezes, frequencia 0 = nunca).
+     */
+    private static void timeWarp(List<String> f) {
+        double out = com.respectcraft.dimension.timewarp.TimeWarpRules.factor(3.33, 1.0);
+        double in = com.respectcraft.dimension.timewarp.TimeWarpRules.factor(1.0, 3.33);
+        check(f, Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(100, out) - 333) < 1e-9
+                && Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(300, out) - 999) < 1e-9
+                && Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(1000, out) - 3330) < 1e-9, "time warp: 100/300/1000 -> 333/999/3330");
+        check(f, Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(-1000, out) + 3330) < 1e-9
+                && Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(-333, in) + 100) < 1e-9, "time warp: coordenadas negativas");
+        check(f, Math.abs(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(com.respectcraft.dimension.timewarp.TimeWarpRules.toWarp(12345, in), out) - 12345) < 1e-6,
+                "time warp: ida e volta sem escala dupla");
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.SCALE == 3.33, "time warp: escala = coordinate_scale do dimension_type");
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.clampToBorder(5000, -1000, 1000, 16) == 984
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.clampToBorder(-5000, -1000, 1000, 16) == -984
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.clampToBorder(10, -1000, 1000, 16) == 10, "time warp: borda do mundo");
+        int t = 20;
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.stage(0, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.STABLE
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.stage(59 * t + 19, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.STABLE
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.stage(60 * t, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.ANOMALY
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.stage(120 * t, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.INSTABILITY
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.stage(180 * t, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.CRITICAL
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.stage(3600 * t, 60) == com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.CRITICAL,
+                "time warp: quatro estagios (0-60-120-180 s)");
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.recover(100, 2) == 98 && com.respectcraft.dimension.timewarp.TimeWarpRules.recover(1, 2) == 0
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.cap(999_999, 60) == 60 * t * 5, "time warp: recuperacao fora e teto");
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.chargeContinues(100, 104) && !com.respectcraft.dimension.timewarp.TimeWarpRules.chargeContinues(100, 111)
+                && !com.respectcraft.dimension.timewarp.TimeWarpRules.chargeContinues(-1, 5)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chargeComplete(100, 160, 60) && !com.respectcraft.dimension.timewarp.TimeWarpRules.chargeComplete(100, 159, 60),
+                "time warp: carga do relogio (segurar, intervalo recomeca)");
+        check(f, !com.respectcraft.dimension.timewarp.TimeWarpRules.cooldownOver(1000, 1100, 600) && com.respectcraft.dimension.timewarp.TimeWarpRules.cooldownOver(1000, 1600, 600)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.cooldownOver(-1, 5, 600) && com.respectcraft.dimension.timewarp.TimeWarpRules.cooldownOver(5000, 10, 600)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.cooldownLeftSeconds(1000, 1100, 600) == 25, "time warp: cooldown (relogio do mundo)");
+        var st = com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.STABLE;
+        var cr = com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.CRITICAL;
+        check(f, !com.respectcraft.dimension.timewarp.TimeWarpRules.eventDue(cr, 1000, 1000 + 20, 0, 1.0)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.eventDue(cr, 1000, 1000 + 9 * t, 0, 1.0)
+                && !com.respectcraft.dimension.timewarp.TimeWarpRules.eventDue(st, 1000, 1000 + 30 * t, 0, 1.0)
+                && !com.respectcraft.dimension.timewarp.TimeWarpRules.eventDue(cr, -1, 5, 0, 0.0)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chancePerMille(st, 1.0) < com.respectcraft.dimension.timewarp.TimeWarpRules.chancePerMille(cr, 1.0),
+                "time warp: acontecimentos raros, mais frequentes no critico, desligaveis");
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.fogEnd(st) > com.respectcraft.dimension.timewarp.TimeWarpRules.fogEnd(cr)
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.fogEnd(cr) >= 20F, "time warp: neblina fecha com o estagio sem apagar o mundo");
+        for (var stage : com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.values()) {
+            check(f, com.respectcraft.dimension.timewarp.TimeWarpRules.Stage.byOrdinal(stage.ordinal()) == stage, "time warp: estagio " + stage.id());
+        }
+        check(f, com.respectcraft.dimension.timewarp.TimeWarpExposure.Happening.byId("steps_behind")
+                == com.respectcraft.dimension.timewarp.TimeWarpExposure.Happening.STEPS_BEHIND, "time warp: ids dos acontecimentos");
+    }
+
+    /** Etapa 4.15.6: gerador de texturas Anomalous (contas do script do dono), relogio de bolso e progressao. */
+    private static void anomalous(List<String> f) {
+        int[] px = {0xFFFF0000, 0x00FFFFFF, 0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.anomalyFilter(px, 10);
+        check(f, px[0] == 0xFFEB0505 && px[1] == 0x00FFFFFF && px[2] == 0xFFFFFFFF, "anomalous: 10% de dessaturacao Rec.709, alfa 0 intocado");
+        int[] g = {0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.paint(g, 1, com.respectcraft.anomalous.AnomalousPaint.Op.GRASS_TINT);
+        int[] w = {0xFFFFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.paint(w, 1, com.respectcraft.anomalous.AnomalousPaint.Op.WATER_STILL_BETA);
+        check(f, g[0] == 0xFF91BD59 && w[0] == 0xD63F63F5, "anomalous: grass_tint e water_still_beta como no script");
+        int[] base = {0xFF102030}, over = {0x00FFFFFF};
+        com.respectcraft.anomalous.AnomalousPaint.grassSideComposite(base, over);
+        check(f, base[0] == 0xFF102030, "anomalous: sobreposicao transparente nao muda a lateral");
+        double sp = com.respectcraft.dimension.timewarp.TimeWarpRules.temporalErrorSpeed(60, 0.8, 3.0);
+        check(f, Math.abs(sp - 3.0 / 2.2) < 1e-9 && com.respectcraft.dimension.timewarp.TimeWarpRules.temporalErrorSpeed(10, 0.8, 3.0) == 1.0
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chargeProgress(100, 130, 60) == 0.5F
+                && com.respectcraft.dimension.timewarp.TimeWarpRules.chargeProgress(-1, 130, 60) == 0F,
+                "anomalous: relogio de bolso (open 0,8 s + temporal_error ~1,36x = 60 ticks)");
+        boolean tiers = sameTier(com.respectcraft.anomalous.AnomalousMaterials.WOODEN, net.minecraft.world.item.Tiers.STONE)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.STONE, net.minecraft.world.item.Tiers.IRON)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.IRON, net.minecraft.world.item.Tiers.DIAMOND)
+                && sameTier(com.respectcraft.anomalous.AnomalousMaterials.DIAMOND, net.minecraft.world.item.Tiers.NETHERITE);
+        check(f, tiers, "anomalous: madeira=pedra, pedra=ferro, ferro=diamante, diamante=netherite (durabilidade, velocidade, dano, extracao)");
+        var nether = com.respectcraft.anomalous.AnomalousMaterials.NETHERITE;
+        check(f, nether.getUses() > net.minecraft.world.item.Tiers.NETHERITE.getUses() && nether.getAttackDamageBonus() > net.minecraft.world.item.Tiers.NETHERITE.getAttackDamageBonus()
+                && com.respectcraft.anomalous.AnomalousMaterials.GOLDEN.getSpeed() > net.minecraft.world.item.Tiers.GOLD.getSpeed(),
+                "anomalous: netherite acima do vanilla, ouro rapido (progression-spec)");
+        var types = net.minecraft.world.item.ArmorItem.Type.values();
+        boolean armor = true;
+        String[][] pairs = {{"LEATHER_SPEC", "CHAINMAIL"}, {"CHAINMAIL_SPEC", "IRON"}, {"IRON_SPEC", "DIAMOND"}, {"DIAMOND_SPEC", "NETHERITE"}};
+        com.respectcraft.anomalous.AnomalousMaterials.ArmorSpec[] specs = {com.respectcraft.anomalous.AnomalousMaterials.LEATHER_SPEC,
+                com.respectcraft.anomalous.AnomalousMaterials.CHAINMAIL_SPEC, com.respectcraft.anomalous.AnomalousMaterials.IRON_SPEC,
+                com.respectcraft.anomalous.AnomalousMaterials.DIAMOND_SPEC};
+        net.minecraft.world.item.ArmorMaterial[] vanilla = {net.minecraft.world.item.ArmorMaterials.CHAIN.value(),
+                net.minecraft.world.item.ArmorMaterials.IRON.value(), net.minecraft.world.item.ArmorMaterials.DIAMOND.value(),
+                net.minecraft.world.item.ArmorMaterials.NETHERITE.value()};
+        for (int i = 0; i < specs.length; i++) {
+            var s = specs[i];
+            var v = vanilla[i];
+            armor &= s.helmet() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.HELMET)
+                    && s.chest() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE)
+                    && s.legs() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.LEGGINGS)
+                    && s.boots() == v.getDefense(net.minecraft.world.item.ArmorItem.Type.BOOTS)
+                    && s.toughness() == v.toughness() && s.knockback() == v.knockbackResistance();
+        }
+        var ns = com.respectcraft.anomalous.AnomalousMaterials.NETHERITE_SPEC;
+        check(f, armor && types.length > 0 && pairs.length == 4 && ns.toughness() == 4.0F && ns.knockback() == 0.15F && ns.durabilityFactor() == 44,
+                "anomalous: armaduras um degrau acima (couro=malha ... diamante=netherite; netherite +20%, 4,0, 0,15)");
+    }
+
+    private static boolean sameTier(net.minecraft.world.item.Tier a, net.minecraft.world.item.Tier b) {
+        return a.getUses() == b.getUses() && a.getSpeed() == b.getSpeed() && a.getAttackDamageBonus() == b.getAttackDamageBonus()
+                && a.getIncorrectBlocksForDrops() == b.getIncorrectBlocksForDrops();
+    }
+
+    /** Etapa 4.16.1: regras puras dos fenomenos holograficos. */
+    private static void holoPhenomena(List<String> f) {
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.IDS.size() == 6, "phenomena: seis ids");
+        var a = com.respectcraft.ui.HoloPhenomenaRules.parse("phenomenon:glitch@0.8/6");
+        check(f, a != null && a.id().equals("glitch") && Math.abs(a.intensity() - 0.8F) < 1e-6 && Math.abs(a.seconds() - 6F) < 1e-6 && !a.preview(),
+                "phenomena: le id, intensidade e segundos");
+        var b = com.respectcraft.ui.HoloPhenomenaRules.parse("preview:danger");
+        check(f, b != null && b.preview() && b.seconds() == 0F && b.intensity() == com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY,
+                "phenomena: preview com padroes");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.parse("phenomenon:none") == null && com.respectcraft.ui.HoloPhenomenaRules.parse("time_warp") != null
+                && com.respectcraft.ui.HoloPhenomenaRules.parse("static@9/999").intensity() == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.parse("static@x").intensity() == com.respectcraft.ui.HoloPhenomenaRules.DEFAULT_INTENSITY,
+                "phenomena: ids desconhecidos ignorados, valores limitados");
+        var round = com.respectcraft.ui.HoloPhenomenaRules.parse(com.respectcraft.ui.HoloPhenomenaRules.spec(com.respectcraft.ui.HoloPhenomenaRules.PREVIEW_PREFIX, "low_power", 0.5F, 4F));
+        check(f, round != null && round.preview() && round.id().equals("low_power") && round.seconds() == 4F, "phenomena: spec ida e volta");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.stageStrength(0) == 0F && com.respectcraft.ui.HoloPhenomenaRules.stageStrength(3) == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.stageStrength(1) < com.respectcraft.ui.HoloPhenomenaRules.stageStrength(2),
+                "phenomena: exposicao do Time Warp crescente, zero em STABLE");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.envelope(0F, 5F) == 0F && com.respectcraft.ui.HoloPhenomenaRules.envelope(2F, 5F) == 1F
+                && com.respectcraft.ui.HoloPhenomenaRules.envelope(5F, 5F) == 0F && com.respectcraft.ui.HoloPhenomenaRules.envelope(100F, 0F) == 1F,
+                "phenomena: envelope de duracao");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.effective(1F, 0F, false) == 0F
+                && com.respectcraft.ui.HoloPhenomenaRules.effective(1F, 1F, true) <= com.respectcraft.ui.HoloPhenomenaRules.HIGH_CONTRAST_CAP,
+                "phenomena: intensidade do jogador e alto contraste");
+        check(f, com.respectcraft.ui.HoloPhenomenaRules.safeAlpha(5F) >= 1F - com.respectcraft.ui.HoloPhenomenaRules.MAX_ALPHA_DROP - 1e-6,
+                "phenomena: opacidade nunca cai demais (sem flash)");
+        String text = "Quest complete: §aStrawberry Field";
+        String c1 = com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0.5F, 42);
+        check(f, c1.length() == text.length() && c1.equals(com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0.5F, 42))
+                && c1.indexOf("§a") == text.indexOf("§a") && c1.charAt(5) == ' ' && !c1.equals(text)
+                && com.respectcraft.ui.HoloPhenomenaRules.corrupt(text, 0F, 42) == text,
+                "phenomena: corrupcao visual deterministica, mesmo comprimento, espacos e formatos intactos");
     }
 
     private static void check(List<String> f, boolean ok, String what) {
@@ -385,9 +533,10 @@ public final class SelfTest {
         check(f, Finishers.all().size() >= 2, "finalizações: catálogo");
         for (FinisherDef def : Finishers.all()) {
             check(f, PlayerAnimations.get(def.attacker().id()) == def.attacker(), "finalizações: animação do executor não registrada " + def.id());
-            check(f, PlayerAnimations.get(def.victim().id()) == def.victim(), "finalizações: animação da vítima não registrada " + def.id());
+            check(f, def.victim() == null || PlayerAnimations.get(def.victim().id()) == def.victim(), "finalizações: animação da vítima não registrada " + def.id());
             check(f, def.attacker().blend() == PlayerAnimationDef.Blend.FULL_BODY, "finalizações: executor deve ser FULL_BODY");
-            check(f, Finishers.byAnimation(def.victim().id()) == def, "finalizações: byAnimation");
+            check(f, Finishers.byAnimation(def.attacker().id()) == def
+                    && (def.victim() == null || Finishers.byAnimation(def.victim().id()) == def), "finalizações: byAnimation");
             check(f, def.attacker().events().stream().anyMatch(e -> e.type().equals(Finishers.EVENT_HIT)), "finalizações: sem impacto " + def.id());
             CameraTrack.Sample start = def.camera().sample(-5);
             CameraTrack.Sample end = def.camera().sample(10_000);
@@ -799,6 +948,7 @@ public final class SelfTest {
             net.minecraft.resources.ResourceLocation testMob = com.respectcraft.RespectCraft.id("test_rig_mob");
             // Finalizacoes atuais: jogador toca o mesmo clip de antes; mob sem clip fica parado; nenhuma tem clip de mob.
             for (FinisherDef def : Finishers.all()) {
+                if (!def.targeting().regular()) continue; // Etapa 4.13.3: pools de NPC conferidos no RigSelfTest
                 var a = com.respectcraft.finisher.FinisherParticipants.resolve(def, ATT, P, null, false);
                 var v = com.respectcraft.finisher.FinisherParticipants.resolve(def, VIC, P, null, false);
                 check(f, a.valid() && a.clip().get() instanceof com.respectcraft.finisher.FinisherParticipants.PlayerClip pa
@@ -988,6 +1138,62 @@ public final class SelfTest {
                 && back.dedupeKey().equals("portal:1"), "avisos: pacote ida e volta");
     }
 
+    /**
+     * Etapa 4.14.1 (Notification HUD V2): fila com limite e prioridade, grupo que substitui, interrupcao controlada,
+     * duracao minima de 0,5 s, entrada/saida proporcionais, som sem rajada e o pacote com os campos novos.
+     */
+    private static void noticesV2(List<String> f) {
+        record Item(String name, int priority, String group) {}
+        var q = new com.respectcraft.notice.NoticeQueue<Item>(3, Item::priority, Item::group);
+        q.offer(new Item("low", 0, ""));
+        q.offer(new Item("high", 5, ""));
+        q.offer(new Item("mid", 2, ""));
+        check(f, q.snapshot().stream().map(Item::name).toList().equals(List.of("high", "mid", "low")), "avisos v2: fila por prioridade");
+        check(f, q.offer(new Item("low2", 0, "")) == com.respectcraft.notice.NoticeQueue.Offer.DROPPED && q.size() == 3,
+                "avisos v2: fila cheia descarta o menos prioritario");
+        check(f, q.offer(new Item("warn", 4, "")) == com.respectcraft.notice.NoticeQueue.Offer.REPLACED_LOWER
+                && q.snapshot().stream().map(Item::name).toList().equals(List.of("high", "warn", "mid")), "avisos v2: mais prioritario toma o lugar");
+        var g = new com.respectcraft.notice.NoticeQueue<Item>(6, Item::priority, Item::group);
+        g.offer(new Item("obj 1/5", 0, "quest:a"));
+        g.offer(new Item("other", 0, ""));
+        check(f, g.offer(new Item("obj 2/5", 0, "quest:a")) == com.respectcraft.notice.NoticeQueue.Offer.MERGED && g.size() == 2
+                && g.snapshot().get(1).name().equals("obj 2/5"), "avisos v2: mesmo grupo substitui (sem acumular)");
+        check(f, g.poll().name().equals("other") && g.poll().name().equals("obj 2/5") && g.poll() == null, "avisos v2: FIFO na mesma prioridade");
+        check(f, com.respectcraft.notice.NoticeRules.shouldInterrupt(0, 5, 1F) && !com.respectcraft.notice.NoticeRules.shouldInterrupt(3, 4, 1F)
+                && !com.respectcraft.notice.NoticeRules.shouldInterrupt(0, 5, 0.1F), "avisos v2: interrupcao so por bem mais prioritario e depois de aparecer");
+        check(f, com.respectcraft.notice.NoticeRules.cinematicMillis(100, 4F) == 500 && com.respectcraft.notice.NoticeRules.cinematicMillis(0, 4F) == 4000
+                && com.respectcraft.notice.NoticeRules.cinematicMillis(99_000, 4F) == com.respectcraft.notice.NoticeRules.MAX_CINEMATIC_MILLIS,
+                "avisos v2: duracao (0,5 s minimo, padrao do jogador, teto)");
+        check(f, com.respectcraft.notice.NoticeRules.cinematicVisibility(0.25F, 0.5F, 1F) == 1F
+                && com.respectcraft.notice.NoticeRules.cinematicVisibility(0F, 0.5F, 1F) == 0F
+                && com.respectcraft.notice.NoticeRules.cinematicVisibility(0.6F, 0.5F, 1F) == 0F
+                && com.respectcraft.notice.NoticeRules.cinematicIn(0.5F, 1F) <= 0.5F / 3F + 1e-6F, "avisos v2: janela de 0,5 s abre e fecha inteira");
+        check(f, com.respectcraft.notice.NoticeRules.cinematicIn(4F, 0F) < com.respectcraft.notice.NoticeRules.cinematicIn(4F, 1F),
+                "avisos v2: menos animacao = entrada mais curta");
+        check(f, com.respectcraft.notice.NoticeRules.soundAllowed(0L, 10L) && !com.respectcraft.notice.NoticeRules.soundAllowed(1_000L, 1_100L)
+                && com.respectcraft.notice.NoticeRules.soundAllowed(1_000L, 1_000L + com.respectcraft.notice.NoticeRules.SOUND_GAP_MILLIS),
+                "avisos v2: som sem rajada");
+        for (com.respectcraft.notice.NoticeStyle st : com.respectcraft.notice.NoticeStyle.values()) {
+            check(f, com.respectcraft.notice.NoticeStyle.byId(st.id()) == st && com.respectcraft.notice.NoticeStyle.byOrdinal(st.ordinal()) == st,
+                    "avisos v2: id do estilo " + st.id());
+        }
+        var n = com.respectcraft.notice.HoloNotice.cinematic(com.respectcraft.notice.NoticeKind.QUEST,
+                        com.respectcraft.notice.NoticeStyle.SECRET_DISCOVERED, net.minecraft.network.chat.Component.literal("t"),
+                        net.minecraft.network.chat.Component.literal("b"))
+                .subtitle(net.minecraft.network.chat.Component.literal("s")).duration(500).group("quest:x")
+                .modifiers(List.of("glitch", "", "haunted", "a", "b", "c"));
+        check(f, n.modifiers().size() == com.respectcraft.notice.HoloNotice.MAX_MODIFIERS && n.showsCinematic() && !n.showsCard()
+                && n.priority() == com.respectcraft.notice.NoticeStyle.SECRET_DISCOVERED.priority(), "avisos v2: apresentacao e modificadores limitados");
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(),
+                net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        com.respectcraft.notice.HoloNotice.STREAM_CODEC.encode(buf, n);
+        var back = com.respectcraft.notice.HoloNotice.STREAM_CODEC.decode(buf);
+        check(f, back.equals(n), "avisos v2: pacote ida e volta com estilo, subtitulo, duracao, grupo e modificadores");
+        var plain = com.respectcraft.notice.HoloNotice.of(com.respectcraft.notice.NoticeKind.BOUNTY,
+                net.minecraft.network.chat.Component.literal("t"), net.minecraft.network.chat.Component.literal("b"));
+        check(f, plain.showsCard() && !plain.showsCinematic() && plain.durationMillis() == 0, "avisos v2: aviso antigo continua cartao");
+    }
+
     /** Etapa 4.11: regras da caca a recompensa e o Codec do contrato. */
     private static void bounties(List<String> f) {
         java.util.UUID poster = new java.util.UUID(1, 1), target = new java.util.UUID(2, 2), hunter = new java.util.UUID(3, 3),
@@ -1075,9 +1281,10 @@ public final class SelfTest {
                 "execução: exclusiva não executa mob nem jogador");
         check(f, throwsNpe(() -> com.respectcraft.finisher.FinisherTargeting.exclusiveTo(null)), "execução: exclusiva sem chefe é recusada");
 
-        // Catalogo de producao: tudo comum; Wither e Dragao do Fim recusados; nenhuma exclusiva registrada.
+        // Catalogo de producao: comuns + pools de NPC (Etapa 4.13.3); Wither e Dragao recusados; nenhuma exclusiva de chefe.
         for (FinisherDef def : Finishers.all()) {
-            check(f, def.targeting().regular(), "execução: " + def.id() + " é comum");
+            check(f, def.targeting().category() != com.respectcraft.finisher.FinisherTargeting.Category.BOSS_EXCLUSIVE,
+                    "execução: " + def.id() + " não é exclusiva de chefe");
             check(f, !def.targeting().check(B, wither).eligible() && !def.targeting().check(B, dragon).eligible(),
                     "execução: " + def.id() + " recusada contra Wither e Dragão do Fim");
         }

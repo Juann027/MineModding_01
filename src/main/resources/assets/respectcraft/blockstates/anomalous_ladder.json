@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "respectcraft:block/anomalous/ladder",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "respectcraft:block/anomalous/ladder"
+    },
+    "facing=south": {
+      "model": "respectcraft:block/anomalous/ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "respectcraft:block/anomalous/ladder",
+      "y": 270
+    }
+  }
+}

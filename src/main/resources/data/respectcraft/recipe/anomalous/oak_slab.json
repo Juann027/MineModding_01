@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "respectcraft_anomalous_wooden_slab",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_oak_planks"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "respectcraft:anomalous_oak_slab"
+  }
+}

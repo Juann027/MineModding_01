@@ -25,6 +25,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> STRAWBERRY_SPAWN_EGG = ITEMS.register("strawberry_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.STRAWBERRY, 0xD8232F, 0x3F9A2E, new Item.Properties()));
 
+    // Etapa 4.14: item unico de todas as reliquias (a copia vive no Data Component respectcraft:relic).
+    public static final DeferredItem<com.respectcraft.relic.RelicItem> RELIC = ITEMS.register("relic",
+            () -> new com.respectcraft.relic.RelicItem(new Item.Properties().stacksTo(1).fireResistant()
+                    .rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     /**
      * Etapa 4.16.2: os seis consumiveis da Etapa 3 (so mexiam na Emocao, inertes desde a 4.16.1) sairam do registro.

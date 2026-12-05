@@ -1,0 +1,63 @@
+{
+  "id": "mossbound_teacup",
+  "name": "Mossbound Teacup",
+  "lore": "A gardener watered this cup for thirty years. In a frost the little hill keeps growing.",
+  "suggested_rarity": "Uncommon",
+  "potential_mechanic": "Improve rest near tended soil or encourage a small patch of agriculture.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "waist_left",
+    "reference_anchor": [
+      2.5,
+      12,
+      0
+    ],
+    "local_position": [
+      0,
+      -0.45,
+      -3.49
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 0.95,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/mossbound_teacup/inventory/mossbound_teacup.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/mossbound_teacup/inventory/mossbound_teacup.png",
+    "blockbench": "relics/mossbound_teacup/blockbench/mossbound_teacup.bbmodel",
+    "geometry": "relics/mossbound_teacup/geo/mossbound_teacup.geo.json",
+    "geometry_identifier": "geometry.mossbound_teacup",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/mossbound_teacup/textures/mossbound_teacup.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [],
+    "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 18,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

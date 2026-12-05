@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_trapdoor_bottom",
+  "textures": {
+    "particle": "#texture",
+    "texture": "respectcraft:block/time_warp/anomalous_oak_trapdoor"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_leather_leggings",
+    "respectcraft:anomalous_chainmail_leggings",
+    "respectcraft:anomalous_golden_leggings",
+    "respectcraft:anomalous_iron_leggings",
+    "respectcraft:anomalous_diamond_leggings",
+    "respectcraft:anomalous_netherite_leggings"
+  ]
+}

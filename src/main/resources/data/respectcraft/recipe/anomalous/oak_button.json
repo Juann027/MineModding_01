@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "respectcraft_anomalous_wooden_button",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_oak_planks"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_oak_button"
+  }
+}

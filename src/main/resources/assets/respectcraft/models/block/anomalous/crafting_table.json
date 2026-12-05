@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "respectcraft:block/time_warp/anomalous_oak_planks",
+    "east": "respectcraft:block/time_warp/anomalous_crafting_table_side",
+    "north": "respectcraft:block/time_warp/anomalous_crafting_table_front",
+    "particle": "respectcraft:block/time_warp/anomalous_crafting_table_front",
+    "south": "respectcraft:block/time_warp/anomalous_crafting_table_side",
+    "up": "respectcraft:block/time_warp/anomalous_crafting_table_top",
+    "west": "respectcraft:block/time_warp/anomalous_crafting_table_front"
+  }
+}

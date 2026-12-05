@@ -1,0 +1,72 @@
+{
+  "id": "compass_of_the_unfound",
+  "name": "Compass of the Unfound",
+  "lore": "It points at north only when there is nothing left to discover. Nobody has seen the needle settle.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Suggest a route toward an undiscovered structure.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "left_wrist",
+    "reference_anchor": [
+      6,
+      14,
+      0
+    ],
+    "local_position": [
+      0,
+      0,
+      -0.43
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound.png",
+    "inventory_animation_metadata": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound.png.mcmeta",
+    "inventory_static_preview": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound_static.png",
+    "blockbench": "relics/compass_of_the_unfound/blockbench/compass_of_the_unfound.bbmodel",
+    "geometry": "relics/compass_of_the_unfound/geo/compass_of_the_unfound.geo.json",
+    "geometry_identifier": "geometry.compass_of_the_unfound",
+    "animation": "relics/compass_of_the_unfound/animations/compass_of_the_unfound.animation.json",
+    "idle_animation_identifier": "animation.compass_of_the_unfound.idle",
+    "textures": {
+      "base": "relics/compass_of_the_unfound/textures/compass_of_the_unfound.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Copperleaf",
+        "color": "#F7A971"
+      },
+      {
+        "name": "Starline",
+        "color": "#A6CCFF"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 2,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

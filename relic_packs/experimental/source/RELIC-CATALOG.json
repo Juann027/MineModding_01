@@ -1,0 +1,1491 @@
+{
+  "collection": "RespectCraft Experimental Relics",
+  "scope": "Art assets and provisional integration guidance",
+  "relics": [
+    {
+      "id": "aeon_prism",
+      "name": "Aeon Prism",
+      "lore": "Six stones were cut from the same dawn in six different worlds. When one goes dark, its world is asleep.",
+      "suggested_rarity": "Legendary",
+      "potential_mechanic": "Mark a return point and later navigate back across dimensions.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "right_wrist",
+        "reference_anchor": [
+          -6,
+          14,
+          0
+        ],
+        "local_position": [
+          0,
+          0,
+          -0.4
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/aeon_prism/inventory/aeon_prism.png",
+        "inventory_animation_metadata": "relics/aeon_prism/inventory/aeon_prism.png.mcmeta",
+        "inventory_static_preview": "relics/aeon_prism/inventory/aeon_prism_static.png",
+        "blockbench": "relics/aeon_prism/blockbench/aeon_prism.bbmodel",
+        "geometry": "relics/aeon_prism/geo/aeon_prism.geo.json",
+        "geometry_identifier": "geometry.aeon_prism",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/aeon_prism/textures/aeon_prism.png",
+          "emissive": "relics/aeon_prism/textures/aeon_prism_emissive.png",
+          "tint_mask": "relics/aeon_prism/textures/aeon_prism_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "mint",
+          "violet",
+          "coral",
+          "blue",
+          "lime",
+          "amber"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "mint",
+          "violet",
+          "coral",
+          "blue",
+          "lime",
+          "amber"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Glacial",
+            "color": "#86C9FF"
+          },
+          {
+            "name": "Dusk",
+            "color": "#E1A1EA"
+          },
+          {
+            "name": "Verdigris",
+            "color": "#A4ECC7"
+          }
+        ],
+        "guidance": "Choose a seed-specific coordinated six-stone palette. Keep separate source hues recognizable.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 19,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "cairn_oracle",
+      "name": "Cairn Oracle",
+      "lore": "The mask came from a cairn with one extra shadow. Its single lit socket watches seams in stone.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Pulse near a concealed chamber entrance or sealed passage.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "face",
+        "reference_anchor": [
+          0,
+          28,
+          0
+        ],
+        "local_position": [
+          0.12,
+          0.05,
+          -4.44
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/cairn_oracle/inventory/cairn_oracle.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/cairn_oracle/inventory/cairn_oracle.png",
+        "blockbench": "relics/cairn_oracle/blockbench/cairn_oracle.bbmodel",
+        "geometry": "relics/cairn_oracle/geo/cairn_oracle.geo.json",
+        "geometry_identifier": "geometry.cairn_oracle",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/cairn_oracle/textures/cairn_oracle.png",
+          "emissive": "relics/cairn_oracle/textures/cairn_oracle_emissive.png",
+          "tint_mask": "relics/cairn_oracle/textures/cairn_oracle_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "rune"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "rune"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Lantern",
+            "color": "#FFC178"
+          },
+          {
+            "name": "Wisp",
+            "color": "#BFB4FF"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "hollow_votive",
+      "name": "Hollow Votive",
+      "lore": "A pilgrim paid for a map with this petrified finger. It now curls toward graves whose names have worn away.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Give a subtle directional cue toward haunted landmarks.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "waist_right",
+        "reference_anchor": [
+          -2.5,
+          12,
+          0
+        ],
+        "local_position": [
+          0.0,
+          -0.72,
+          -2.8
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          -20
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/hollow_votive/inventory/hollow_votive.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/hollow_votive/inventory/hollow_votive.png",
+        "blockbench": "relics/hollow_votive/blockbench/hollow_votive.bbmodel",
+        "geometry": "relics/hollow_votive/geo/hollow_votive.geo.json",
+        "geometry_identifier": "geometry.hollow_votive",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/hollow_votive/textures/hollow_votive.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [],
+        "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 11,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "vermilion_oathseed",
+      "name": "Vermilion Oathseed",
+      "lore": "Each promise ties a fresh gold stitch around the seed. The hollow beneath the widest stitch warms when a vow is kept.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Grant a temporary boon when a player fulfills a declared promise.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "neck",
+        "reference_anchor": [
+          0,
+          23,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.58,
+          -3.42
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/vermilion_oathseed/inventory/vermilion_oathseed.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/vermilion_oathseed/inventory/vermilion_oathseed.png",
+        "blockbench": "relics/vermilion_oathseed/blockbench/vermilion_oathseed.bbmodel",
+        "geometry": "relics/vermilion_oathseed/geo/vermilion_oathseed.geo.json",
+        "geometry_identifier": "geometry.vermilion_oathseed",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/vermilion_oathseed/textures/vermilion_oathseed.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [],
+        "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "foldwarden_casket",
+      "name": "Foldwarden Casket",
+      "lore": "Each frame encloses fewer corners than the one outside it. The lock can be opened only from the side that has gone missing.",
+      "suggested_rarity": "Legendary",
+      "potential_mechanic": "Briefly contain a target or unstable object in folded space.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "float_left",
+        "reference_anchor": [
+          8.18,
+          19.2,
+          0
+        ],
+        "local_position": [
+          3.22,
+          0.36,
+          -1.24
+        ],
+        "rotation_xyz_degrees": [
+          11,
+          -14,
+          11
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/foldwarden_casket/inventory/foldwarden_casket.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/foldwarden_casket/inventory/foldwarden_casket.png",
+        "blockbench": "relics/foldwarden_casket/blockbench/foldwarden_casket.bbmodel",
+        "geometry": "relics/foldwarden_casket/geo/foldwarden_casket.geo.json",
+        "geometry_identifier": "geometry.foldwarden_casket",
+        "animation": "relics/foldwarden_casket/animations/foldwarden_casket.animation.json",
+        "idle_animation_identifier": "animation.foldwarden_casket.idle",
+        "textures": {
+          "base": "relics/foldwarden_casket/textures/foldwarden_casket.png",
+          "emissive": "relics/foldwarden_casket/textures/foldwarden_casket_emissive.png",
+          "tint_mask": "relics/foldwarden_casket/textures/foldwarden_casket_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "glyph"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "glyph"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Breach",
+            "color": "#FC9ABF"
+          },
+          {
+            "name": "Rift",
+            "color": "#A6A2FF"
+          },
+          {
+            "name": "Null",
+            "color": "#A7E6B1"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 24,
+        "bones": 2,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "clockwork_ventricle",
+      "name": "Clockwork Ventricle",
+      "lore": "A forge surgeon built this heart to carry a runner across the last mile. It still skips on the second beat.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Bank momentum through sustained movement and spend it on a burst of mobility.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "chest",
+        "reference_anchor": [
+          0,
+          19.15,
+          0
+        ],
+        "local_position": [
+          0,
+          0.1,
+          -3.0
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/clockwork_ventricle/inventory/clockwork_ventricle.png",
+        "inventory_animation_metadata": "relics/clockwork_ventricle/inventory/clockwork_ventricle.png.mcmeta",
+        "inventory_static_preview": "relics/clockwork_ventricle/inventory/clockwork_ventricle_static.png",
+        "blockbench": "relics/clockwork_ventricle/blockbench/clockwork_ventricle.bbmodel",
+        "geometry": "relics/clockwork_ventricle/geo/clockwork_ventricle.geo.json",
+        "geometry_identifier": "geometry.clockwork_ventricle",
+        "animation": "relics/clockwork_ventricle/animations/clockwork_ventricle.animation.json",
+        "idle_animation_identifier": "animation.clockwork_ventricle.idle",
+        "textures": {
+          "base": "relics/clockwork_ventricle/textures/clockwork_ventricle.png",
+          "emissive": "relics/clockwork_ventricle/textures/clockwork_ventricle_emissive.png",
+          "tint_mask": "relics/clockwork_ventricle/textures/clockwork_ventricle_tint_mask.png",
+          "secondary_tint_mask": "relics/clockwork_ventricle/textures/clockwork_ventricle_tint_mask_secondary.png"
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "glow"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "glow"
+        ],
+        "secondary_regions": [
+          "heart"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Ember",
+            "color": "#FF9D59"
+          },
+          {
+            "name": "Bloodstone",
+            "color": "#E3628A"
+          }
+        ],
+        "guidance": "Color the pressure crystal independently from the secondary chamber enamel.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 4,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "pocket_perihelion",
+      "name": "Pocket Perihelion",
+      "lore": "A fallen astronomer trapped noon in her pocket. Its little moons still remember the directions home.",
+      "suggested_rarity": "Legendary",
+      "potential_mechanic": "Carry a small light source and reveal routes through dark terrain.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "float_right",
+        "reference_anchor": [
+          -8.03,
+          20.6,
+          0
+        ],
+        "local_position": [
+          -4.08,
+          1.01,
+          -1.36
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/pocket_perihelion/inventory/pocket_perihelion.png",
+        "inventory_animation_metadata": "relics/pocket_perihelion/inventory/pocket_perihelion.png.mcmeta",
+        "inventory_static_preview": "relics/pocket_perihelion/inventory/pocket_perihelion_static.png",
+        "blockbench": "relics/pocket_perihelion/blockbench/pocket_perihelion.bbmodel",
+        "geometry": "relics/pocket_perihelion/geo/pocket_perihelion.geo.json",
+        "geometry_identifier": "geometry.pocket_perihelion",
+        "animation": "relics/pocket_perihelion/animations/pocket_perihelion.animation.json",
+        "idle_animation_identifier": "animation.pocket_perihelion.idle",
+        "textures": {
+          "base": "relics/pocket_perihelion/textures/pocket_perihelion.png",
+          "emissive": "relics/pocket_perihelion/textures/pocket_perihelion_emissive.png",
+          "tint_mask": "relics/pocket_perihelion/textures/pocket_perihelion_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "core",
+          "corona"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "sun",
+          "corona",
+          "core",
+          "flare"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Blue Hour",
+            "color": "#90E0FA"
+          },
+          {
+            "name": "Copper Dawn",
+            "color": "#FFA079"
+          }
+        ],
+        "guidance": "Shift the photosphere and corona together. Keep the central hotspot brighter.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 3,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "atlas_of_the_unwalked",
+      "name": "Atlas of the Unwalked",
+      "lore": "Its last page maps the ground the reader has never touched. It adds a coastline every time the spine creaks.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Reveal hints toward unexplored terrain or points of interest.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "back",
+        "reference_anchor": [
+          0,
+          18.3,
+          0
+        ],
+        "local_position": [
+          0,
+          0.12,
+          2.98
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          180,
+          -12
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/atlas_of_the_unwalked/inventory/atlas_of_the_unwalked.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/atlas_of_the_unwalked/inventory/atlas_of_the_unwalked.png",
+        "blockbench": "relics/atlas_of_the_unwalked/blockbench/atlas_of_the_unwalked.bbmodel",
+        "geometry": "relics/atlas_of_the_unwalked/geo/atlas_of_the_unwalked.geo.json",
+        "geometry_identifier": "geometry.atlas_of_the_unwalked",
+        "animation": "relics/atlas_of_the_unwalked/animations/atlas_of_the_unwalked.animation.json",
+        "idle_animation_identifier": "animation.atlas_of_the_unwalked.idle",
+        "textures": {
+          "base": "relics/atlas_of_the_unwalked/textures/atlas_of_the_unwalked.png",
+          "emissive": null,
+          "tint_mask": "relics/atlas_of_the_unwalked/textures/atlas_of_the_unwalked_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "path"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Marsh Chart",
+            "color": "#ACCB64"
+          },
+          {
+            "name": "Glacier Chart",
+            "color": "#8BCBEC"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 19,
+        "bones": 3,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "eyebloom_sentinel",
+      "name": "Eyebloom Sentinel",
+      "lore": "The porcelain only chips when it sees something dangerous. Its petals have been replaced seventeen times.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Watch for nearby hazards and signal when danger enters range.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "float_above_right_shoulder",
+        "reference_anchor": [
+          -6,
+          28.64,
+          0
+        ],
+        "local_position": [
+          -0.78,
+          0.62,
+          -1.1
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel.png",
+        "inventory_animation_metadata": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel.png.mcmeta",
+        "inventory_static_preview": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel_static.png",
+        "blockbench": "relics/eyebloom_sentinel/blockbench/eyebloom_sentinel.bbmodel",
+        "geometry": "relics/eyebloom_sentinel/geo/eyebloom_sentinel.geo.json",
+        "geometry_identifier": "geometry.eyebloom_sentinel",
+        "animation": "relics/eyebloom_sentinel/animations/eyebloom_sentinel.animation.json",
+        "idle_animation_identifier": "animation.eyebloom_sentinel.idle",
+        "textures": {
+          "base": "relics/eyebloom_sentinel/textures/eyebloom_sentinel.png",
+          "emissive": "relics/eyebloom_sentinel/textures/eyebloom_sentinel_emissive.png",
+          "tint_mask": "relics/eyebloom_sentinel/textures/eyebloom_sentinel_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "gleam"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "iris"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Amber Watch",
+            "color": "#F9BE74"
+          },
+          {
+            "name": "Orchid Watch",
+            "color": "#E29CE8"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 17,
+        "bones": 2,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "pilgrims_wick",
+      "name": "Pilgrim's Wick",
+      "lore": "The wick burns the memory of a warm room. A new memory makes the flame lean toward the nearest shelter.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Guide the player toward shelter through dark environments.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "waist_left",
+        "reference_anchor": [
+          2.5,
+          12,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.5,
+          -3.57
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/pilgrims_wick/inventory/pilgrims_wick.png",
+        "inventory_animation_metadata": "relics/pilgrims_wick/inventory/pilgrims_wick.png.mcmeta",
+        "inventory_static_preview": "relics/pilgrims_wick/inventory/pilgrims_wick_static.png",
+        "blockbench": "relics/pilgrims_wick/blockbench/pilgrims_wick.bbmodel",
+        "geometry": "relics/pilgrims_wick/geo/pilgrims_wick.geo.json",
+        "geometry_identifier": "geometry.pilgrims_wick",
+        "animation": "relics/pilgrims_wick/animations/pilgrims_wick.animation.json",
+        "idle_animation_identifier": "animation.pilgrims_wick.idle",
+        "textures": {
+          "base": "relics/pilgrims_wick/textures/pilgrims_wick.png",
+          "emissive": "relics/pilgrims_wick/textures/pilgrims_wick_emissive.png",
+          "tint_mask": "relics/pilgrims_wick/textures/pilgrims_wick_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "core"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "flame",
+          "core",
+          "spirit"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Foxfire",
+            "color": "#B0F98D"
+          },
+          {
+            "name": "Mourning Light",
+            "color": "#DFA6FC"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 15,
+        "bones": 2,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "tideglass_vial",
+      "name": "Tideglass Vial",
+      "lore": "The tide rises into the upper vessel on a dry day. On a wet day, the hourglass borrows a breath from the sea.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Store a limited reserve of air for underwater exploration.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "neck",
+        "reference_anchor": [
+          0,
+          23,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.91,
+          -3.36
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/tideglass_vial/inventory/tideglass_vial.png",
+        "inventory_animation_metadata": "relics/tideglass_vial/inventory/tideglass_vial.png.mcmeta",
+        "inventory_static_preview": "relics/tideglass_vial/inventory/tideglass_vial_static.png",
+        "blockbench": "relics/tideglass_vial/blockbench/tideglass_vial.bbmodel",
+        "geometry": "relics/tideglass_vial/geo/tideglass_vial.geo.json",
+        "geometry_identifier": "geometry.tideglass_vial",
+        "animation": "relics/tideglass_vial/animations/tideglass_vial.animation.json",
+        "idle_animation_identifier": "animation.tideglass_vial.idle",
+        "textures": {
+          "base": "relics/tideglass_vial/textures/tideglass_vial.png",
+          "emissive": "relics/tideglass_vial/textures/tideglass_vial_emissive.png",
+          "tint_mask": "relics/tideglass_vial/textures/tideglass_vial_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "foam"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "tide",
+          "foam"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Brineglass",
+            "color": "#8ADBA1"
+          },
+          {
+            "name": "Night Tide",
+            "color": "#A5ABFF"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 15,
+        "bones": 2,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "bell_of_forgetting",
+      "name": "Bell of Forgetting",
+      "lore": "The crack rings a half-note that deer cannot remember hearing. Old bells around it fall silent first.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Temporarily soften footsteps and reduce wildlife alarm.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "waist_left",
+        "reference_anchor": [
+          2.5,
+          12,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.12,
+          -3.49
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/bell_of_forgetting/inventory/bell_of_forgetting.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/bell_of_forgetting/inventory/bell_of_forgetting.png",
+        "blockbench": "relics/bell_of_forgetting/blockbench/bell_of_forgetting.bbmodel",
+        "geometry": "relics/bell_of_forgetting/geo/bell_of_forgetting.geo.json",
+        "geometry_identifier": "geometry.bell_of_forgetting",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/bell_of_forgetting/textures/bell_of_forgetting.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [],
+        "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 15,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "mossbound_teacup",
+      "name": "Mossbound Teacup",
+      "lore": "A gardener watered this cup for thirty years. In a frost the little hill keeps growing.",
+      "suggested_rarity": "Uncommon",
+      "potential_mechanic": "Improve rest near tended soil or encourage a small patch of agriculture.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "waist_left",
+        "reference_anchor": [
+          2.5,
+          12,
+          0
+        ],
+        "local_position": [
+          0,
+          -0.45,
+          -3.49
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 0.95,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/mossbound_teacup/inventory/mossbound_teacup.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/mossbound_teacup/inventory/mossbound_teacup.png",
+        "blockbench": "relics/mossbound_teacup/blockbench/mossbound_teacup.bbmodel",
+        "geometry": "relics/mossbound_teacup/geo/mossbound_teacup.geo.json",
+        "geometry_identifier": "geometry.mossbound_teacup",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/mossbound_teacup/textures/mossbound_teacup.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [],
+        "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 18,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "moth_of_the_last_dawn",
+      "name": "Moth of the Last Dawn",
+      "lore": "The first light wakes it, even underground. At sunset it hides the last warm ember beneath its wings.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Indicate the direction of daylight or a sheltered route.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "shoulder_right",
+        "reference_anchor": [
+          -5.72,
+          23.94,
+          0
+        ],
+        "local_position": [
+          -0.71,
+          0.49,
+          -0.13
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          -12,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/moth_of_the_last_dawn/inventory/moth_of_the_last_dawn.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/moth_of_the_last_dawn/inventory/moth_of_the_last_dawn.png",
+        "blockbench": "relics/moth_of_the_last_dawn/blockbench/moth_of_the_last_dawn.bbmodel",
+        "geometry": "relics/moth_of_the_last_dawn/geo/moth_of_the_last_dawn.geo.json",
+        "geometry_identifier": "geometry.moth_of_the_last_dawn",
+        "animation": "relics/moth_of_the_last_dawn/animations/moth_of_the_last_dawn.animation.json",
+        "idle_animation_identifier": "animation.moth_of_the_last_dawn.idle",
+        "textures": {
+          "base": "relics/moth_of_the_last_dawn/textures/moth_of_the_last_dawn.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Rose Dawn",
+            "color": "#FFAA9B"
+          },
+          {
+            "name": "Hazy Dawn",
+            "color": "#B9B7FF"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 3,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "compass_of_the_unfound",
+      "name": "Compass of the Unfound",
+      "lore": "It points at north only when there is nothing left to discover. Nobody has seen the needle settle.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Suggest a route toward an undiscovered structure.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "left_wrist",
+        "reference_anchor": [
+          6,
+          14,
+          0
+        ],
+        "local_position": [
+          0,
+          0,
+          -0.43
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound.png",
+        "inventory_animation_metadata": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound.png.mcmeta",
+        "inventory_static_preview": "relics/compass_of_the_unfound/inventory/compass_of_the_unfound_static.png",
+        "blockbench": "relics/compass_of_the_unfound/blockbench/compass_of_the_unfound.bbmodel",
+        "geometry": "relics/compass_of_the_unfound/geo/compass_of_the_unfound.geo.json",
+        "geometry_identifier": "geometry.compass_of_the_unfound",
+        "animation": "relics/compass_of_the_unfound/animations/compass_of_the_unfound.animation.json",
+        "idle_animation_identifier": "animation.compass_of_the_unfound.idle",
+        "textures": {
+          "base": "relics/compass_of_the_unfound/textures/compass_of_the_unfound.png",
+          "emissive": null,
+          "tint_mask": null,
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Copperleaf",
+            "color": "#F7A971"
+          },
+          {
+            "name": "Starline",
+            "color": "#A6CCFF"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 2,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "borrowed_gills",
+      "name": "Borrowed Gills",
+      "lore": "A reef keeper bartered these fins for three songs. They still open when their wearer dives.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Improve mobility and turning underwater.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "neck",
+        "reference_anchor": [
+          0,
+          23,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.18,
+          -2.93
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/borrowed_gills/inventory/borrowed_gills.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/borrowed_gills/inventory/borrowed_gills.png",
+        "blockbench": "relics/borrowed_gills/blockbench/borrowed_gills.bbmodel",
+        "geometry": "relics/borrowed_gills/geo/borrowed_gills.geo.json",
+        "geometry_identifier": "geometry.borrowed_gills",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/borrowed_gills/textures/borrowed_gills.png",
+          "emissive": null,
+          "tint_mask": "relics/borrowed_gills/textures/borrowed_gills_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "fin",
+          "edge"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Kelpfin",
+            "color": "#A9D883"
+          },
+          {
+            "name": "Pearlfin",
+            "color": "#E9A6C2"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 15,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "mirror_of_the_unspoken",
+      "name": "Mirror of the Unspoken",
+      "lore": "It remembers every room except the one it sits in. Fog gathers on the glass when a remembered road has changed.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Recall environmental cues from a previously visited location.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "back",
+        "reference_anchor": [
+          0,
+          18.3,
+          0
+        ],
+        "local_position": [
+          0,
+          -0.05,
+          2.99
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          180,
+          11
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/mirror_of_the_unspoken/inventory/mirror_of_the_unspoken.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/mirror_of_the_unspoken/inventory/mirror_of_the_unspoken.png",
+        "blockbench": "relics/mirror_of_the_unspoken/blockbench/mirror_of_the_unspoken.bbmodel",
+        "geometry": "relics/mirror_of_the_unspoken/geo/mirror_of_the_unspoken.geo.json",
+        "geometry_identifier": "geometry.mirror_of_the_unspoken",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/mirror_of_the_unspoken/textures/mirror_of_the_unspoken.png",
+          "emissive": null,
+          "tint_mask": "relics/mirror_of_the_unspoken/textures/mirror_of_the_unspoken_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "silver",
+          "mist"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Moon Glass",
+            "color": "#C4B1ED"
+          },
+          {
+            "name": "Sea Glass",
+            "color": "#9BDFC8"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "thunder_stitch",
+      "name": "Thunder Stitch",
+      "lore": "Lightning always follows the same stitch through this spool. A patient tailor could weave a storm into a coat.",
+      "suggested_rarity": "Epic",
+      "potential_mechanic": "Interact with weather and deliver a small redstone pulse.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "shoulder_left",
+        "reference_anchor": [
+          6,
+          24,
+          0
+        ],
+        "local_position": [
+          0.61,
+          1.91,
+          -0.11
+        ],
+        "rotation_xyz_degrees": [
+          12,
+          0,
+          -21
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/thunder_stitch/inventory/thunder_stitch.png",
+        "inventory_animation_metadata": "relics/thunder_stitch/inventory/thunder_stitch.png.mcmeta",
+        "inventory_static_preview": "relics/thunder_stitch/inventory/thunder_stitch_static.png",
+        "blockbench": "relics/thunder_stitch/blockbench/thunder_stitch.bbmodel",
+        "geometry": "relics/thunder_stitch/geo/thunder_stitch.geo.json",
+        "geometry_identifier": "geometry.thunder_stitch",
+        "animation": "relics/thunder_stitch/animations/thunder_stitch.animation.json",
+        "idle_animation_identifier": "animation.thunder_stitch.idle",
+        "textures": {
+          "base": "relics/thunder_stitch/textures/thunder_stitch.png",
+          "emissive": "relics/thunder_stitch/textures/thunder_stitch_emissive.png",
+          "tint_mask": "relics/thunder_stitch/textures/thunder_stitch_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "white"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "spark",
+          "white"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "St Elmo",
+            "color": "#8CB7FF"
+          },
+          {
+            "name": "Summer Storm",
+            "color": "#C0ABFF"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 18,
+        "bones": 3,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "moonwoven_knot",
+      "name": "Moonwoven Knot",
+      "lore": "Three threads remember the light from three different moons. At night the loose ends pull upward.",
+      "suggested_rarity": "Uncommon",
+      "potential_mechanic": "Soften a fall and briefly aid movement in moonlight.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "neck",
+        "reference_anchor": [
+          0,
+          23,
+          0
+        ],
+        "local_position": [
+          0,
+          -1.14,
+          -3.03
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          0,
+          0
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/moonwoven_knot/inventory/moonwoven_knot.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/moonwoven_knot/inventory/moonwoven_knot.png",
+        "blockbench": "relics/moonwoven_knot/blockbench/moonwoven_knot.bbmodel",
+        "geometry": "relics/moonwoven_knot/geo/moonwoven_knot.geo.json",
+        "geometry_identifier": "geometry.moonwoven_knot",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/moonwoven_knot/textures/moonwoven_knot.png",
+          "emissive": null,
+          "tint_mask": "relics/moonwoven_knot/textures/moonwoven_knot_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "none",
+        "regions": []
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "cloth",
+          "silk",
+          "fringe"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Harvest Moon",
+            "color": "#EFCAAC"
+          },
+          {
+            "name": "Ice Moon",
+            "color": "#A5DCF1"
+          }
+        ],
+        "guidance": "Shift the band and fringe together while retaining the bright central knot.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 14,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "threshold_fork",
+      "name": "Threshold Fork",
+      "lore": "One prong hums to the room it stands in. The other answers from the far side of a hidden door.",
+      "suggested_rarity": "Rare",
+      "potential_mechanic": "Resonate near portals or concealed passages.",
+      "status": "Provisional artistic integration guidance",
+      "attachment": {
+        "anchor": "back",
+        "reference_anchor": [
+          0,
+          18.3,
+          0
+        ],
+        "local_position": [
+          0,
+          -0.06,
+          2.94
+        ],
+        "rotation_xyz_degrees": [
+          0,
+          180,
+          -17
+        ],
+        "uniform_scale": 1,
+        "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+      },
+      "resources": {
+        "inventory": "relics/threshold_fork/inventory/threshold_fork.png",
+        "inventory_animation_metadata": null,
+        "inventory_static_preview": "relics/threshold_fork/inventory/threshold_fork.png",
+        "blockbench": "relics/threshold_fork/blockbench/threshold_fork.bbmodel",
+        "geometry": "relics/threshold_fork/geo/threshold_fork.geo.json",
+        "geometry_identifier": "geometry.threshold_fork",
+        "animation": null,
+        "idle_animation_identifier": null,
+        "textures": {
+          "base": "relics/threshold_fork/textures/threshold_fork.png",
+          "emissive": "relics/threshold_fork/textures/threshold_fork_emissive.png",
+          "tint_mask": "relics/threshold_fork/textures/threshold_fork_tint_mask.png",
+          "secondary_tint_mask": null
+        }
+      },
+      "emissive": {
+        "blend": "optional alpha-masked fullbright overlay",
+        "regions": [
+          "bright"
+        ]
+      },
+      "cosmetic_variation": {
+        "main_regions": [
+          "glyph",
+          "bright"
+        ],
+        "secondary_regions": [],
+        "palette_suggestions": [
+          {
+            "name": "Portal Ash",
+            "color": "#BDA6FF"
+          },
+          {
+            "name": "Doorlight",
+            "color": "#FCBA8D"
+          }
+        ],
+        "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+        "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+      },
+      "geometry_budget": {
+        "cuboids": 15,
+        "bones": 1,
+        "atlas": [
+          32,
+          32
+        ]
+      }
+    }
+  ]
+}

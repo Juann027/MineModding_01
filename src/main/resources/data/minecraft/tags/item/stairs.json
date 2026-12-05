@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_cobblestone_stairs",
+    "respectcraft:anomalous_sandstone_stairs",
+    "respectcraft:anomalous_stone_brick_stairs",
+    "respectcraft:anomalous_brick_stairs",
+    "respectcraft:anomalous_mossy_cobblestone_stairs",
+    "respectcraft:anomalous_stone_stairs"
+  ]
+}

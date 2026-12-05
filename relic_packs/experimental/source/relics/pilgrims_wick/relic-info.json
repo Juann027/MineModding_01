@@ -1,0 +1,78 @@
+{
+  "id": "pilgrims_wick",
+  "name": "Pilgrim's Wick",
+  "lore": "The wick burns the memory of a warm room. A new memory makes the flame lean toward the nearest shelter.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Guide the player toward shelter through dark environments.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "waist_left",
+    "reference_anchor": [
+      2.5,
+      12,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.5,
+      -3.57
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/pilgrims_wick/inventory/pilgrims_wick.png",
+    "inventory_animation_metadata": "relics/pilgrims_wick/inventory/pilgrims_wick.png.mcmeta",
+    "inventory_static_preview": "relics/pilgrims_wick/inventory/pilgrims_wick_static.png",
+    "blockbench": "relics/pilgrims_wick/blockbench/pilgrims_wick.bbmodel",
+    "geometry": "relics/pilgrims_wick/geo/pilgrims_wick.geo.json",
+    "geometry_identifier": "geometry.pilgrims_wick",
+    "animation": "relics/pilgrims_wick/animations/pilgrims_wick.animation.json",
+    "idle_animation_identifier": "animation.pilgrims_wick.idle",
+    "textures": {
+      "base": "relics/pilgrims_wick/textures/pilgrims_wick.png",
+      "emissive": "relics/pilgrims_wick/textures/pilgrims_wick_emissive.png",
+      "tint_mask": "relics/pilgrims_wick/textures/pilgrims_wick_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "core"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "flame",
+      "core",
+      "spirit"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Foxfire",
+        "color": "#B0F98D"
+      },
+      {
+        "name": "Mourning Light",
+        "color": "#DFA6FC"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 15,
+    "bones": 2,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

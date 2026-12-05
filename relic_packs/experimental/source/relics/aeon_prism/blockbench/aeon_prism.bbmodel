@@ -1,0 +1,1683 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "geckolib_model",
+    "box_uv": false
+  },
+  "name": "Aeon Prism",
+  "model_identifier": "aeon_prism",
+  "visible_box": [
+    2,
+    2,
+    0
+  ],
+  "geckolib_model_type": "Entity",
+  "geckolib_modid": "respectcraft",
+  "resolution": {
+    "width": 32,
+    "height": 32
+  },
+  "elements": [
+    {
+      "name": "outer rail",
+      "uuid": "4bd5e446-10bb-5fc8-a55d-a05fe35bae11",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.35,
+        -1.75,
+        -3.185
+      ],
+      "to": [
+        2.35,
+        1.75,
+        -2.135
+      ],
+      "origin": [
+        0,
+        0,
+        -2.66
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "inner clasp",
+      "uuid": "fd9e8eb7-ef36-5e64-83fa-18c8854061db",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.5,
+        -1.175,
+        2.32
+      ],
+      "to": [
+        1.5,
+        1.175,
+        3.04
+      ],
+      "origin": [
+        0,
+        0,
+        2.68
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "cuff strut 0",
+      "uuid": "7ba706f7-5d0d-50fd-abce-c770232d3a82",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.7,
+        -1.35,
+        -2.6
+      ],
+      "to": [
+        -2.06,
+        1.35,
+        2.6
+      ],
+      "origin": [
+        -2.38,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "engraved edge 0",
+      "uuid": "753b053f-3ba0-5817-bdc0-a1caf15c4e4c",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.66,
+        -1.725,
+        -3.04
+      ],
+      "to": [
+        -2.1,
+        1.725,
+        -2.04
+      ],
+      "origin": [
+        -2.38,
+        0,
+        -2.54
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "cuff strut 1",
+      "uuid": "58710ef4-6fd0-5340-82be-279ebd4ee314",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        2.06,
+        -1.35,
+        -2.6
+      ],
+      "to": [
+        2.7,
+        1.35,
+        2.6
+      ],
+      "origin": [
+        2.38,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "engraved edge 1",
+      "uuid": "fc1e06c5-f6cd-5d07-8670-30361999d66f",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        2.1,
+        -1.725,
+        -3.04
+      ],
+      "to": [
+        2.66,
+        1.725,
+        -2.04
+      ],
+      "origin": [
+        2.38,
+        0,
+        -2.54
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "stone bed",
+      "uuid": "74c3762f-a63a-5451-b971-23a6028721ca",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.175,
+        -1.45,
+        -3.44
+      ],
+      "to": [
+        2.175,
+        1.45,
+        -3.02
+      ],
+      "origin": [
+        0,
+        0,
+        -3.23
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            20,
+            20,
+            25
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            20,
+            25,
+            25
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            20,
+            20,
+            25
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            20,
+            25,
+            25
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            20,
+            30,
+            25
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            20,
+            30,
+            25
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "mint bezel",
+      "uuid": "735d9e0f-8046-5147-b8b2-d5163a1cafc7",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.015,
+        0.1,
+        -3.655
+      ],
+      "to": [
+        -0.825,
+        1.24,
+        -3.305
+      ],
+      "origin": [
+        -1.42,
+        0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "mint cabochon",
+      "uuid": "11d80e68-bd43-518d-aa1a-4ac53c0d3d30",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.84,
+        0.25,
+        -4.01
+      ],
+      "to": [
+        -1.0,
+        1.09,
+        -3.49
+      ],
+      "origin": [
+        -1.42,
+        0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "violet bezel",
+      "uuid": "80fea813-de00-5c4a-8264-f5211356a9ac",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.595,
+        0.1,
+        -3.655
+      ],
+      "to": [
+        0.595,
+        1.24,
+        -3.305
+      ],
+      "origin": [
+        0.0,
+        0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "violet cabochon",
+      "uuid": "9dcf1bc5-2caa-5032-a86e-54c295188eda",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.42,
+        0.25,
+        -4.01
+      ],
+      "to": [
+        0.42,
+        1.09,
+        -3.49
+      ],
+      "origin": [
+        0.0,
+        0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "coral bezel",
+      "uuid": "33fb74b8-cc05-5e47-9b01-dddce21384f2",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.825,
+        0.1,
+        -3.655
+      ],
+      "to": [
+        2.015,
+        1.24,
+        -3.305
+      ],
+      "origin": [
+        1.42,
+        0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "coral cabochon",
+      "uuid": "72bcccab-a779-5b3b-a20b-39fbb0d8a33f",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.0,
+        0.25,
+        -4.01
+      ],
+      "to": [
+        1.84,
+        1.09,
+        -3.49
+      ],
+      "origin": [
+        1.42,
+        0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "blue bezel",
+      "uuid": "516a286d-651f-579f-83b4-30a626fa755b",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.015,
+        -1.24,
+        -3.655
+      ],
+      "to": [
+        -0.825,
+        -0.1,
+        -3.305
+      ],
+      "origin": [
+        -1.42,
+        -0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "blue cabochon",
+      "uuid": "df42d595-350b-5f5d-9c43-17b5142fdbfe",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.84,
+        -1.09,
+        -4.01
+      ],
+      "to": [
+        -1.0,
+        -0.25,
+        -3.49
+      ],
+      "origin": [
+        -1.42,
+        -0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "lime bezel",
+      "uuid": "df0407f7-ed61-5e79-899d-4a9e724937b3",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.595,
+        -1.24,
+        -3.655
+      ],
+      "to": [
+        0.595,
+        -0.1,
+        -3.305
+      ],
+      "origin": [
+        0.0,
+        -0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "lime cabochon",
+      "uuid": "e1130d5c-af76-57f9-a487-f3cb8cff7f0a",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.42,
+        -1.09,
+        -4.01
+      ],
+      "to": [
+        0.42,
+        -0.25,
+        -3.49
+      ],
+      "origin": [
+        0.0,
+        -0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            15,
+            20,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            15,
+            25,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            15,
+            20,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            15,
+            25,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            15,
+            30,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            15,
+            30,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "amber bezel",
+      "uuid": "9e19378c-d984-5b7f-8ad2-080b320f3532",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.825,
+        -1.24,
+        -3.655
+      ],
+      "to": [
+        2.015,
+        -0.1,
+        -3.305
+      ],
+      "origin": [
+        1.42,
+        -0.67,
+        -3.48
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "amber cabochon",
+      "uuid": "79dd1b0f-dce0-5cc8-9424-65b208a864e2",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.0,
+        -1.09,
+        -4.01
+      ],
+      "to": [
+        1.84,
+        -0.25,
+        -3.49
+      ],
+      "origin": [
+        1.42,
+        -0.67,
+        -3.75
+      ],
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            20,
+            5,
+            25
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            20,
+            10,
+            25
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            20,
+            5,
+            25
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            20,
+            10,
+            25
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            20,
+            15,
+            25
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            20,
+            15,
+            25
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "root",
+      "uuid": "15d9523f-ac74-5bd2-8794-624931360f99",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "15d9523f-ac74-5bd2-8794-624931360f99",
+      "isOpen": true,
+      "children": [
+        "4bd5e446-10bb-5fc8-a55d-a05fe35bae11",
+        "fd9e8eb7-ef36-5e64-83fa-18c8854061db",
+        "7ba706f7-5d0d-50fd-abce-c770232d3a82",
+        "753b053f-3ba0-5817-bdc0-a1caf15c4e4c",
+        "58710ef4-6fd0-5340-82be-279ebd4ee314",
+        "fc1e06c5-f6cd-5d07-8670-30361999d66f",
+        "74c3762f-a63a-5451-b971-23a6028721ca",
+        "735d9e0f-8046-5147-b8b2-d5163a1cafc7",
+        "11d80e68-bd43-518d-aa1a-4ac53c0d3d30",
+        "80fea813-de00-5c4a-8264-f5211356a9ac",
+        "9dcf1bc5-2caa-5032-a86e-54c295188eda",
+        "33fb74b8-cc05-5e47-9b01-dddce21384f2",
+        "72bcccab-a779-5b3b-a20b-39fbb0d8a33f",
+        "516a286d-651f-579f-83b4-30a626fa755b",
+        "df42d595-350b-5f5d-9c43-17b5142fdbfe",
+        "df0407f7-ed61-5e79-899d-4a9e724937b3",
+        "e1130d5c-af76-57f9-a487-f3cb8cff7f0a",
+        "9e19378c-d984-5b7f-8ad2-080b320f3532",
+        "79dd1b0f-dce0-5cc8-9424-65b208a864e2"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "aeon_prism.png",
+      "path": "",
+      "id": "0",
+      "width": 32,
+      "height": 32,
+      "uv_width": 32,
+      "uv_height": 32,
+      "internal": true,
+      "saved": true,
+      "visible": true,
+      "render_mode": "default",
+      "uuid": "dc1e6cbb-f1f9-5356-be6f-728afa0d6355",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAELElEQVR4nO2WzW8bRRiHn4wn9sZJaBOnTQJUggtUKhQhqlZFrQriwokbCCGQEEJIFRQhceHvKCcuSBxpUaSmVC2BljYSCCKgKLFjx4mTJk1TO16vHX/E9tZ2OTj7MRm7qJw49HfZd58Z7/t7Z16Ppmfl7Jv38enSzXVefCriR1yLbfDRa88qbPLPNT78+KjCfphKcvLwuMImppd59/0jCpu+nODUp5M9ADKxsUVkIIQQPWSLNQBSmSK7Fb+z5cb7HzMAuLNoMjrURyZfdcfMQlV5BygkswDsHemnYFaUMeEETnJHkYGQZsJJvLkz9/GRsDYnk68yOtSn8W4SALlyXUueK9c1E5u7TG6Y2wQCPR1NdNLu6gFkKlPS4F+3cgCsmmWXLaa3tHnRFYvoiqWwhdsFbd5sKtfREIBM3A7SaLYAqDcaBISg0QzSaLWZ3WggegTWVsidV2vcQwrB1a++UT62dv4CI2+rDbdxcYqDp88obPXid8Bk20ClbhMQAqNXAhKAYrWK6Nlhss3K9TpSCIzeXgx6AShE4xj7ItSyXoXFxKJWZWE5ijE+Su1uRl+B0E4Cv5HgDtu2bdeIIXs1Iw+jTskBRKPVQgYEISmRQlCp2zSaLaQQBKVEBgTbtk2j1UQGBIbsRYoA5Xq7cZ3qjbH9DzRgjI925NJJ6t+Ge82mUj1Sukn921CMJ90POXF5cUVLshVLsBVLdDZw5tVpBVyJXuGFAycVdmNhgg9OvKewS7M3OPvbTwq7npznlfEnFHZueYm3jhxX2EwiyjHHgFVp0brfxKp4e7RixjSnC+m8G48MDgFgmZsM94Wxqtvu2JzlNeRYX/ugsrOd9x9AmOWNroN+OUmd524Nh/s1lvYZ62oAUKrvJrOUd59ODLjVW9veKedU3knB/gHlXS5no9qktdyCxpY2ZzU2a5kaixfyxAt5hf2dy3ov/hiQlU9eV0D05+scOKQ23MKv5zjxzik1+Y8zvPTFIYVdPTfPc8efUdgv3yc5ePp5hU1NRuHCjoHMskX/3mEqBe9MN9fmtMrSSzYAg5EgpVw7Ts1tMrQvTD7r7fVqQl+VxdQDmrDrSBeVcjaDkSAAkTG98R5WAqBSsBgYHtYGw3vG3NhJ6pgAyKUrSvX/RTK72m6u7KoHc+tx5QmQ+mNG+/GtuL7c60uWxlZiWY25Br79/JoCfp+Y59jRJxU2eTnJG5+9rLC581G+/LqhsOX0BqN71HNiLZvh8NPq3zJ1d90zYMc2CY6EsU1vKVNJk/GRMHd9jLkMjA1A2ruk5EtFjGCImu3dqAoVb9wItrfNKumXGUddm9BJPu6/9/mS+9UXMjrymm3/61wBKNV3M9JNNbtOtV7ramJ34mpdvVfKmwt6I8VSeiPNJfRGyvuW24mL2/rFM18ukS/rd89HeqRH+l/oHzxz3GXuA75wAAAAAElFTkSuQmCC"
+    }
+  ]
+}

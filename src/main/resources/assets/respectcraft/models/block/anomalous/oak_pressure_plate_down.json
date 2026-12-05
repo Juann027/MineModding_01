@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/pressure_plate_down",
+  "textures": {
+    "particle": "#texture",
+    "texture": "respectcraft:block/time_warp/anomalous_oak_planks"
+  }
+}

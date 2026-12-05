@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.15,
+  "ingredient": [
+    {
+      "item": "respectcraft:anomalous_oak_log"
+    },
+    {
+      "item": "respectcraft:anomalous_oak_wood"
+    }
+  ],
+  "result": {
+    "id": "respectcraft:anomalous_charcoal"
+  }
+}

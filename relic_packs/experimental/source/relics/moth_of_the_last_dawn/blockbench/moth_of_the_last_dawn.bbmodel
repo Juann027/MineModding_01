@@ -1,0 +1,1675 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "geckolib_model",
+    "box_uv": false
+  },
+  "name": "Moth of the Last Dawn",
+  "model_identifier": "moth_of_the_last_dawn",
+  "visible_box": [
+    2,
+    2,
+    0
+  ],
+  "geckolib_model_type": "Entity",
+  "geckolib_modid": "respectcraft",
+  "resolution": {
+    "width": 32,
+    "height": 32
+  },
+  "elements": [
+    {
+      "name": "fuzzy abdomen",
+      "uuid": "80345212-7bcc-52c8-9048-50faf4f7ee43",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.365,
+        0.195,
+        -0.655
+      ],
+      "to": [
+        0.365,
+        0.985,
+        0.955
+      ],
+      "origin": [
+        0,
+        0.59,
+        0.15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "banded thorax",
+      "uuid": "34025a34-d5ac-539e-8db7-c47f457189af",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.435,
+        0.24,
+        -0.78
+      ],
+      "to": [
+        0.435,
+        1.12,
+        -0.1
+      ],
+      "origin": [
+        0,
+        0.68,
+        -0.44
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "warm collar",
+      "uuid": "ca5f7952-86df-576d-a164-5d88cb6c7e72",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.395,
+        0.5,
+        -0.79
+      ],
+      "to": [
+        0.395,
+        1.0,
+        -0.43
+      ],
+      "origin": [
+        0,
+        0.75,
+        -0.61
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "head",
+      "uuid": "1cdf57c9-88ed-51a8-a4f7-25a2ed564b97",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.325,
+        0.495,
+        -1.15
+      ],
+      "to": [
+        0.325,
+        1.065,
+        -0.63
+      ],
+      "origin": [
+        0,
+        0.78,
+        -0.89
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing forewing",
+      "uuid": "92bb884a-8b5d-558f-b850-269df4385b76",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.16,
+        0.545,
+        -0.955
+      ],
+      "to": [
+        -0.2,
+        0.795,
+        0.255
+      ],
+      "origin": [
+        -1.18,
+        0.67,
+        -0.35
+      ],
+      "rotation": [
+        0,
+        26,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing trailing lobe",
+      "uuid": "8cab87ff-69b6-51a0-b88a-dd61730889d8",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.71,
+        0.535,
+        0.055
+      ],
+      "to": [
+        -0.27,
+        0.765,
+        0.945
+      ],
+      "origin": [
+        -0.99,
+        0.65,
+        0.5
+      ],
+      "rotation": [
+        0,
+        -36,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing scalloped rim",
+      "uuid": "0dc8202a-4c99-5367-be47-2aaeb00009f5",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.035,
+        0.54,
+        -1.1
+      ],
+      "to": [
+        -1.645,
+        0.8,
+        0.04
+      ],
+      "origin": [
+        -1.84,
+        0.67,
+        -0.53
+      ],
+      "rotation": [
+        0,
+        26,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing eyespot",
+      "uuid": "28154e5a-15be-55b9-b27e-e457047f61a1",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.79,
+        0.7705,
+        -0.74
+      ],
+      "to": [
+        -1.11,
+        0.8795,
+        -0.06
+      ],
+      "origin": [
+        -1.45,
+        0.825,
+        -0.4
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing eyespot center",
+      "uuid": "bab09c65-17dc-5745-9765-44f7ad1ada1b",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.57,
+        0.851,
+        -0.54
+      ],
+      "to": [
+        -1.29,
+        0.951,
+        -0.26
+      ],
+      "origin": [
+        -1.43,
+        0.901,
+        -0.4
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "left_wing feathery antenna",
+      "uuid": "c0bc0076-68d3-53e6-ac32-e899242b7e5d",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.445,
+        0.835,
+        -1.565
+      ],
+      "to": [
+        -0.295,
+        1.005,
+        -0.895
+      ],
+      "origin": [
+        -0.37,
+        0.92,
+        -1.23
+      ],
+      "rotation": [
+        0,
+        25,
+        12
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing forewing",
+      "uuid": "c8c007ad-0d34-5d25-ae77-8ee8828a43ef",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.2,
+        0.545,
+        -0.955
+      ],
+      "to": [
+        2.16,
+        0.795,
+        0.255
+      ],
+      "origin": [
+        1.18,
+        0.67,
+        -0.35
+      ],
+      "rotation": [
+        0,
+        -26,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing trailing lobe",
+      "uuid": "dc4a23dc-6bfa-5758-b40c-95adf4a04d33",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.27,
+        0.535,
+        0.055
+      ],
+      "to": [
+        1.71,
+        0.765,
+        0.945
+      ],
+      "origin": [
+        0.99,
+        0.65,
+        0.5
+      ],
+      "rotation": [
+        0,
+        36,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing scalloped rim",
+      "uuid": "96b23fee-0f4b-5ceb-b9d5-fc77fa25fcca",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.645,
+        0.54,
+        -1.1
+      ],
+      "to": [
+        2.035,
+        0.8,
+        0.04
+      ],
+      "origin": [
+        1.84,
+        0.67,
+        -0.53
+      ],
+      "rotation": [
+        0,
+        -26,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing eyespot",
+      "uuid": "d97ddbb7-ac05-5907-b19f-20ca995f1e8b",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.11,
+        0.7705,
+        -0.74
+      ],
+      "to": [
+        1.79,
+        0.8795,
+        -0.06
+      ],
+      "origin": [
+        1.45,
+        0.825,
+        -0.4
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing eyespot center",
+      "uuid": "7b07ef3b-2d92-5eca-881b-5ffeb0c37b1a",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.29,
+        0.851,
+        -0.54
+      ],
+      "to": [
+        1.57,
+        0.951,
+        -0.26
+      ],
+      "origin": [
+        1.43,
+        0.901,
+        -0.4
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right_wing feathery antenna",
+      "uuid": "144ebeb8-2d06-577d-9ae2-27efe2e98ad9",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.295,
+        0.835,
+        -1.565
+      ],
+      "to": [
+        0.445,
+        1.005,
+        -0.895
+      ],
+      "origin": [
+        0.37,
+        0.92,
+        -1.23
+      ],
+      "rotation": [
+        0,
+        -25,
+        -12
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "root",
+      "uuid": "29aadfd6-6e68-5211-a12d-0e2ae222f114",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "left_wing",
+      "uuid": "fcf08019-2732-514c-8803-d4102b1332e0",
+      "origin": [
+        -0.37,
+        0.59,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "right_wing",
+      "uuid": "071d4566-f3b5-572e-a01e-4fa9b98692cd",
+      "origin": [
+        0.37,
+        0.59,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "29aadfd6-6e68-5211-a12d-0e2ae222f114",
+      "isOpen": true,
+      "children": [
+        {
+          "uuid": "fcf08019-2732-514c-8803-d4102b1332e0",
+          "isOpen": true,
+          "children": [
+            "92bb884a-8b5d-558f-b850-269df4385b76",
+            "8cab87ff-69b6-51a0-b88a-dd61730889d8",
+            "0dc8202a-4c99-5367-be47-2aaeb00009f5",
+            "28154e5a-15be-55b9-b27e-e457047f61a1",
+            "bab09c65-17dc-5745-9765-44f7ad1ada1b"
+          ]
+        },
+        {
+          "uuid": "071d4566-f3b5-572e-a01e-4fa9b98692cd",
+          "isOpen": true,
+          "children": [
+            "c8c007ad-0d34-5d25-ae77-8ee8828a43ef",
+            "dc4a23dc-6bfa-5758-b40c-95adf4a04d33",
+            "96b23fee-0f4b-5ceb-b9d5-fc77fa25fcca",
+            "d97ddbb7-ac05-5907-b19f-20ca995f1e8b",
+            "7b07ef3b-2d92-5eca-881b-5ffeb0c37b1a"
+          ]
+        },
+        "80345212-7bcc-52c8-9048-50faf4f7ee43",
+        "34025a34-d5ac-539e-8db7-c47f457189af",
+        "ca5f7952-86df-576d-a164-5d88cb6c7e72",
+        "1cdf57c9-88ed-51a8-a4f7-25a2ed564b97",
+        "c0bc0076-68d3-53e6-ac32-e899242b7e5d",
+        "144ebeb8-2d06-577d-9ae2-27efe2e98ad9"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "moth_of_the_last_dawn.png",
+      "path": "",
+      "id": "0",
+      "width": 32,
+      "height": 32,
+      "uv_width": 32,
+      "uv_height": 32,
+      "internal": true,
+      "saved": true,
+      "visible": true,
+      "render_mode": "default",
+      "uuid": "9d200c8e-03bd-500c-b76d-499335c7b8b8",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADaUlEQVR4nO2UvZLbVBzFf/a9upIsyzaGzGQCVCHQpCIzfAwFvAAFj0BNwQuQR6DkFRiGhpaKbmeoshQLyTBsEgib3fF6bcn6/jCmkCzrrrIzDAudT2PpzP/ec47O9e398PlXm6zMAQiyGCUkaZmTlwUAYZZiCMHdW7fJimpulUUoYfDOewOSvOK8KMaUkiTPSfNq7SpJUFLy7pu3ibNqbhlFmIbBrU8/6wHIeeShhGRkDdniuX+BIQSuNWDLnodLlDAY20NGNXe69DClZOru1v5+PkdJycQZNNzJYolpGLzSmttCumY12DYyNC0AFlHQGBmZTsfIVqRtZGTbAMz8VWPkJce50ojMylxLP488srLQ0i+igIntaunPwyU3MqGlP116pEWhpZ/5K14euZroyWK5M2BKxeUa0iLT0g8BS6pODbb5V6eGOM209AADpa6sobf59ZsNaXVA/FWEqSRxkpPUh8YLYkxD8sa9tyCpuNIPkcqAux/udkr/qH4N2VDR4xMAnDsftSSfVsK9e9Uh9GdLTCWxJi7jeuT42QzTkEzHO7fl2aISnbpI2ileh/SAy9iK63jaYeR4VB2QtpGJWx+uudcYkbWZtpEq+b8XB+inaQaWYjxysCwTf7YkSXNsUzFxB9iW4nTuQZKBrSojtkl5tth99hrHDx51xA+PjjviZ4cPd19gK9quIYxTLT3QiL64hkr8MipxHW1xAHn//gHlugQgyTOkEBTrsuGyIkf0Ba9Nb1KuqxsuKTJkX3DzxpSivjHjem1eFq39cmS/z8/fe+RlxcX1zdoYCJIIKQS2srBVRXrRCtEXWMpsBoM0RPYFtrKxa86PQ6QQOKbN9p9/EfjIfh/bbO8XYgiBY9mApX8BuxZpGzGNamWUxo0R2zA7RgZKdozYStX7xY2RQX2z6kZqA8W61NIHSUS5XmvpozTGUZaWPkhDpDXU0vtxSFGWWvogiXGtgZbei8KdAUNILtdQrAstPYAhZKcGJWSnhrzMtfS2AkMaV9bQ23z9xabdycGPv/DBnVe1nr578BuffPy+xh0eHPH2l9/2uCZk9GyG4w6IgrghHz2/6E76EXhhl78m+v948n8Qbwxs0ztj5+rJyfDFz9eE/Olkvnurnx+eLTuDh0dPdi9/nv9nBvbYY4899tjjb6EapCBhXpE6AAAAAElFTkSuQmCC"
+    }
+  ],
+  "animations": [
+    {
+      "uuid": "c71a8b80-342a-5ef7-b956-3df9a18de42b",
+      "name": "animation.moth_of_the_last_dawn.idle",
+      "loop": "loop",
+      "length": 2.8,
+      "snapping": 20,
+      "selected": true,
+      "saved": false,
+      "animators": {
+        "fcf08019-2732-514c-8803-d4102b1332e0": {
+          "name": "left_wing",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "842a3d5d-5c41-580b-9405-2bbe6b9655be",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "8e666d1d-7270-502e-a7fa-5f4ea3b1cb06",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "-12"
+                }
+              ],
+              "time": 0.25,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "e18743d3-c38b-5f9e-9541-8d6ebb45af95",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.5,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "91ca55b3-ac6a-5166-aa3f-2e6089463d1b",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "-7"
+                }
+              ],
+              "time": 0.8,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "ecb1b1ea-2e95-5874-af3f-571f4daadde1",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.2,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "ef15ef76-344e-5405-a612-384ae840851a",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 2.8,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        "071d4566-f3b5-572e-a01e-4fa9b98692cd": {
+          "name": "right_wing",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "a6c03b5d-6625-59dc-95e1-ef70a0abec01",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "d5b67b10-4892-542b-8f44-3282df532cb6",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "12"
+                }
+              ],
+              "time": 0.25,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "6bdfc699-21d4-5a45-bd17-6483e52dd61c",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.5,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "96b4aa49-aaed-5b51-b854-97ae28a4e356",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "7"
+                }
+              ],
+              "time": 0.8,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "d154b2de-8b8b-5e25-aba8-4f0edbf73fae",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.2,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "f92c5eb9-ccf0-5a01-83e5-45810545b450",
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 2.8,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

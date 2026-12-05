@@ -49,7 +49,11 @@ public final class HoloCharacterScreen extends RespectScreen {
         /** Etapa 4.11: historico dos avisos holograficos automaticos. */
         ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),
         /** Etapa 4.11: caca a recompensa contra outros jogadores. */
-        BOUNTY("bounty", "skull", HoloStyle.EMBER, false);
+        BOUNTY("bounty", "skull", HoloStyle.EMBER, false),
+        /** Quest Engine: missoes descobertas. */
+        QUESTS("quests", "mountain", HoloStyle.VERDIGRIS, false),
+        /** Relic Framework: reliquias (tres encaixes, cofre de colecao, vitrine por copia). */
+        RELICS("relics", "reliquia", HoloStyle.GOLD, false);
 
         final String id;
         final ResourceLocation icon;
@@ -390,6 +394,14 @@ public final class HoloCharacterScreen extends RespectScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (menu.closing || menu.modalOpen) return true;
         HoloPanel p = menu.pick(ndcX(), ndcY(), hit);
+        // Etapa 4.17: regiao com roda propria (ex.: cofre de reliquias) primeiro, como no modo mundo
+        if (p != null && scrollY != 0) {
+            HoloZone z = p.scrollZoneAt(hit.x, hit.y);
+            if (z != null) {
+                z.scroll.accept(scrollY);
+                return true;
+            }
+        }
         // sobre a placa da frente rola o conteudo; em qualquer outro lugar gira o arco
         boolean scrolled = p == menu.mainPanel() && menu.view(menu.section()).scrollBy(scrollY);
         if (!scrolled && scrollY != 0) menu.cycle(scrollY > 0 ? -1 : 1);

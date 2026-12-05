@@ -48,3 +48,4 @@ libs/
 __pycache__/
 tools/rigkit/.backup/
 tools/scenekit/.backup/
+tools/relic/.backup/

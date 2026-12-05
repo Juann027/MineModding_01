@@ -74,6 +74,35 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   cabeça de outro jogador online usando a pilha da mão principal como recompensa, por 1, 3 ou 7 dias de jogo. Caçadores
   aceitam o contrato, veem a distância aproximada e a direção do alvo e recebem a recompensa ao matá-lo ou finalizá-lo.
   Ao expirar (ou se for cancelado antes de alguém aceitar), os itens voltam a quem pagou.
+- **Relíquias (Relic Framework, framework + protótipos de desenvolvimento):** cada cópia de uma relíquia é única — origem
+  numa "realidade" (um número só de lore, ex.: `#0958…329`), qualidade, rolagens de stats e cor da gema sorteadas uma
+  vez no servidor e nunca de novo. No máximo **três equipadas** (seção **Relics** do menu K: equipar, guardar, comparar
+  cópias, favoritar, proteger, ver valor sorteado × efetivo); as equipadas aparecem **no corpo** (flutuando, no peito,
+  no pulso, no tornozelo) e acompanham animações e armadura. Habilidades por tecla de slot (slot 1 em **G**, slots 2 e 3
+  sem tecla; **Shift** = ação alternativa). Definições são JSON (`data/<ns>/relics/`); guia em
+  [`docs/RELIC_DEVELOPMENT_GUIDE.md`](docs/RELIC_DEVELOPMENT_GUIDE.md). Há três protótipos de desenvolvimento e, desde a
+  Etapa 4.17, o pacote desligável **Experimental Relic Collection** (20 relíquias com modelo 3D, animação de repouso,
+  ícone animado e cores por cópia; 6 com mecânica, o resto marcado como placeholder), tudo por comando de operador
+  (`/respectcraft relic give|givepack|demo`), sem loot de sobrevivência. A seção Relics mostra encaixes, cofre em
+  grade e uma vitrine 3D que gira.
+- **Missões e janelas do sistema (Etapa 4.14):** o sistema revela missões quando as coisas certas acontecem (conquistas,
+  mortes, finalizações, dimensões, outras missões) — algumas secretas. Janelas cinematográficas diante da visão
+  anunciam descobertas, objetivos, conclusões e perigos sem travar os controles (tamanho, posição, opacidade, volume,
+  duração, animação e efeitos no painel Display, com botão Preview). Seção **Quests** no menu K (filtros, objetivos,
+  recompensas, Accept/Track/Abandon/Claim) e rastreador compacto na tela. Missões são dados de datapack: formato e
+  exemplos em [`docs/QUESTS.md`](docs/QUESTS.md). Três iniciais: *A Journey Begins*, *A Fruitful Encounter* (secreta) e
+  *Beyond the Unknown*.
+- **Time Warp (Etapa 4.15):** uma dimensão que parece um mundo antigo do Minecraft esquecido há anos — um oceano quase
+  sem fim sob neblina densa, grama de verde forte, ilhas raras e, às vezes, casas de madeira, pedregulho ou terra e até
+  um raro "servidor abandonado" com caminhos, plantações e docas. Ninguém mora lá. **Segure o botão de usar com o
+  Anomalous Pocket Watch** (3 s; receita: relógio + 4 cacos de ametista) no Overworld para entrar e no Time Warp para sair; cada bloco andado lá vale **3,33 blocos** no
+  Overworld. Leve um barco. Ficar mais de três minutos não é recomendado: o Sistema avisa, a neblina fecha e coisas
+  estranhas começam a acontecer. Sem relógio, fique parado olhando para o céu por 15 s para voltar ao ponto de entrada.
+  Admin: `/respectcraft warp` (`enter|leave`, `status`, `exposure`, `happen`, `survey`, `census`, `pieces`, `check`, `anomalous`).
+  Lá tudo é **Anomalous** (Etapa 4.15.6): blocos, minérios, ferramentas e armaduras próprios com a cara do Minecraft
+  Beta, um degrau acima do vanilla equivalente (madeira Anomalous = pedra, …, diamante Anomalous = netherite). As
+  texturas são montadas no seu próprio jogo a partir do Programmer Art da sua instalação — o mod não traz imagens da
+  Mojang e não liga o Programmer Art no resto do jogo.
 - **Inverted Realm (Etapa 4.9, MVP de teste):** dimensão de **céu roxo** em crepúsculo eterno (horizonte magenta,
   estrelas fracas, sem nuvens, luz levemente violeta), bioma Twisted Wilds com grama violeta, árvores retorcidas de copa
   carmesim, penhascos de terracota roxa, brotos de ametista que brilham, lagos violeta e ilhas flutuantes no alto.
@@ -161,6 +190,9 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 - Inverted Realm é um MVP: sem portal (só o comando de admin), chão com blocos vanilla tingidos até a arte própria
   chegar, tronco retorcido com arte provisória e agua-vivas sem ataque.
 - `npc` é pasta reservada, ainda sem conteúdo.
+- Relíquias: os três protótipos `respectcraft:dev/*` e as 20 da Experimental Relic Collection (`respectcraft:experimental/*`,
+  14 só visuais/placeholder), obtidas por comando/aba criativa de operador; sem drops, baús ou recompensas de
+  sobrevivência ainda. O cofre não tem busca por texto (filtros e ordenação no lugar).
 - Avisos de portal só cobrem o portal do Nether vanilla (o mod ainda não tem portais) e eventos de mundo ainda não
   existem; a caça a recompensa só aceita alvos online na hora de abrir o contrato.
 

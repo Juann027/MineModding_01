@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_netherite_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "respectcraft:anomalous_netherite_ingot"
+  }
+}

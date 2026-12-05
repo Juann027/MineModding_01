@@ -1,0 +1,63 @@
+{
+  "id": "bell_of_forgetting",
+  "name": "Bell of Forgetting",
+  "lore": "The crack rings a half-note that deer cannot remember hearing. Old bells around it fall silent first.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Temporarily soften footsteps and reduce wildlife alarm.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "waist_left",
+    "reference_anchor": [
+      2.5,
+      12,
+      0
+    ],
+    "local_position": [
+      0,
+      -1.12,
+      -3.49
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/bell_of_forgetting/inventory/bell_of_forgetting.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/bell_of_forgetting/inventory/bell_of_forgetting.png",
+    "blockbench": "relics/bell_of_forgetting/blockbench/bell_of_forgetting.bbmodel",
+    "geometry": "relics/bell_of_forgetting/geo/bell_of_forgetting.geo.json",
+    "geometry_identifier": "geometry.bell_of_forgetting",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/bell_of_forgetting/textures/bell_of_forgetting.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [],
+    "guidance": "Keep the original fixed palette. Natural material variation is painted into the atlas.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 15,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

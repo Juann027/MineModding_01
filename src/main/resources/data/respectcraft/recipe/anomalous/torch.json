@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_stick"
+    },
+    "X": [
+      {
+        "item": "respectcraft:anomalous_coal"
+      },
+      {
+        "item": "respectcraft:anomalous_charcoal"
+      }
+    ]
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "count": 4,
+    "id": "respectcraft:anomalous_torch"
+  }
+}

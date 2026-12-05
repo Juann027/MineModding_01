@@ -1,0 +1,76 @@
+{
+  "id": "eyebloom_sentinel",
+  "name": "Eyebloom Sentinel",
+  "lore": "The porcelain only chips when it sees something dangerous. Its petals have been replaced seventeen times.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Watch for nearby hazards and signal when danger enters range.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "float_above_right_shoulder",
+    "reference_anchor": [
+      -6,
+      28.64,
+      0
+    ],
+    "local_position": [
+      -0.78,
+      0.62,
+      -1.1
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel.png",
+    "inventory_animation_metadata": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel.png.mcmeta",
+    "inventory_static_preview": "relics/eyebloom_sentinel/inventory/eyebloom_sentinel_static.png",
+    "blockbench": "relics/eyebloom_sentinel/blockbench/eyebloom_sentinel.bbmodel",
+    "geometry": "relics/eyebloom_sentinel/geo/eyebloom_sentinel.geo.json",
+    "geometry_identifier": "geometry.eyebloom_sentinel",
+    "animation": "relics/eyebloom_sentinel/animations/eyebloom_sentinel.animation.json",
+    "idle_animation_identifier": "animation.eyebloom_sentinel.idle",
+    "textures": {
+      "base": "relics/eyebloom_sentinel/textures/eyebloom_sentinel.png",
+      "emissive": "relics/eyebloom_sentinel/textures/eyebloom_sentinel_emissive.png",
+      "tint_mask": "relics/eyebloom_sentinel/textures/eyebloom_sentinel_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "gleam"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "iris"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Amber Watch",
+        "color": "#F9BE74"
+      },
+      {
+        "name": "Orchid Watch",
+        "color": "#E29CE8"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 17,
+    "bones": 2,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

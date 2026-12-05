@@ -32,6 +32,15 @@ abstract class HoloView {
     /** Secoes estreitas encolhem o painel ate o conteudo; Skills e Character usam o retangulo inteiro. */
     boolean fitsContent() { return true; }
 
+    /** Etapa 4.17: placa mais larga que o arco comum ({@link HoloMenu#plateWidth}). */
+    boolean wide() { return false; }
+
+    /**
+     * Etapa 4.17: desenho 3D da secao na passada 3D do menu (mesma nas duas cascas), com as matrizes do quadro da placa
+     * ({@code panel.modelView}: local do painel -> olho). So a placa da frente; nada de estado GL sobrando.
+     */
+    void draw3D(Holo3D r3d, HoloPanel panel) {}
+
     /** Altura de painel que mostraria todo o conteudo (0 = ainda nao medido). */
     float desiredHeight() { return contentHeight <= 0F ? 0F : HEADER + 3F + contentHeight + 7F; }
 

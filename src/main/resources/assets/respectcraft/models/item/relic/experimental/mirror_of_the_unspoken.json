@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "respectcraft:item/relic/experimental/mirror_of_the_unspoken"
+  }
+}

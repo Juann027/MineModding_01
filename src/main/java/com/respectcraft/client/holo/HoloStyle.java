@@ -110,10 +110,12 @@ final class HoloStyle {
             case SKILLS -> new Theme(HoloSilhouette.Kind.TOME, sigil, 0.50F, 0.56F, 0.95F, -0.8F, motto);
             case ALERTS -> new Theme(HoloSilhouette.Kind.BEACON, sigil, 0.86F, 0.30F, 1.10F, 0F, motto);
             case BOUNTY -> new Theme(HoloSilhouette.Kind.WARRANT, sigil, 0.84F, 0.78F, 1.00F, 1.5F, motto);
+            case QUESTS -> new Theme(HoloSilhouette.Kind.CHART, sigil, 0.80F, 0.58F, 1.00F, 1.2F, motto);
+            case RELICS -> new Theme(HoloSilhouette.Kind.RELIQUARY, sigil, 0.50F, 0.55F, 1.10F, -0.6F, motto);
         };
     }
 
-    /** Numeral romano das secoes (1..39); o menu tem sete. */
+    /** Numeral romano das secoes (1..39); o menu tem nove. */
     static String roman(int n) {
         String[] tens = {"", "X", "XX", "XXX"};
         String[] ones = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"};

@@ -37,7 +37,15 @@ jobs:
         run: |
           python3 tools/scenekit/test_scenekit.py
           python3 tools/scenekit/make_templates.py --check
+          python3 tools/scenekit/strawberry_finishers.py --check
           python3 tools/scenekit/package_kit.py
+
+      # Etapa 4.14: modelos/texturas/icones das reliquias de desenvolvimento em dia com o gerador (PNG por pixel).
+      - name: Assets das relíquias (gerador em dia)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/relic/make_relic_assets.py --check
+          python3 tools/relic/import_pack.py relic_packs/experimental --check
 
       - name: Build with Gradle
         run: ./gradlew build
@@ -45,6 +53,9 @@ jobs:
       # Etapa 4.10: o build baixa o Calamidade_Awakening do release do GitHub (versao e SHA-256 de gradle.properties, hoje
       # 0.14.0; libs/ fora do git). O teste de fumaca confere essa mesma versao carregada e zero efeitos ativos.
       # Os shaders fx sao montados como a RimuLib faz e compilados em GLSL 1.50.
+      - name: Conteudo Anomalous do Time Warp (dados gerados em dia com o vanilla 1.21.1)
+        run: python3 tools/anomalous/make_content.py --check
+
       - name: Shaders fx (glslangValidator)
         run: |
           sudo apt-get install -y -q glslang-tools >/dev/null

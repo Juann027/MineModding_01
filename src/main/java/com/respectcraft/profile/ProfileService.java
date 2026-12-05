@@ -30,6 +30,8 @@ public final class ProfileService {
         player.setData(ModAttachments.CHARACTER_PROFILE, profile);
         SkillService.refreshModifiers(player);
         sync(player);
+        // Etapa 4.14: atributos mudaram -> valores efetivos das reliquias tambem.
+        com.respectcraft.relic.RelicService.profileChanged(player);
     }
 
     public static void sync(ServerPlayer player) {

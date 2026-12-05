@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow_pulling_1",
+  "textures": {
+    "layer0": "respectcraft:item/time_warp/anomalous_bow_pulling_1"
+  }
+}

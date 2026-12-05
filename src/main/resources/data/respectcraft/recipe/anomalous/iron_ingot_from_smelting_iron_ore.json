@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "respectcraft_anomalous_iron_ingot",
+  "ingredient": {
+    "item": "respectcraft:anomalous_iron_ore"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_iron_ingot"
+  }
+}

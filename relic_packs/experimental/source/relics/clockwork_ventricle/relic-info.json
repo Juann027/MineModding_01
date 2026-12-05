@@ -1,0 +1,78 @@
+{
+  "id": "clockwork_ventricle",
+  "name": "Clockwork Ventricle",
+  "lore": "A forge surgeon built this heart to carry a runner across the last mile. It still skips on the second beat.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Bank momentum through sustained movement and spend it on a burst of mobility.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "chest",
+    "reference_anchor": [
+      0,
+      19.15,
+      0
+    ],
+    "local_position": [
+      0,
+      0.1,
+      -3.0
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      0,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/clockwork_ventricle/inventory/clockwork_ventricle.png",
+    "inventory_animation_metadata": "relics/clockwork_ventricle/inventory/clockwork_ventricle.png.mcmeta",
+    "inventory_static_preview": "relics/clockwork_ventricle/inventory/clockwork_ventricle_static.png",
+    "blockbench": "relics/clockwork_ventricle/blockbench/clockwork_ventricle.bbmodel",
+    "geometry": "relics/clockwork_ventricle/geo/clockwork_ventricle.geo.json",
+    "geometry_identifier": "geometry.clockwork_ventricle",
+    "animation": "relics/clockwork_ventricle/animations/clockwork_ventricle.animation.json",
+    "idle_animation_identifier": "animation.clockwork_ventricle.idle",
+    "textures": {
+      "base": "relics/clockwork_ventricle/textures/clockwork_ventricle.png",
+      "emissive": "relics/clockwork_ventricle/textures/clockwork_ventricle_emissive.png",
+      "tint_mask": "relics/clockwork_ventricle/textures/clockwork_ventricle_tint_mask.png",
+      "secondary_tint_mask": "relics/clockwork_ventricle/textures/clockwork_ventricle_tint_mask_secondary.png"
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "glow"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "glow"
+    ],
+    "secondary_regions": [
+      "heart"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Ember",
+        "color": "#FF9D59"
+      },
+      {
+        "name": "Bloodstone",
+        "color": "#E3628A"
+      }
+    ],
+    "guidance": "Color the pressure crystal independently from the secondary chamber enamel.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 4,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

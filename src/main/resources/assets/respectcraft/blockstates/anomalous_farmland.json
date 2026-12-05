@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "moisture=0": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=1": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=2": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=3": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=4": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=5": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=6": {
+      "model": "respectcraft:block/anomalous/farmland"
+    },
+    "moisture=7": {
+      "model": "respectcraft:block/anomalous/farmland_moist"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "mirror_of_the_unspoken",
+  "name": "Mirror of the Unspoken",
+  "lore": "It remembers every room except the one it sits in. Fog gathers on the glass when a remembered road has changed.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Recall environmental cues from a previously visited location.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "back",
+    "reference_anchor": [
+      0,
+      18.3,
+      0
+    ],
+    "local_position": [
+      0,
+      -0.05,
+      2.99
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      180,
+      11
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/mirror_of_the_unspoken/inventory/mirror_of_the_unspoken.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/mirror_of_the_unspoken/inventory/mirror_of_the_unspoken.png",
+    "blockbench": "relics/mirror_of_the_unspoken/blockbench/mirror_of_the_unspoken.bbmodel",
+    "geometry": "relics/mirror_of_the_unspoken/geo/mirror_of_the_unspoken.geo.json",
+    "geometry_identifier": "geometry.mirror_of_the_unspoken",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/mirror_of_the_unspoken/textures/mirror_of_the_unspoken.png",
+      "emissive": null,
+      "tint_mask": "relics/mirror_of_the_unspoken/textures/mirror_of_the_unspoken_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "silver",
+      "mist"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Moon Glass",
+        "color": "#C4B1ED"
+      },
+      {
+        "name": "Sea Glass",
+        "color": "#9BDFC8"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

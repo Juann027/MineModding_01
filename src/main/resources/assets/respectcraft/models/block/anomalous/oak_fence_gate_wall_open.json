@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_fence_gate_wall_open",
+  "textures": {
+    "particle": "#texture",
+    "texture": "respectcraft:block/time_warp/anomalous_oak_planks"
+  }
+}

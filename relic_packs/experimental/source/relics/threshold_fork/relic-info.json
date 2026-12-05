@@ -1,0 +1,77 @@
+{
+  "id": "threshold_fork",
+  "name": "Threshold Fork",
+  "lore": "One prong hums to the room it stands in. The other answers from the far side of a hidden door.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Resonate near portals or concealed passages.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "back",
+    "reference_anchor": [
+      0,
+      18.3,
+      0
+    ],
+    "local_position": [
+      0,
+      -0.06,
+      2.94
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      180,
+      -17
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/threshold_fork/inventory/threshold_fork.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/threshold_fork/inventory/threshold_fork.png",
+    "blockbench": "relics/threshold_fork/blockbench/threshold_fork.bbmodel",
+    "geometry": "relics/threshold_fork/geo/threshold_fork.geo.json",
+    "geometry_identifier": "geometry.threshold_fork",
+    "animation": null,
+    "idle_animation_identifier": null,
+    "textures": {
+      "base": "relics/threshold_fork/textures/threshold_fork.png",
+      "emissive": "relics/threshold_fork/textures/threshold_fork_emissive.png",
+      "tint_mask": "relics/threshold_fork/textures/threshold_fork_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "bright"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "glyph",
+      "bright"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Portal Ash",
+        "color": "#BDA6FF"
+      },
+      {
+        "name": "Doorlight",
+        "color": "#FCBA8D"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 15,
+    "bones": 1,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

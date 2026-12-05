@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_diamond_sword",
+    "respectcraft:anomalous_stone_sword",
+    "respectcraft:anomalous_golden_sword",
+    "respectcraft:anomalous_netherite_sword",
+    "respectcraft:anomalous_wooden_sword",
+    "respectcraft:anomalous_iron_sword"
+  ]
+}

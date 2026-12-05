@@ -20,6 +20,17 @@
     "respectcraft:twisted_bookshelf",
     "respectcraft:twisted_crafting_table",
     "respectcraft:twisted_wall_sign",
-    "respectcraft:twisted_wall_hanging_sign"
+    "respectcraft:twisted_wall_hanging_sign",
+    "respectcraft:anomalous_brown_mushroom",
+    "respectcraft:anomalous_chest",
+    "respectcraft:anomalous_crafting_table",
+    "respectcraft:anomalous_dead_bush",
+    "respectcraft:anomalous_short_grass",
+    "respectcraft:anomalous_ladder",
+    "respectcraft:anomalous_lily_pad",
+    "respectcraft:anomalous_red_mushroom",
+    "respectcraft:anomalous_sugar_cane",
+    "respectcraft:anomalous_tall_grass",
+    "respectcraft:anomalous_wheat"
   ]
 }

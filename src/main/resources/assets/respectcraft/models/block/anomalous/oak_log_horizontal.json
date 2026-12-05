@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "down": "#end",
+    "east": "#side",
+    "end": "respectcraft:block/time_warp/anomalous_oak_log_top",
+    "north": "#side",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_oak_log",
+    "south": "#side",
+    "up": "#end",
+    "west": "#side"
+  }
+}

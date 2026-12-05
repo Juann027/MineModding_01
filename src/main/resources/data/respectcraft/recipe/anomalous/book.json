@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_paper"
+    },
+    {
+      "item": "respectcraft:anomalous_paper"
+    },
+    {
+      "item": "respectcraft:anomalous_paper"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_book"
+  }
+}

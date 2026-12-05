@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "respectcraft_anomalous_sticks",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_oak_planks"
+    }
+  },
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "result": {
+    "count": 4,
+    "id": "respectcraft:anomalous_stick"
+  }
+}

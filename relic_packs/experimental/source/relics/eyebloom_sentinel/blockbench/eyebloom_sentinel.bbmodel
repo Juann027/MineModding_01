@@ -1,0 +1,1749 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "geckolib_model",
+    "box_uv": false
+  },
+  "name": "Eyebloom Sentinel",
+  "model_identifier": "eyebloom_sentinel",
+  "visible_box": [
+    2,
+    2,
+    0
+  ],
+  "geckolib_model_type": "Entity",
+  "geckolib_modid": "respectcraft",
+  "resolution": {
+    "width": 32,
+    "height": 32
+  },
+  "elements": [
+    {
+      "name": "porcelain housing",
+      "uuid": "d1e71cf0-49cf-575d-9162-0eb574a47a8c",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.725,
+        -1.16,
+        -0.61
+      ],
+      "to": [
+        1.725,
+        1.16,
+        0.85
+      ],
+      "origin": [
+        0,
+        0,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "porcelain sclera",
+      "uuid": "4b9a2372-9e32-5ff2-933a-a9719e8258b4",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.52,
+        -0.79,
+        -1.045
+      ],
+      "to": [
+        1.52,
+        0.79,
+        0.325
+      ],
+      "origin": [
+        0,
+        0,
+        -0.36
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "colored iris",
+      "uuid": "f3d320b0-5d48-5f24-86cb-c735ab9ab992",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.53,
+        -0.65,
+        -1.28
+      ],
+      "to": [
+        0.53,
+        0.65,
+        -0.9
+      ],
+      "origin": [
+        0,
+        0,
+        -1.09
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "slit pupil",
+      "uuid": "754fbc71-c575-5849-83a0-b04c6217c8ba",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.17,
+        -0.475,
+        -1.39
+      ],
+      "to": [
+        0.17,
+        0.475,
+        -1.25
+      ],
+      "origin": [
+        0,
+        0,
+        -1.32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "reflected spark",
+      "uuid": "50d8df9c-4880-5e38-96bf-52f1f0186a22",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.35,
+        0.14,
+        -1.45
+      ],
+      "to": [
+        -0.13,
+        0.36,
+        -1.35
+      ],
+      "origin": [
+        -0.24,
+        0.25,
+        -1.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 0",
+      "uuid": "585d50a5-ed88-539c-b6b0-ad4a461bc218",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.37,
+        1.405,
+        -0.155
+      ],
+      "to": [
+        0.37,
+        2.675,
+        0.435
+      ],
+      "origin": [
+        0,
+        2.04,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 0",
+      "uuid": "494831a0-982d-53e5-b642-be82016ffe10",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.13,
+        1.595,
+        -0.26
+      ],
+      "to": [
+        0.13,
+        2.485,
+        -0.12
+      ],
+      "origin": [
+        0,
+        2.04,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 1",
+      "uuid": "aa09683a-03a3-5d22-85fa-793424d8090b",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.37,
+        -2.675,
+        -0.155
+      ],
+      "to": [
+        0.37,
+        -1.405,
+        0.435
+      ],
+      "origin": [
+        0,
+        -2.04,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 1",
+      "uuid": "78bb0324-5b05-58b2-b140-66a8da14f04b",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.13,
+        -2.485,
+        -0.26
+      ],
+      "to": [
+        0.13,
+        -1.595,
+        -0.12
+      ],
+      "origin": [
+        0,
+        -2.04,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 2",
+      "uuid": "301e8f74-b4f5-5c9d-ba0e-aba5e8fab2a0",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.21,
+        0.495,
+        -0.155
+      ],
+      "to": [
+        -1.47,
+        1.765,
+        0.435
+      ],
+      "origin": [
+        -1.84,
+        1.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 2",
+      "uuid": "f75dda37-55fd-5d52-a2dd-49674074187f",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.97,
+        0.685,
+        -0.26
+      ],
+      "to": [
+        -1.71,
+        1.575,
+        -0.12
+      ],
+      "origin": [
+        -1.84,
+        1.13,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 3",
+      "uuid": "4c1bff81-5730-551e-88c3-9920b0179091",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.47,
+        0.495,
+        -0.155
+      ],
+      "to": [
+        2.21,
+        1.765,
+        0.435
+      ],
+      "origin": [
+        1.84,
+        1.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        -53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 3",
+      "uuid": "0896b47c-5d1e-58b1-bde0-cc75d221a6ed",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.71,
+        0.685,
+        -0.26
+      ],
+      "to": [
+        1.97,
+        1.575,
+        -0.12
+      ],
+      "origin": [
+        1.84,
+        1.13,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        -53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 4",
+      "uuid": "ef35f388-d841-52e9-9550-0780b8c4f4d7",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -2.21,
+        -1.765,
+        -0.155
+      ],
+      "to": [
+        -1.47,
+        -0.495,
+        0.435
+      ],
+      "origin": [
+        -1.84,
+        -1.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        -53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 4",
+      "uuid": "79c195e4-e765-5556-94ac-79f32db720eb",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.97,
+        -1.575,
+        -0.26
+      ],
+      "to": [
+        -1.71,
+        -0.685,
+        -0.12
+      ],
+      "origin": [
+        -1.84,
+        -1.13,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        -53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal 5",
+      "uuid": "f36b670e-53c7-5006-8230-92f609a1ea22",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.47,
+        -1.765,
+        -0.155
+      ],
+      "to": [
+        2.21,
+        -0.495,
+        0.435
+      ],
+      "origin": [
+        1.84,
+        -1.13,
+        0.14
+      ],
+      "rotation": [
+        0,
+        0,
+        53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "petal inlay 5",
+      "uuid": "f388034d-4024-5cf9-855f-794ee3d9a2b5",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.71,
+        -1.575,
+        -0.26
+      ],
+      "to": [
+        1.97,
+        -0.685,
+        -0.12
+      ],
+      "origin": [
+        1.84,
+        -1.13,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        53
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "root",
+      "uuid": "013831f8-0e3a-57ce-adb0-e6a258d4fb1d",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "eye",
+      "uuid": "982c886c-36cb-5084-a859-79d2ef53f955",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "013831f8-0e3a-57ce-adb0-e6a258d4fb1d",
+      "isOpen": true,
+      "children": [
+        {
+          "uuid": "982c886c-36cb-5084-a859-79d2ef53f955",
+          "isOpen": true,
+          "children": [
+            "4b9a2372-9e32-5ff2-933a-a9719e8258b4",
+            "f3d320b0-5d48-5f24-86cb-c735ab9ab992",
+            "754fbc71-c575-5849-83a0-b04c6217c8ba",
+            "50d8df9c-4880-5e38-96bf-52f1f0186a22"
+          ]
+        },
+        "d1e71cf0-49cf-575d-9162-0eb574a47a8c",
+        "585d50a5-ed88-539c-b6b0-ad4a461bc218",
+        "494831a0-982d-53e5-b642-be82016ffe10",
+        "aa09683a-03a3-5d22-85fa-793424d8090b",
+        "78bb0324-5b05-58b2-b140-66a8da14f04b",
+        "301e8f74-b4f5-5c9d-ba0e-aba5e8fab2a0",
+        "f75dda37-55fd-5d52-a2dd-49674074187f",
+        "4c1bff81-5730-551e-88c3-9920b0179091",
+        "0896b47c-5d1e-58b1-bde0-cc75d221a6ed",
+        "ef35f388-d841-52e9-9550-0780b8c4f4d7",
+        "79c195e4-e765-5556-94ac-79f32db720eb",
+        "f36b670e-53c7-5006-8230-92f609a1ea22",
+        "f388034d-4024-5cf9-855f-794ee3d9a2b5"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "eyebloom_sentinel.png",
+      "path": "",
+      "id": "0",
+      "width": 32,
+      "height": 32,
+      "uv_width": 32,
+      "uv_height": 32,
+      "internal": true,
+      "saved": true,
+      "visible": true,
+      "render_mode": "default",
+      "uuid": "49ff7a7d-f018-51e3-b529-8b39aa68ac2b",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACyUlEQVR4nO2Vu2/TQBzHv47s9EFqJ23SSkQgJEo3QGwIidfMAmJEPITEBOKvYIWZjf8AJkRVsdAK8W7TtImSqCRu2jQ4duw4aZK2EQ2D6/NdzqUIKrHku/j8ucfnd7F9ERKvvnRBZeb9W5yZOk0jzH6dw70bdxj2ZnYaj2+PM2xm+hMunj3FsJfvFnDr/jWGzb3+gEsPnwkAIJq2hbHwGHJqjgwolFT0xrRN6JaBWCQK3TL2YAM/d3ehmQ0yLlXYIO2JyAgAwM4WocTCsPUat26gWqtCN3WuIyKHmXtXSuQANgybm0dHs5zClFiYudIRAcCqW1yHVeer9ZWYDRyNKr8txm/npIDCusrBtfIax/LFPMeW8yXmCgDZosaNS66UOOZG6HY73kto7EkkiaCSWgQAxM9e9ma1nQUfiXGC6nkVABCQRMIaRWfu8SsXCLPXncf94ti4AAABB4uenIorZ9JmdzMqeXI6rpyOK6fjFGDkuI4/kQOAmv17OQCIvTufT6QwERtlWDKdRXxqkmGZ+STq0Q7DqqklDI6OMayWy0CZZM+GajJB2oFeeW+S6SzHMvNJjlVTSxyr5TL8OEoOAOLV608YoBurkOUoO8ks4enzjwyr6Coe3LzLsIX0Z5yIn2RYamUR57Vhhn1b9tYSmy0LkjSITmeLwFarzlXebDpnRTA4hJ2dNgBgo7KG0LCMTWq8Vi0jNDyCzZZ3OpY057OWQwrqm+x5wTwCN5I0AEka8OsicgCQjyi+bVpOp1dOCqB379xvo9PZZlgwOMQv2LQREARfGR05pOzbJ/r93O0tfgdW7QfHNKMMzSiTNgAYVoUblyuk9y1A6Ha71N+xO9k7zazKKgAgMn6OmtZ0Jguhg7d/QKh3gK/clbNp/qvTr4D/I98rgJVnlhY5eWIxzcmL3xcOqwBW3htHzuaw5P30008//fQDAL8AnfdEF+L6mPIAAAAASUVORK5CYII="
+    }
+  ],
+  "animations": [
+    {
+      "uuid": "13d7c1f1-7401-5979-952a-389b5af1c3cb",
+      "name": "animation.eyebloom_sentinel.idle",
+      "loop": "loop",
+      "length": 3.6,
+      "snapping": 20,
+      "selected": true,
+      "saved": false,
+      "animators": {
+        "982c886c-36cb-5084-a859-79d2ef53f955": {
+          "name": "eye",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "72e8165c-93e3-5dc6-a4aa-3bc2b4041623",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "733ed2da-a634-5694-b16f-281d3d2374a7",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0.17",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.8,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "3344119d-02e3-5dfa-aafd-25fcade61ec2",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "-0.17",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.6,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "ee47e39a-c4db-518d-ad98-1b397cf9326f",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 2.35,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "897dc939-b171-50ef-aeeb-7dba2f1d83cf",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 3.6,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "09ff757f-8f0a-5b9e-8e28-2c8e01f9379c",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "53c9c868-6d04-56fb-b4d2-0196d1a3161c",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 2.5,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "bbbc0c9b-cc06-5040-8950-4b6533dc66a0",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "0.12",
+                  "z": "1"
+                }
+              ],
+              "time": 2.6,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "dff743e4-61cc-5f6e-8741-e5beca2dd42a",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 2.75,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "aac6ef4d-d3ac-514c-af95-588d39724433",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 3.6,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        "013831f8-0e3a-57ce-adb0-e6a258d4fb1d": {
+          "name": "root",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "6a7e4df9-2a27-59cb-857e-0287328f1e16",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "2b3d0b08-37e5-566e-a9f1-dcd1bfc307b5",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.29",
+                  "z": "0"
+                }
+              ],
+              "time": 1.8,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "f689b207-364a-5ecf-90d8-b279a9be0c34",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 3.6,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

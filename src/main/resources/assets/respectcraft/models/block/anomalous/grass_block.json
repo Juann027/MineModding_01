@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "respectcraft:block/time_warp/anomalous_grass_block_top",
+    "side": "respectcraft:block/time_warp/anomalous_grass_block_side",
+    "bottom": "respectcraft:block/time_warp/anomalous_dirt",
+    "particle": "respectcraft:block/time_warp/anomalous_dirt"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "moth_of_the_last_dawn",
+  "name": "Moth of the Last Dawn",
+  "lore": "The first light wakes it, even underground. At sunset it hides the last warm ember beneath its wings.",
+  "suggested_rarity": "Rare",
+  "potential_mechanic": "Indicate the direction of daylight or a sheltered route.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "shoulder_right",
+    "reference_anchor": [
+      -5.72,
+      23.94,
+      0
+    ],
+    "local_position": [
+      -0.71,
+      0.49,
+      -0.13
+    ],
+    "rotation_xyz_degrees": [
+      0,
+      -12,
+      0
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/moth_of_the_last_dawn/inventory/moth_of_the_last_dawn.png",
+    "inventory_animation_metadata": null,
+    "inventory_static_preview": "relics/moth_of_the_last_dawn/inventory/moth_of_the_last_dawn.png",
+    "blockbench": "relics/moth_of_the_last_dawn/blockbench/moth_of_the_last_dawn.bbmodel",
+    "geometry": "relics/moth_of_the_last_dawn/geo/moth_of_the_last_dawn.geo.json",
+    "geometry_identifier": "geometry.moth_of_the_last_dawn",
+    "animation": "relics/moth_of_the_last_dawn/animations/moth_of_the_last_dawn.animation.json",
+    "idle_animation_identifier": "animation.moth_of_the_last_dawn.idle",
+    "textures": {
+      "base": "relics/moth_of_the_last_dawn/textures/moth_of_the_last_dawn.png",
+      "emissive": null,
+      "tint_mask": null,
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "none",
+    "regions": []
+  },
+  "cosmetic_variation": {
+    "main_regions": [],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "Rose Dawn",
+        "color": "#FFAA9B"
+      },
+      {
+        "name": "Hazy Dawn",
+        "color": "#B9B7FF"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 3,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

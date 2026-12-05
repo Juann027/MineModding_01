@@ -1,0 +1,1537 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "geckolib_model",
+    "box_uv": false
+  },
+  "name": "Clockwork Ventricle",
+  "model_identifier": "clockwork_ventricle",
+  "visible_box": [
+    2,
+    2,
+    0
+  ],
+  "geckolib_model_type": "Entity",
+  "geckolib_modid": "respectcraft",
+  "resolution": {
+    "width": 32,
+    "height": 32
+  },
+  "elements": [
+    {
+      "name": "mounting bracket",
+      "uuid": "e279d15b-1569-53d5-b010-d851fc3097af",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.95,
+        -1.7,
+        0.305
+      ],
+      "to": [
+        1.95,
+        1.7,
+        0.975
+      ],
+      "origin": [
+        0,
+        0,
+        0.64
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "ventricle body",
+      "uuid": "182cdb4a-6b00-5ce0-a096-7436bf856e18",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.805,
+        -1.82,
+        -1.19
+      ],
+      "to": [
+        1.545,
+        1.18,
+        0.71
+      ],
+      "origin": [
+        -0.13,
+        -0.32,
+        -0.24
+      ],
+      "rotation": [
+        0,
+        0,
+        15
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            5,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            10,
+            15,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "right chamber",
+      "uuid": "877c026e-86df-5029-b523-5c9195ba021f",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.165,
+        -0.79,
+        -1.06
+      ],
+      "to": [
+        1.995,
+        1.61,
+        0.7
+      ],
+      "origin": [
+        1.08,
+        0.41,
+        -0.18
+      ],
+      "rotation": [
+        0,
+        0,
+        -19
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            5,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            10,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            15,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "bottom housing",
+      "uuid": "357a5e85-f48d-5dce-9c26-ecc148ef7e27",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.105,
+        -2.35,
+        -1.015
+      ],
+      "to": [
+        0.745,
+        -0.99,
+        0.635
+      ],
+      "origin": [
+        -0.18,
+        -1.67,
+        -0.19
+      ],
+      "rotation": [
+        0,
+        0,
+        -19
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "scalloped front plate",
+      "uuid": "3f975585-6b73-58f2-9cb1-0575749991e4",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -0.955,
+        -1.215,
+        -1.32
+      ],
+      "to": [
+        1.895,
+        0.075,
+        -0.96
+      ],
+      "origin": [
+        0.47,
+        -0.57,
+        -1.14
+      ],
+      "rotation": [
+        0,
+        0,
+        22
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "pulse port",
+      "uuid": "01b4b613-0183-5599-a653-f5c3bcb3cbaa",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.3,
+        -0.28,
+        -1.36
+      ],
+      "to": [
+        0.02,
+        0.6,
+        -1.08
+      ],
+      "origin": [
+        -0.64,
+        0.16,
+        -1.22
+      ],
+      "rotation": [
+        0,
+        0,
+        15
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            5,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            15,
+            10,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            15,
+            15,
+            20
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "pressure crystal",
+      "uuid": "86802c1b-7eb4-52c7-b28d-4b934e9567f4",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.03,
+        -0.04,
+        -1.475
+      ],
+      "to": [
+        -0.25,
+        0.36,
+        -1.305
+      ],
+      "origin": [
+        -0.64,
+        0.16,
+        -1.39
+      ],
+      "rotation": [
+        0,
+        0,
+        15
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            10,
+            20,
+            15
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            10,
+            25,
+            15
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            10,
+            30,
+            15
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston sleeve 0",
+      "uuid": "df7808c6-0bac-5f48-a912-7f18a03c94f1",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.785,
+        0.71,
+        -0.46
+      ],
+      "to": [
+        -0.975,
+        1.99,
+        0.46
+      ],
+      "origin": [
+        -1.38,
+        1.35,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston rod 0",
+      "uuid": "7ef15549-1e23-5c8e-83ff-b783a07b6d53",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.565,
+        1.42,
+        -0.195
+      ],
+      "to": [
+        -1.195,
+        2.66,
+        0.255
+      ],
+      "origin": [
+        -1.38,
+        2.04,
+        0.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston head 0",
+      "uuid": "f94141f3-3b78-5e8c-a563-f67c86e335a0",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        -1.795,
+        2.47,
+        -0.385
+      ],
+      "to": [
+        -0.965,
+        2.79,
+        0.445
+      ],
+      "origin": [
+        -1.38,
+        2.63,
+        0.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston sleeve 1",
+      "uuid": "c46e3c49-4fb2-5745-95a9-de8bf2995cc7",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.835,
+        0.71,
+        -0.46
+      ],
+      "to": [
+        1.645,
+        1.99,
+        0.46
+      ],
+      "origin": [
+        1.24,
+        1.35,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            0,
+            20,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            0,
+            25,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            0,
+            30,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston rod 1",
+      "uuid": "f0d7569b-b4a7-553f-86c6-ab96296439dd",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        1.055,
+        1.42,
+        -0.195
+      ],
+      "to": [
+        1.425,
+        2.66,
+        0.255
+      ],
+      "origin": [
+        1.24,
+        2.04,
+        0.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "piston head 1",
+      "uuid": "43226c52-3e84-5cfd-9327-ed2d317a6004",
+      "type": "cube",
+      "box_uv": false,
+      "export": true,
+      "from": [
+        0.825,
+        2.47,
+        -0.385
+      ],
+      "to": [
+        1.655,
+        2.79,
+        0.445
+      ],
+      "origin": [
+        1.24,
+        2.63,
+        0.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "autouv": 0,
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            5,
+            20,
+            10
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            20,
+            5,
+            25,
+            10
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            25,
+            5,
+            30,
+            10
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "root",
+      "uuid": "d9b2d826-8930-5dc6-bdb8-873240e1246e",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "heart_chamber",
+      "uuid": "4d0675ff-5210-516f-8eff-351fe5b64e6f",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "left_piston",
+      "uuid": "0c2dab6f-7499-5f66-848f-a76f2014f272",
+      "origin": [
+        -1.38,
+        1.5,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    },
+    {
+      "name": "right_piston",
+      "uuid": "a7b2e4f0-05b6-56fb-8492-31dbe6d653de",
+      "origin": [
+        1.24,
+        1.34,
+        0.13
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "export": true,
+      "visibility": true,
+      "shade": true,
+      "mirror_uv": false,
+      "isOpen": true
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "d9b2d826-8930-5dc6-bdb8-873240e1246e",
+      "isOpen": true,
+      "children": [
+        {
+          "uuid": "4d0675ff-5210-516f-8eff-351fe5b64e6f",
+          "isOpen": true,
+          "children": [
+            "182cdb4a-6b00-5ce0-a096-7436bf856e18",
+            "877c026e-86df-5029-b523-5c9195ba021f",
+            "357a5e85-f48d-5dce-9c26-ecc148ef7e27",
+            "3f975585-6b73-58f2-9cb1-0575749991e4",
+            "01b4b613-0183-5599-a653-f5c3bcb3cbaa",
+            "86802c1b-7eb4-52c7-b28d-4b934e9567f4"
+          ]
+        },
+        {
+          "uuid": "0c2dab6f-7499-5f66-848f-a76f2014f272",
+          "isOpen": true,
+          "children": [
+            "7ef15549-1e23-5c8e-83ff-b783a07b6d53",
+            "f94141f3-3b78-5e8c-a563-f67c86e335a0"
+          ]
+        },
+        {
+          "uuid": "a7b2e4f0-05b6-56fb-8492-31dbe6d653de",
+          "isOpen": true,
+          "children": [
+            "f0d7569b-b4a7-553f-86c6-ab96296439dd",
+            "43226c52-3e84-5cfd-9327-ed2d317a6004"
+          ]
+        },
+        "e279d15b-1569-53d5-b010-d851fc3097af",
+        "df7808c6-0bac-5f48-a912-7f18a03c94f1",
+        "c46e3c49-4fb2-5745-95a9-de8bf2995cc7"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "clockwork_ventricle.png",
+      "path": "",
+      "id": "0",
+      "width": 32,
+      "height": 32,
+      "uv_width": 32,
+      "uv_height": 32,
+      "internal": true,
+      "saved": true,
+      "visible": true,
+      "render_mode": "default",
+      "uuid": "6e28ca10-4bdb-5ff2-86df-c7c3ba2aa122",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACoklEQVR4nO2VTU8TURiFz9QRhmJbsKUV0YTIxhgJbNy4Mq5k4cpE40aN7tyY6MqlC3+A/8A9C6MJARI1EGJEFkpTrUDpB522Q6edz363iXWBnZk7tyMIsuvZ3Okz751z5va9d5jXH+basGhteQUTly5aEcKf1zBz5xbBVj8u48W5AsHerMVxZSJEsMXwDp7MTBNsdjWGu6/mGQBg+WQK3iEfdFUzCoR0Bnbx8STForwMv5eDpNcNFhNUBDwciiWTRXiJmtuRyzc83PWGx+clRp+/e103Wc0BIORzOwfQFAW6qsEepKTpxKhJStcHWN/eroCHAwDktapjDSukeQBAZwQAMZujCrM7aYptCnSohKhR1xtZ2TnA40aeAAsbSUydHSHYcjyDh97LBJuLJvDg+U2CLb3/hvuT4wSbXfmB2/euE+zLwlczgFyt4Ve7DblqLmVS1mDXpki/hbSdg3/4FCSlbLBISqTqGlv0inbkcrzzD/L7PYeeyxYrtaO5uxhIUsn4eWZoEACwq1YOFiAh0cudVkoU2y6qFIuk8kCK7KGlSIqqW0/sOgd4FpgkwNtkDFeD4wR7l07h0YUpgi3Gt3BtzMIKfw6b0RMmKu7tkpHzlpNVLJIBYoqEIDcAsW7+FT9VhWI5iZxoaCwErEcp3DEnJNLPcGxCq/lfdQRzI4DdLMgNGGPnGgBG3YM2J/KM/84LlHlYECnzZNrclmxUpff3J3GvaWK62aARVUakS63V3K6wQJ8JVnMAYOdBfijiYgYh72mC7Ui7mB4MEiyW53Hj6UvGMdEBxcplDdzJfjAMg1pz7zSst5qot5pEoVSmt+v/kNGEHXMnufv6jyfAQB+Hequxb2G1uX/NYcTm1AIF8zrdbHJFP5YAPfXUU0899fQbBtAlXMTAd7sAAAAASUVORK5CYII="
+    }
+  ],
+  "animations": [
+    {
+      "uuid": "2849167e-406b-5878-97e5-76ad0720a2ab",
+      "name": "animation.clockwork_ventricle.idle",
+      "loop": "loop",
+      "length": 1.4,
+      "snapping": 20,
+      "selected": true,
+      "saved": false,
+      "animators": {
+        "4d0675ff-5210-516f-8eff-351fe5b64e6f": {
+          "name": "heart_chamber",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "1ebcd31d-a11f-54e7-b4d8-1fd0b895fd48",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "b270743f-9079-5422-bc3d-21b34cee808e",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.08",
+                  "y": "1.08",
+                  "z": "1.08"
+                }
+              ],
+              "time": 0.15,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "798c5f97-f23e-5937-ab63-9d7b714f72a8",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 0.3,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "7093bbfd-1134-5efd-a60a-4cb5c7fd41ad",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.045",
+                  "y": "1.045",
+                  "z": "1.045"
+                }
+              ],
+              "time": 0.43,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "c0eea049-b3e5-5f18-a353-4a6baaa25da6",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 0.57,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "79dad4fc-4eee-52c1-a447-6ee870ee7db4",
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1",
+                  "y": "1",
+                  "z": "1"
+                }
+              ],
+              "time": 1.4,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        "0c2dab6f-7499-5f66-848f-a76f2014f272": {
+          "name": "left_piston",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "24ef510e-347a-5039-b6fc-53dff1be467d",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "906971a9-8fe5-5264-9bca-b696db7cace7",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.36",
+                  "z": "0"
+                }
+              ],
+              "time": 0.15,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "017a73cf-0446-5202-93d9-679aa91c4b59",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.3,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "f5eab063-5e95-559e-a75e-fc3fee2eecae",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.19440000000000002",
+                  "z": "0"
+                }
+              ],
+              "time": 0.43,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "07c2a52a-fb8a-5223-8c27-d1805738f362",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.57,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "b313cacc-af4e-5aed-93a0-9bd23e8f1102",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.4,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        },
+        "a7b2e4f0-05b6-56fb-8492-31dbe6d653de": {
+          "name": "right_piston",
+          "type": "bone",
+          "rotation_global": false,
+          "quaternion_interpolation": false,
+          "keyframes": [
+            {
+              "uuid": "4b9bd362-8bc0-5bae-94e5-4b0e32decad7",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "505e498b-de9e-5ba5-af65-728cef3cac03",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.24",
+                  "z": "0"
+                }
+              ],
+              "time": 0.15,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "47c28ab5-4e9c-54b9-ad19-20b05c60db0d",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.3,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "7bf0cff8-35f1-5ea5-9f7a-e007b436348a",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0.1296",
+                  "z": "0"
+                }
+              ],
+              "time": 0.43,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "c20f2a43-42df-511b-81bb-9b5dedacbb59",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.57,
+              "color": -1,
+              "interpolation": "linear"
+            },
+            {
+              "uuid": "f76721e9-be35-5e30-a539-c4818cc223b7",
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.4,
+              "color": -1,
+              "interpolation": "linear"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

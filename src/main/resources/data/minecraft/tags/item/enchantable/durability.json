@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_bow",
+    "respectcraft:anomalous_flint_and_steel",
+    "respectcraft:anomalous_shears",
+    "respectcraft:anomalous_fishing_rod"
+  ]
+}

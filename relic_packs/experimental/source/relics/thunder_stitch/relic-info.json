@@ -1,0 +1,77 @@
+{
+  "id": "thunder_stitch",
+  "name": "Thunder Stitch",
+  "lore": "Lightning always follows the same stitch through this spool. A patient tailor could weave a storm into a coat.",
+  "suggested_rarity": "Epic",
+  "potential_mechanic": "Interact with weather and deliver a small redstone pulse.",
+  "status": "Provisional artistic integration guidance",
+  "attachment": {
+    "anchor": "shoulder_left",
+    "reference_anchor": [
+      6,
+      24,
+      0
+    ],
+    "local_position": [
+      0.61,
+      1.91,
+      -0.11
+    ],
+    "rotation_xyz_degrees": [
+      12,
+      0,
+      -21
+    ],
+    "uniform_scale": 1,
+    "coordinate_convention": "Blockbench preview axes. +X player left, +Y up, -Z forward. 16 units per block. Rotation applied at relic root in X then Y then Z order. See README for GeckoLib conversion."
+  },
+  "resources": {
+    "inventory": "relics/thunder_stitch/inventory/thunder_stitch.png",
+    "inventory_animation_metadata": "relics/thunder_stitch/inventory/thunder_stitch.png.mcmeta",
+    "inventory_static_preview": "relics/thunder_stitch/inventory/thunder_stitch_static.png",
+    "blockbench": "relics/thunder_stitch/blockbench/thunder_stitch.bbmodel",
+    "geometry": "relics/thunder_stitch/geo/thunder_stitch.geo.json",
+    "geometry_identifier": "geometry.thunder_stitch",
+    "animation": "relics/thunder_stitch/animations/thunder_stitch.animation.json",
+    "idle_animation_identifier": "animation.thunder_stitch.idle",
+    "textures": {
+      "base": "relics/thunder_stitch/textures/thunder_stitch.png",
+      "emissive": "relics/thunder_stitch/textures/thunder_stitch_emissive.png",
+      "tint_mask": "relics/thunder_stitch/textures/thunder_stitch_tint_mask.png",
+      "secondary_tint_mask": null
+    }
+  },
+  "emissive": {
+    "blend": "optional alpha-masked fullbright overlay",
+    "regions": [
+      "white"
+    ]
+  },
+  "cosmetic_variation": {
+    "main_regions": [
+      "spark",
+      "white"
+    ],
+    "secondary_regions": [],
+    "palette_suggestions": [
+      {
+        "name": "St Elmo",
+        "color": "#8CB7FF"
+      },
+      {
+        "name": "Summer Storm",
+        "color": "#C0ABFF"
+      }
+    ],
+    "guidance": "Use the tint mask to shift the accent while retaining base material shading.",
+    "renderer_integration": "Artistic resources for a future deterministic per-instance renderer. The static inventory uses the canonical palette."
+  },
+  "geometry_budget": {
+    "cuboids": 18,
+    "bones": 3,
+    "atlas": [
+      32,
+      32
+    ]
+  }
+}

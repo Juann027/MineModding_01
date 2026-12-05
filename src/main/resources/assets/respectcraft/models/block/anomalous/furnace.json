@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "bottom": "#top",
+    "down": "#bottom",
+    "east": "#side",
+    "front": "respectcraft:block/time_warp/anomalous_furnace_front",
+    "north": "#front",
+    "particle": "#front",
+    "side": "respectcraft:block/time_warp/anomalous_furnace_side",
+    "south": "#side",
+    "top": "respectcraft:block/time_warp/anomalous_furnace_top",
+    "up": "#top",
+    "west": "#side"
+  }
+}

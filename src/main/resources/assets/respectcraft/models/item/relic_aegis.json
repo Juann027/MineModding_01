@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "respectcraft:item/relic/aegis_frame",
+    "layer1": "respectcraft:item/relic/aegis_gem"
+  }
+}

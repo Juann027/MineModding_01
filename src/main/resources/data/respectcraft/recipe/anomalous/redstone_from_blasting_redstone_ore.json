@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "blocks",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "respectcraft_anomalous_redstone",
+  "ingredient": {
+    "item": "respectcraft:anomalous_redstone_ore"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_redstone"
+  }
+}

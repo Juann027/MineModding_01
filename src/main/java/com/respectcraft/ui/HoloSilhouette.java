@@ -45,7 +45,11 @@ public final class HoloSilhouette {
         /** Octogono de selo (painel Display, quadro da arvore). */
         SEAL,
         /** Janela em arco gotico (palco do holograma do jogador). */
-        ARCH
+        ARCH,
+        /** Carta enrolada: as duas pontas de cima e de baixo recolhidas como rolos (Quests). */
+        CHART,
+        /** Relicario: frontao triplo no alto (os tres encaixes) e base de pedestal recolhida (Relics). */
+        RELIQUARY
     }
 
     /** Poligono da forma {@code kind} num retangulo {@code w x h}, recuado {@code inset} de todos os lados. */
@@ -134,6 +138,22 @@ public final class HoloSilhouette {
             case ARCH -> {
                 float ah = Math.min(bh * 0.22F, bw * 0.35F), xm = x0 + bw / 2F, b = cut(4F, d, lim * 0.2F);
                 p.add(xm, y0).add(x1, y0 + ah).add(x1, y1 - b).add(x1 - b, y1).add(x0 + b, y1).add(x0, y1 - b).add(x0, y0 + ah);
+            }
+            case CHART -> {
+                // rolos: degrau nos quatro cantos, mais fundo em cima a esquerda e embaixo a direita
+                float r = cut(7F, d, lim * 0.2F), s = cut(12F, d, lim * 0.25F), n = Math.min(3F, bw * 0.02F);
+                p.add(x0 + s, y0).add(x1 - r, y0).add(x1 - r, y0 + n).add(x1, y0 + r).add(x1, y1 - s)
+                        .add(x1 - s, y1).add(x0 + r, y1).add(x0 + r, y1 - n).add(x0, y1 - r).add(x0, y0 + s);
+            }
+            case RELIQUARY -> {
+                // tres dentes no alto (os encaixes), cantos chanfrados e um pedestal recolhido no pe
+                float a = cut(10F, d, lim * 0.25F), tooth = Math.min(6F, bh * 0.05F), ped = cut(8F, d, lim * 0.2F);
+                float tw = Math.min(26F, bw * 0.12F), xm = x0 + bw / 2F, q = bw * 0.25F;
+                p.add(x0 + a, y0 + tooth).add(x0 + q - tw / 2F, y0 + tooth).add(x0 + q, y0).add(x0 + q + tw / 2F, y0 + tooth)
+                        .add(xm - tw / 2F, y0 + tooth).add(xm, y0).add(xm + tw / 2F, y0 + tooth)
+                        .add(x1 - q - tw / 2F, y0 + tooth).add(x1 - q, y0).add(x1 - q + tw / 2F, y0 + tooth)
+                        .add(x1 - a, y0 + tooth).add(x1, y0 + tooth + a).add(x1, y1 - ped - ped).add(x1 - ped, y1 - ped)
+                        .add(x1 - ped, y1).add(x0 + ped, y1).add(x0 + ped, y1 - ped).add(x0, y1 - ped - ped).add(x0, y0 + tooth + a);
             }
             case SEAL -> {
                 float a = cut(12F, d, lim * 0.3F);

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_short_grass",
+    "respectcraft:anomalous_dead_bush",
+    "respectcraft:anomalous_tall_grass",
+    "respectcraft:anomalous_water"
+  ]
+}

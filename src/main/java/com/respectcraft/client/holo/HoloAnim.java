@@ -46,4 +46,34 @@ final class HoloAnim {
         vel[0] = v;
         return pos;
     }
+
+    // ---------------------------------------------------------------- Etapa 4.17: primitivas de movimento continuo
+    // Todas baseadas em tempo absoluto (nunca reiniciam ao redesenhar) e multiplicadas por HoloConfig.motion():
+    // com movimento reduzido viram constantes estaveis (sem piscar, sem girar).
+
+    /** Pulso 0..1 (seno suave) com periodo {@code period} s e fase; 0,5 parado com movimento reduzido. */
+    static float pulse(float time, float period, float phase) {
+        float m = HoloConfig.motion();
+        if (m <= 0F) return 0.5F;
+        float v = 0.5F + 0.5F * (float) Math.sin((time / period + phase) * Math.PI * 2.0);
+        return 0.5F + (v - 0.5F) * m;
+    }
+
+    /** Angulo de orbita (graus) a {@code degPerSec}; parado com movimento reduzido. */
+    static float orbit(float time, float degPerSec, float phase) {
+        return HoloConfig.motion() <= 0F ? phase : (time * degPerSec * HoloConfig.motion() + phase) % 360F;
+    }
+
+    /** Entrada (0..1) de algo que apareceu em {@code since}: curva com leve passagem; imediata com movimento reduzido. */
+    static float enter(float time, float since, float duration) {
+        if (HoloConfig.reducedMotion()) return 1F;
+        return outBack(window(time, since, duration), 1.2F);
+    }
+
+    /** Retorno de feedback (1 -> 0) depois de um evento em {@code at} (equipar, ativar socket). */
+    static float flash(float time, float at, float duration) {
+        if (at <= -1e8F) return 0F;
+        float k = 1F - clamp01((time - at) / duration);
+        return HoloConfig.reducedMotion() ? (k > 0F ? 0.6F : 0F) : k * k;
+    }
 }

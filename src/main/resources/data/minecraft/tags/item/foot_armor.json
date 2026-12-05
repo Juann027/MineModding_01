@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_leather_boots",
+    "respectcraft:anomalous_chainmail_boots",
+    "respectcraft:anomalous_golden_boots",
+    "respectcraft:anomalous_iron_boots",
+    "respectcraft:anomalous_diamond_boots",
+    "respectcraft:anomalous_netherite_boots"
+  ]
+}

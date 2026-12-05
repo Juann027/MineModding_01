@@ -198,6 +198,38 @@ def bounty():  # selo: aneis tracejados, mira, laminas cruzadas
     return finish(img)
 
 
+def relics():  # relicario: tres engastes (os tres slots) em volta de uma gema, ligados ao anel
+    img, d = canvas()
+    circle(d, 122, 2.4)
+    circle(d, 104, 1.2, 170)
+    ticks(d, 112, 122, 30, 1.2, 170)
+    poly(d, ngon(34, 4, 0), 2.6)
+    poly(d, ngon(20, 4, 45), 1.6, 210)
+    disc(d, C, C, 6)
+    for a in (0, 120, 240):
+        p = pt(74, a)
+        line(d, pt(34, a), pt(60, a), 1.6, 210)
+        line(d, pt(88, a), pt(104, a), 1.6, 210)
+        poly(d, [(p[0] + (x - C), p[1] + (y - C)) for x, y in ngon(16, 6, 30)], 2.2)
+        disc(d, *p, 5, 230)
+    return finish(img)
+
+
+def quests():  # rosa dos ventos: oito pontas, anel graduado, estrela polar
+    img, d = canvas()
+    circle(d, 122, 2.4)
+    ticks(d, 108, 120, 32, 1.2, 180, long_every=4, long_r=100)
+    circle(d, 46, 1.4, 200)
+    for a in range(0, 360, 90):
+        p, l, r = pt(96, a), pt(18, a - 45), pt(18, a + 45)
+        poly(d, [p, l, (C, C), r], 2.4)
+    for a in range(45, 360, 90):
+        p, l, r = pt(62, a), pt(12, a - 45), pt(12, a + 45)
+        poly(d, [p, l, (C, C), r], 1.6, 210)
+    disc(d, C, C, 6)
+    return finish(img)
+
+
 def rune_ring():  # anel com runas geometricas (traços em celulas), deterministico
     img, d = canvas()
     rnd = random.Random(4151)
@@ -239,6 +271,8 @@ SPRITES = {
     "sigil_skills.png": skills,
     "sigil_alerts.png": alerts,
     "sigil_bounty.png": bounty,
+    "sigil_relics.png": relics,
+    "sigil_quests.png": quests,
     "rune_ring.png": rune_ring,
     "orb.png": orb,
 }

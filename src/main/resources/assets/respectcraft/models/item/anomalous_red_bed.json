@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_bed",
+  "textures": {
+    "particle": "respectcraft:block/time_warp/anomalous_red_wool"
+  }
+}
