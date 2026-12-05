@@ -82,7 +82,7 @@ desenhados por cima, encurtados com `Ui.fit` e com a dica do texto inteiro.
 
 | Seção | O que usa do kit |
 |---|---|
-| Relics | Layout `RelicLayout` (vitrine esquerda/direita), encaixes primários (os 3 do framework) com estados e animação de despertar ao equipar, prateleira de favoritas (encaixes secundários; **não** é um tipo de equipamento), cofre em encaixes de coleção com brilho de seleção, busca por texto, vitrine com painel, círculo ritual, pedestal/plataforma e encaixe ilustrado da reserva 2D, botões de ação/ícone, abas, cartões de habilidade e barra de XP do tema com fluxo de carga quando o XP muda. |
+| Relics | Layout `RelicLayout` (vitrine esquerda/direita), encaixes primários (3 placas I–III) com estados e animação de despertar ao equipar, **Etapa 4.18.0:** faixa secundária (5 encaixes `Tier.SECONDARY` i–v, borda pontilhada, olho do grupo; `RelicLayout.secondary`), olho global/conflito (`iconButton` "eye"/"toggle") e filtro de classificação (ícone "filter"), prateleira de favoritas na mesma fileira (encaixes secundários; **não** é um tipo de equipamento), cofre em encaixes de coleção com brilho de seleção, busca por texto, vitrine com painel, círculo ritual, pedestal/plataforma e encaixe ilustrado da reserva 2D, botões de ação/ícone, abas, cartões de habilidade e barra de XP do tema com fluxo de carga quando o XP muda. |
 | Skills | Base dos nós = encaixe secundário pelo estado (bloqueada, disponível, comprada, escolhida). |
 | Quests | Progresso total da missão aberta na barra do Ancient Codex. |
 | Bounty Hunt | A pilha de recompensa real num encaixe de coleção do contrato. |
