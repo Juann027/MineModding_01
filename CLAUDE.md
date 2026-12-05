@@ -79,7 +79,8 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `rig`, `client.rig` | **Custom Rig Framework** (Etapa 4.12). Famílias de rig = manifesto `assets/<ns>/rigs/<id>.rig.json` (`RigDefinition`); entidade → família = `rigs/entities/<entidade>.json` (`RigBinding`); catálogo `CustomRigRegistry.GLOBAL` preenchido por `Rigs.bootstrap()` (os dois lados). Clips por família e requisitos de participante em `FinisherDef.rigs()` (`finisher.FinisherRigs`); elegibilidade única `finisher.FinisherEligibility` (+ `FinisherTestMechanic.check`). Partes (ocultar/expor) só por `RigVisuals` (attachment sem save, pacote `network.RigNetworking`); sockets em pose de repouso `RigSockets`. Cliente: `RigGeoModel`/`RigGeoRenderer` genéricos. Base de mob `entity.rig.CustomRigMob`; fixtures `entity.dev.RigMannequinEntity` (`dev_rig_mannequin_a/b`); morango `entity.fruit.StrawberryEntity` (4.13.1) sobre a base de frutas `entity.fruit.FruitMob` (4.13.3: IA neutra, música, spawn; `FruitCommands` = `/respectcraft fruit`; som no cliente `client.fruit.FruitMusicClient`). Comando `/respectcraft rig`. Kit externo em `rigkit/` + `tools/rigkit/`. |
 | `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Etapa 4.13.2, ferramenta externa, nada roda no jogo): projeto conjunto do Blockbench com ATTACKER (jogador, `ATK_`) e VICTIM (CustomRig ou jogador, `VIC_`) no palco do Finisher Engine (`compose_scene.py`), separação em um clip por participante + relatório de eventos (`split_scene.py`), templates/exemplos gerados por `make_templates.py` (protegido por hash). Contrato em `scenekit/CONTRACT.md`. Cena de teste `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: só manequim B, `/respectcraft rig demo <alvo> authoring`). |
 | `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 slots + coleção). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Etapa 4.17: pacotes (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (desenho único do corpo e da vitrine), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (ícone 16×16 por definição), `RelicStatusProvider` (Body & Status). Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
-| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
+| `ui.arcane`, `client.holo.ArcaneSkin`/`ArcaneDraw` | **Arcane UI** (Etapa 4.18): kit de pixel art do menu K. Núcleo puro `ui.arcane` (`NineSlice`, `ArcaneAnimation`, `ArcaneState`, `ArcaneCatalog`, `ArcaneTheme`/`ArcaneThemes`, `RelicLayout`, `RelicSearch`, `AbilityCardState`; no `ArcaneSelfTest`); dados `assets/<ns>/arcane/catalog.json` (gerado) e `themes.json` + `themes/<id>.json` (seis famílias, à mão); cache no cliente `ArcaneSkin` (recarga de recursos); componentes só em `ArcaneDraw`. Captura de texto no mundo `client.holo.HoloTypingScreen`. Guia `docs/ARCANE_UI_GUIDE.md`. |
+| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
 
 ## Regras importantes
@@ -311,6 +312,19 @@ sistema em que vai mexer; veja o fim deste arquivo).
   skull, swords, shield, mask, mountain, dice) vêm de `tools/holo/make_icons.py`. Sprites do menu (`textures/gui/holo/`) são gerados por `tools/holo/make_sigils.py` (não edite os
   PNG à mão). A placa da frente nunca fica mais baixa que `HoloSilhouette.minPlateHeight` (cobre a mira; senão a roda
   vai para a hotbar e o arco para de girar).
+- **Arcane UI (Etapa 4.18):** o kit original fica intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é
+  o **único** caminho para `textures/gui/arcane/` e `arcane/catalog.json` (limpeza de franja magenta, emendas, faixas de
+  animação próprias, pedestais/ícones que faltavam; `--check` no CI; não edite os gerados). Conceitos e atlas são
+  referência, nunca imagem de jogo. Famílias de tema são **dados** (`assets/<ns>/arcane/themes.json` + `themes/<id>.json`;
+  pacotes de recursos acrescentam famílias e mudam o mapa de seções); não duplique telas por tema. Desenho só por
+  `ArcaneDraw`: todo componente devolve `false` sem o kit/sprite e a view desenha a reserva procedural da 4.15 (o menu
+  funciona com o kit desligado, `arcaneSkin` na config). Camadas: atmosfera → sigilos (mantidos) → molduras/materiais →
+  conteúdo → ornamentos → sobreposições; ornamento nunca cobre controle; texto nunca na textura. As silhuetas por seção
+  (4.15.1) continuam: o kit entra dentro delas. WORLD = superfícies translúcidas, sem arte ilustrada grande, vitrine de
+  relíquias à **esquerda**; SCREEN = mais opaco, cantos/plataformas ilustrados, vitrine à **direita** (`RelicLayout`).
+  Faixas animadas com amostragem própria (`ArcaneAnimation`, sem `.mcmeta`), por tempo e com movimento reduzido.
+  Prateleira de favoritas na seção Relics **não** é tipo de equipamento (o framework tem os três encaixes). Arcane Forge:
+  não existe sistema de forja/fusão — não invente tela nem mecânica sem pedido (só os componentes existem).
 - **Menu K holográfico (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C):** desenho e clique/hover usam as mesmas matrizes do quadro
   (`HoloPanel`); conteúdo novo entra numa `HoloView` desenhada com `HoloCanvas` (regiões registradas no desenho) e
   vale para as duas cascas (`HoloMenu`). **Modo mundo (padrão):** nada de `Screen` nem entrada capturada; a âncora
@@ -506,6 +520,7 @@ python3 tools/scenekit/test_scenekit.py     # kit de autoria de cenas: composiç
 python3 tools/scenekit/make_templates.py --check  # templates, exemplos e clips da cena de teste em dia
 python3 tools/relic/make_relic_assets.py --check  # assets das relíquias de desenvolvimento em dia (precisa do Pillow)
 python3 tools/relic/import_pack.py relic_packs/experimental --check  # pacote experimental de relíquias em dia (CI)
+python3 tools/arcane/import_kit.py --check        # Arcane UI: texturas e catálogo do kit em dia (precisa do Pillow; roda no CI)
 python3 tools/anomalous/make_content.py --check   # dados Anomalous (modelos, loot, receitas, tags, worldgen) em dia (roda no CI)
 bash tools/anomalous/check_paint.sh <pacote local>  # gerador de texturas x PNGs do script do dono (so local, PNGs fora do git)
 # Time Warp no servidor: /respectcraft warp survey [raio] [seed] (água/ilhas), census [raio] [seed] (estruturas),
@@ -578,6 +593,8 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   ilhas a ~90% de mar e o Anomalous Pocket Watch → 4.15.6 (`HANDOFF_STAGE4_15_6_ANOMALOUS.md`); relíquias (RNG por
   cópia, três slots, visual no corpo) → Relic Framework (`HANDOFF_STAGE4_14_RELIC_FRAMEWORK.md`, guia
   `docs/RELIC_DEVELOPMENT_GUIDE.md`); consolidação dos PRs #55–#59, inventário animado de relíquias, pacotes de
-  relíquias e a Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`).
+  relíquias e a Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`); Arcane UI (kit de
+  pixel art, temas, componentes, seção Relics refeita, busca) → 4.18 (`HANDOFF_STAGE4_18_ARCANE_UI.md`, guia
+  `docs/ARCANE_UI_GUIDE.md`).
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.

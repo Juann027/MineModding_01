@@ -85,6 +85,12 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   ícone animado e cores por cópia; 6 com mecânica, o resto marcado como placeholder), tudo por comando de operador
   (`/respectcraft relic give|givepack|demo`), sem loot de sobrevivência. A seção Relics mostra encaixes, cofre em
   grade e uma vitrine 3D que gira.
+- **Arcane UI (Etapa 4.18):** o menu K ganhou a arte do *Arcane UI Asset Kit*: seis famílias de tema (Imperial Arcane,
+  Celestial Observatory, Ancient Codex, Obsidian Reliquary, Alchemical Apparatus, Enchanted Crystal), uma por seção ou
+  uma para tudo (página **Arcane** do Display). A seção Relics foi refeita: encaixes com estados, prateleira das
+  favoritas, cofre com **busca por texto**, vitrine com pedestal, cartões de habilidade e barra de XP do tema; no mundo a
+  vitrine fica à esquerda e as placas são translúcidas, na tela fica à direita com molduras ilustradas. Guia em
+  [`docs/ARCANE_UI_GUIDE.md`](docs/ARCANE_UI_GUIDE.md).
 - **Missões e janelas do sistema (Etapa 4.14):** o sistema revela missões quando as coisas certas acontecem (conquistas,
   mortes, finalizações, dimensões, outras missões) — algumas secretas. Janelas cinematográficas diante da visão
   anunciam descobertas, objetivos, conclusões e perigos sem travar os controles (tamanho, posição, opacidade, volume,

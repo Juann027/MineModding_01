@@ -142,6 +142,15 @@ Menu holográfico de acesso rápido (radial, carrossel, painel compacto ou outro
 finalização, equipar/ativar poderes, invocar montarias, acessar desbloqueios e atalhos configuráveis. Reutiliza a
 renderização, entrada, navegação e interação do menu K; sem UI paralela.
 
+## 7.1 Arcane UI — **base implementada na Etapa 4.18**
+
+Kit de pixel art (Arcane UI Asset Kit V1) integrado ao menu K: catálogo, seis famílias de tema em dados, componentes
+reutilizáveis, WORLD/SCREEN, seção Relics refeita e toques por seção (guia `docs/ARCANE_UI_GUIDE.md`). Próximos passos:
+**Arcane Forge** (o kit tem círculo ritual, ingrediente ilustrado e ressonância, mas não existe sistema de forja/fusão —
+precisa de decisão do dono sobre a mecânica no servidor antes de qualquer tela); cartões de habilidade também na árvore
+Skills; barras temáticas em Overview/Character (as linhas atuais são baixas demais para a barra de 14 px); campo de texto
+reutilizável fora da seção Relics; pacotes de tema de terceiros conferidos por um validador offline.
+
 ## 8. Mount Summoning
 
 Montarias especiais de recompensas/drops raríssimos de chefes. Desbloqueio permanente e reutilizável; cada invocação
