@@ -119,7 +119,7 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
    **Rimulib 1.3.0** para NeoForge ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/rimulib/files/9676532)) e
    **Calamidade_Awakening 0.14.0** (`calamidade_awakening-0.14.0.jar`, do
    [release v0.14.0 no GitHub](https://github.com/Juann027/Calamidade_Awakening-Mod-1.21.1/releases/tag/v0.14.0);
-   aceita `[0.14.0,0.15.0)`, ou seja, só 0.14.x; versões 0.10–0.13 não carregam mais).
+   aceita `[0.16.9,0.17.0)`; versões 0.10–0.13 não carregam mais).
 3. Multiplayer: os mesmos cinco jars no servidor dedicado e em cada cliente, com **a mesma versão do Calamidade** nos
    dois lados (o protocolo de rede dele muda entre versões menores).
 
