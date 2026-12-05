@@ -24,7 +24,7 @@ final class HoloSettings {
     private static final String KEY = "gui.respectcraft.holo.settings.";
     private final HoloMenu menu;
 
-    enum Page { MENU, NOTICES, TRACKER }
+    enum Page { MENU, ARCANE, NOTICES, TRACKER }
 
     private Page page = Page.MENU;
     private int previewIndex;
@@ -34,14 +34,21 @@ final class HoloSettings {
     void draw(HoloCanvas c, float w, float h) {
         c.body(com.respectcraft.ui.HoloSilhouette.Kind.SEAL, w, h, HoloStyle.VIOLET, null, 0);
         c.alpha = c.panel.contentAlpha;
-        c.type(HoloCanvas.Type.LABEL, HoloView.tr(KEY + "title").toUpperCase(Locale.ROOT), 14F, 9F, 1.25F, c.text());
-        // abas das paginas, a direita do titulo
-        float tx = w - 8F;
+        // abas das paginas, a direita do titulo; com quatro paginas (Etapa 4.18) o titulo encolhe e, se ainda faltar
+        // espaco, as abas dividem a largura que sobra (o botao encurta o rotulo e mostra a dica)
         Page[] pages = Page.values();
+        String title = HoloView.tr(KEY + "title").toUpperCase(Locale.ROOT);
+        float need = 0F;
+        for (Page p : pages) need += c.font.width(HoloView.tr(KEY + "page." + p.name().toLowerCase(Locale.ROOT))) + 17F;
+        float titleScale = 14F + c.measure(HoloCanvas.Type.LABEL, title, 1.25F) + 8F + need <= w - 8F ? 1.25F : 1F;
+        c.type(HoloCanvas.Type.LABEL, title, 14F, 9F, titleScale, c.text());
+        float avail = w - 8F - (14F + c.measure(HoloCanvas.Type.LABEL, title, titleScale) + 8F);
+        float squeeze = need > avail ? (avail - 3F * pages.length) / (need - 3F * pages.length) : 1F;
+        float tx = w - 8F;
         for (int i = pages.length - 1; i >= 0; i--) {
             Page p = pages[i];
             String label = HoloView.tr(KEY + "page." + p.name().toLowerCase(Locale.ROOT));
-            float bw = c.font.width(label) + 14F;
+            float bw = (c.font.width(label) + 14F) * squeeze;
             tx -= bw;
             c.button("settings.page." + p.name(), label, tx, 6F, bw, 12F, null, HoloStyle.VIOLET, true, page == p, "", () -> {
                 page = p;
@@ -54,6 +61,7 @@ final class HoloSettings {
         switch (page) {
             case NOTICES -> notices(c, x, 27F, sw, w, h);
             case TRACKER -> tracker(c, x, 27F, sw, w, h);
+            case ARCANE -> arcane(c, x, 28F, sw, w, h);
             default -> menuPage(c, x, 28F, sw, w, h);
         }
     }
@@ -153,6 +161,66 @@ final class HoloSettings {
         c.alpha = c.panel.contentAlpha;
         float doneY = h - 20F;
         if (y + 10 <= doneY - 2) c.wrap(Component.translatable(KEY + "tracker_hint"), x, y, sw, Math.max(1, (int) ((doneY - y - 2) / 10)), c.dim());
+        done(c, w, h);
+    }
+
+    /**
+     * Etapa 4.18: Arcane UI. Kit on/off, the theme family (auto = per section, or one for every section), the decorative
+     * intensity, and a live preview of the chosen family (frame, progress bar, ability card, sockets) drawn with the
+     * same components the sections use.
+     */
+    private void arcane(HoloCanvas c, float x, float y, float sw, float w, float h) {
+        toggle(c, "arcane_skin", x, y, sw, HoloConfig.arcaneSkin(), () -> HoloConfig.toggle(HoloConfig.ARCANE_SKIN));
+        y += 16F;
+        String cur = HoloConfig.arcaneTheme();
+        com.respectcraft.ui.arcane.ArcaneThemes data = ArcaneSkin.data();
+        com.respectcraft.ui.arcane.ArcaneTheme shown = com.respectcraft.ui.arcane.ArcaneThemes.AUTO.equals(cur) ? null : data.theme(cur);
+        String label = shown == null ? HoloView.tr(KEY + "arcane_auto") : HoloView.tr(shown.nameKey());
+        c.text(HoloView.tr(KEY + "arcane_theme"), x, y + 2F, c.muted(), false);
+        float bx = x + sw * 0.42F, bw = sw - sw * 0.42F;
+        // botoes estreitos demais para o rotulo do HoloCanvas.button (quina inclinada): a seta vai por cima
+        c.button("settings.arcane.prev", "", bx, y, 14F, 13F, null, HoloStyle.VIOLET, data.ready(), false, "", () -> {
+            HoloConfig.setArcaneTheme(data.cycle(HoloConfig.arcaneTheme(), -1));
+            menu.settingsChanged();
+        });
+        c.button("settings.arcane.next", "", bx + bw - 14F, y, 14F, 13F, null, HoloStyle.VIOLET, data.ready(), false, "", () -> {
+            HoloConfig.setArcaneTheme(data.cycle(HoloConfig.arcaneTheme(), 1));
+            menu.settingsChanged();
+        });
+        c.textCentered("<", bx + 7.5F, y + 3F, HoloStyle.AGED_GOLD, false);
+        c.textCentered(">", bx + bw - 6.5F, y + 3F, HoloStyle.AGED_GOLD, false);
+        c.textCentered(Ui.fit(c.font, label, (int) (bw - 32F)), bx + bw / 2F, y + 3F, c.text(), false);
+        if (c.over(bx, y, bw, 13F)) c.tooltip(List.of(Component.translatable(KEY + "arcane_theme").withStyle(ChatFormatting.BOLD),
+                Component.translatable(KEY + "arcane_theme.desc").withStyle(ChatFormatting.GRAY)));
+        y += 18F;
+        compact(c, "arcane_decor", x, y, sw, HoloConfig.rawArcaneDecor(), pct(HoloConfig.rawArcaneDecor()),
+                v -> HoloConfig.setDouble(HoloConfig.ARCANE_DECOR, v));
+        y += 16F;
+        // preview: the chosen family, or the Relics family when auto
+        com.respectcraft.ui.arcane.ArcaneTheme t = shown != null ? shown : ArcaneSkin.theme("relics");
+        float doneY = h - 20F, ph = Math.min(78F, doneY - y - 4F);
+        if (ArcaneDraw.on() && t != null && ph >= 60F) {
+            ArcaneDraw.panel(c, t, x, y, sw, ph);
+            ArcaneDraw.crest(c, t, x + sw / 2F, y);
+            var card = ArcaneDraw.card(c, t, x + 8F, y + (ph - 54F) / 2F, 1F);
+            if (card != null) ArcaneDraw.icon(c, "relic", x + 8F + card.iconAnchor()[0] - 8F, y + (ph - 54F) / 2F + card.iconAnchor()[1] - 8F, 16F, 1F);
+            float rx = x + 56F, rw = sw - 64F;
+            c.text(Ui.fit(c.font, HoloView.tr(t.nameKey()), (int) rw), rx, y + 9F, ArcaneDraw.text(c, t), false);
+            float fill = 0.35F + 0.5F * HoloAnim.pulse(c.time, 6F, 0F);
+            if (!ArcaneDraw.progress(c, t, rx, y + 22F, rw, fill, -1F)) c.bar(rx, y + 26F, rw, 3F, fill, t.palette().accent(), 0, false);
+            float sx = rx;
+            com.respectcraft.ui.arcane.ArcaneState[] st = {com.respectcraft.ui.arcane.ArcaneState.EQUIPPED,
+                    com.respectcraft.ui.arcane.ArcaneState.HOVER, com.respectcraft.ui.arcane.ArcaneState.SELECTED,
+                    com.respectcraft.ui.arcane.ArcaneState.LOCKED, com.respectcraft.ui.arcane.ArcaneState.EMPTY};
+            for (var s2 : st) {
+                if (sx + 24F > rx + rw) break;
+                ArcaneDraw.socket(c, ArcaneDraw.Tier.SECONDARY, s2, sx, y + ph - 32F, 1F);
+                sx += 27F;
+            }
+            ArcaneDraw.corners(c, t, x, y, sw, ph, true);
+        } else if (y + 10 <= doneY - 2) {
+            c.wrap(Component.translatable(KEY + (data.ready() ? "arcane_off" : "arcane_missing")), x, y, sw, 4, c.dim());
+        }
         done(c, w, h);
     }
 
