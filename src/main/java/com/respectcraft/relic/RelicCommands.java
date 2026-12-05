@@ -34,6 +34,9 @@ public final class RelicCommands {
     private static final SuggestionProvider<CommandSourceStack> RELICS = (c, b) ->
             SharedSuggestionProvider.suggestResource(Relics.all().stream().map(RelicDefinition::id), b);
 
+    private static final SuggestionProvider<CommandSourceStack> PACKS = (c, b) ->
+            SharedSuggestionProvider.suggestResource(Relics.packs().stream().map(p -> ResourceLocation.parse(p.id())), b);
+
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return Commands.literal("relic").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("list").executes(RelicCommands::list))
@@ -76,6 +79,31 @@ public final class RelicCommands {
                         .then(Commands.argument("samples", IntegerArgumentType.integer(1, 200000))
                                 .executes(c -> report(c, 1234L))
                                 .then(Commands.argument("seed", LongArgumentType.longArg()).executes(c -> report(c, LongArgumentType.getLong(c, "seed")))))))
+                // Etapa 4.17: pacotes, demonstracao, populacao, combos e validacao de assets
+                .then(Commands.literal("packs").executes(RelicCommands::packs))
+                .then(Commands.literal("givepack").then(Commands.argument("pack", ResourceLocationArgument.id()).suggests(PACKS)
+                        .executes(c -> givePack(c, 1, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("copies", IntegerArgumentType.integer(1, 8))
+                                .executes(c -> givePack(c, IntegerArgumentType.getInteger(c, "copies"), c.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(c -> givePack(c, IntegerArgumentType.getInteger(c, "copies"), EntityArgument.getPlayer(c, "player")))))))
+                .then(Commands.literal("giveall").executes(c -> giveAll(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> giveAll(c, EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("populate").then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                        .executes(c -> populate(c, c.getSource().getPlayerOrException(), 4242L))
+                        .then(Commands.argument("seed", LongArgumentType.longArg())
+                                .executes(c -> populate(c, c.getSource().getPlayerOrException(), LongArgumentType.getLong(c, "seed"))))))
+                .then(Commands.literal("demo").executes(c -> demo(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> demo(c, EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("combo").then(Commands.argument("index", IntegerArgumentType.integer(1, 32))
+                        .executes(c -> combo(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> combo(c, EntityArgument.getPlayer(c, "player"))))))
+                .then(Commands.literal("look").then(Commands.argument("slot", IntegerArgumentType.integer(1, RelicRules.EQUIP_SLOTS))
+                        .executes(c -> look(c, c.getSource().getPlayerOrException()))))
+                .then(Commands.literal("assets").executes(RelicCommands::assets))
+                .then(Commands.literal("clear").then(Commands.literal("confirm")
+                        .executes(c -> clear(c, c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> clear(c, EntityArgument.getPlayer(c, "player"))))))
                 .then(Commands.literal("variants").then(Commands.argument("relic", ResourceLocationArgument.id()).suggests(RELICS)
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 16))
                                 .executes(c -> variants(c, 77L))
@@ -294,5 +322,162 @@ public final class RelicCommands {
                     look.particleScale(), look.variant()));
         }
         return count;
+    }
+
+    // ------------------------------------------------------------------------------------------------ Etapa 4.17
+
+    private static int packs(CommandContext<CommandSourceStack> c) {
+        say(c, "Relic packs (" + Relics.packs().size() + "):");
+        for (Relics.Pack p : Relics.packs()) {
+            say(c, " " + p.id() + " — " + p.name() + ": " + (p.enabled() ? "enabled, " + Relics.inPack(p.id()).size() + "/" + p.relics().size() + " loaded"
+                    : "DISABLED (respectcraft-relics-startup.toml), " + p.relics().size() + " relics left out"));
+        }
+        long core = Relics.all().stream().filter(d -> d.design().pack().isEmpty()).count();
+        say(c, " (core/dev definitions outside packs: " + core + ")");
+        return Relics.packs().size();
+    }
+
+    private static int givePack(CommandContext<CommandSourceStack> c, int copies, ServerPlayer player) {
+        String pack = ResourceLocationArgument.getId(c, "pack").toString();
+        List<RelicDefinition> defs = Relics.inPack(pack);
+        if (defs.isEmpty()) {
+            c.getSource().sendFailure(Component.literal("Pack " + pack + " is unknown, disabled or empty"));
+            return 0;
+        }
+        int stored = 0;
+        for (RelicDefinition d : defs) stored += RelicService.giveNew(player, d, copies, "command");
+        int total = defs.size() * copies;
+        say(c, "Generated " + total + " relics from " + pack + " for " + player.getGameProfile().getName() + " (" + stored
+                + " in storage, the rest in the inventory)");
+        return total;
+    }
+
+    private static int giveAll(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        int n = 0, stored = 0;
+        for (RelicDefinition d : List.copyOf(Relics.all())) {
+            stored += RelicService.giveNew(player, d, 1, "command");
+            n++;
+        }
+        say(c, "Generated one copy of each of the " + n + " relic types (" + stored + " in storage)");
+        return n;
+    }
+
+    /** Copias aleatorias de tipos aleatorios (semente fixa: o mesmo comando escolhe os mesmos tipos; rolagens sempre novas). */
+    private static int populate(CommandContext<CommandSourceStack> c, ServerPlayer player, long seed) {
+        int count = IntegerArgumentType.getInteger(c, "count");
+        List<RelicDefinition> defs = List.copyOf(Relics.all());
+        if (defs.isEmpty()) return 0;
+        SplittableRandom r = new SplittableRandom(seed);
+        Map<String, Integer> picked = new java.util.TreeMap<>();
+        for (int k = 0; k < count; k++) {
+            RelicDefinition d = defs.get(r.nextInt(defs.size()));
+            RelicService.giveNew(player, d, 1, "command");
+            picked.merge(d.id().getPath(), 1, Integer::sum);
+        }
+        say(c, "Generated " + count + " random relics: " + picked);
+        return count;
+    }
+
+    /** Uma copia de cada tipo + duplicatas de tres tipos (comparacao) + o primeiro combo equipado. */
+    private static int demo(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        List<RelicDefinition> defs = List.copyOf(Relics.all());
+        int n = 0;
+        for (RelicDefinition d : defs) n += RelicService.giveNew(player, d, 1, "command") > 0 ? 1 : 0;
+        List<RelicDefinition> working = defs.stream().filter(d -> d.design().implemented() && !d.design().pack().isEmpty()).toList();
+        List<RelicDefinition> dupes = (working.isEmpty() ? defs : working).stream().limit(3).toList();
+        for (RelicDefinition d : dupes) RelicService.giveNew(player, d, 2, "command");
+        say(c, "Relic demo: " + n + " types stored, plus two extra copies of " + dupes.stream().map(d -> d.id().getPath()).toList()
+                + " for comparison. Open the K menu (Relics).");
+        return n;
+    }
+
+    /**
+     * Combo de tres reliquias com mecanica real: o grupo {@code index} (1, 2, ...) das definicoes implementadas, na ordem
+     * do catalogo. Nenhum id e nomeado aqui: um pacote novo entra sozinho.
+     */
+    private static int combo(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        int index = IntegerArgumentType.getInteger(c, "index") - 1;
+        List<RelicDefinition> working = Relics.all().stream().filter(d -> d.design().implemented()).toList();
+        if (working.size() < RelicRules.EQUIP_SLOTS) {
+            c.getSource().sendFailure(Component.literal("Not enough implemented relics for a combo"));
+            return 0;
+        }
+        for (int s = 0; s < RelicRules.EQUIP_SLOTS; s++) RelicService.unequip(player, s);
+        List<String> names = new ArrayList<>();
+        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+            RelicDefinition d = working.get((index * RelicRules.EQUIP_SLOTS + k) % working.size());
+            RelicLoadout l = RelicService.get(player);
+            java.util.UUID id = null;
+            for (ItemStack st : l.storage) {
+                RelicInstance r = RelicItems.instance(st);
+                if (r != null && r.definition().equals(d.id())) { id = r.instanceId(); break; }
+            }
+            if (id == null) {
+                RelicService.giveNew(player, d, 1, "command");
+                for (ItemStack st : RelicService.get(player).storage) {
+                    RelicInstance r = RelicItems.instance(st);
+                    if (r != null && r.definition().equals(d.id())) id = r.instanceId();
+                }
+            }
+            RelicRules.Result res = id == null ? RelicRules.Result.NOT_FOUND : RelicService.equip(player, id, k);
+            names.add(d.id().getPath() + (res.ok() ? "" : " (" + res.name() + ")"));
+        }
+        say(c, "Combo " + (index + 1) + " equipped: " + names);
+        return 1;
+    }
+
+    private static int look(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        int slot = IntegerArgumentType.getInteger(c, "slot") - 1;
+        RelicInstance r = RelicItems.instance(RelicService.get(player).equipped[slot]);
+        RelicDefinition d = r == null ? null : Relics.get(r.definition());
+        if (r == null || d == null) {
+            c.getSource().sendFailure(Component.literal("No known relic in slot " + (slot + 1)));
+            return 0;
+        }
+        RelicCosmeticDef.Look look = d.cosmetic().resolve(r.cosmeticSeed(), RelicQuality.aggregate(d, r.rolls()));
+        say(c, d.id() + " #" + r.shortId() + " cosmetic seed " + Long.toHexString(r.cosmeticSeed()) + ": variant '"
+                + (look.variant().isEmpty() ? "-" : look.variant()) + "', gem " + String.format(Locale.ROOT, "#%06X", look.gem() & 0xFFFFFF)
+                + ", secondary " + String.format(Locale.ROOT, "#%06X", look.secondary() & 0xFFFFFF)
+                + String.format(Locale.ROOT, ", hue %+.1f°, sat ×%.2f, bri ×%.2f, particles ×%.2f", look.hueShift(), look.saturation(),
+                look.brightness(), look.particleScale()) + ", tint mode " + d.cosmetic().tintMode().name().toLowerCase(Locale.ROOT));
+        return 1;
+    }
+
+    /** Confere no jar os arquivos que as definicoes citam (modelo, texturas, mascaras, animacao, icone). */
+    private static int assets(CommandContext<CommandSourceStack> c) {
+        List<String> missing = new ArrayList<>();
+        int checked = 0;
+        for (RelicDefinition d : Relics.all()) {
+            for (RelicVisualDef.Element e : d.visual().elements()) {
+                List<ResourceLocation> files = new ArrayList<>(List.of(e.model(), e.texture()));
+                e.tintMask().ifPresent(files::add);
+                e.secondaryMask().ifPresent(files::add);
+                e.emissive().ifPresent(files::add);
+                e.animation().ifPresent(a -> files.add(a.file()));
+                for (ResourceLocation f : files) {
+                    checked++;
+                    if (RelicCommands.class.getResource("/assets/" + f.getNamespace() + "/" + f.getPath()) == null) missing.add(d.id() + ": " + f);
+                }
+            }
+            d.visual().iconTexture().ifPresent(icon -> {
+                for (String path : List.of("textures/" + icon.getPath() + ".png", "models/" + icon.getPath() + ".json")) {
+                    if (RelicCommands.class.getResource("/assets/" + icon.getNamespace() + "/" + path) == null) missing.add(d.id() + ": " + path);
+                }
+            });
+        }
+        if (missing.isEmpty()) say(c, "Relic assets: OK (" + checked + " files for " + Relics.all().size() + " relics)");
+        else missing.forEach(m -> c.getSource().sendFailure(Component.literal("Relic asset missing: " + m)));
+        return missing.isEmpty() ? 1 : 0;
+    }
+
+    /** So para mundos de teste: esvazia acervo e slots (o comando exige "confirm"). */
+    private static int clear(CommandContext<CommandSourceStack> c, ServerPlayer player) {
+        for (int s = 0; s < RelicRules.EQUIP_SLOTS; s++) RelicService.unequip(player, s);
+        RelicLoadout l = RelicService.get(player);
+        int n = l.storage.size();
+        l.storage.clear();
+        RelicService.changed(player, true);
+        say(c, "Cleared " + n + " stored relics of " + player.getGameProfile().getName() + " (test worlds only)");
+        return n;
     }
 }

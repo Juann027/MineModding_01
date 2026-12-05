@@ -61,6 +61,67 @@ final class RelicSelfTest {
         layout(f);
         migration(f);
         rejects(f);
+        packs(f);
+    }
+
+    /**
+     * Etapa 4.17: pacotes de conteudo, ancoras novos, estado de projeto, condicao de Element e o JSON gerado (o
+     * importador) relido pelo mesmo Codec. Os ids do pacote nunca sao nomeados aqui: so o pacote.
+     */
+    private static void packs(List<String> f) {
+        for (com.respectcraft.relic.RelicAnchor a : com.respectcraft.relic.RelicAnchor.values()) {
+            check(f, a == com.respectcraft.relic.RelicAnchor.SOCKET || java.util.Set.of("", "head", "body", "left_arm", "right_arm", "left_leg", "right_leg")
+                    .contains(a.part()), "ancora com parte desconhecida " + a);
+        }
+        for (Relics.Pack p : Relics.packs()) {
+            if (!p.enabled()) continue;
+            check(f, Relics.inPack(p.id()).size() == p.relics().size(), "pacote " + p.id() + " carregado pela metade: "
+                    + Relics.inPack(p.id()).size() + "/" + p.relics().size());
+            for (RelicDefinition d : Relics.inPack(p.id())) {
+                check(f, d.acquisition().devOnly(), "reliquia de pacote fora de dev_only " + d.id());
+                check(f, java.util.Set.of("functional", "prototype", "placeholder", "concept").contains(d.design().status()),
+                        "estado de projeto invalido " + d.id());
+                check(f, d.visual().iconTexture().isPresent() && !d.visual().elements().isEmpty(), "reliquia de pacote sem icone/modelo " + d.id());
+                for (var e : d.visual().elements()) {
+                    check(f, RelicSelfTest.class.getResource("/assets/" + e.model().getNamespace() + "/" + e.model().getPath()) != null,
+                            "modelo ausente " + e.model());
+                    e.animation().ifPresent(a -> check(f, RelicSelfTest.class.getResource("/assets/" + a.file().getNamespace() + "/" + a.file().getPath()) != null,
+                            "animacao ausente " + a.file()));
+                }
+                // ida e volta pelo Codec (o campo extra "design" passa pelo mapPair)
+                var json = RelicDefinition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, d).result().orElse(null);
+                var back = json == null ? null : RelicDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElse(null);
+                check(f, back != null && back.design().status().equals(d.design().status()) && back.visual().showcase().equals(d.visual().showcase()),
+                        "codec da definicao perde design/vitrine " + d.id());
+            }
+        }
+        // condicao de Element
+        var water = new com.respectcraft.relic.RelicCondition.ElementIs(net.minecraft.resources.ResourceLocation.parse("respectcraft:water"));
+        com.respectcraft.relic.RelicContext ctx = new com.respectcraft.relic.RelicContext() {
+            public float healthFraction() { return 1F; }
+            public boolean sneaking() { return false; }
+            public boolean sprinting() { return false; }
+            public boolean moving() { return false; }
+            public boolean airborne() { return false; }
+            public boolean inWater() { return false; }
+            public net.minecraft.resources.ResourceLocation dimension() { return net.minecraft.resources.ResourceLocation.parse("minecraft:overworld"); }
+            public net.minecraft.resources.ResourceLocation biome() { return net.minecraft.resources.ResourceLocation.parse("minecraft:plains"); }
+            public boolean biomeIn(net.minecraft.resources.ResourceLocation tag) { return false; }
+            public boolean daytime() { return true; }
+            public int nearbyEntities(double radius, boolean hostileOnly) { return 0; }
+            public int attribute(com.respectcraft.profile.CharacterAttribute attribute) { return 5; }
+            public boolean equippedWith(net.minecraft.resources.ResourceLocation relic, String classification) { return false; }
+            public String element() { return "respectcraft:water"; }
+        };
+        check(f, water.test(ctx), "condicao de Element nao reconhece o Element da ficha");
+        check(f, !new com.respectcraft.relic.RelicCondition.ElementIs(net.minecraft.resources.ResourceLocation.parse("respectcraft:fire")).test(ctx),
+                "condicao de Element aceita outro Element");
+        // tingimento: mesma semente, mesma aparencia (o compositor do cliente usa a Look como chave)
+        for (RelicDefinition d : Relics.all()) {
+            if (d.cosmetic().tintMode() != com.respectcraft.relic.RelicCosmeticDef.TintMode.COLORIZE) continue;
+            check(f, d.cosmetic().resolve(99L, 0.5).equals(d.cosmetic().resolve(99L, 0.5)), "aparencia instavel " + d.id());
+            break;
+        }
     }
 
     private static void check(List<String> f, boolean ok, String what) {
