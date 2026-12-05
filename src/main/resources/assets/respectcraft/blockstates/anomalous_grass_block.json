@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "snowy=false": [
+      {
+        "model": "respectcraft:block/anomalous/grass_block"
+      },
+      {
+        "model": "respectcraft:block/anomalous/grass_block",
+        "y": 90
+      },
+      {
+        "model": "respectcraft:block/anomalous/grass_block",
+        "y": 180
+      },
+      {
+        "model": "respectcraft:block/anomalous/grass_block",
+        "y": 270
+      }
+    ],
+    "snowy=true": {
+      "model": "respectcraft:block/anomalous/grass_block"
+    }
+  }
+}

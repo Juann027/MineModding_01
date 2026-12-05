@@ -50,7 +50,9 @@ public final class HoloCharacterScreen extends RespectScreen {
         ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),
         /** Etapa 4.11: caca a recompensa contra outros jogadores. */
         BOUNTY("bounty", "skull", HoloStyle.EMBER, false),
-        /** Relic Framework: reliquias (tres slots, colecao, detalhes por copia). */
+        /** Quest Engine: missoes descobertas. */
+        QUESTS("quests", "mountain", HoloStyle.VERDIGRIS, false),
+        /** Relic Framework: reliquias (tres encaixes, cofre de colecao, vitrine por copia). */
         RELICS("relics", "reliquia", HoloStyle.GOLD, false);
 
         final String id;

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_gold_block",
+    "respectcraft:anomalous_gold_ingot",
+    "respectcraft:anomalous_clock",
+    "respectcraft:anomalous_golden_helmet",
+    "respectcraft:anomalous_golden_chestplate",
+    "respectcraft:anomalous_golden_leggings",
+    "respectcraft:anomalous_golden_boots",
+    "respectcraft:anomalous_golden_sword",
+    "respectcraft:anomalous_golden_pickaxe",
+    "respectcraft:anomalous_golden_shovel",
+    "respectcraft:anomalous_golden_axe",
+    "respectcraft:anomalous_golden_hoe",
+    "respectcraft:anomalous_raw_gold"
+  ]
+}

@@ -105,6 +105,12 @@ public final class Finishers {
      */
     public static final ResourceLocation EVENT_FALL = RespectCraft.id("finisher_fall");
 
+    /**
+     * Etapa 4.13.3: impacto decisivo de uma cena contra fruta: a musica da fruta para seco (sem fade) e o silencio vai
+     * ate o fim da cena. So em {@code FinisherDef.entityVictimEvents}; sem data.
+     */
+    public static final ResourceLocation EVENT_SILENCE = RespectCraft.id("finisher_silence");
+
     public static final ResourceLocation COMBO_ID = RespectCraft.id("combo");
 
     /**
@@ -228,7 +234,7 @@ public final class Finishers {
     /** Finalizacao da qual esta animacao faz parte (executor ou vitima), ou null. */
     public static FinisherDef byAnimation(ResourceLocation animation) {
         for (FinisherDef def : REGISTRY.values()) {
-            if (def.attacker().id().equals(animation) || def.victim().id().equals(animation)) return def;
+            if (def.attacker().id().equals(animation) || (def.victim() != null && def.victim().id().equals(animation))) return def;
         }
         return null;
     }
@@ -282,15 +288,13 @@ public final class Finishers {
                                                 ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
                                                 Predicate<String> hasElement, ResourceLocation preferredFinisherId,
                                                 RandomGenerator random, Predicate<FinisherDef> supported) {
+        // Etapa 4.13.3: a politica por categoria de vitima (PLAYER/BOSS/MOB, pools de NPC) mora em FinisherSelection;
+        // por cima dela, o Element exigido pelas finalizacoes elementais (4.16) e a preferida do jogador.
         List<FinisherDef> options = new ArrayList<>();
         int total = 0;
-        for (FinisherDef def : catalog) {
-            if (!def.targeting().check(victimKind, victimType).eligible()) continue;
-            if (!supported.test(def)) continue;
-            if (!meetsRequirements(def, hasSkill, hasElement)) continue;
-            if (preferredFinisherId != null && preferredFinisherId.equals(def.id())) {
-                return Optional.of(def);
-            }
+        for (FinisherDef def : FinisherSelection.candidates(catalog, victimKind, victimType, hasSkill, supported)) {
+            if (def.isElemental() && !hasElement.test(def.requiredElement())) continue;
+            if (preferredFinisherId != null && preferredFinisherId.equals(def.id())) return Optional.of(def);
             options.add(def);
             total += def.weight();
         }
@@ -303,5 +307,6 @@ public final class Finishers {
         return Optional.of(options.get(0));
     }
 
-    public static void bootstrap() {}
+    /** Inicia o catalogo (comuns acima + pools de NPC, Etapa 4.13.3). Chamado no construtor do mod. */
+    public static void bootstrap() { FruitFinishers.bootstrap(); }
 }

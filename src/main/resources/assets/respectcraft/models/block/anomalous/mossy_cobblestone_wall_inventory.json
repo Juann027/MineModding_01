@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "particle": "#wall",
+    "wall": "respectcraft:block/time_warp/anomalous_mossy_cobblestone"
+  }
+}

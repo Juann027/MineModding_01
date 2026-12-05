@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_redstone_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "respectcraft:anomalous_redstone"
+  }
+}

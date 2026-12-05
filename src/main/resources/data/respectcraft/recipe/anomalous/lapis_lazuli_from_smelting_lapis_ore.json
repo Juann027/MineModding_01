@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.2,
+  "group": "respectcraft_anomalous_lapis_lazuli",
+  "ingredient": {
+    "item": "respectcraft:anomalous_lapis_ore"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_lapis_lazuli"
+  }
+}

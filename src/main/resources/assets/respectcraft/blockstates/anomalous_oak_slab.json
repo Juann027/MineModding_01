@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "respectcraft:block/anomalous/oak_slab"
+    },
+    "type=double": {
+      "model": "respectcraft:block/anomalous/oak_planks"
+    },
+    "type=top": {
+      "model": "respectcraft:block/anomalous/oak_slab_top"
+    }
+  }
+}

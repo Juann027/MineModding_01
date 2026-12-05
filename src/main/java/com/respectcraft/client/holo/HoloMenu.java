@@ -134,7 +134,7 @@ final class HoloMenu {
         this.carousel = section.ordinal();
         this.views = new HoloView[]{new OverviewView(this), new CharacterView(this), new BodyView(this),
                 new ElementView(this), new SkillsView(this), new NoticesView(this), new BountyView(this),
-                new RelicsView(this)};
+                new QuestsView(this), new RelicsView(this)};
         for (Section s : Section.values()) {
             plates[s.ordinal()] = new HoloPanel("plate_" + s.id, true);
             chips[s.ordinal()] = new HoloPanel("chip_" + s.id, true);
@@ -171,13 +171,13 @@ final class HoloMenu {
         headerW = Math.min(plateW + 80F, layoutW - 20F);
         chipH = small ? 16F : 18F;
         chipsY = oy + effH - chipH - (small ? 7F : 16F);
-        // Etapa 4.11: sete secoes; a fileira pode passar um pouco da placa e o chip estreito vira so icone (HoloNav).
+        // Etapa 4.11: sete secoes (4.14.3: oito); a fileira pode passar um pouco da placa e o chip estreito vira so icone (HoloNav).
         chipW = Math.min(74F, (Math.min(layoutW - 30F, plateW + 130F)) / Section.values().length - 5F);
         plateTop = headerY + headerH + (small ? 8F : 12F);
         plateMaxH = chipsY - (small ? 8F : 14F) - plateTop;
         dockAvailable = layoutW >= 420F && effH >= 220F;
         floorY = layoutH + 10F;
-        float mw = Math.min(236F, layoutW - 40F), mh = Math.min(196F, effH - 24F);
+        float mw = Math.min(246F, layoutW - 40F), mh = Math.min(232F, effH - 24F);
         modal.rect((layoutW - mw) / 2F, (layoutH - mh) / 2F, mw, mh);
         for (HoloPanel p : plates) p.h = 0F; // fitHeight escolhe a altura no proximo quadro, sem animar
     }
@@ -777,9 +777,17 @@ final class HoloMenu {
         }
     }
 
+    /** Etapa 4.16.1: fenomenos do menu (um visual por quadro, reutilizado; sem aviso). */
+    private final HoloPhenomena.Look fxLook = new HoloPhenomena.Look(0);
+    private org.joml.Matrix4f fxMatrix;
+    private final HoloPhenomena.Sink fxSink = (x, y, w, h, c) -> r3d.rect(fxMatrix, x, y, w, h, c, c);
+
     private void draw3D() {
         float env = envelope();
         float motion = HoloConfig.motion();
+        // Fenomenos sao so por cima: o conteudo, as matrizes dos paineis e as regioes de clique nao mudam.
+        HoloPhenomena.Look fx = HoloPhenomena.apply(fxLook.reset(HoloStyle.CYAN), null, time);
+        boolean fxOn = fx.active() || fx.tintAmount > 0.001F || fx.alpha < 0.999F;
         backDecor(env, motion);
         drawPlayer(env);
 
@@ -788,7 +796,7 @@ final class HoloMenu {
         drawOrder.sort(Comparator.comparingDouble(p -> p.depth));
         for (HoloPanel p : drawOrder) {
             float u = p.surface.u(p.w), v0 = p.surface.vBottom(p.h);
-            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha);
+            r3d.texturedPanel(p.modelView, p.w, p.h, p.surface.textureId(), u, v0, p.alpha * fx.alpha);
         }
 
         // contornos, varreduras, feixes, pedestal e mira
@@ -796,11 +804,16 @@ final class HoloMenu {
         for (HoloPanel p : drawOrder) {
             float glow = 0.55F + 0.45F * motion;
             if (p.hot) glow += 0.35F;
+            int accent = fx.tintAmount > 0F ? Ui.lerpColor(p.accent, fx.tint, fx.tintAmount) : p.accent;
+            if (fxOn) {
+                fxMatrix = p.modelView;
+                HoloPhenomena.overlay(fx, p.w, p.h, p.alpha, accent, fxSink);
+            }
             float outlineK = p.outline * Math.min(1F, p.alpha * 1.5F);
             if (p.shape != null && Math.abs(p.shapeW - p.w) < 0.5F && Math.abs(p.shapeH - p.h) < 0.5F) {
-                r3d.outline(p.modelView, p.shape, outlineK, p.accent, glow * p.alpha);
+                r3d.outline(p.modelView, p.shape, outlineK, accent, glow * p.alpha * fx.alpha);
             } else {
-                r3d.outline(p.modelView, p.w, p.h, outlineK, p.accent, glow * p.alpha);
+                r3d.outline(p.modelView, p.w, p.h, outlineK, accent, glow * p.alpha * fx.alpha);
             }
             if (p.sweep >= 0F && p.sweep < 1F) {
                 float y = p.h * p.sweep;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_iron_ingot"
+    },
+    {
+      "item": "respectcraft:anomalous_flint"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_flint_and_steel"
+  }
+}

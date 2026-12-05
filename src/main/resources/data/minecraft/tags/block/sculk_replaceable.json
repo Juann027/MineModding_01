@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_sand",
+    "respectcraft:anomalous_gravel",
+    "respectcraft:anomalous_clay",
+    "respectcraft:anomalous_sandstone"
+  ]
+}

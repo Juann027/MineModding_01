@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "respectcraft_anomalous_iron_ingot",
+  "ingredients": [
+    {
+      "item": "respectcraft:anomalous_iron_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "respectcraft:anomalous_iron_ingot"
+  }
+}

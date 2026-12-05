@@ -1,0 +1,5 @@
+{
+  "processors": [
+    {"processor_type": "respectcraft:anomalous_palette"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "respectcraft:block/time_warp/anomalous_sugar_cane",
+    "particle": "#cross"
+  },
+  "render_type": "minecraft:cutout"
+}

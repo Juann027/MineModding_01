@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "respectcraft:anomalous_diamond_hoe",
+    "respectcraft:anomalous_stone_hoe",
+    "respectcraft:anomalous_golden_hoe",
+    "respectcraft:anomalous_netherite_hoe",
+    "respectcraft:anomalous_wooden_hoe",
+    "respectcraft:anomalous_iron_hoe"
+  ]
+}

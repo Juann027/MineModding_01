@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "respectcraft:item/time_warp/anomalous_iron_axe"
+  }
+}

@@ -55,6 +55,8 @@ public final class RespectCraft {
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
         TwistedWood.register(modBus);
+        // Etapa 4.15.6: expansao Anomalous do Time Warp (blocos/itens/agua/armaduras; texturas geradas no cliente).
+        com.respectcraft.anomalous.Anomalous.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -148,6 +150,21 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.skill.active.ActiveSkillService::onServerStopping);
         // Etapa 4.9: Inverted Realm (dimensao e bioma em dados; aqui so o registro de volta do /respectcraft realm).
         NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.InvertedRealm::onClone);
+        // Etapa 4.15: Time Warp (mundo, biomas e estruturas em dados; tipo de estrutura/pecas, viagem pelo relogio,
+        // exposicao e atmosfera aqui). Independente do Inverted Realm.
+        com.respectcraft.dimension.timewarp.TimeWarpStructures.register(modBus);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
+                com.respectcraft.dimension.timewarp.TimeWarpConfig.SPEC, "respectcraft-timewarp-server.toml");
+        modBus.addListener(com.respectcraft.network.TimeWarpNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onClone);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onCanSleep);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onSetSpawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarp::onPortalSpawn);
+        com.respectcraft.dimension.timewarp.TimeWarpFx.register();
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.dimension.timewarp.TimeWarpExposure::onChangedDimension);
         // Etapa 4.11: avisos holograficos automaticos e caca a recompensa entre jogadores.
         modBus.addListener(com.respectcraft.network.HoloNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.notice.HoloNotices::onEntityJoin);
@@ -171,6 +188,19 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onDeath);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onFall);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onJump);
+        // Etapa 4.14.2: Quest Engine (definicoes por datapack, progresso no attachment respectcraft:quests).
+        modBus.addListener(com.respectcraft.network.QuestNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestRegistry::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestRegistry::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onAdvancement);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onAdvancementProgress);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.respectcraft.quest.QuestService::onDeath);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onFinisherCompleted);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onBossDefeat);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onServerTick);
     }
 
     public static ResourceLocation id(String path) {

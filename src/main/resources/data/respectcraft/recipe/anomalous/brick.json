@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.3,
+  "ingredient": {
+    "item": "respectcraft:anomalous_clay_ball"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_brick"
+  }
+}

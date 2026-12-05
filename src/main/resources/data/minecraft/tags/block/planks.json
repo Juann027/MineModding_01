@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_planks"
+    "respectcraft:twisted_planks",
+    "respectcraft:anomalous_oak_planks"
   ]
 }

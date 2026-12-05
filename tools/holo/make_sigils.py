@@ -215,6 +215,21 @@ def relics():  # relicario: tres engastes (os tres slots) em volta de uma gema, 
     return finish(img)
 
 
+def quests():  # rosa dos ventos: oito pontas, anel graduado, estrela polar
+    img, d = canvas()
+    circle(d, 122, 2.4)
+    ticks(d, 108, 120, 32, 1.2, 180, long_every=4, long_r=100)
+    circle(d, 46, 1.4, 200)
+    for a in range(0, 360, 90):
+        p, l, r = pt(96, a), pt(18, a - 45), pt(18, a + 45)
+        poly(d, [p, l, (C, C), r], 2.4)
+    for a in range(45, 360, 90):
+        p, l, r = pt(62, a), pt(12, a - 45), pt(12, a + 45)
+        poly(d, [p, l, (C, C), r], 1.6, 210)
+    disc(d, C, C, 6)
+    return finish(img)
+
+
 def rune_ring():  # anel com runas geometricas (traços em celulas), deterministico
     img, d = canvas()
     rnd = random.Random(4151)
@@ -257,6 +272,7 @@ SPRITES = {
     "sigil_alerts.png": alerts,
     "sigil_bounty.png": bounty,
     "sigil_relics.png": relics,
+    "sigil_quests.png": quests,
     "rune_ring.png": rune_ring,
     "orb.png": orb,
 }

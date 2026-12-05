@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_stick"
+    },
+    "X": {
+      "item": "respectcraft:anomalous_iron_ingot"
+    }
+  },
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "result": {
+    "count": 1,
+    "id": "respectcraft:anomalous_iron_pickaxe"
+  }
+}

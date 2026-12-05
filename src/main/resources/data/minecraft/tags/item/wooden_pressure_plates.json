@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "respectcraft:twisted_pressure_plate"
+    "respectcraft:twisted_pressure_plate",
+    "respectcraft:anomalous_oak_pressure_plate"
   ]
 }

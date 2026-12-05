@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "respectcraft:block/anomalous/mossy_cobblestone_slab"
+    },
+    "type=double": {
+      "model": "respectcraft:block/anomalous/mossy_cobblestone"
+    },
+    "type=top": {
+      "model": "respectcraft:block/anomalous/mossy_cobblestone_slab_top"
+    }
+  }
+}

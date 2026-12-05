@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_stone_bricks",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_stone_bricks",
+    "top": "respectcraft:block/time_warp/anomalous_stone_bricks"
+  }
+}

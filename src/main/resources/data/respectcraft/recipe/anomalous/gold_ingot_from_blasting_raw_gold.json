@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "group": "respectcraft_anomalous_gold_ingot",
+  "ingredient": {
+    "item": "respectcraft:anomalous_raw_gold"
+  },
+  "result": {
+    "id": "respectcraft:anomalous_gold_ingot"
+  }
+}

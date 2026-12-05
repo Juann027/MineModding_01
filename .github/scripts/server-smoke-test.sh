@@ -39,7 +39,7 @@ else
   # Etapa 4.10.1: classificacao de chefes e regra das finalizacoes (comuns nunca executam chefes) no servidor, e o
   # Wither continua morrendo por dano comum de combate (golpe de um golem; morto-vivo nao fere o Wither no vanilla),
   # anunciado como derrota NORMAL.
-  for cmd in "time set midnight" "summon minecraft:zombie 0 -60 0" "summon minecraft:zombie 0 -60 0 {Tags:[\"rc_a\"],PersistenceRequired:1b}" "summon minecraft:zombie 2 -60 0 {Tags:[\"rc_b\"],PersistenceRequired:1b}" "respectcraft admin finisher @e[tag=rc_a,limit=1] @e[tag=rc_b,limit=1]" "summon minecraft:wither 8 -58 8 {Tags:[\"rc_w\"],NoAI:1b,PersistenceRequired:1b,CustomName:'\"SmokeWither\"'}" "summon minecraft:ender_dragon 20 -40 20 {Tags:[\"rc_d\"],NoAI:1b}" "respectcraft finishers @e[tag=rc_a,limit=1]" "respectcraft finishers @e[tag=rc_w,limit=1]" "respectcraft finishers @e[tag=rc_d,limit=1]" "summon minecraft:iron_golem 4 -60 8 {Tags:[\"rc_g\"],NoAI:1b,PersistenceRequired:1b}" "damage @e[tag=rc_w,limit=1] 2000 minecraft:mob_attack by @e[tag=rc_g,limit=1]" "kill @e[tag=rc_d]" "respectcraft anim list" "respectcraft selftest" "respectcraft skills list" "respectcraft scaling registry" "respectcraft finishers" "respectcraft element list" "respectcraft element odds" "respectcraft realm check 2" "respectcraft notice kinds" "respectcraft notice test boss_spawn" "respectcraft bounty list" "summon respectcraft:agua_viva_filhote 6 -55 6" "summon respectcraft:agua_viva 12 -50 12" "kill @e[type=respectcraft:agua_viva_filhote]" "summon respectcraft:dev_rig_mannequin_a -4 -60 4 {Tags:[\"rc_ma\"]}" "summon respectcraft:dev_rig_mannequin_b -6 -60 4 {Tags:[\"rc_mb\"]}" "respectcraft rig list" "respectcraft rig inspect @e[tag=rc_mb,limit=1]" "respectcraft rig inspect @e[tag=rc_a,limit=1]" "respectcraft rig clips @e[tag=rc_ma,limit=1]" "respectcraft rig clips @e[tag=rc_mb,limit=1]" "respectcraft rig clips @e[tag=rc_a,limit=1]" "respectcraft rig part @e[tag=rc_mb,limit=1] shell hide" "respectcraft rig part @e[tag=rc_mb,limit=1] reset" "respectcraft rig part @e[tag=rc_ma,limit=1] shell_missing hide" "respectcraft rig check @e[tag=rc_a,limit=1] @e[tag=rc_mb,limit=1]" "kill @e[tag=rc_ma]" "kill @e[tag=rc_mb]" "summon respectcraft:strawberry -8 -60 4 {Tags:[\"rc_s\"]}" "respectcraft rig inspect @e[tag=rc_s,limit=1]" "respectcraft rig clips @e[tag=rc_s,limit=1]" "respectcraft rig part @e[tag=rc_s,limit=1] face_normal hide" "respectcraft rig part @e[tag=rc_s,limit=1] reset" "kill @e[tag=rc_s]" "respectcraft relic list" "respectcraft relic validate" "respectcraft relic report respectcraft:dev/resonance_prism 2000" "respectcraft relic report respectcraft:dev/kinetic_aegis 2000" "respectcraft relic report respectcraft:dev/stride_band 2000" "respectcraft relic variants respectcraft:dev/stride_band 3" "calamidade status" "tupini selftest"; do
+  for cmd in "time set midnight" "summon minecraft:zombie 0 -60 0" "summon minecraft:zombie 0 -60 0 {Tags:[\"rc_a\"],PersistenceRequired:1b}" "summon minecraft:zombie 2 -60 0 {Tags:[\"rc_b\"],PersistenceRequired:1b}" "respectcraft admin finisher @e[tag=rc_a,limit=1] @e[tag=rc_b,limit=1]" "summon minecraft:wither 8 -58 8 {Tags:[\"rc_w\"],NoAI:1b,PersistenceRequired:1b,CustomName:'\"SmokeWither\"'}" "summon minecraft:ender_dragon 20 -40 20 {Tags:[\"rc_d\"],NoAI:1b}" "respectcraft finishers @e[tag=rc_a,limit=1]" "respectcraft finishers @e[tag=rc_w,limit=1]" "respectcraft finishers @e[tag=rc_d,limit=1]" "summon minecraft:iron_golem 4 -60 8 {Tags:[\"rc_g\"],NoAI:1b,PersistenceRequired:1b}" "damage @e[tag=rc_w,limit=1] 2000 minecraft:mob_attack by @e[tag=rc_g,limit=1]" "kill @e[tag=rc_d]" "respectcraft anim list" "respectcraft selftest" "respectcraft skills list" "respectcraft scaling registry" "respectcraft finishers" "respectcraft element list" "respectcraft element odds" "respectcraft realm check 2" "respectcraft warp check" "respectcraft warp anomalous" "respectcraft warp survey 8192 1" "respectcraft warp survey 8192 42" "respectcraft warp survey 8192 20111118" "respectcraft warp census 4096 1" "respectcraft quest list" "respectcraft notice styles" "respectcraft notice cinematic secret_discovered 0.5" "respectcraft notice kinds" "respectcraft notice test boss_spawn" "respectcraft bounty list" "summon respectcraft:agua_viva_filhote 6 -55 6" "summon respectcraft:agua_viva 12 -50 12" "kill @e[type=respectcraft:agua_viva_filhote]" "summon respectcraft:dev_rig_mannequin_a -4 -60 4 {Tags:[\"rc_ma\"]}" "summon respectcraft:dev_rig_mannequin_b -6 -60 4 {Tags:[\"rc_mb\"]}" "respectcraft rig list" "respectcraft rig inspect @e[tag=rc_mb,limit=1]" "respectcraft rig inspect @e[tag=rc_a,limit=1]" "respectcraft rig clips @e[tag=rc_ma,limit=1]" "respectcraft rig clips @e[tag=rc_mb,limit=1]" "respectcraft rig clips @e[tag=rc_a,limit=1]" "respectcraft rig part @e[tag=rc_mb,limit=1] shell hide" "respectcraft rig part @e[tag=rc_mb,limit=1] reset" "respectcraft rig part @e[tag=rc_ma,limit=1] shell_missing hide" "respectcraft rig check @e[tag=rc_a,limit=1] @e[tag=rc_mb,limit=1]" "kill @e[tag=rc_ma]" "kill @e[tag=rc_mb]" "summon respectcraft:strawberry -8 -60 4 {Tags:[\"rc_s\"]}" "respectcraft rig inspect @e[tag=rc_s,limit=1]" "respectcraft rig clips @e[tag=rc_s,limit=1]" "respectcraft rig part @e[tag=rc_s,limit=1] face_normal hide" "respectcraft rig part @e[tag=rc_s,limit=1] reset" "respectcraft finishers @e[tag=rc_s,limit=1]" "respectcraft fruit music @e[tag=rc_s,limit=1] false" "respectcraft fruit music @e[tag=rc_s,limit=1] true" "kill @e[tag=rc_s]" "respectcraft fruit spawns" "respectcraft relic list" "respectcraft relic validate" "respectcraft relic report respectcraft:dev/resonance_prism 2000" "respectcraft relic report respectcraft:dev/kinetic_aegis 2000" "respectcraft relic report respectcraft:dev/stride_band 2000" "respectcraft relic variants respectcraft:dev/stride_band 3" "calamidade status" "tupini selftest"; do
     echo "$cmd" >&3; sleep 5
   done
   echo "stop" >&3
@@ -64,13 +64,18 @@ grep -q 'active:respectcraft:flame_burst: damage=6(max 12)\[forca+inteligencia\]
 grep -q 'passive:respectcraft:ember_ward: damage_reduction=10%(max 25%)\[carisma\]' "$log" || fail "escala de Ember Ward fora do esperado"
 grep -q 'finisher:respectcraft:inferno_verdict:' "$log" || fail "escala de Inferno Verdict não registrada"
 if grep -q 'respectcraft:malandragem/labia' "$log"; then fail "Lábia ainda está no catálogo de habilidades"; fi
-grep -q 'Finishers: respectcraft:takedown, respectcraft:rasteira, respectcraft:combo, respectcraft:inferno_verdict' "$log" || fail "catálogo de finalizações não respondeu"
+grep -q 'Finishers: respectcraft:takedown, respectcraft:rasteira, respectcraft:combo' "$log" || fail "catálogo de finalizações não respondeu"
 grep -q 'RespectCraft active skill FX registered on Calamidade_Awakening' "$log" || fail "efeitos de habilidades ativas não registrados no Calamidade"
 # Etapa 4.14 (Core Rebirth): os 18 Elements no registro e as chances de raridade carregadas da config do servidor
 # (padrão aprovado; MYTHIC = a antiga raridade mais alta, mesma chance).
 grep -q 'Elements (18):' "$log" || fail "registro de Elements não respondeu"
 grep -q 'mythic: respectcraft:void, respectcraft:time' "$log" || fail "Elements MYTHIC fora do catálogo"
 grep -q 'mythic = 0.5% (elements: 2)' "$log" || fail "chances dos Elements não responderam"
+# Quest Engine (definicoes dos datapacks, nenhuma recusada) e estilos da Notification HUD V2.
+grep -q 'RespectCraft quests: 4 loaded, 0 invalid' "$log" || fail "missoes do datapack nao carregaram"
+grep -q 'Quests (4 loaded, 0 invalid)' "$log" || fail "/respectcraft quest list nao respondeu"
+grep -q 'Notice styles: system_info' "$log" || fail "estilos de aviso nao responderam"
+grep -q 'Cinematic notice secret_discovered (500 ms) sent to 0 players' "$log" || fail "janela cinematografica de teste nao respondeu"
 # Etapa 4.7.1: mod id, config e comandos so com o nome RespectCraft.
 [ -f run/config/respectcraft-element-server.toml ] || fail "config respectcraft-element-server.toml não foi gerada"
 # Etapa 4.14: reliquias (definicoes de dados, tipos de habilidade, relatorio de RNG com semente fixa, config).
@@ -108,6 +113,20 @@ grep -q 'Boss defeat minecraft:wither (NORMAL)' "$log" || fail "derrota comum do
 # terreno com o bioma certo e a hora fixa do ceu roxo; as agua-vivas sao invocadas no servidor dedicado.
 grep -q 'Inverted Realm ready: arrival .* biome respectcraft:twisted_wilds, fixed time 12400' "$log" \
   || fail "dimensão Inverted Realm não carregou/gerou terreno"
+# Etapa 4.15: Time Warp (dimensao propria, escala 3,33, nada do Inverted Realm). Etapa 4.15.6: terreno de blocos
+# Anomalous (tag respectcraft:time_warp_native) e mar em ~90% (88-93% nas seeds 1, 42 e 20111118).
+grep -qE 'Time Warp ready: arrival .* biome respectcraft:time_warp_(ocean|island), scale 3\.33 .* 0 foreign blocks, [1-9][0-9]* anomalous blocks' "$log" \
+  || fail "Time Warp nao carregou/gerou terreno Anomalous ou tem blocos do Inverted Realm"
+for sd in 1 42 20111118; do
+  w=$(grep -oE "Time Warp survey seed $sd, .*water [0-9.]+%" "$log" | head -1 | grep -oE '[0-9.]+%$' | tr -d %)
+  [ -n "$w" ] && awk -v w="$w" 'BEGIN{exit !(w>=88 && w<=93)}' || fail "Time Warp seed $sd: agua fora de 88-93% ($w)"
+done
+grep -qE 'Anomalous content: [0-9]+ blocks, 0 without loot, [0-9]{3} recipes \| harvest wood->iron_ore true, wood->diamond_ore false, stone->diamond_ore true, iron->obsidian true \| stone pickaxe on diamond ore drops 1x respectcraft:anomalous_diamond \| diamond sword 8\.0 \(vanilla netherite 8\.0\) \| iron pickaxe uses 1561 \(vanilla diamond 1561\)' "$log" \
+  || fail "conteudo Anomalous (loot, receitas, extracao, drop ou atributos) fora do esperado"
+grep -q 'RespectCraft Time Warp watch FX registered on Calamidade_Awakening' "$log" || fail "efeitos do relogio de bolso nao registrados"
+grep -qE 'Time Warp census seed 1, .*time_warp_houses [1-9][0-9]* built' "$log" || fail "Time Warp sem casas no censo"
+[ -f run/config/respectcraft-timewarp-server.toml ] || [ -f run/world/serverconfig/respectcraft-timewarp-server.toml ] \
+  || fail "config respectcraft-timewarp-server.toml nao foi gerada"
 grep -qE 'Summoned new (Baby Jellyfish|entity\.respectcraft\.agua_viva_filhote)' "$log" || fail "Baby Jellyfish não foi invocada"
 grep -qE 'Summoned new (Giant Jellyfish|entity\.respectcraft\.agua_viva\b)' "$log" || fail "Giant Jellyfish não foi invocada"
 # Etapa 4.12: Custom Rig Framework (familia de referencia, manequins de teste, resolucao de clips, partes).
@@ -138,8 +157,23 @@ grep -A2 'Clip resolution for respectcraft:strawberry:' "$log" | grep -q 'respec
   || fail "morango não resolve o Takedown pela família"
 grep -q 'Rig parts of respectcraft:strawberry: {face_normal=false}' "$log" || fail "expressão do morango não foi trocada"
 grep -q 'Rig parts of respectcraft:strawberry: {}' "$log" || fail "partes do morango não voltaram ao padrão"
+# Etapa 4.13.3: cinco finalizacoes do morango pelo binding, pool proprio no sorteio, nada delas contra o zumbi; spawn so
+# em plains/savanna; corte e volta da musica.
+for s in strawberry_crusher fruit_punch ground_smasher shut_up strawberry_blender; do
+  grep -A40 'Clip resolution for respectcraft:strawberry:' "$log" | grep -q "respectcraft:$s VICTIM: BINDING main/animation.strawberry.scene.${s}_victim" \
+    || fail "morango não resolve $s pelo binding"
+done
+grep -A12 'Finisher eligibility for respectcraft:strawberry' "$log" | grep -q 'Selection pool (no unlocks): \[respectcraft:strawberry_crusher, respectcraft:fruit_punch, respectcraft:ground_smasher, respectcraft:shut_up, respectcraft:strawberry_blender\]' \
+  || fail "pool do morango errado"
+grep -A12 'Finisher eligibility for minecraft:zombie' "$log" | grep 'Selection pool' | grep -q 'strawberry\|fruit_punch\|shut_up\|ground_smasher' \
+  && fail "finalização do morango no pool do zumbi"
+grep -A3 'Fruit spawns (CREATURE):' "$log" | grep -q 'minecraft:plains: respectcraft:strawberry weight=5 group=1-2' || fail "morango sem spawn em plains"
+grep -A3 'Fruit spawns (CREATURE):' "$log" | grep -q 'minecraft:savanna: respectcraft:strawberry weight=5 group=1-2' || fail "morango sem spawn em savanna"
+grep -A9 'Fruit spawns (CREATURE):' "$log" | grep -E 'minecraft:(sunflower_plains|savanna_plateau|windswept_savanna|forest|desert|meadow):' | grep -q strawberry \
+  && fail "morango com spawn fora de plains/savanna"
+grep -q 'Fruit music cut for' "$log" && grep -q 'Fruit music on for' "$log" || fail "música do morango sem controle"
 grep -q 'a finisher needs a player participant' "$log" || fail "rig check mob x mob não recusou"
-# Etapa 4.10: Calamidade_Awakening da versao de gradle.properties (hoje 0.14.0) carregado no servidor dedicado, efeitos das
+# Etapa 4.10: Calamidade_Awakening da versao de gradle.properties (hoje 0.15.0) carregado no servidor dedicado, efeitos das
 # finalizacoes registrados no lado comum e nenhuma instancia ativa sem sessao (a recusa mob x mob acima nao comeca efeito
 # nenhum). O zero e conferido qualquer que seja o limite exibido depois da barra (64 hoje; pode mudar entre versoes).
 cal_version=$(sed -n 's/^calamidade_version=//p' gradle.properties | tr -d '[:space:]')

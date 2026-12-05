@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "respectcraft:block/time_warp/anomalous_sandstone_bottom",
+    "down": "#bottom",
+    "east": "#side",
+    "north": "#side",
+    "particle": "#side",
+    "side": "respectcraft:block/time_warp/anomalous_sandstone",
+    "south": "#side",
+    "top": "respectcraft:block/time_warp/anomalous_sandstone_top",
+    "up": "#top",
+    "west": "#side"
+  }
+}

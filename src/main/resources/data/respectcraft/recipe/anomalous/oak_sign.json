@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "respectcraft_anomalous_wooden_sign",
+  "key": {
+    "#": {
+      "item": "respectcraft:anomalous_oak_planks"
+    },
+    "X": {
+      "item": "respectcraft:anomalous_stick"
+    }
+  },
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "result": {
+    "count": 3,
+    "id": "respectcraft:anomalous_oak_sign"
+  }
+}
