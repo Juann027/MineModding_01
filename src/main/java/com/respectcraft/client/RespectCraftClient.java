@@ -127,6 +127,8 @@ public final class RespectCraftClient {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             ClientPlayerAnimations.onResourceReload();
             BodyLayers.onResourceReload();
+            // Etapa 4.17.1: catalogo e familias de tema do Arcane UI (pacotes de recursos podem acrescentar)
+            com.respectcraft.client.holo.ArcaneSkin.reload(manager);
         });
     }
 

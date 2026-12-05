@@ -1,0 +1,1654 @@
+{
+  "version": "1.0-draft",
+  "pixelScaling": "nearest",
+  "assets": [
+    {
+      "path": "assets/frames/imperial-arcane.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/imperial-arcane-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/frames/celestial-observatory.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/celestial-observatory-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/frames/ancient-codex.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/ancient-codex-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/frames/obsidian-reliquary.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/obsidian-reliquary-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/frames/alchemical-apparatus.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/alchemical-apparatus-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/frames/enchanted-crystal.png",
+      "width": 64,
+      "height": 48,
+      "purpose": "Scalable ornamented panel",
+      "nineSlice": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "minSize": [
+        32,
+        32
+      ],
+      "insetsOrder": "left,top,right,bottom",
+      "center": "stretch",
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/ornaments/enchanted-crystal-crest.png",
+      "width": 32,
+      "height": 12,
+      "anchor": [
+        16,
+        6
+      ]
+    },
+    {
+      "path": "assets/materials/aged-gold.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#ffe7a4"
+    },
+    {
+      "path": "assets/materials/celestial-silver.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#edf4ff"
+    },
+    {
+      "path": "assets/materials/bronze.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#f4d6a1"
+    },
+    {
+      "path": "assets/materials/obsidian.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#eccbe4"
+    },
+    {
+      "path": "assets/materials/oxidized-alloy.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#eeefb3"
+    },
+    {
+      "path": "assets/materials/enchanted-glass.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#e1ffff"
+    },
+    {
+      "path": "assets/materials/blackened-metal.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#ffe7a4"
+    },
+    {
+      "path": "assets/materials/astral-void.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#edf4ff"
+    },
+    {
+      "path": "assets/materials/parchment.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#f4d6a1"
+    },
+    {
+      "path": "assets/materials/engraved-stone.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#eccbe4"
+    },
+    {
+      "path": "assets/materials/mystical-wood.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#eeefb3"
+    },
+    {
+      "path": "assets/materials/arcane-crystal.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Surface swatch",
+      "tileable": true,
+      "textColor": "#e1ffff"
+    },
+    {
+      "path": "assets/icons/relic.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "relic",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/fusion.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "fusion",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/lock.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "lock",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/search.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "search",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/star.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "star",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/shield.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "shield",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/eye.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "eye",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/hourglass.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "hourglass",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/quest.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "quest",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/bolt.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "bolt",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/heart.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "heart",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/warning.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "warning",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/filter.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "filter",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/compare.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "compare",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/crown.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "crown",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/icons/book.png",
+      "width": 16,
+      "height": 16,
+      "purpose": "book",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/sockets/primary-empty.png",
+      "width": 32,
+      "height": 32,
+      "state": "empty",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/sockets/primary-hover.png",
+      "width": 32,
+      "height": 32,
+      "state": "hover",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/sockets/primary-selected.png",
+      "width": 32,
+      "height": 32,
+      "state": "selected",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/sockets/primary-locked.png",
+      "width": 32,
+      "height": 32,
+      "state": "locked",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/sockets/primary-equipped.png",
+      "width": 32,
+      "height": 32,
+      "state": "equipped",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/sockets/secondary-empty.png",
+      "width": 24,
+      "height": 24,
+      "state": "empty",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        12,
+        12
+      ]
+    },
+    {
+      "path": "assets/sockets/secondary-hover.png",
+      "width": 24,
+      "height": 24,
+      "state": "hover",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        12,
+        12
+      ]
+    },
+    {
+      "path": "assets/sockets/secondary-selected.png",
+      "width": 24,
+      "height": 24,
+      "state": "selected",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        12,
+        12
+      ]
+    },
+    {
+      "path": "assets/sockets/secondary-locked.png",
+      "width": 24,
+      "height": 24,
+      "state": "locked",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        12,
+        12
+      ]
+    },
+    {
+      "path": "assets/sockets/secondary-equipped.png",
+      "width": 24,
+      "height": 24,
+      "state": "equipped",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        12,
+        12
+      ]
+    },
+    {
+      "path": "assets/sockets/collection-empty.png",
+      "width": 22,
+      "height": 22,
+      "state": "empty",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        11,
+        11
+      ]
+    },
+    {
+      "path": "assets/sockets/collection-hover.png",
+      "width": 22,
+      "height": 22,
+      "state": "hover",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        11,
+        11
+      ]
+    },
+    {
+      "path": "assets/sockets/collection-selected.png",
+      "width": 22,
+      "height": 22,
+      "state": "selected",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        11,
+        11
+      ]
+    },
+    {
+      "path": "assets/sockets/collection-locked.png",
+      "width": 22,
+      "height": 22,
+      "state": "locked",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        11,
+        11
+      ]
+    },
+    {
+      "path": "assets/sockets/collection-equipped.png",
+      "width": 22,
+      "height": 22,
+      "state": "equipped",
+      "purpose": "Reusable icon socket; item drawn above",
+      "iconAnchor": [
+        11,
+        11
+      ]
+    },
+    {
+      "path": "assets/ability-cards/imperial-arcane.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/imperial-arcane-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/imperial-arcane-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/ability-cards/celestial-observatory.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/celestial-observatory-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/celestial-observatory-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/ability-cards/ancient-codex.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/ancient-codex-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/ancient-codex-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/ability-cards/obsidian-reliquary.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/obsidian-reliquary-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/obsidian-reliquary-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/ability-cards/alchemical-apparatus.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/alchemical-apparatus-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/alchemical-apparatus-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/ability-cards/enchanted-crystal.png",
+      "width": 40,
+      "height": 54,
+      "iconAnchor": [
+        20,
+        26
+      ],
+      "rankAnchor": [
+        20,
+        48
+      ]
+    },
+    {
+      "path": "assets/progress-bars/enchanted-crystal-frame.png",
+      "width": 96,
+      "height": 14,
+      "fillRect": [
+        12,
+        4,
+        72,
+        6
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "path": "assets/progress-bars/enchanted-crystal-fill.png",
+      "width": 72,
+      "height": 6,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/buttons/action-normal.png",
+      "width": 48,
+      "height": 16,
+      "state": "normal",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/action-hover.png",
+      "width": 48,
+      "height": 16,
+      "state": "hover",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/action-pressed.png",
+      "width": 48,
+      "height": 16,
+      "state": "pressed",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/action-selected.png",
+      "width": 48,
+      "height": 16,
+      "state": "selected",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/action-disabled.png",
+      "width": 48,
+      "height": 16,
+      "state": "disabled",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/tab-normal.png",
+      "width": 40,
+      "height": 20,
+      "state": "normal",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/tab-hover.png",
+      "width": 40,
+      "height": 20,
+      "state": "hover",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/tab-pressed.png",
+      "width": 40,
+      "height": 20,
+      "state": "pressed",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/tab-selected.png",
+      "width": 40,
+      "height": 20,
+      "state": "selected",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/tab-disabled.png",
+      "width": 40,
+      "height": 20,
+      "state": "disabled",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/icon-normal.png",
+      "width": 20,
+      "height": 20,
+      "state": "normal",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/icon-hover.png",
+      "width": 20,
+      "height": 20,
+      "state": "hover",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/icon-pressed.png",
+      "width": 20,
+      "height": 20,
+      "state": "pressed",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/icon-selected.png",
+      "width": 20,
+      "height": 20,
+      "state": "selected",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/icon-disabled.png",
+      "width": 20,
+      "height": 20,
+      "state": "disabled",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/toggle-normal.png",
+      "width": 32,
+      "height": 16,
+      "state": "normal",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/toggle-hover.png",
+      "width": 32,
+      "height": 16,
+      "state": "hover",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/toggle-pressed.png",
+      "width": 32,
+      "height": 16,
+      "state": "pressed",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/toggle-selected.png",
+      "width": 32,
+      "height": 16,
+      "state": "selected",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/buttons/toggle-disabled.png",
+      "width": 32,
+      "height": 16,
+      "state": "disabled",
+      "nineSlice": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "minSize": [
+        16,
+        16
+      ]
+    },
+    {
+      "path": "assets/showcases/celestial-observatory-pedestal.png",
+      "width": 96,
+      "height": 40,
+      "modelAnchor": [
+        48,
+        0
+      ],
+      "purpose": "Foreground presentation platform"
+    },
+    {
+      "path": "assets/showcases/obsidian-reliquary-pedestal.png",
+      "width": 96,
+      "height": 40,
+      "modelAnchor": [
+        48,
+        0
+      ],
+      "purpose": "Foreground presentation platform"
+    },
+    {
+      "path": "assets/showcases/alchemical-apparatus-pedestal.png",
+      "width": 96,
+      "height": 40,
+      "modelAnchor": [
+        48,
+        0
+      ],
+      "purpose": "Foreground presentation platform"
+    },
+    {
+      "path": "assets/showcases/enchanted-crystal-pedestal.png",
+      "width": 96,
+      "height": 40,
+      "modelAnchor": [
+        48,
+        0
+      ],
+      "purpose": "Foreground presentation platform"
+    },
+    {
+      "path": "assets/fusion/ritual-0.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "purpose": "Ritual circle; overlay independent from runtime"
+    },
+    {
+      "path": "assets/fusion/ritual-1.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "purpose": "Ritual circle; overlay independent from runtime"
+    },
+    {
+      "path": "assets/fusion/ritual-2.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "purpose": "Ritual circle; overlay independent from runtime"
+    },
+    {
+      "path": "assets/fusion/ritual-3.png",
+      "width": 64,
+      "height": 64,
+      "anchor": [
+        32,
+        32
+      ],
+      "purpose": "Ritual circle; overlay independent from runtime"
+    },
+    {
+      "path": "assets/backgrounds/atmosphere-0.png",
+      "width": 128,
+      "height": 80,
+      "worldOpacity": 0.35,
+      "screenOpacity": 0.85,
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/backgrounds/atmosphere-1.png",
+      "width": 128,
+      "height": 80,
+      "worldOpacity": 0.35,
+      "screenOpacity": 0.85,
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/backgrounds/atmosphere-2.png",
+      "width": 128,
+      "height": 80,
+      "worldOpacity": 0.35,
+      "screenOpacity": 0.85,
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/backgrounds/atmosphere-3.png",
+      "width": 128,
+      "height": 80,
+      "worldOpacity": 0.35,
+      "screenOpacity": 0.85,
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/seal-pulse.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/orbit-spark.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/crystal-energy.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/selection-glint.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/socket-awakening.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": false,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/celestial-dust.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/forge-resonance.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": false,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/animations/charge-flow.png",
+      "width": 16,
+      "height": 128,
+      "animation": {
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 8,
+        "ticksPerFrame": 3,
+        "loop": true,
+        "layout": "vertical"
+      },
+      "blend": "alpha"
+    },
+    {
+      "path": "assets/sockets/illustrated-primary.png",
+      "width": 64,
+      "height": 63,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        32,
+        31
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/sockets/illustrated-secondary.png",
+      "width": 48,
+      "height": 38,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        24,
+        19
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/sockets/illustrated-collection.png",
+      "width": 48,
+      "height": 45,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        24,
+        22
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/fusion/illustrated-ingredient.png",
+      "width": 62,
+      "height": 64,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        31,
+        32
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/bronze-corner.png",
+      "width": 55,
+      "height": 64,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        27,
+        32
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/celestial-corner.png",
+      "width": 62,
+      "height": 64,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        31,
+        32
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/obsidian-corner.png",
+      "width": 64,
+      "height": 62,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        32,
+        31
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/crystal-corner.png",
+      "width": 64,
+      "height": 63,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        32,
+        31
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/illustrated-lock.png",
+      "width": 39,
+      "height": 48,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        19,
+        24
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/illustrated-seal.png",
+      "width": 61,
+      "height": 64,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        30,
+        32
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/gold-chain.png",
+      "width": 12,
+      "height": 48,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        6,
+        24
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/ornaments/crystal-clasp.png",
+      "width": 64,
+      "height": 31,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        32,
+        15
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/showcases/illustrated-celestial-platform.png",
+      "width": 96,
+      "height": 82,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        48,
+        41
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/showcases/illustrated-obsidian-platform.png",
+      "width": 96,
+      "height": 86,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        48,
+        43
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/showcases/illustrated-alchemical-platform.png",
+      "width": 96,
+      "height": 86,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        48,
+        43
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "assets/showcases/illustrated-crystal-platform.png",
+      "width": 96,
+      "height": 90,
+      "purpose": "Illustrated production ornament from isolated art atlas",
+      "anchor": [
+        48,
+        45
+      ],
+      "scale": "nearest",
+      "alpha": "binary"
+    },
+    {
+      "path": "PALETTES.png",
+      "width": 160,
+      "height": 72,
+      "purpose": "Six coordinated material palettes"
+    },
+    {
+      "path": "concepts/overview/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/character/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/body-status/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/element/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/skills/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/alerts/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/bounty/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/quests/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/relics/world-thumbnail.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "concepts/arcane-forge/composition.png",
+      "width": 320,
+      "height": 180,
+      "purpose": "Composition sketch assembled from production artwork; labels added by implementation"
+    },
+    {
+      "path": "CONTACT-SHEETS/frames.png",
+      "width": 816,
+      "height": 104,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/ornaments.png",
+      "width": 816,
+      "height": 408,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/materials.png",
+      "width": 432,
+      "height": 144,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/icons.png",
+      "width": 240,
+      "height": 120,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/sockets.png",
+      "width": 816,
+      "height": 402,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/ability-cards.png",
+      "width": 528,
+      "height": 116,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/progress-bars.png",
+      "width": 1200,
+      "height": 72,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/buttons.png",
+      "width": 624,
+      "height": 192,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/showcases.png",
+      "width": 1200,
+      "height": 376,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/fusion.png",
+      "width": 680,
+      "height": 136,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/backgrounds.png",
+      "width": 1056,
+      "height": 168,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/animations.png",
+      "width": 240,
+      "height": 528,
+      "purpose": "2x sprite inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/illustrated-1x.png",
+      "width": 312,
+      "height": 216,
+      "purpose": "Representative native/nearest-neighbor inspection"
+    },
+    {
+      "path": "CONTACT-SHEETS/illustrated-4x.png",
+      "width": 1248,
+      "height": 864,
+      "purpose": "Representative native/nearest-neighbor inspection"
+    }
+  ],
+  "editableCompositions": [
+    "concepts/relics/world.svg",
+    "concepts/relics/screen.svg"
+  ],
+  "sourceAtlas": "sources/illustrated-atlas.png"
+}

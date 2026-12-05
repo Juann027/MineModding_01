@@ -200,8 +200,17 @@ final class HoloMenu {
     float time() { return time; }
     boolean dockAvailable() { return dockAvailable; }
 
+    /**
+     * Etapa 4.17.1: foca o campo de texto de uma view. Tela: as teclas da {@link HoloCharacterScreen} vao para a view
+     * enquanto ela digita. Mundo: abre a {@link HoloTypingScreen} (captura como o chat, sem pausar nem tirar os paineis).
+     */
+    void beginTyping(HoloView v) {
+        if (world) net.minecraft.client.Minecraft.getInstance().setScreen(new HoloTypingScreen(v));
+    }
+
     void select(Section next) {
         if (next == null || next == section || closing) return;
+        view(section).endTyping();
         section = next;
         sectionStart = time;
         view(next).onEnter();

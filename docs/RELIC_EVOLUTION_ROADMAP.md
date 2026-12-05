@@ -51,6 +51,13 @@ texto no cofre; âncoras compartilhadas sobrepõem relíquias (só visual); plac
 keyframes lineares; sem fontes de sobrevivência (loot, chefes, WorldForge); armazenamento atual usa `ItemStack`
 (`RelicItem` + Data Component) com depósito/retirada da mão (`RelicService.depositHand`/`withdraw`).
 
+### 0.3 Etapa 4.17.1 — Arcane UI (handoff [`HANDOFF_STAGE4_17_1_ARCANE_UI.md`](handoffs/HANDOFF_STAGE4_17_1_ARCANE_UI.md))
+
+Camada **só visual** já na `main`: kit de pixel art, seis famílias de tema, componentes `ArcaneDraw`, seção Relics com
+**busca por texto** no cofre (resolve a limitação acima), prateleira de favoritas (não é tipo de encaixe) e cartões de
+habilidade. Nada das etapas 4.18.x foi implementado. As telas novas das 4.18.x (5 secundárias na 4.18.0, Arcane Forge na
+4.18.2) devem usar esses componentes e as famílias de tema (`docs/ARCANE_UI_GUIDE.md`), sem UI paralela.
+
 ## Diretrizes que valem para todas as etapas 4.18.x
 
 - `RelicService` continua o **único dono** de acervo, equipamento, efeitos, XP e sincronização. Estender, não duplicar.

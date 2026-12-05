@@ -1,0 +1,52 @@
+{
+  "_comment": "Arcane UI theme family 'Obsidian Reliquary' (Stage 4.17.1). Hand-written data: sprites are ids of arcane/catalog.json.",
+  "name": "gui.respectcraft.arcane.theme.obsidian_reliquary",
+  "sprites": {
+    "frame": "frames/obsidian_reliquary",
+    "crest": "ornaments/obsidian_reliquary_crest",
+    "corner": "ornaments/obsidian_corner",
+    "material": "materials/obsidian",
+    "inset": "materials/engraved_stone",
+    "card": "ability-cards/obsidian_reliquary",
+    "progress": {
+      "frame": "progress-bars/obsidian_reliquary_frame",
+      "fill": "progress-bars/obsidian_reliquary_fill"
+    },
+    "pedestal": "showcases/obsidian_reliquary_pedestal",
+    "platform": "showcases/illustrated_obsidian_platform",
+    "ritual": "fusion/ritual_1",
+    "atmosphere": "backgrounds/atmosphere_1",
+    "animations": {
+      "ambient": "animations/orbit_spark",
+      "select": "animations/selection_glint",
+      "awaken": "animations/socket_awakening",
+      "flow": "animations/charge_flow",
+      "resonance": "animations/forge_resonance"
+    }
+  },
+  "palette": {
+    "accent": "#a786a5",
+    "accent_soft": "#645465",
+    "text": "#eccbe4",
+    "muted": "#c9a9c4",
+    "dim": "#86708a",
+    "glow": "#d58cd0",
+    "surface": "#15151e"
+  },
+  "world": {
+    "surface_alpha": 0.45,
+    "atmosphere_alpha": 0.18,
+    "ornament_alpha": 0.8,
+    "illustrated": false
+  },
+  "screen": {
+    "surface_alpha": 0.9,
+    "atmosphere_alpha": 0.6,
+    "ornament_alpha": 1.0,
+    "illustrated": true
+  },
+  "motion": {
+    "speed": 0.9,
+    "glow": 0.65
+  }
+}

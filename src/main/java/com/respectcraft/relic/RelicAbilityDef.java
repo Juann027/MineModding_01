@@ -27,11 +27,13 @@ import net.minecraft.resources.ResourceLocation;
  * @param exclusiveGroup grupo exclusivo de habilidade: de varias reliquias equipadas, so a primeira do grupo age
  * @param params         parametros do handler (texto; numeros como texto)
  * @param playerAnimation animacao do jogador (Animation Manager) ao ativar, opcional
+ * @param icon           Etapa 4.17.1: textura 16x16 do cartao de habilidade no menu K (opcional; sem ela o cartao usa o
+ *                       icone do kit pelo tipo de ativacao). So visual.
  */
 public record RelicAbilityDef(String id, ResourceLocation type, Activation activation, Optional<Trigger> trigger,
                               List<RelicCondition> conditions, Optional<String> cooldownStat, Optional<String> chargesStat,
                               int unlockLevel, List<String> modes, Optional<String> exclusiveGroup,
-                              Map<String, String> params, Optional<ResourceLocation> playerAnimation) {
+                              Map<String, String> params, Optional<ResourceLocation> playerAnimation, Optional<ResourceLocation> icon) {
     public enum Activation {
         PASSIVE, ACTIVE, REACTIVE, TOGGLE;
         public static final Codec<Activation> CODEC = Codec.STRING.comapFlatMap(s -> {
@@ -64,7 +66,8 @@ public record RelicAbilityDef(String id, ResourceLocation type, Activation activ
             Codec.STRING.listOf().optionalFieldOf("modes", List.of()).forGetter(RelicAbilityDef::modes),
             Codec.STRING.optionalFieldOf("exclusive_group").forGetter(RelicAbilityDef::exclusiveGroup),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("params", Map.of()).forGetter(RelicAbilityDef::params),
-            ResourceLocation.CODEC.optionalFieldOf("player_animation").forGetter(RelicAbilityDef::playerAnimation)
+            ResourceLocation.CODEC.optionalFieldOf("player_animation").forGetter(RelicAbilityDef::playerAnimation),
+            ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(RelicAbilityDef::icon)
     ).apply(i, RelicAbilityDef::new)).validate(a -> a.problem() == null ? DataResult.success(a) : DataResult.error(a::problem));
 
     public RelicAbilityDef {

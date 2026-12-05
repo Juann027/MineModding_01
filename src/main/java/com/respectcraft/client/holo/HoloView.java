@@ -46,6 +46,16 @@ abstract class HoloView {
 
     void tick() {}
 
+    // ---------------------------------------------------------------- Etapa 4.17.1: campo de texto (busca)
+    /** A view esta recebendo texto (campo focado). */
+    boolean typing() { return false; }
+    /** Texto atual do campo (dica da captura do modo mundo). */
+    String typingText() { return ""; }
+    void typingChar(char ch) {}
+    /** Teclas de edicao (apagar, Ctrl+Backspace limpa). */
+    void typingKey(int keyCode, int modifiers) {}
+    void endTyping() {}
+
     /** Setas esquerda/direita (ex.: trocar o ramo da arvore). */
     void arrow(int dir) {}
 
@@ -57,6 +67,23 @@ abstract class HoloView {
         return true;
     }
 
+    /** Etapa 4.17.1: familia de tema do Arcane UI desta secao (null sem o kit carregado). */
+    com.respectcraft.ui.arcane.ArcaneTheme arcane() { return ArcaneSkin.theme(section); }
+
+    /**
+     * Etapa 4.17.1: camadas de fundo da placa (depois do corpo/sigilo, antes do conteudo): atmosfera do tema dentro da
+     * area util e, no modo tela, cantoneiras ilustradas por baixo do conteudo (nunca cobrem texto ou controles).
+     */
+    void arcaneBackdrop(HoloCanvas c, float w, float h) {
+        if (!ArcaneDraw.on()) return;
+        var t = arcane();
+        float saved = c.alpha;
+        c.alpha = c.panel.contentAlpha;
+        ArcaneDraw.atmosphere(c, t, 8F, HEADER, w - 16F, h - HEADER - 8F);
+        ArcaneDraw.corners(c, t, 4F, HEADER + 2F, w - 8F, h - HEADER - 6F, true);
+        c.alpha = saved;
+    }
+
     /** Cor do sigilo do fundo (Element pinta com a cor do Element da ficha). */
     int motifColor() { return accent(); }
 
@@ -64,6 +91,7 @@ abstract class HoloView {
         HoloStyle.Theme theme = HoloStyle.theme(section);
         c.body(theme.shape(), w, h, accent(), theme, motifColor());
         if (HoloConfig.motion() > 0F) c.scan(w, h, ((c.time * 0.16F) % 1.4F) / 1.2F, accent());
+        arcaneBackdrop(c, w, h);
         c.alpha = c.panel.contentAlpha;
         header(c, w, since);
         float top = HEADER + 3F, bottom = h - 5F;
@@ -116,6 +144,9 @@ abstract class HoloView {
         if (mw <= right - x - 6F) c.type(HoloCanvas.Type.LABEL, motto, x + 0.5F, 16.5F, 0.7F, Ui.lerpColor(c.dim(), accent(), 0.35F));
         c.alpha = c.panel.contentAlpha;
         c.divider(30F, HEADER - 2F, w - 40F, accent());
+        // Etapa 4.17.1: brasao da familia de tema no meio da divisoria, so quando nao encosta no titulo nem no canto direito
+        float titleEnd = x + c.measure(HoloCanvas.Type.LABEL, title, size);
+        if (ArcaneDraw.on() && titleEnd + 22F < w / 2F - 16F && right > w / 2F + 22F) ArcaneDraw.crest(c, arcane(), w / 2F, HEADER - 2F);
     }
 
     /** Desenha algo no canto direito do cabecalho e devolve a borda esquerda ocupada. */

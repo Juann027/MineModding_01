@@ -411,6 +411,14 @@ public final class HoloCharacterScreen extends RespectScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // Etapa 4.17.1: campo de texto focado (busca de reliquias) recebe as teclas antes dos atalhos do menu
+        HoloView typing = menu.modalOpen || menu.closing ? null : menu.view(menu.section());
+        if (typing != null && typing.typing()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER
+                    || keyCode == GLFW.GLFW_KEY_TAB) typing.endTyping();
+            else typing.typingKey(keyCode, modifiers);
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (menu.modalOpen) menu.closeSettings();
             else onClose();
@@ -442,6 +450,16 @@ public final class HoloCharacterScreen extends RespectScreen {
             }
         }
         return true;
+    }
+
+    @Override
+    public boolean charTyped(char ch, int modifiers) {
+        HoloView typing = menu.modalOpen || menu.closing ? null : menu.view(menu.section());
+        if (typing != null && typing.typing()) {
+            typing.typingChar(ch);
+            return true;
+        }
+        return super.charTyped(ch, modifiers);
     }
 
     /** Volta a cena ao centro (giro do arrasto direito e ancora da camera). */
