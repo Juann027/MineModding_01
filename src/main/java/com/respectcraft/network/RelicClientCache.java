@@ -15,13 +15,15 @@ import net.minecraft.Util;
 public final class RelicClientCache {
     private RelicClientCache() {}
 
-    private static RelicNetworking.LoadoutSync loadout = new RelicNetworking.LoadoutSync(List.of(),
-            List.of(Optional.empty(), Optional.empty(), Optional.empty()), 0, 0);
+    private static RelicNetworking.LoadoutSync loadout = RelicNetworking.LoadoutSync.empty();
     private static boolean received;
     private static int version;
     private static final Map<Integer, List<VisualEntry>> VISUALS = new HashMap<>();
+    /** Modo de conflito de ancora escolhido por cada dono (Etapa 4.18.0; ordinal de {@code RelicVisibility.ConflictMode}). */
+    private static final Map<Integer, Integer> CONFLICTS = new HashMap<>();
     /** Ultimo pulso por (entidade, slot): hora local em ms e tipo. */
     private static final Map<Long, long[]> PULSES = new HashMap<>();
+    private static final java.util.ArrayList<int[]> HIDDEN_PULSES = new java.util.ArrayList<>();
 
     public static synchronized void receive(RelicNetworking.LoadoutSync sync) {
         loadout = sync;
@@ -29,13 +31,34 @@ public final class RelicClientCache {
         version++;
     }
 
-    public static synchronized void receiveVisual(int entityId, List<VisualEntry> entries) {
+    public static synchronized void receiveVisual(int entityId, List<VisualEntry> entries, int conflict) {
         if (entries.isEmpty()) VISUALS.remove(entityId);
         else VISUALS.put(entityId, List.copyOf(entries));
+        CONFLICTS.put(entityId, conflict);
+    }
+
+    public static synchronized com.respectcraft.relic.RelicVisibility.ConflictMode conflict(int entityId) {
+        return com.respectcraft.relic.RelicVisibility.ConflictMode.byOrdinal(CONFLICTS.getOrDefault(entityId, 0));
+    }
+
+    /** O slot da entidade tem visual publicado (equipado e visivel)? Sem ele, o pulso vira faisca no jogador. */
+    public static synchronized boolean shown(int entityId, int slot) {
+        for (VisualEntry e : VISUALS.getOrDefault(entityId, List.of())) if (e.slot() == slot) return true;
+        return false;
     }
 
     public static synchronized void pulse(int entityId, int slot, int kind) {
         PULSES.put(((long) entityId << 8) | (slot & 0xFF), new long[]{Util.getMillis(), kind});
+        // Etapa 4.18.0: reliquia escondida (ou sem modelo) ainda da o retorno de combate — uma faisca no jogador
+        if (!shown(entityId, slot) && HIDDEN_PULSES.size() < 64) HIDDEN_PULSES.add(new int[]{entityId, kind});
+    }
+
+    /** Pulsos de slots sem visual publicado desde a ultima chamada (o cliente desenha a faisca de retorno). */
+    public static synchronized List<int[]> drainHiddenPulses() {
+        if (HIDDEN_PULSES.isEmpty()) return List.of();
+        List<int[]> out = List.copyOf(HIDDEN_PULSES);
+        HIDDEN_PULSES.clear();
+        return out;
     }
 
     /** Milissegundos desde o ultimo pulso do slot (ou um numero grande). */
@@ -58,14 +81,17 @@ public final class RelicClientCache {
 
     public static synchronized void forget(int entityId) {
         VISUALS.remove(entityId);
+        CONFLICTS.remove(entityId);
         PULSES.keySet().removeIf(k -> (k >> 8) == entityId);
     }
 
     public static synchronized void clear() {
-        loadout = new RelicNetworking.LoadoutSync(List.of(), List.of(Optional.empty(), Optional.empty(), Optional.empty()), 0, 0);
+        loadout = RelicNetworking.LoadoutSync.empty();
         received = false;
         version++;
         VISUALS.clear();
+        CONFLICTS.clear();
         PULSES.clear();
+        HIDDEN_PULSES.clear();
     }
 }

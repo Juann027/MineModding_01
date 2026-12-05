@@ -80,10 +80,10 @@ grep -q 'Cinematic notice secret_discovered (500 ms) sent to 0 players' "$log" |
 [ -f run/config/respectcraft-element-server.toml ] || fail "config respectcraft-element-server.toml não foi gerada"
 # Etapa 4.14: reliquias (definicoes de dados, tipos de habilidade, relatorio de RNG com semente fixa, config).
 [ -f run/config/respectcraft-relics-server.toml ] || fail "config respectcraft-relics-server.toml não foi gerada"
-grep -q 'Relics: 23 definitions loaded, 1 packs' "$log" || fail "definições de relíquia não carregaram"
-grep -q 'Relics (23): respectcraft:dev/resonance_prism \[epic, power\], respectcraft:dev/kinetic_aegis' "$log" \
+grep -q 'Relics: 27 definitions loaded, 1 packs' "$log" || fail "definições de relíquia não carregaram"
+grep -q 'Relics (27): respectcraft:dev/resonance_prism \[epic, power\], respectcraft:dev/kinetic_aegis' "$log" \
   || fail "/respectcraft relic list não respondeu"
-grep -q 'Relic definitions: OK (23)' "$log" || fail "/respectcraft relic validate encontrou problemas (esperado: 3 de dev + 20 do pacote experimental)"
+grep -q 'Relic definitions: OK (27)' "$log" || fail "/respectcraft relic validate encontrou problemas (esperado: 3 de dev + 4 materiais de dev + 20 do pacote experimental)"
 grep -q 'respectcraft:experimental — Experimental Relic Collection: enabled, 20/20 loaded' "$log" || fail "pacote experimental de reliquias não carregou inteiro"
 grep -q 'Relic assets: OK' "$log" || fail "/respectcraft relic assets encontrou arquivos faltando"
 [ -f run/config/respectcraft-relics-startup.toml ] || fail "config respectcraft-relics-startup.toml não foi gerada"

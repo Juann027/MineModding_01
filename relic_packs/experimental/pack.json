@@ -727,7 +727,8 @@
           "Refracted Fortune",
           "Passive: higher Luck."
         ]
-      }
+      },
+      "equip": "primary"
     },
     "cairn_oracle": {
       "rarity": "epic",
@@ -958,7 +959,8 @@
         "type": "minecraft:small_flame",
         "interval": 36,
         "tinted": false
-      }
+      },
+      "equip": "secondary"
     },
     "bell_of_forgetting": {
       "rarity": "rare",
@@ -1032,7 +1034,8 @@
           "Steeped",
           "Passive: higher max health."
         ]
-      }
+      },
+      "equip": "secondary"
     },
     "moth_of_the_last_dawn": {
       "rarity": "rare",
@@ -1067,7 +1070,8 @@
           "Flutter",
           "Passive: less fall damage."
         ]
-      }
+      },
+      "equip": "secondary"
     },
     "compass_of_the_unfound": {
       "rarity": "rare",

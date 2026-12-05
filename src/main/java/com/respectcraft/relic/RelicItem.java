@@ -17,6 +17,10 @@ import net.minecraft.world.level.Level;
  * Item unico de todas as reliquias (Etapa 4.14): nome, dicas, icone e cor vem da copia/definicao no Data Component,
  * entao reliquias novas nao registram itens. Nao empilha, nao queima. Uma pilha so com {@code relic_template} vira copia
  * de verdade no servidor quando passa pelo inventario de um jogador ({@link #inventoryTick}).
+ *
+ * <p>Etapa 4.18.0 (acervo exclusivo): a pilha no mundo (chao, bau, loot) e so a representacao fisica da descoberta. Ao
+ * entrar no inventario de um jogador ela vai para o acervo do menu K no mesmo tick (cofre, ou fila pendente com o cofre
+ * cheio — nunca apagada), entao reliquias nao ocupam slots comuns como armazenamento permanente.
  */
 public final class RelicItem extends Item {
     public RelicItem(Properties properties) { super(properties); }
@@ -30,10 +34,11 @@ public final class RelicItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        if (level instanceof ServerLevel server && entity instanceof ServerPlayer player && !stack.has(ModDataComponents.RELIC.get())
-                && stack.has(ModDataComponents.RELIC_TEMPLATE.get())) {
+        if (!(level instanceof ServerLevel server) || !(entity instanceof ServerPlayer player) || stack.isEmpty()) return;
+        if (!stack.has(ModDataComponents.RELIC.get()) && stack.has(ModDataComponents.RELIC_TEMPLATE.get())) {
             RelicAcquisition.rollTemplate(server, stack, player, "template");
         }
+        if (stack.has(ModDataComponents.RELIC.get()) && !player.isSpectator()) RelicService.absorbFromInventory(player, stack);
     }
 
     @Override
@@ -47,6 +52,7 @@ public final class RelicItem extends Item {
         lines.add(Component.translatable(def.rarity().translationKey()).withStyle(s -> s.withColor(def.rarity().color() & 0xFFFFFF))
                 .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.translatable("relic.respectcraft.class." + def.classification()).withStyle(ChatFormatting.GRAY)));
+        lines.add(equipLine(def).withStyle(ChatFormatting.DARK_AQUA));
         if (r == null) {
             lines.add(Component.translatable("item.respectcraft.relic.unrolled").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
             return;
@@ -70,6 +76,17 @@ public final class RelicItem extends Item {
         }
         if (r.favorite()) lines.add(Component.translatable("relic.respectcraft.tooltip.favorite").withStyle(ChatFormatting.YELLOW));
         lines.add(Component.translatable("relic.respectcraft.tooltip.hint").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+    }
+
+    /** Classificacao + elegibilidade (Etapa 4.18.0): "Complete relic · Primary / Secondary", "Crafting material · Not equippable". */
+    public static net.minecraft.network.chat.MutableComponent equipLine(RelicDefinition def) {
+        net.minecraft.network.chat.MutableComponent line = Component.translatable(def.kind().translationKey()).append(" · ");
+        if (!def.equippable()) return line.append(Component.translatable("relic.respectcraft.slot.none"));
+        for (int i = 0; i < def.slots().size(); i++) {
+            if (i > 0) line.append(" / ");
+            line.append(Component.translatable(def.slots().get(i).translationKey()));
+        }
+        return line;
     }
 
     /** Valor de um stat como texto ("3", "4.5 s", "25%"). */

@@ -10,6 +10,8 @@ import com.respectcraft.relic.RelicCosmeticDef;
 import com.respectcraft.relic.RelicDefinition;
 import com.respectcraft.relic.RelicDistribution;
 import com.respectcraft.relic.RelicInstance;
+import com.respectcraft.relic.RelicKind;
+import com.respectcraft.relic.RelicLoadout;
 import com.respectcraft.relic.RelicMath;
 import com.respectcraft.relic.RelicMigration;
 import com.respectcraft.relic.RelicOriginDef;
@@ -18,6 +20,8 @@ import com.respectcraft.relic.RelicProgressionDef;
 import com.respectcraft.relic.RelicQuality;
 import com.respectcraft.relic.RelicRng;
 import com.respectcraft.relic.RelicRules;
+import com.respectcraft.relic.RelicSlotCategory;
+import com.respectcraft.relic.RelicVisibility;
 import com.respectcraft.relic.RelicStatDef;
 import com.respectcraft.relic.RelicVisualDef;
 import com.respectcraft.relic.RelicVisualLayout;
@@ -313,25 +317,151 @@ final class RelicSelfTest {
                 {"id":"respectcraft:selftest/g1","stacking":{"policy":"unique","exclusive_group":"aura"}}""");
         RelicDefinition g2 = parse("""
                 {"id":"respectcraft:selftest/g2","stacking":{"policy":"unique","exclusive_group":"aura"}}""");
+        check(f, RelicRules.EQUIP_SLOTS == 8 && RelicRules.PRIMARY_SLOTS == 3 && RelicRules.SECONDARY_SLOTS == 5, "4.18.0: 3 primarios + 5 secundarios");
         List<RelicRules.Equipped> eq = new ArrayList<>();
         eq.add(new RelicRules.Equipped(0, u1, inst(u1)));
         eq.add(new RelicRules.Equipped(1, u2, inst(u2)));
         check(f, RelicRules.canEquip(u3, inst(u3), -1, eq, true) == RelicRules.Result.OK && RelicRules.firstFree(eq) == 2, "terceiro slot");
         eq.add(new RelicRules.Equipped(2, u3, inst(u3)));
-        check(f, RelicRules.canEquip(u4, inst(u4), -1, eq, true) == RelicRules.Result.SLOTS_FULL, "quarta reliquia aceita");
+        // primarios cheios: a definicao "both" (padrao) cai no primeiro secundario
+        check(f, RelicRules.resolveSlot(u4, -1, eq) == 3 && RelicRules.canEquip(u4, inst(u4), -1, eq, true) == RelicRules.Result.OK, "quarta vai ao secundario i");
         check(f, RelicRules.canEquip(u4, inst(u4), 1, eq, true) == RelicRules.Result.OK, "troca num slot ocupado recusada");
-        check(f, RelicRules.canEquip(u4, inst(u4), 3, eq, true) == RelicRules.Result.BAD_SLOT, "slot 4 aceito");
+        check(f, RelicRules.canEquip(u4, inst(u4), 7, eq, true) == RelicRules.Result.OK, "secundario v recusado");
+        check(f, RelicRules.canEquip(u4, inst(u4), 8, eq, true) == RelicRules.Result.BAD_SLOT, "slot 9 aceito");
+        List<RelicRules.Equipped> full = new ArrayList<>(eq);
+        for (int k = 3; k < 8; k++) {
+            RelicDefinition d = parse(UNIQUE.formatted("f" + k));
+            full.add(new RelicRules.Equipped(k, d, inst(d)));
+        }
+        check(f, RelicRules.canEquip(u4, inst(u4), -1, full, true) == RelicRules.Result.SLOTS_FULL && RelicRules.firstFree(full) == -1, "nona reliquia aceita");
         check(f, RelicRules.canEquip(u1, eq.get(0).instance(), 2, eq, true) == RelicRules.Result.ALREADY_EQUIPPED, "mesma copia duas vezes");
         List<RelicRules.Equipped> one = List.of(new RelicRules.Equipped(0, u1, inst(u1)));
         check(f, RelicRules.canEquip(u1, inst(u1), -1, one, true) == RelicRules.Result.UNIQUE_EQUIPPED, "duplicata de unica equipada");
+        // unica vale para o equipamento inteiro (primario I x secundario i)
+        check(f, RelicRules.canEquip(u1, inst(u1), 3, one, true) == RelicRules.Result.UNIQUE_EQUIPPED, "unica duplicada entre categorias");
         List<RelicRules.Equipped> two = List.of(new RelicRules.Equipped(0, stack, inst(stack)), new RelicRules.Equipped(1, stack, inst(stack)));
-        check(f, RelicRules.canEquip(stack, inst(stack), -1, two, true) == RelicRules.Result.MAX_COPIES, "copias acima do maximo");
+        check(f, RelicRules.canEquip(stack, inst(stack), 2, two, true) == RelicRules.Result.MAX_COPIES, "copias acima do maximo na categoria");
+        // as outras politicas contam por categoria: duas primarias + uma secundaria cabem
+        check(f, RelicRules.canEquip(stack, inst(stack), -1, two, true) == RelicRules.Result.OK
+                && RelicRules.autoSlot(stack, inst(stack), two, c -> true) == 3, "empilhamento por categoria (primarias no limite -> secundaria)");
+        check(f, RelicRules.canEquip(stack, inst(stack), 3, two, true) == RelicRules.Result.OK, "empilhamento secundario independente");
         check(f, RelicRules.canEquip(stack, inst(stack), -1, two.subList(0, 1), true) == RelicRules.Result.OK, "segunda copia empilhavel recusada");
-        check(f, RelicRules.canEquip(g2, inst(g2), -1, List.of(new RelicRules.Equipped(0, g1, inst(g1))), true) == RelicRules.Result.EXCLUSIVE_GROUP,
-                "grupo exclusivo");
+        check(f, RelicRules.canEquip(g2, inst(g2), 5, List.of(new RelicRules.Equipped(0, g1, inst(g1))), true) == RelicRules.Result.EXCLUSIVE_GROUP,
+                "grupo exclusivo entre categorias");
         check(f, RelicRules.canEquip(u4, inst(u4), -1, List.of(), false) == RelicRules.Result.CONDITIONS, "condicoes de equipar");
         check(f, RelicRules.canEquip(null, inst(u4), -1, List.of(), true) == RelicRules.Result.UNKNOWN_DEFINITION, "tipo desconhecido");
-        check(f, RelicRules.EQUIP_SLOTS == 3, "mais de tres slots");
+        categories(f);
+    }
+
+    /** Etapa 4.18.0: elegibilidade por categoria, tipos de material, movimentos, teclas, visibilidade e acervo. */
+    private static void categories(List<String> f) {
+        RelicDefinition secOnly = parse("""
+                {"id":"respectcraft:selftest/sec","equip":"secondary"}""");
+        RelicDefinition priOnly = parse("""
+                {"id":"respectcraft:selftest/pri","equip":{"slots":["primary"]}}""");
+        RelicDefinition prefSec = parse("""
+                {"id":"respectcraft:selftest/pref","equip":{"slots":["secondary","primary"],
+                 "secondary":{"stacking":{"policy":"additive","max_copies":5},"conditions":[{"type":"health_above","fraction":0.5}]}}}""");
+        RelicDefinition craft = parse("""
+                {"id":"respectcraft:selftest/craft","kind":"crafting_material","material":{"tags":["cosmic_gem"],"set":"stones"}}""");
+        RelicDefinition frag = parse("""
+                {"id":"respectcraft:selftest/frag","kind":"fragment"}""");
+        RelicDefinition func = parse("""
+                {"id":"respectcraft:selftest/func","kind":"functional_material"}""");
+        RelicDefinition catalyst = parse("""
+                {"id":"respectcraft:selftest/cat","kind":"fusion_catalyst","equip":"secondary"}""");
+        check(f, Relics.problems().isEmpty() && secOnly.problem() == null && priOnly.problem() == null && prefSec.problem() == null, "definicoes de categoria");
+        check(f, secOnly.slots().equals(List.of(RelicSlotCategory.SECONDARY)) && !secOnly.allows(RelicSlotCategory.PRIMARY), "atalho secondary");
+        check(f, parse(UNIQUE.formatted("both")).slots().equals(List.of(RelicSlotCategory.PRIMARY, RelicSlotCategory.SECONDARY)), "padrao = as duas");
+        check(f, RelicRules.canEquip(secOnly, inst(secOnly), 0, List.of(), true) == RelicRules.Result.WRONG_CATEGORY, "so secundaria num primario");
+        check(f, RelicRules.resolveSlot(secOnly, -1, List.of()) == 3 && RelicRules.resolveSlot(prefSec, -1, List.of()) == 3, "preferencia de categoria");
+        check(f, RelicRules.canEquip(priOnly, inst(priOnly), 4, List.of(), true) == RelicRules.Result.WRONG_CATEGORY, "so primaria num secundario");
+        check(f, prefSec.stacking(RelicSlotCategory.SECONDARY).allowedCopies() == 5 && prefSec.stacking(RelicSlotCategory.PRIMARY).allowedCopies() == 1
+                && prefSec.equipConditions(RelicSlotCategory.SECONDARY).size() == 1 && prefSec.equipConditions(RelicSlotCategory.PRIMARY).isEmpty(),
+                "regras proprias por categoria");
+        // classificacao separada da elegibilidade
+        check(f, craft.kind() == RelicKind.CRAFTING_MATERIAL && !craft.equippable() && craft.problem() == null && craft.ingredient()
+                && craft.material().tags().equals(List.of("cosmic_gem")) && craft.material().set().orElse("").equals("stones"), "material so de criacao");
+        check(f, RelicRules.canEquip(craft, inst(craft), -1, List.of(), true) == RelicRules.Result.NOT_EQUIPPABLE
+                && RelicRules.canEquip(craft, inst(craft), 0, List.of(), true) == RelicRules.Result.NOT_EQUIPPABLE, "material so de criacao equipado");
+        check(f, !frag.equippable() && func.equippable() && func.slots().size() == 2 && catalyst.slots().equals(List.of(RelicSlotCategory.SECONDARY)),
+                "padroes por tipo (fragmento sem encaixe, material funcional equipavel, catalisador com override)");
+        check(f, rejected("""
+                {"id":"respectcraft:selftest/cm2","kind":"crafting_material","equip":"primary"}"""), "material so de criacao com encaixe aceito");
+        check(f, rejected("""
+                {"id":"respectcraft:selftest/st9","equip":{"primary":{"stacking":{"policy":"additive","max_copies":4}}}}"""),
+                "max_copies acima dos 3 primarios aceito");
+        check(f, rejected("""
+                {"id":"respectcraft:selftest/bad","equip":"tertiary"}""") && rejected("""
+                {"id":"respectcraft:selftest/bad2","kind":"legendary_thing"}"""), "categoria/tipo desconhecido aceito");
+        RelicDefinition back = RelicDefinition.CODEC.parse(JsonOps.INSTANCE, RelicDefinition.CODEC.encodeStart(JsonOps.INSTANCE, prefSec)
+                .getOrThrow(IllegalStateException::new)).getOrThrow(IllegalStateException::new);
+        check(f, back.slots().equals(prefSec.slots()) && back.stacking(RelicSlotCategory.SECONDARY).equals(prefSec.stacking(RelicSlotCategory.SECONDARY))
+                && back.kind() == prefSec.kind(), "codec de equip/kind perde dados");
+        // movimentos validados nas duas categorias
+        RelicDefinition both = parse(UNIQUE.formatted("mv"));
+        List<RelicRules.Equipped> eq = List.of(new RelicRules.Equipped(0, both, inst(both)), new RelicRules.Equipped(3, secOnly, inst(secOnly)));
+        check(f, RelicRules.canMove(eq, 0, 4, true, true) == RelicRules.Result.OK, "mover para secundario livre");
+        check(f, RelicRules.canMove(eq, 3, 1, true, true) == RelicRules.Result.WRONG_CATEGORY, "secundaria movida para primario");
+        check(f, RelicRules.canMove(eq, 0, 3, true, true) == RelicRules.Result.WRONG_CATEGORY, "troca leva so-secundaria ao primario");
+        check(f, RelicRules.canMove(eq, 5, 0, true, true) == RelicRules.Result.NOT_FOUND && RelicRules.canMove(eq, 0, 9, true, true) == RelicRules.Result.BAD_SLOT,
+                "movimento de slot vazio/invalido");
+        // teclas: a N-esima equipada com ativa, na ordem dos slots
+        boolean[] keyed = {false, true, false, true, false, false, true, true};
+        check(f, RelicRules.slotForKey(0, keyed) == 1 && RelicRules.slotForKey(1, keyed) == 3 && RelicRules.slotForKey(3, keyed) == 7
+                && RelicRules.slotForKey(4, keyed) == -1 && RelicRules.keyForSlot(6, keyed) == 2 && RelicRules.keyForSlot(0, keyed) == -1, "teclas por slot");
+        // visibilidade: nunca muda o que esta equipado; global > categoria > slot
+        check(f, RelicVisibility.visible(0, 0, 0) && !RelicVisibility.visible(0, RelicVisibility.HIDE_ALL, 0)
+                && !RelicVisibility.visible(1, RelicVisibility.HIDE_PRIMARY, 0) && RelicVisibility.visible(4, RelicVisibility.HIDE_PRIMARY, 0)
+                && !RelicVisibility.visible(4, RelicVisibility.HIDE_SECONDARY, 0) && !RelicVisibility.visible(5, 0, 1 << 5)
+                && !RelicVisibility.visible(8, 0, 0), "regras de visibilidade");
+        // fila pendente: so cabe a sobra do acervo, nada e descartado
+        check(f, RelicRules.pendingToStore(30, 36, 10) == 6 && RelicRules.pendingToStore(36, 36, 4) == 0 && RelicRules.pendingToStore(40, 36, 2) == 0,
+                "fila pendente");
+        RelicInstance a = inst(both);
+        UUID fresh = new UUID(7L, 9L);
+        RelicInstance re = a.withInstanceId(fresh);
+        check(f, re.instanceId().equals(fresh) && re.rolls().equals(a.rolls()) && re.origin().equals(a.origin()) && re.seed() == a.seed()
+                && re.cosmeticSeed() == a.cosmeticSeed() && re.xp() == a.xp() && re.acquired().equals(a.acquired()), "nova identidade muda as rolagens");
+        loadoutCodec(f, a);
+    }
+
+    /** Acervo da 4.17.1 (3 equipadas, sem format) abre com as tres em I-III; entradas extras nunca somem. */
+    private static void loadoutCodec(List<String> f, RelicInstance sample) {
+        var stackCodec = net.minecraft.world.item.ItemStack.OPTIONAL_CODEC;
+        java.util.function.Function<RelicInstance, com.google.gson.JsonElement> js = r ->
+                stackCodec.encodeStart(JsonOps.INSTANCE, com.respectcraft.relic.RelicItems.stack(r)).getOrThrow(IllegalStateException::new);
+        RelicDefinition d = parse(UNIQUE.formatted("lc"));
+        List<RelicInstance> copies = new ArrayList<>();
+        for (int k = 0; k < 11; k++) copies.add(k == 0 ? sample : inst(d));
+        com.google.gson.JsonObject legacy = new com.google.gson.JsonObject();
+        com.google.gson.JsonArray eqArr = new com.google.gson.JsonArray(), stArr = new com.google.gson.JsonArray();
+        for (int k = 0; k < 3; k++) eqArr.add(js.apply(copies.get(k)));
+        stArr.add(js.apply(copies.get(3)));
+        legacy.add("equipped", eqArr);
+        legacy.add("storage", stArr);
+        legacy.addProperty("hidden", 0b101);
+        RelicLoadout l = RelicLoadout.CODEC.parse(JsonOps.INSTANCE, legacy).getOrThrow(IllegalStateException::new);
+        boolean order = true;
+        for (int k = 0; k < 3; k++) order &= copies.get(k).equals(com.respectcraft.relic.RelicItems.instance(l.equipped(k)));
+        for (int k = 3; k < 8; k++) order &= l.equipped(k).isEmpty();
+        check(f, order && l.loadedFormat() == 1 && l.hiddenMask() == 0b101 && l.storage().size() == 1 && l.pending().isEmpty()
+                && l.conflict() == RelicVisibility.ConflictMode.PER_RELIC && l.copies() == 4, "migracao 4.17.1 -> 4.18.0 (3 em I-III)");
+        // regravado no formato 2 e relido igual
+        var again = RelicLoadout.CODEC.parse(JsonOps.INSTANCE, RelicLoadout.CODEC.encodeStart(JsonOps.INSTANCE, l).getOrThrow(IllegalStateException::new))
+                .getOrThrow(IllegalStateException::new);
+        check(f, again.loadedFormat() == RelicLoadout.FORMAT && again.copies() == 4 && again.hiddenMask() == 0b101
+                && com.respectcraft.relic.RelicItems.instance(again.equipped(2)).equals(copies.get(2)), "acervo formato 2 perde dados");
+        // save adulterado com 10 equipadas: as duas extras voltam ao acervo (nada apagado)
+        com.google.gson.JsonObject tamper = new com.google.gson.JsonObject();
+        com.google.gson.JsonArray many = new com.google.gson.JsonArray();
+        for (int k = 0; k < 10; k++) many.add(js.apply(copies.get(k)));
+        tamper.add("equipped", many);
+        tamper.addProperty("visibility", RelicVisibility.HIDE_ALL);
+        RelicLoadout t = RelicLoadout.CODEC.parse(JsonOps.INSTANCE, tamper).getOrThrow(IllegalStateException::new);
+        check(f, t.copies() == 10 && t.equippedCount() == 8 && t.storage().size() == 2, "entradas alem dos oito slots apagadas");
+        // visibilidade nunca muda a jogabilidade: a lista do motor de efeitos ignora o visual
+        check(f, com.respectcraft.relic.RelicService.equipped(t).size() == 8 && !t.drawn(0) && !t.drawn(7), "visibilidade alterou o equipamento");
     }
 
     private static long nextSeed = 1L;
@@ -440,6 +570,20 @@ final class RelicSelfTest {
         RelicVisualLayout.Request f2 = new RelicVisualLayout.Request(1, 0, RelicAnchor.FLOAT, null, null, RelicVisualDef.Conflict.HIDE);
         var floats = RelicVisualLayout.resolve(List.of(f1, f2));
         check(f, floats.get(1).visible() && floats.get(1).stackIndex() == 1, "ancoras livres nunca escondem");
+        // Etapa 4.18.0: modo do dono e prioridade das primarias (a ordem da entrada nao decide)
+        RelicVisualLayout.Request sec = new RelicVisualLayout.Request(6, 0, RelicAnchor.CHEST, null, null, RelicVisualDef.Conflict.SHIFT);
+        RelicVisualLayout.Request pri = new RelicVisualLayout.Request(1, 0, RelicAnchor.CHEST, null, null, RelicVisualDef.Conflict.SHIFT);
+        var hidden = RelicVisualLayout.resolve(List.of(sec, pri), RelicVisibility.ConflictMode.HIDE);
+        check(f, hidden.get(1).visible() && !hidden.get(0).visible() && hidden.get(0).request().slot() == 6, "conflito HIDE do dono (primaria vence)");
+        var shifted = RelicVisualLayout.resolve(List.of(a, hide), RelicVisibility.ConflictMode.SHIFT);
+        check(f, shifted.get(1).visible() && shifted.get(1).stackIndex() == 1, "conflito SHIFT do dono sobrepoe a definicao");
+        check(f, RelicVisualLayout.resolve(List.of(a, hide), RelicVisibility.ConflictMode.PER_RELIC).get(1).visible() == false, "PER_RELIC usa a definicao");
+        List<RelicVisualLayout.Request> eight = new ArrayList<>();
+        for (int k = 0; k < 8; k++) eight.add(new RelicVisualLayout.Request(k, 0, RelicAnchor.FLOAT, null, null, RelicVisualDef.Conflict.HIDE));
+        var all8 = RelicVisualLayout.resolve(eight, RelicVisibility.ConflictMode.HIDE);
+        boolean ok8 = all8.size() == 8;
+        for (var p : all8) ok8 &= p.visible();
+        check(f, ok8, "oito reliquias flutuantes");
     }
 
     private static void migration(List<String> f) {

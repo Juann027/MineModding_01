@@ -1,0 +1,61 @@
+{
+  "_comment": "Etapa 4.18.0: fixture de desenvolvimento da classificacao de materiais (dev_only, sem loot de sobrevivencia, sem visual no corpo; icone generico do item). Nada consome 'material' ainda: ponto de extensao da Arcane Forge/fusao futuras.",
+  "id": "respectcraft:dev/materials/volt_coil",
+  "version": 1,
+  "rarity": "uncommon",
+  "classification": "mobility",
+  "kind": "functional_material",
+  "equip": "secondary",
+  "material": {
+    "tags": [
+      "conductor"
+    ]
+  },
+  "stats": [
+    {
+      "id": "coil_speed",
+      "min": 0.02,
+      "max": 0.05,
+      "distribution": "standard",
+      "unit": "%"
+    }
+  ],
+  "abilities": [
+    {
+      "id": "spark_step",
+      "type": "respectcraft:attribute_bonus",
+      "activation": "passive",
+      "params": {
+        "attribute": "minecraft:generic.movement_speed",
+        "stat": "coil_speed",
+        "operation": "multiply_base"
+      }
+    }
+  ],
+  "stacking": {
+    "policy": "additive",
+    "max_copies": 2
+  },
+  "acquisition": {
+    "pools": [
+      {
+        "pool": "respectcraft:dev",
+        "weight": 1
+      }
+    ],
+    "dev_only": true
+  },
+  "origin": {
+    "mode": "random",
+    "min_digits": 8,
+    "max_digits": 14
+  },
+  "cosmetic": {
+    "gem": "#FFD84A",
+    "secondary": "#3A3F4A",
+    "hue_range": 8
+  },
+  "visual": {
+    "icon": 3
+  }
+}

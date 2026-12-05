@@ -2,6 +2,7 @@ package com.respectcraft.network;
 
 import com.respectcraft.RespectCraft;
 import com.respectcraft.relic.RelicInstance;
+import com.respectcraft.relic.RelicRules;
 import com.respectcraft.relic.RelicService;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -100,30 +101,54 @@ public final class RelicNetworking {
         }
     }
 
-    /** Servidor -> dono: acervo e equipamento (so quando mudam). */
-    public record LoadoutSync(List<RelicView> storage, List<Optional<RelicView>> equipped, int hiddenMask, int capacity)
-            implements CustomPacketPayload {
+    /**
+     * Servidor -> dono: acervo e equipamento (so quando mudam). Etapa 4.18.0: oito encaixes (0..2 primarios, 3..7
+     * secundarios), a fila pendente (acervo cheio), a visibilidade escolhida e o modo de conflito de ancora.
+     */
+    public record LoadoutSync(List<RelicView> storage, List<Optional<RelicView>> equipped, int hiddenMask, int capacity,
+                              List<RelicView> pending, int visibility, int conflict) implements CustomPacketPayload {
         public static final Type<LoadoutSync> TYPE = new Type<>(RespectCraft.id("relic_loadout"));
         public static final StreamCodec<RegistryFriendlyByteBuf, LoadoutSync> STREAM_CODEC = StreamCodec.of((b, p) -> {
             b.writeVarInt(p.storage().size());
             for (RelicView v : p.storage()) RelicView.CODEC.encode(b, v);
-            for (int k = 0; k < 3; k++) {
+            for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
                 Optional<RelicView> v = k < p.equipped().size() ? p.equipped().get(k) : Optional.empty();
                 b.writeBoolean(v.isPresent());
                 v.ifPresent(view -> RelicView.CODEC.encode(b, view));
             }
             b.writeVarInt(p.hiddenMask());
             b.writeVarInt(p.capacity());
+            b.writeVarInt(p.pending().size());
+            for (RelicView v : p.pending()) RelicView.CODEC.encode(b, v);
+            b.writeVarInt(p.visibility());
+            b.writeVarInt(p.conflict());
         }, b -> {
-            int n = Math.min(512, b.readVarInt());
+            int n = Math.min(MAX_LIST, b.readVarInt());
             List<RelicView> storage = new ArrayList<>(n);
             for (int k = 0; k < n; k++) storage.add(RelicView.CODEC.decode(b));
-            List<Optional<RelicView>> equipped = new ArrayList<>(3);
-            for (int k = 0; k < 3; k++) equipped.add(b.readBoolean() ? Optional.of(RelicView.CODEC.decode(b)) : Optional.empty());
-            return new LoadoutSync(storage, equipped, b.readVarInt(), b.readVarInt());
+            List<Optional<RelicView>> equipped = new ArrayList<>(RelicRules.EQUIP_SLOTS);
+            for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) equipped.add(b.readBoolean() ? Optional.of(RelicView.CODEC.decode(b)) : Optional.empty());
+            int hidden = b.readVarInt(), capacity = b.readVarInt();
+            int m = Math.min(MAX_LIST, b.readVarInt());
+            List<RelicView> pending = new ArrayList<>(m);
+            for (int k = 0; k < m; k++) pending.add(RelicView.CODEC.decode(b));
+            return new LoadoutSync(storage, equipped, hidden, capacity, pending, b.readVarInt(), b.readVarInt());
         });
+
+        /** Estado vazio (antes da primeira sincronizacao e depois do logout). */
+        public static LoadoutSync empty() {
+            List<Optional<RelicView>> slots = new ArrayList<>(RelicRules.EQUIP_SLOTS);
+            for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) slots.add(Optional.empty());
+            return new LoadoutSync(List.of(), slots, 0, 0, List.of(), 0, 0);
+        }
+
+        public boolean drawn(int slot) { return com.respectcraft.relic.RelicVisibility.visible(slot, visibility, hiddenMask); }
+
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    /** Limite de copias por lista num pacote (acervo e fila pendente): bem acima de {@code RelicRules.MAX_STORAGE}. */
+    static final int MAX_LIST = 2048;
 
     /** Parte publica de uma reliquia equipada e visivel: o necessario para desenhar a copia certa. */
     public record VisualEntry(int slot, ResourceLocation relic, long cosmeticSeed, float quality) {
@@ -135,12 +160,16 @@ public final class RelicNetworking {
                 VisualEntry::new);
     }
 
-    /** Servidor -> quem ve o jogador (e ele mesmo): o visual publico do equipamento (equipar, login, rastreio). */
-    public record VisualSync(int entityId, List<VisualEntry> entries) implements CustomPacketPayload {
+    /**
+     * Servidor -> quem ve o jogador (e ele mesmo): o visual publico do equipamento (equipar, login, rastreio). So os slots
+     * que o dono deixou visiveis (ate oito) e o modo de conflito de ancora dele ({@code RelicVisibility.ConflictMode}).
+     */
+    public record VisualSync(int entityId, List<VisualEntry> entries, int conflict) implements CustomPacketPayload {
         public static final Type<VisualSync> TYPE = new Type<>(RespectCraft.id("relic_visual"));
         public static final StreamCodec<RegistryFriendlyByteBuf, VisualSync> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, VisualSync::entityId,
-                VisualEntry.CODEC.apply(ByteBufCodecs.list(3)), VisualSync::entries,
+                VisualEntry.CODEC.apply(ByteBufCodecs.list(RelicRules.EQUIP_SLOTS)), VisualSync::entries,
+                ByteBufCodecs.VAR_INT, VisualSync::conflict,
                 VisualSync::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
@@ -156,23 +185,30 @@ public final class RelicNetworking {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Intencoes do jogador no menu. */
+    /**
+     * Intencoes do jogador no menu. Etapa 4.18.0: sem DEPOSIT_HAND/WITHDRAW (acervo exclusivo: as pilhas entram sozinhas e
+     * nao saem para o inventario comum); MOVE (slot -> slot), VISIBILITY (bit de {@code RelicVisibility}) e CONFLICT.
+     */
     public enum Action {
-        REFRESH, DEPOSIT_HAND, WITHDRAW, EQUIP, UNEQUIP, TOGGLE_VISUAL, FAVORITE, PROTECT;
+        REFRESH, EQUIP, UNEQUIP, MOVE, TOGGLE_VISUAL, FAVORITE, PROTECT, VISIBILITY, CONFLICT;
         static Action byOrdinal(int i) { Action[] a = values(); return i >= 0 && i < a.length ? a[i] : REFRESH; }
     }
 
     /**
      * Cliente -> servidor: uma acao sobre uma copia (pelo id unico, nunca por indice: pedidos atrasados nao pegam a copia
-     * errada) ou um slot. {@code slot} = slot de equipamento (EQUIP aceita -1 = primeiro livre).
+     * errada) ou um slot. {@code slot} = slot de equipamento (EQUIP aceita -1 = primeiro livre permitido; MOVE = destino).
+     * {@code arg} = MOVE: slot de origem; VISIBILITY: bit; CONFLICT: modo.
      */
-    public record ActionRequest(Action action, Optional<UUID> instance, int slot) implements CustomPacketPayload {
+    public record ActionRequest(Action action, Optional<UUID> instance, int slot, int arg) implements CustomPacketPayload {
         public static final Type<ActionRequest> TYPE = new Type<>(RespectCraft.id("relic_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ActionRequest> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT.map(Action::byOrdinal, Action::ordinal), ActionRequest::action,
                 ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), ActionRequest::instance,
                 ByteBufCodecs.VAR_INT, ActionRequest::slot,
+                ByteBufCodecs.VAR_INT, ActionRequest::arg,
                 ActionRequest::new);
+
+        public ActionRequest(Action action, Optional<UUID> instance, int slot) { this(action, instance, slot, 0); }
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -185,11 +221,12 @@ public final class RelicNetworking {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        // "2": Etapa 4.18.0 mudou os pacotes (oito encaixes, fila pendente, visibilidade, MOVE)
+        var registrar = event.registrar("2");
         // Lambdas (nunca method reference) para o servidor dedicado nao carregar classes de cliente.
         registrar.playToClient(LoadoutSync.TYPE, LoadoutSync.STREAM_CODEC, (payload, context) -> RelicClientCache.receive(payload));
         registrar.playToClient(VisualSync.TYPE, VisualSync.STREAM_CODEC,
-                (payload, context) -> RelicClientCache.receiveVisual(payload.entityId(), payload.entries()));
+                (payload, context) -> RelicClientCache.receiveVisual(payload.entityId(), payload.entries(), payload.conflict()));
         registrar.playToClient(Pulse.TYPE, Pulse.STREAM_CODEC,
                 (payload, context) -> RelicClientCache.pulse(payload.entityId(), payload.slot(), payload.kind()));
         registrar.playToServer(ActionRequest.TYPE, ActionRequest.STREAM_CODEC, (payload, context) -> {

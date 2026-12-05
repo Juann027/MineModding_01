@@ -217,7 +217,9 @@ final class ArcaneSelfTest {
         }
         check(f, bad.isEmpty(), "layout: relic regions overlap or leave the plate: " + bad);
         RelicLayout l = RelicLayout.compute(0F, 0F, 520F, 300F, true, 6, true);
-        check(f, l.shelfCount() > 0 && l.shelfCount() <= 6, "layout: secondary shelf fits");
+        check(f, l.shelfCount() > 0 && l.shelfCount() <= 6, "layout: favorites shelf fits beside the secondary sockets");
+        check(f, l.secondary()[2] >= RelicRules.SECONDARY_SLOTS * RelicLayout.SECONDARY_SIZE && l.secondary()[1] > l.primary()[1]
+                && l.shelf()[0] >= l.secondary()[0] + l.secondary()[2], "layout: five secondary sockets on their own strip");
         check(f, RelicLayout.gridColumns(200F, 22F, 3F) == 7 && Arrays.equals(RelicLayout.visibleRows(50F, 100F, 25F, 40), new int[]{1, 6})
                 && Arrays.equals(RelicLayout.visibleRows(0F, 100F, 25F, 0), new int[]{0, -1}), "layout: grid columns and visible rows");
         check(f, !RelicLayout.wide(300F) && RelicLayout.wide(560F), "layout: narrow plates use sub-views");
@@ -244,12 +246,13 @@ final class ArcaneSelfTest {
         check(f, ch.phase() == AbilityCardState.Phase.READY && Math.abs(ch.fill() - 1F / 3F) < 1e-4F, "cards: charges left = ready, fill = charges");
         check(f, AbilityCardState.of(true, true, false, 0, 0, 0, 0, false).phase() == AbilityCardState.Phase.DORMANT
                 && AbilityCardState.of(true, true, true, 0, 0, 0, 0, true).phase() == AbilityCardState.Phase.ACTIVE, "cards: dormant and toggled");
-        check(f, RelicRules.EQUIP_SLOTS == 3, "relic slots still come from the framework");
+        check(f, RelicRules.EQUIP_SLOTS == 8 && RelicRules.PRIMARY_SLOTS == 3, "relic slots still come from the framework (3 primary + 5 secondary)");
     }
 
     private static void separation(List<String> f) {
-        // the UI may only express intent: action, copy id and slot; never values (levels, stats, xp, rolls)
+        // the UI may only express intent: action, copy id, slot and one small argument (Stage 4.18.0: move source slot,
+        // visibility bit or conflict mode); never values (levels, stats, xp, rolls)
         List<String> components = Arrays.stream(RelicNetworking.ActionRequest.class.getRecordComponents()).map(c -> c.getName()).toList();
-        check(f, components.equals(List.of("action", "instance", "slot")), "separation: relic request carries only intent " + components);
+        check(f, components.equals(List.of("action", "instance", "slot", "arg")), "separation: relic request carries only intent " + components);
     }
 }

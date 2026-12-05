@@ -149,5 +149,13 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
         return new RelicInstance(instanceId, definition, version, origin, seed, cosmeticSeed, newRolls, xp, state, acquired, flags);
     }
 
+    /**
+     * Mesma copia com outra identidade (Etapa 4.18.0): so para a mesma identidade aparecer duas vezes (pilha duplicada
+     * por fora). Rolagens, sementes, origem, XP, estado e marcadores ficam identicos — nada e sorteado de novo.
+     */
+    public RelicInstance withInstanceId(UUID next) {
+        return new RelicInstance(next, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, flags);
+    }
+
     public double stateOr(String key, double fallback) { return state.getOrDefault(key, fallback); }
 }

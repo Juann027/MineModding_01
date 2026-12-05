@@ -1,0 +1,48 @@
+{
+  "_comment": "Etapa 4.18.0: fixture de desenvolvimento da classificacao de materiais (dev_only, sem loot de sobrevivencia, sem visual no corpo; icone generico do item). Nada consome 'material' ainda: ponto de extensao da Arcane Forge/fusao futuras.",
+  "id": "respectcraft:dev/materials/ember_fragment",
+  "version": 1,
+  "rarity": "uncommon",
+  "classification": "oddity",
+  "kind": "fragment",
+  "material": {
+    "tags": [
+      "ember"
+    ],
+    "set": "dev_constellation"
+  },
+  "stats": [
+    {
+      "id": "resonance",
+      "min": 1,
+      "max": 5,
+      "numeric": "integer",
+      "distribution": "standard"
+    }
+  ],
+  "stacking": {
+    "policy": "unique"
+  },
+  "acquisition": {
+    "pools": [
+      {
+        "pool": "respectcraft:dev",
+        "weight": 1
+      }
+    ],
+    "dev_only": true
+  },
+  "origin": {
+    "mode": "random",
+    "min_digits": 8,
+    "max_digits": 14
+  },
+  "cosmetic": {
+    "gem": "#FF7A3C",
+    "secondary": "#3A3F4A",
+    "hue_range": 8
+  },
+  "visual": {
+    "icon": 1
+  }
+}
