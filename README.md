@@ -80,8 +80,11 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   cópias, favoritar, proteger, ver valor sorteado × efetivo); as equipadas aparecem **no corpo** (flutuando, no peito,
   no pulso, no tornozelo) e acompanham animações e armadura. Habilidades por tecla de slot (slot 1 em **G**, slots 2 e 3
   sem tecla; **Shift** = ação alternativa). Definições são JSON (`data/<ns>/relics/`); guia em
-  [`docs/RELIC_DEVELOPMENT_GUIDE.md`](docs/RELIC_DEVELOPMENT_GUIDE.md). Hoje só existem três protótipos de desenvolvimento
-  (`/respectcraft relic give`), sem loot de sobrevivência.
+  [`docs/RELIC_DEVELOPMENT_GUIDE.md`](docs/RELIC_DEVELOPMENT_GUIDE.md). Há três protótipos de desenvolvimento e, desde a
+  Etapa 4.17, o pacote desligável **Experimental Relic Collection** (20 relíquias com modelo 3D, animação de repouso,
+  ícone animado e cores por cópia; 6 com mecânica, o resto marcado como placeholder), tudo por comando de operador
+  (`/respectcraft relic give|givepack|demo`), sem loot de sobrevivência. A seção Relics mostra encaixes, cofre em
+  grade e uma vitrine 3D que gira.
 - **Missões e janelas do sistema (Etapa 4.14):** o sistema revela missões quando as coisas certas acontecem (conquistas,
   mortes, finalizações, dimensões, outras missões) — algumas secretas. Janelas cinematográficas diante da visão
   anunciam descobertas, objetivos, conclusões e perigos sem travar os controles (tamanho, posição, opacidade, volume,
@@ -187,8 +190,9 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 - Inverted Realm é um MVP: sem portal (só o comando de admin), chão com blocos vanilla tingidos até a arte própria
   chegar, tronco retorcido com arte provisória e agua-vivas sem ataque.
 - `npc` é pasta reservada, ainda sem conteúdo.
-- Relíquias: só os três protótipos `respectcraft:dev/*` (arte e números provisórios, obtidos por comando/aba criativa
-  de operador); sem drops, baús ou recompensas de sobrevivência ainda.
+- Relíquias: os três protótipos `respectcraft:dev/*` e as 20 da Experimental Relic Collection (`respectcraft:experimental/*`,
+  14 só visuais/placeholder), obtidas por comando/aba criativa de operador; sem drops, baús ou recompensas de
+  sobrevivência ainda. O cofre não tem busca por texto (filtros e ordenação no lugar).
 - Avisos de portal só cobrem o portal do Nether vanilla (o mod ainda não tem portais) e eventos de mundo ainda não
   existem; a caça a recompensa só aceita alvos online na hora de abrir o contrato.
 

@@ -124,8 +124,10 @@ existem (ex. `SkillService`); cada categoria mantém as próprias regras de game
 > **Relíquias (Relic Framework):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
 > alternáveis; cargas, recarga, modos, condições reutilizáveis) com tecla por slot. Elas são do item equipado, não do
 > personagem; o sistema abaixo continua futuro e pode reaproveitar `relic.ability` (condições, recargas) quando chegar.
-> Pendências das relíquias: fontes de sobrevivência (loot, chefes, WorldForge), conteúdo real (só há três protótipos
-> `respectcraft:dev/*`), arte final e balanceamento.
+> Pendências das relíquias: fontes de sobrevivência (loot, chefes, WorldForge), conteúdo real (há três protótipos
+> `respectcraft:dev/*` e a Experimental Relic Collection da 4.17: 20 relíquias com arte real, 6 com mecânica e 14
+> `placeholder`), mecânicas das 14 placeholder, busca por texto no cofre (o menu no mundo não captura teclado),
+> raridade/qualidade por pacote em loot, arte final e balanceamento.
 
 Poderes usados fora de uma execução (ex.: Sword Slash, Energy Ball, área, projéteis, movimento, barreiras), ativados
 por tecla/atalho/menu holográfico e desbloqueados por missões, chefes, drops ou progressão. Prever cooldown, custo,

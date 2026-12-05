@@ -109,3 +109,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   `respectcraft:relic`, acervo = attachment `respectcraft:relics`, 3 slots). `RelicService` é o único dono; regras puras
   no `RelicSelfTest`; visual no corpo por `client.relic.RelicRenderLayer`; seção Relics do menu K. Rolagens nunca são
   sorteadas de novo. Guia: `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`.
+  Etapa 4.17: pacotes de relíquias (`data/<ns>/relics/packs/`, desligáveis em `respectcraft-relics-startup.toml`), a
+  Experimental Relic Collection gerada por `tools/relic/import_pack.py relic_packs/experimental` (`--check` no CI; não
+  edite os gerados), inventário em grade + vitrine 3D na seção Relics; relíquia nova = dados, nunca código na view.
+  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`.

@@ -228,3 +228,104 @@ está em loot de sobrevivência hoje**; o WorldForge (e outros geradores) entram
 
 Regra pura nova vai para `selftest.RelicSelfTest` (roda no `/respectcraft selftest` e no teste de fumaça). Confira em
 cliente real o visual (terceira pessoa, agachar, armadura, outro jogador) e a seção **Relics** do menu K.
+
+---
+
+# Etapa 4.17 — Pacotes de conteúdo, inventário animado e importador
+
+Desde a 4.17 relíquias podem chegar em **pacotes de conteúdo** (ex.: `respectcraft:experimental`, as 20 relíquias
+experimentais). O core nunca nomeia uma relíquia de pacote: o índice `data/respectcraft/relics/index.json` só lista o
+**pacote** (`"packs": ["experimental"]`) e o arquivo do pacote (`data/respectcraft/relics/packs/<pacote>.json`, gerado)
+lista as relíquias.
+
+## Adicionar uma relíquia (fluxo do importador)
+
+1. Coloque a pasta do artista em `relic_packs/<pacote>/source/relics/<id>/` com `relic-info.json` (mesmo formato do
+   pacote experimental: `resources` com `inventory`, `inventory_animation_metadata`, `geometry`,
+   `geometry_identifier`, `animation`, `idle_animation_identifier`, `textures.base|emissive|tint_mask|secondary_tint_mask`;
+   `attachment` com `anchor`, `reference_anchor`, `local_position`, `rotation_xyz_degrees`, `uniform_scale`).
+2. Acrescente a entrada `<id>` em `relic_packs/<pacote>/pack.json` → `relics`: `rarity`, `classification`, `status`
+   (`functional` | `prototype` | `placeholder` | `concept`), `effect` (texto), `stats`, `abilities` (só tipos
+   registrados: `respectcraft:attribute_bonus`, `phase_dash`, `kinetic_ward`, `ward_release`, `resonance`), `progression`
+   opcional, `ability_text` (`{"<ability>": ["Nome", "Descrição"]}`), `modes`, `particles`, `visual` (`anchor`,
+   `offset_adjust`, `motion`, `detail`), `showcase` (`mode`, `spin`, `scale`, `rotation`, `offset`, `accent`, `pedestal`),
+   `cosmetic`/`variants` extras.
+3. Rode `python3 tools/relic/import_pack.py relic_packs/<pacote>` (valida e instala). `--validate` só confere;
+   `--check` é o modo do CI. Uma 21ª relíquia **não** exige mudar `RelicsView`, o renderer, o core ou o índice.
+
+O importador confere: identificador da geometria (`geometry.<id>`), tamanho da textura base = tamanho declarado na
+geometria, máscaras/emissiva com o mesmo tamanho, sprite 16 px de largura (tira vertical de quadros com `.png.mcmeta`
+válido: índices dentro da tira, tempos > 0), ossos citados pela animação existentes na geometria, pais de ossos
+existentes, âncora conhecida e campos citados pelas habilidades (`cooldown_stat`, `charges_stat`, `params.stat`) que
+existem. Erro = nada é gravado.
+
+Gerados (não edite à mão; `generated_manifest.json` guarda os hashes, edição manual é recusada sem `--force`, que
+copia para `.backup/`): `assets/<ns>/textures/item/relic/<pacote>/<id>.png(.mcmeta)` (ícone),
+`models/item/relic/<pacote>/<id>.json`, `geo/relic/<pacote>/<id>.geo.json`,
+`animations/relic/<pacote>/<id>.animation.json`, `textures/relic/<pacote>/<id>[_emissive|_tint_mask|_tint_mask_secondary].png`,
+`data/<ns>/relics/<pacote>/<id>.json`, `data/<ns>/relics/packs/<pacote>.json` e as chaves do pacote em `en_us.json`
+(só as dele; as outras ficam intactas).
+
+Pacote novo do zero: `python3 tools/relic/import_pack.py --scaffold <pasta entregue> relic_packs/<novo>` (copia a fonte,
+cria o `pack.json` com raridade sugerida e status `concept`), acrescente `"<novo>"` em `packs` do índice e rode o
+importador.
+
+## Coordenadas do artista → renderer
+
+Convenção dos pacotes (preview do artista): +X = **esquerda** de quem usa, +Y = cima, −Z = frente, 16 px/bloco, pés
+em y = 0, rotação X → Y → Z na raiz, escala uniforme. O importador soma `reference_anchor + local_position`, passa ao
+espaço do modelo vanilla (`y = 24 − y`), tira o pivô da parte vanilla e o ponto do âncora do RespectCraft (tabela em
+`relic.RelicAnchor`, a única fonte; o importador a lê do Java) e grava o `offset` na convenção da definição (+X = direita
+de quem usa, +Y = cima, −Z = frente). Rotação `(a, b, c)` → `(a, −b, −c)` (o renderer aplica Z·Y·X depois do espelho
+do GeckoLib). Âncoras do pacote → do RespectCraft: `face`, `neck`, `chest`, `back`, `waist_left|right` →
+`left_waist|right_waist`, `shoulder_left|right`, `left|right_wrist`, `float_left|right`,
+`float_above_left|right_shoulder` → `float_left_shoulder|float_right_shoulder`. Ajuste fino sem mexer na fonte:
+`visual.offset_adjust` no `pack.json`.
+
+## Ícone, modelo, animação, variantes
+
+- **Ícone**: `visual.icon_texture` (`respectcraft:item/relic/<pacote>/<id>`) = textura do atlas + modelo de item de
+  mesmo id. O item `respectcraft:relic` resolve o modelo pela definição da pilha (`client.relic.RelicIcons`), então o
+  PNG + `.png.mcmeta` anima no inventário, na mão e no menu K. Trocar o ícone = trocar o PNG e rodar o importador.
+- **Modelo**: `elements[].model` (GeckoLib). **Animação de repouso**: `elements[].animation` (`file`, `idle`, `speed`),
+  tocada por `client.relic.RelicAnimator` (relógio do cliente + fase da cópia; reequipar nunca reinicia; keyframes
+  numéricos com interpolação linear — molang/catmullrom não são suportados). Desligável no cliente
+  (`respectcraft-relics-client.toml`, `animate`).
+- **Vitrine** do menu K: `visual.showcase` (modelo 3D do primeiro elemento, enquadrado pelos limites do modelo; `scale`,
+  `rotation`, `offset` só corrigem; `mode: sprite` mostra o ícone ampliado).
+- **Variantes/RNG cosmético**: `cosmetic.variants` (o importador cria `canonical` + uma por `palette_suggestions`,
+  pesos em `defaults`), `cosmetic.tint_mode: colorize` (só os texels das máscaras primária/secundária mudam de matiz e
+  saturação, o brilho do artista fica; a emissiva recebe a mesma transformação). Composição uma vez por aparência num
+  cache limitado (`client.relic.RelicTextureComposer`). `overlay` (padrão, relíquias de dev) = máscara tingida por cima.
+  Sprites do inventário ficam canônicos.
+
+## Desligar, remover, substituir
+
+- **Desligar o pacote inteiro**: `config/respectcraft-relics-startup.toml` → `disabled_packs = ["respectcraft:experimental"]`
+  (mesmo valor no servidor e nos clientes; com o jogo fechado). O jogo abre normalmente, o menu K funciona, nenhum
+  recurso falta (os arquivos continuam no jar, só não são usados), nenhuma habilidade/visual do pacote roda. Cópias já
+  salvas ficam **intactas** no acervo como "tipo desconhecido" (sem efeito; o menu diz qual pacote está desligado) e
+  voltam ao normal ao religar — nunca são apagadas nem sorteadas de novo.
+- **Remover a arte** (ícone/modelo): a definição continua; o menu cai no item renderizado e a vitrine no sprite.
+- **Remover a definição**: `python3 tools/relic/import_pack.py relic_packs/<pacote> --remove` apaga só os arquivos
+  gerados (fonte e `pack.json` ficam); tire o pacote de `packs` no índice. Cópias salvas ficam como "tipo desconhecido".
+- **Substituir** um ícone/modelo/animação: troque o arquivo na fonte e rode o importador; nenhuma linha de Java.
+
+## Comandos de desenvolvimento (permissão 2)
+
+`/respectcraft relic packs` · `givepack <pacote> [cópias] [jogador]` · `giveall [jogador]` · `populate <n> [semente]`
+(cópias aleatórias, raridades/qualidades misturadas) · `demo [jogador]` (todas + duplicatas de três tipos) ·
+`combo <n> [jogador]` (equipa o n-ésimo trio de relíquias com mecânica real) · `look <slot>` (variante, cores, desvios,
+modo de tinta) · `assets` (arquivos citados pelas definições existem no jar) · `clear confirm [jogador]` (só mundos de
+teste) · e os de antes (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`).
+
+## Menu K (seção Relics)
+
+Relicário: três sockets sempre visíveis (sprite, numeral, tecla, cargas/recarga, arte de vazio; clicar com uma cópia
+escolhida equipa ali, ocupado pede segundo clique; arrastar uma célula até o socket equipa; arrastar o socket ao cofre
+desequipa), cofre em grade (células vazias até a capacidade, ornamento por raridade, favorita ★, protegida ◆, rolagem
+própria, só linhas visíveis desenhadas, ordenação/filtro em cache; filtros por favoritas, mesmo tipo, mecânica
+funcionando e raridade), vitrine 3D persistente (girar arrastando, giro lento depois de 3 s) e informações em camadas
+(principal + abas Lore/Stats/Skills/Growth/Origin; comparação lado a lado de duplicatas em Stats). Sem campo de texto:
+o menu no mundo não captura o teclado, então a busca é pelos filtros. Placa larga (até 560) quando há espaço;
+estreita = sub-vistas Vault/Inspect.
