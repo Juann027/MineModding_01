@@ -13,7 +13,7 @@ public final class RelicConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("RespectCraft relics").push("relics");
-        STORAGE = b.comment("Relic storage capacity per player (the 3 equipment slots are separate and fixed).",
+        STORAGE = b.comment("Relic storage capacity per player (the 8 equipment slots, 3 primary + 5 secondary, are separate and fixed).",
                         "Lowering it never deletes stored relics: a fuller storage just cannot take new ones.")
                 .defineInRange("storage_capacity", RelicRules.DEFAULT_STORAGE, RelicRules.MIN_STORAGE, RelicRules.MAX_STORAGE);
         b.pop();

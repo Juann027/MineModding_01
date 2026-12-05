@@ -20,7 +20,7 @@ public record RelicLayout(float[] showcase, float[] info, float[] primary, float
     /** Secondary row: 24 px sockets plus the lowercase numeral line under them. */
     public static final float SECONDARY_ROW_H = 34F;
     /** Room reserved at the end of a group for its visibility toggle (eye). */
-    public static final float GROUP_TOGGLE_W = 20F;
+    public static final float GROUP_TOGGLE_W = 22F;
     /** Width of the secondary strip: five sockets, padding and the group toggle. */
     public static final float SECONDARY_W = RelicRules.SECONDARY_SLOTS * (SECONDARY_SIZE + SECONDARY_GAP) - SECONDARY_GAP + 8F + GROUP_TOGGLE_W;
     /** Height of the always-visible info block (name, seals, quality, actions, tabs) above the tab area. */
