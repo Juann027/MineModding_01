@@ -1,0 +1,127 @@
+{
+  "id": "rinnegan_eye",
+  "name": "Rinnegan Eye",
+  "franchise": "Naruto",
+  "category": "Mystical Dojutsu Relic",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Rinnegan ocular relic with Six Paths orbiting beads (Naruto).",
+    "recognizability": "Unmistakable pale-lavender eyeball marked with dark concentric ripples, framed by six slowly orbiting chakra beads.",
+    "animation_concept": "Idle hovers smoothly while the six beads orbit continuously; Pulse expands the bead ring and flares the eye with gravitational power."
+  },
+  "resources": {
+    "inventory": "relics/rinnegan_eye/inventory/rinnegan_eye.png",
+    "inventory_animation_metadata": "relics/rinnegan_eye/inventory/rinnegan_eye.png.mcmeta",
+    "inventory_static_preview": "relics/rinnegan_eye/inventory/rinnegan_eye_static.png",
+    "blockbench": "relics/rinnegan_eye/blockbench/rinnegan_eye.bbmodel",
+    "geometry": "relics/rinnegan_eye/geo/rinnegan_eye.geo.json",
+    "geometry_identifier": "geometry.rinnegan_eye",
+    "animation": "relics/rinnegan_eye/animations/rinnegan_eye.animation.json",
+    "animation_clips": [
+      "animation.rinnegan_eye.idle",
+      "animation.rinnegan_eye.pulse"
+    ],
+    "textures": {
+      "base": "relics/rinnegan_eye/textures/rinnegan_eye.png",
+      "emissive": "relics/rinnegan_eye/textures/rinnegan_eye_emissive.png",
+      "tint_mask": "relics/rinnegan_eye/textures/rinnegan_eye_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "rinnegan_rings",
+      "orbiting_beads"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "rinnegan_sclera",
+      "orbiting_beads"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Six Paths Lilac",
+        "color": "#C0A8E2"
+      },
+      {
+        "name": "Rinne-Sharingan Crimson",
+        "color": "#E2384C"
+      },
+      {
+        "name": "Golden Samsara",
+        "color": "#E8C662"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Levitating slightly above palm"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        29.8,
+        -4.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.55,
+      "note": "Third-eye forehead emblem"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.0,
+        -2.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Hovering over sternum"
+    },
+    "accessory_floating": {
+      "position": [
+        0.0,
+        34.8,
+        0.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Halo floating above head or shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

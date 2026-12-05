@@ -1,0 +1,127 @@
+{
+  "id": "gathering_swarm",
+  "name": "Gathering Swarm",
+  "franchise": "Hollow Knight",
+  "category": "Companion Swarm Charm",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Gathering Swarm charm that summons tiny geo-collecting bugs (Hollow Knight).",
+    "recognizability": "Dark chitinous bug-crest medallion with a warm geo-amber core surrounded by three tiny luminous winged bugs.",
+    "animation_concept": "Idle orbits the three winged bugs smoothly in counter-rotating rings; Swarm Dart sends them zipping outward in an excited burst."
+  },
+  "resources": {
+    "inventory": "relics/gathering_swarm/inventory/gathering_swarm.png",
+    "inventory_animation_metadata": "relics/gathering_swarm/inventory/gathering_swarm.png.mcmeta",
+    "inventory_static_preview": "relics/gathering_swarm/inventory/gathering_swarm_static.png",
+    "blockbench": "relics/gathering_swarm/blockbench/gathering_swarm.bbmodel",
+    "geometry": "relics/gathering_swarm/geo/gathering_swarm.geo.json",
+    "geometry_identifier": "geometry.gathering_swarm",
+    "animation": "relics/gathering_swarm/animations/gathering_swarm.animation.json",
+    "animation_clips": [
+      "animation.gathering_swarm.idle",
+      "animation.gathering_swarm.swarm_dart"
+    ],
+    "textures": {
+      "base": "relics/gathering_swarm/textures/gathering_swarm.png",
+      "emissive": "relics/gathering_swarm/textures/gathering_swarm_emissive.png",
+      "tint_mask": "relics/gathering_swarm/textures/gathering_swarm_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "geo_core",
+      "swarm_bugs"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "geo_core",
+      "swarm_bugs"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Geo Amber",
+        "color": "#F4CC62"
+      },
+      {
+        "name": "Lifeblood Cyan",
+        "color": "#5CE2FF"
+      },
+      {
+        "name": "Essence Rose",
+        "color": "#F284C8"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held while bugs orbit"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        34.0,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Swarming halo above head"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.2,
+        -2.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Pinned to chest"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        28.0,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -12.0,
+        0.0
+      ],
+      "scale": 0.92,
+      "note": "Orbiting beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

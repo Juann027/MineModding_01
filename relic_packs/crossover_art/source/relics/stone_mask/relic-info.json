@@ -1,0 +1,127 @@
+{
+  "id": "stone_mask",
+  "name": "Stone Mask",
+  "franchise": "JoJo's Bizarre Adventure",
+  "category": "Ancient Cursed Wearable Mask",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Kars's ancient Aztec Stone Mask with blood-triggered piercing prongs (JoJo's Bizarre Adventure).",
+    "recognizability": "Chiseled grey stone mask with deep brow ridges, glowing forehead Aja recess, fanged mouth, and articulated bone prongs.",
+    "animation_concept": "Idle tilts with ominous ancient weight; Awaken snaps all three bone-prongs outward as the crimson socket flares."
+  },
+  "resources": {
+    "inventory": "relics/stone_mask/inventory/stone_mask.png",
+    "inventory_animation_metadata": "relics/stone_mask/inventory/stone_mask.png.mcmeta",
+    "inventory_static_preview": "relics/stone_mask/inventory/stone_mask_static.png",
+    "blockbench": "relics/stone_mask/blockbench/stone_mask.bbmodel",
+    "geometry": "relics/stone_mask/geo/stone_mask.geo.json",
+    "geometry_identifier": "geometry.stone_mask",
+    "animation": "relics/stone_mask/animations/stone_mask.animation.json",
+    "animation_clips": [
+      "animation.stone_mask.idle",
+      "animation.stone_mask.awaken"
+    ],
+    "textures": {
+      "base": "relics/stone_mask/textures/stone_mask.png",
+      "emissive": "relics/stone_mask/textures/stone_mask_emissive.png",
+      "tint_mask": "relics/stone_mask/textures/stone_mask_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "aja_forehead_socket",
+      "crimson_eye_glints"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "stone_shell",
+      "aja_forehead_socket"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Phantom Stone",
+        "color": "#E02234"
+      },
+      {
+        "name": "Ultimate Aja",
+        "color": "#FF4882"
+      },
+      {
+        "name": "Pillar Gold",
+        "color": "#E6B842"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        12.0,
+        18.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Held by carved stone rim"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        28.0,
+        -4.15
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Worn directly over face"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.8,
+        -2.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.74,
+      "note": "Mounted on torso"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.4,
+        28.0,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "scale": 0.76,
+      "note": "Hovering ancient mask"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 8,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

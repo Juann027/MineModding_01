@@ -1,0 +1,126 @@
+{
+  "id": "hollow_mask",
+  "name": "Hollow Mask",
+  "franchise": "Bleach",
+  "category": "Skeletal Wearable Mask",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Visored / Ichigo Kurosaki's skeletal white Hollow Mask with crimson markings (Bleach).",
+    "recognizability": "Stark bleached-white skull mask with asymmetric crimson claw-stripes, deep black eye sockets with golden eyes, and interlocked teeth.",
+    "animation_concept": "Idle breathes subtly with menacing stillness; Hollowfy drops the skeletal jaw and flares with spiritual pressure."
+  },
+  "resources": {
+    "inventory": "relics/hollow_mask/inventory/hollow_mask.png",
+    "inventory_animation_metadata": "relics/hollow_mask/inventory/hollow_mask.png.mcmeta",
+    "inventory_static_preview": "relics/hollow_mask/inventory/hollow_mask_static.png",
+    "blockbench": "relics/hollow_mask/blockbench/hollow_mask.bbmodel",
+    "geometry": "relics/hollow_mask/geo/hollow_mask.geo.json",
+    "geometry_identifier": "geometry.hollow_mask",
+    "animation": "relics/hollow_mask/animations/hollow_mask.animation.json",
+    "animation_clips": [
+      "animation.hollow_mask.idle",
+      "animation.hollow_mask.hollowfy"
+    ],
+    "textures": {
+      "base": "relics/hollow_mask/textures/hollow_mask.png",
+      "emissive": "relics/hollow_mask/textures/hollow_mask_emissive.png",
+      "tint_mask": "relics/hollow_mask/textures/hollow_mask_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "hollow_golden_eyes",
+      "crimson_markings"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "crimson_markings"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Visored Crimson",
+        "color": "#CC1C28"
+      },
+      {
+        "name": "Arrancar Indigo",
+        "color": "#4858D8"
+      },
+      {
+        "name": "Cero Emerald",
+        "color": "#2CE088"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        14.0,
+        16.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Held by jaw rim"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        28.0,
+        -4.15
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Worn directly over face"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.8,
+        -2.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.74,
+      "note": "Worn as chest trophy"
+    },
+    "accessory_floating": {
+      "position": [
+        6.4,
+        28.2,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -16.0,
+        0.0
+      ],
+      "scale": 0.76,
+      "note": "Floating spectral mask"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 5,
+    "bones": 3,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

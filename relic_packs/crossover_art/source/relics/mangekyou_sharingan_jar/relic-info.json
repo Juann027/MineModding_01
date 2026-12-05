@@ -1,0 +1,127 @@
+{
+  "id": "mangekyou_sharingan_jar",
+  "name": "Mangekyou Sharingan Eye in a Jar",
+  "franchise": "Naruto",
+  "category": "Cursed / Biological Containment",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Awakened Mangekyou Sharingan sealed in a reinforced dark-iron containment canister (Naruto).",
+    "recognizability": "Heavy dark-iron ribbed canister with glowing red seal runes, violet-crimson fluid, and a blazing pinwheel Mangekyou eye inside.",
+    "animation_concept": "Idle hovers ominously with slow iris rotation; Awaken spins the Mangekyou pinwheel 360 degrees while the canister shudders."
+  },
+  "resources": {
+    "inventory": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar.png",
+    "inventory_animation_metadata": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar.png.mcmeta",
+    "inventory_static_preview": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar_static.png",
+    "blockbench": "relics/mangekyou_sharingan_jar/blockbench/mangekyou_sharingan_jar.bbmodel",
+    "geometry": "relics/mangekyou_sharingan_jar/geo/mangekyou_sharingan_jar.geo.json",
+    "geometry_identifier": "geometry.mangekyou_sharingan_jar",
+    "animation": "relics/mangekyou_sharingan_jar/animations/mangekyou_sharingan_jar.animation.json",
+    "animation_clips": [
+      "animation.mangekyou_sharingan_jar.idle",
+      "animation.mangekyou_sharingan_jar.awaken"
+    ],
+    "textures": {
+      "base": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar.png",
+      "emissive": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar_emissive.png",
+      "tint_mask": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "mangekyou_pinwheel",
+      "seal_runes"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "cursed_fluid",
+      "mangekyou_pinwheel"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Blood Moon",
+        "color": "#EE1220"
+      },
+      {
+        "name": "Amaterasu Violet",
+        "color": "#C422FF"
+      },
+      {
+        "name": "Eternal Gold",
+        "color": "#F0B428"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held by iron top collar"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        5.0,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Crowned floating canister"
+    },
+    "chest_wearable": {
+      "position": [
+        2.6,
+        17.5,
+        -2.7
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -10.0,
+        -5.0
+      ],
+      "scale": 0.75,
+      "note": "Mounted on chest strap"
+    },
+    "accessory_floating": {
+      "position": [
+        6.4,
+        27.6,
+        -0.8
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -14.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Hovering beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 11,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

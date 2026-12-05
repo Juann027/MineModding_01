@@ -1,0 +1,128 @@
+{
+  "id": "shinigami_mask",
+  "name": "Shinigami Mask",
+  "franchise": "Naruto",
+  "category": "Ritual Wearable Mask",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Uzumaki Clan Shinigami (Death God) ritual mask (Naruto).",
+    "recognizability": "Stark white horned oni-like ritual mask with crimson forehead/cheek sigils, slanted dark eye slits, and twin lower fangs.",
+    "animation_concept": "Idle breathes with a subtle ominous jaw tremor; Awaken drops the hinged jaw wide and flares the demon horns."
+  },
+  "resources": {
+    "inventory": "relics/shinigami_mask/inventory/shinigami_mask.png",
+    "inventory_animation_metadata": "relics/shinigami_mask/inventory/shinigami_mask.png.mcmeta",
+    "inventory_static_preview": "relics/shinigami_mask/inventory/shinigami_mask_static.png",
+    "blockbench": "relics/shinigami_mask/blockbench/shinigami_mask.bbmodel",
+    "geometry": "relics/shinigami_mask/geo/shinigami_mask.geo.json",
+    "geometry_identifier": "geometry.shinigami_mask",
+    "animation": "relics/shinigami_mask/animations/shinigami_mask.animation.json",
+    "animation_clips": [
+      "animation.shinigami_mask.idle",
+      "animation.shinigami_mask.awaken"
+    ],
+    "textures": {
+      "base": "relics/shinigami_mask/textures/shinigami_mask.png",
+      "emissive": "relics/shinigami_mask/textures/shinigami_mask_emissive.png",
+      "tint_mask": "relics/shinigami_mask/textures/shinigami_mask_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "ritual_markings",
+      "eye_glints",
+      "horn_tips"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "ritual_markings",
+      "horn_tips"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Uzumaki Crimson",
+        "color": "#C61C26"
+      },
+      {
+        "name": "Reaper Indigo",
+        "color": "#6438D8"
+      },
+      {
+        "name": "Spectral Jade",
+        "color": "#30C892"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        15.0,
+        20.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Held by side rim"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        28.0,
+        -4.15
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Worn directly over player face"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.5,
+        -2.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Tied across chest or hip"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.5,
+        28.2,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        18.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Spectral floating mask beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

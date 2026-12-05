@@ -1,0 +1,127 @@
+{
+  "id": "lament_configuration",
+  "name": "Lament Configuration",
+  "franchise": "Hellraiser",
+  "category": "Cursed Mechanical Puzzle Box",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Lament Configuration (LeMarchand's Box) puzzle cube (Hellraiser).",
+    "recognizability": "Crisp dark-lacquer cube inlaid with intricate geometric gold brass linework, concentric circles, and shifting puzzle panels.",
+    "animation_concept": "Idle hovers eerily with an occasional mechanical twist of its upper lid; Reconfigure slides the panels apart to reveal glowing inner light."
+  },
+  "resources": {
+    "inventory": "relics/lament_configuration/inventory/lament_configuration.png",
+    "inventory_animation_metadata": "relics/lament_configuration/inventory/lament_configuration.png.mcmeta",
+    "inventory_static_preview": "relics/lament_configuration/inventory/lament_configuration_static.png",
+    "blockbench": "relics/lament_configuration/blockbench/lament_configuration.bbmodel",
+    "geometry": "relics/lament_configuration/geo/lament_configuration.geo.json",
+    "geometry_identifier": "geometry.lament_configuration",
+    "animation": "relics/lament_configuration/animations/lament_configuration.animation.json",
+    "animation_clips": [
+      "animation.lament_configuration.idle",
+      "animation.lament_configuration.reconfigure"
+    ],
+    "textures": {
+      "base": "relics/lament_configuration/textures/lament_configuration.png",
+      "emissive": "relics/lament_configuration/textures/lament_configuration_emissive.png",
+      "tint_mask": "relics/lament_configuration/textures/lament_configuration_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "inner_dimensional_prism",
+      "center_seam"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "inner_dimensional_prism",
+      "gold_filigree"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Leviathan Cyan",
+        "color": "#88D6FF"
+      },
+      {
+        "name": "Hellfire Gold",
+        "color": "#FFB838"
+      },
+      {
+        "name": "Blood Brass",
+        "color": "#E63848"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "hand_held",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        15.0,
+        25.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held in palm like a puzzle cube"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        34.0,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        10.0,
+        45.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Hovering dark cube above crown"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.8,
+        -2.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Suspended over sternum"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.6,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        12.0,
+        -25.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Hovering beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 5,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

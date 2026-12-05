@@ -1,0 +1,131 @@
+{
+  "id": "saiyan_hair_strand",
+  "name": "Saiyan Strand of Hair",
+  "franchise": "Dragon Ball",
+  "category": "Energy-Charged Biological Relic",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "A radiant, ki-charged lock of Super Saiyan golden hair (Dragon Ball).",
+    "recognizability": "Sharp, upward-flaring angular golden spikes with bright yellow-white tips and crackling cyan-gold ki sparks orbiting the tuft.",
+    "animation_concept": "Idle hovers with crackling orbiting ki sparks and subtle hair surge; Power Up flares the spikes upward in a Super Saiyan burst."
+  },
+  "resources": {
+    "inventory": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand.png",
+    "inventory_animation_metadata": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand.png.mcmeta",
+    "inventory_static_preview": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand_static.png",
+    "blockbench": "relics/saiyan_hair_strand/blockbench/saiyan_hair_strand.bbmodel",
+    "geometry": "relics/saiyan_hair_strand/geo/saiyan_hair_strand.geo.json",
+    "geometry_identifier": "geometry.saiyan_hair_strand",
+    "animation": "relics/saiyan_hair_strand/animations/saiyan_hair_strand.animation.json",
+    "animation_clips": [
+      "animation.saiyan_hair_strand.idle",
+      "animation.saiyan_hair_strand.power_up"
+    ],
+    "textures": {
+      "base": "relics/saiyan_hair_strand/textures/saiyan_hair_strand.png",
+      "emissive": "relics/saiyan_hair_strand/textures/saiyan_hair_strand_emissive.png",
+      "tint_mask": "relics/saiyan_hair_strand/textures/saiyan_hair_strand_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "golden_spikes",
+      "ki_sparks"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "golden_spikes",
+      "ki_sparks"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Super Saiyan Gold",
+        "color": "#FCD62E"
+      },
+      {
+        "name": "Super Saiyan Blue",
+        "color": "#3CE0FF"
+      },
+      {
+        "name": "Super Saiyan Rose",
+        "color": "#FF68B4"
+      },
+      {
+        "name": "Ultra Instinct Silver",
+        "color": "#E6EEF8"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        -12.0
+      ],
+      "scale": 0.9,
+      "note": "Held by golden energy root"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        32.2,
+        -1.5
+      ],
+      "rotation_xyz_degrees": [
+        -12.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Spiky golden crest on crown"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.6,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Pinned over heart"
+    },
+    "accessory_floating": {
+      "position": [
+        5.8,
+        28.2,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Floating energy tuft beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 11,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

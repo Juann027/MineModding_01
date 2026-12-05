@@ -1,0 +1,103 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hanafuda_earrings.idle": {
+      "loop": true,
+      "animation_length": 2.8,
+      "bones": {
+        "earring_left": {
+          "rotation": {
+            "0": [
+              -4.0,
+              0.0,
+              3.0
+            ],
+            "1.4": [
+              5.0,
+              -4.0,
+              -4.0
+            ],
+            "2.8": [
+              -4.0,
+              0.0,
+              3.0
+            ]
+          }
+        },
+        "earring_right": {
+          "rotation": {
+            "0": [
+              4.0,
+              0.0,
+              -3.0
+            ],
+            "1.4": [
+              -5.0,
+              4.0,
+              4.0
+            ],
+            "2.8": [
+              4.0,
+              0.0,
+              -3.0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hanafuda_earrings.flutter": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 1.2,
+      "bones": {
+        "earring_left": {
+          "rotation": {
+            "0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.3": [
+              -18.0,
+              -16.0,
+              12.0
+            ],
+            "0.7": [
+              14.0,
+              12.0,
+              -10.0
+            ],
+            "1.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "earring_right": {
+          "rotation": {
+            "0": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "0.3": [
+              -18.0,
+              16.0,
+              -12.0
+            ],
+            "0.7": [
+              14.0,
+              -12.0,
+              10.0
+            ],
+            "1.2": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

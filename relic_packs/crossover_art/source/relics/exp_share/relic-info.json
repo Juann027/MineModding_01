@@ -1,0 +1,127 @@
+{
+  "id": "exp_share",
+  "name": "Exp. Share",
+  "franchise": "Pokemon",
+  "category": "Utility Tech Accessory",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The classic Exp. Share headband/signal device (Pokemon).",
+    "recognizability": "Sleek blue-and-white curved visor headband with gold accents, glowing cyan lens, and a red signal antenna orb on top.",
+    "animation_concept": "Idle gently bobs the signal antenna like an active receiver; Sync Pulse blinks and swells the lens and antenna as EXP flows."
+  },
+  "resources": {
+    "inventory": "relics/exp_share/inventory/exp_share.png",
+    "inventory_animation_metadata": "relics/exp_share/inventory/exp_share.png.mcmeta",
+    "inventory_static_preview": "relics/exp_share/inventory/exp_share_static.png",
+    "blockbench": "relics/exp_share/blockbench/exp_share.bbmodel",
+    "geometry": "relics/exp_share/geo/exp_share.geo.json",
+    "geometry_identifier": "geometry.exp_share",
+    "animation": "relics/exp_share/animations/exp_share.animation.json",
+    "animation_clips": [
+      "animation.exp_share.idle",
+      "animation.exp_share.sync_pulse"
+    ],
+    "textures": {
+      "base": "relics/exp_share/textures/exp_share.png",
+      "emissive": "relics/exp_share/textures/exp_share_emissive.png",
+      "tint_mask": "relics/exp_share/textures/exp_share_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "signal_bulb",
+      "data_lens"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "visor_casing",
+      "data_lens"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Silph Cobalt",
+        "color": "#487CC0"
+      },
+      {
+        "name": "Devon Emerald",
+        "color": "#3EC48A"
+      },
+      {
+        "name": "Master Violet",
+        "color": "#9A52D8"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        10.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held as a compact tech token"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        30.8,
+        -1.8
+      ],
+      "rotation_xyz_degrees": [
+        -10.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Worn on forehead like a tech visor"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.6,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Clipped to collar"
+    },
+    "accessory_floating": {
+      "position": [
+        -5.8,
+        28.4,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Hovering beside right shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 9,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

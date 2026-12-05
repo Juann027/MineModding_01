@@ -1,0 +1,126 @@
+{
+  "id": "lucky_egg",
+  "name": "Lucky Egg",
+  "franchise": "Pokemon",
+  "category": "Beneficial Mystical Charm",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Lucky Egg held item brimming with happiness and bonus fortune (Pokemon).",
+    "recognizability": "Plump pearlescent-ivory and blush-pink egg surrounded by gently orbiting golden sparkle motes.",
+    "animation_concept": "Idle softly bobs and rocks with orbiting lucky stars; Blessing performs a joyful levitating spin with an expanding golden halo."
+  },
+  "resources": {
+    "inventory": "relics/lucky_egg/inventory/lucky_egg.png",
+    "inventory_animation_metadata": "relics/lucky_egg/inventory/lucky_egg.png.mcmeta",
+    "inventory_static_preview": "relics/lucky_egg/inventory/lucky_egg_static.png",
+    "blockbench": "relics/lucky_egg/blockbench/lucky_egg.bbmodel",
+    "geometry": "relics/lucky_egg/geo/lucky_egg.geo.json",
+    "geometry_identifier": "geometry.lucky_egg",
+    "animation": "relics/lucky_egg/animations/lucky_egg.animation.json",
+    "animation_clips": [
+      "animation.lucky_egg.idle",
+      "animation.lucky_egg.blessing"
+    ],
+    "textures": {
+      "base": "relics/lucky_egg/textures/lucky_egg.png",
+      "emissive": "relics/lucky_egg/textures/lucky_egg_emissive.png",
+      "tint_mask": "relics/lucky_egg/textures/lucky_egg_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "orbiting_lucky_stars"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "blush_shell_band",
+      "orbiting_lucky_stars"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Chansey Pearl",
+        "color": "#F4D6CE"
+      },
+      {
+        "name": "Shiny Mint",
+        "color": "#B8F0D2"
+      },
+      {
+        "name": "Radiant Gold",
+        "color": "#FFE46C"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Cradled gently in hand"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        33.8,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Floating cheerfully above head"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.6,
+        -2.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Tucked into chest pouch"
+    },
+    "accessory_floating": {
+      "position": [
+        5.8,
+        27.8,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.92,
+      "note": "Orbiting beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 9,
+    "bones": 3,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

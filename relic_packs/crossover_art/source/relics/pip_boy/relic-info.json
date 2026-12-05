@@ -1,0 +1,126 @@
+{
+  "id": "pip_boy",
+  "name": "Pip-Boy",
+  "franchise": "Fallout",
+  "category": "Retro-Futuristic Wrist Computer",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Vault-Tec Pip-Boy 3000 personal wrist computer (Fallout).",
+    "recognizability": "Chunky olive-drab and gunmetal forearm cuff housing a glowing phosphor-green CRT screen, amber status LED, and side rotary dials.",
+    "animation_concept": "Idle pulses the CRT softly with occasional dial micro-clicks; VATS Scan rotates the tuning dial and flares the green display."
+  },
+  "resources": {
+    "inventory": "relics/pip_boy/inventory/pip_boy.png",
+    "inventory_animation_metadata": "relics/pip_boy/inventory/pip_boy.png.mcmeta",
+    "inventory_static_preview": "relics/pip_boy/inventory/pip_boy_static.png",
+    "blockbench": "relics/pip_boy/blockbench/pip_boy.bbmodel",
+    "geometry": "relics/pip_boy/geo/pip_boy.geo.json",
+    "geometry_identifier": "geometry.pip_boy",
+    "animation": "relics/pip_boy/animations/pip_boy.animation.json",
+    "animation_clips": [
+      "animation.pip_boy.idle",
+      "animation.pip_boy.vats_scan"
+    ],
+    "textures": {
+      "base": "relics/pip_boy/textures/pip_boy.png",
+      "emissive": "relics/pip_boy/textures/pip_boy_emissive.png",
+      "tint_mask": "relics/pip_boy/textures/pip_boy_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "crt_phosphor_screen",
+      "amber_status_led"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "crt_phosphor_screen"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Vault 101 Phosphor Green",
+        "color": "#4CF87A"
+      },
+      {
+        "name": "Mojave Amber",
+        "color": "#FFB836"
+      },
+      {
+        "name": "Institute Ice Blue",
+        "color": "#64D8FF"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "hand_held",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Clamped around the player's left forearm/wrist"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        32.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.72,
+      "note": "Optional display mount"
+    },
+    "chest_wearable": {
+      "position": [
+        -2.6,
+        17.6,
+        -2.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Clipped to chest rig"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.4,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -18.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Hovering beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 6,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

@@ -1,0 +1,3683 @@
+{
+  "package": "RespectCraft Iconic & Vessel Relic Art Package",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework and Java classes",
+  "artifact_count": 29,
+  "infinity_stone_vessels_included": [
+    "eye_of_agamotto",
+    "power_stone_orb",
+    "vision_mind_stone"
+  ],
+  "relics": [
+    {
+      "id": "sharingan_jar",
+      "name": "Sharingan in a Jar",
+      "franchise": "Naruto",
+      "category": "Biological / Mystical Container",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Sharingan dojutsu preserved in an alchemical glass specimen jar (Naruto).",
+        "recognizability": "Clear glass bottle with cork stopper, teal preservative liquid, and a vivid red three-tomoe Sharingan eyeball floating inside.",
+        "animation_concept": "Idle gently bobs the suspended eyeball while its gaze tracks side-to-side; Agitate snaps the eye forward with a sharp, restless dart."
+      },
+      "resources": {
+        "inventory": "relics/sharingan_jar/inventory/sharingan_jar.png",
+        "inventory_animation_metadata": "relics/sharingan_jar/inventory/sharingan_jar.png.mcmeta",
+        "inventory_static_preview": "relics/sharingan_jar/inventory/sharingan_jar_static.png",
+        "blockbench": "relics/sharingan_jar/blockbench/sharingan_jar.bbmodel",
+        "geometry": "relics/sharingan_jar/geo/sharingan_jar.geo.json",
+        "geometry_identifier": "geometry.sharingan_jar",
+        "animation": "relics/sharingan_jar/animations/sharingan_jar.animation.json",
+        "animation_clips": [
+          "animation.sharingan_jar.idle",
+          "animation.sharingan_jar.agitate"
+        ],
+        "textures": {
+          "base": "relics/sharingan_jar/textures/sharingan_jar.png",
+          "emissive": "relics/sharingan_jar/textures/sharingan_jar_emissive.png",
+          "tint_mask": "relics/sharingan_jar/textures/sharingan_jar_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "sharingan_iris"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "preservative_liquid",
+          "sharingan_iris"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Crimson Specimen",
+            "color": "#DE1822"
+          },
+          {
+            "name": "Amber Preserve",
+            "color": "#E8A63A"
+          },
+          {
+            "name": "Cursed Violet",
+            "color": "#A838C8"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held upright by the jar neck"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            4.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Optional novelty perched specimen"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.6,
+            17.5,
+            -2.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            10.0,
+            6.0
+          ],
+          "scale": 0.75,
+          "note": "Clipped to belt or chest harness"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.2,
+            27.5,
+            -0.8
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 8,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "mangekyou_sharingan_jar",
+      "name": "Mangekyou Sharingan Eye in a Jar",
+      "franchise": "Naruto",
+      "category": "Cursed / Biological Containment",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Awakened Mangekyou Sharingan sealed in a reinforced dark-iron containment canister (Naruto).",
+        "recognizability": "Heavy dark-iron ribbed canister with glowing red seal runes, violet-crimson fluid, and a blazing pinwheel Mangekyou eye inside.",
+        "animation_concept": "Idle hovers ominously with slow iris rotation; Awaken spins the Mangekyou pinwheel 360 degrees while the canister shudders."
+      },
+      "resources": {
+        "inventory": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar.png",
+        "inventory_animation_metadata": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar.png.mcmeta",
+        "inventory_static_preview": "relics/mangekyou_sharingan_jar/inventory/mangekyou_sharingan_jar_static.png",
+        "blockbench": "relics/mangekyou_sharingan_jar/blockbench/mangekyou_sharingan_jar.bbmodel",
+        "geometry": "relics/mangekyou_sharingan_jar/geo/mangekyou_sharingan_jar.geo.json",
+        "geometry_identifier": "geometry.mangekyou_sharingan_jar",
+        "animation": "relics/mangekyou_sharingan_jar/animations/mangekyou_sharingan_jar.animation.json",
+        "animation_clips": [
+          "animation.mangekyou_sharingan_jar.idle",
+          "animation.mangekyou_sharingan_jar.awaken"
+        ],
+        "textures": {
+          "base": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar.png",
+          "emissive": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar_emissive.png",
+          "tint_mask": "relics/mangekyou_sharingan_jar/textures/mangekyou_sharingan_jar_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "mangekyou_pinwheel",
+          "seal_runes"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "cursed_fluid",
+          "mangekyou_pinwheel"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Blood Moon",
+            "color": "#EE1220"
+          },
+          {
+            "name": "Amaterasu Violet",
+            "color": "#C422FF"
+          },
+          {
+            "name": "Eternal Gold",
+            "color": "#F0B428"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held by iron top collar"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Crowned floating canister"
+        },
+        "chest_wearable": {
+          "position": [
+            2.6,
+            17.5,
+            -2.7
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -10.0,
+            -5.0
+          ],
+          "scale": 0.75,
+          "note": "Mounted on chest strap"
+        },
+        "accessory_floating": {
+          "position": [
+            6.4,
+            27.6,
+            -0.8
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -14.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Hovering beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 11,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "rinnegan_eye",
+      "name": "Rinnegan Eye",
+      "franchise": "Naruto",
+      "category": "Mystical Dojutsu Relic",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Rinnegan ocular relic with Six Paths orbiting beads (Naruto).",
+        "recognizability": "Unmistakable pale-lavender eyeball marked with dark concentric ripples, framed by six slowly orbiting chakra beads.",
+        "animation_concept": "Idle hovers smoothly while the six beads orbit continuously; Pulse expands the bead ring and flares the eye with gravitational power."
+      },
+      "resources": {
+        "inventory": "relics/rinnegan_eye/inventory/rinnegan_eye.png",
+        "inventory_animation_metadata": "relics/rinnegan_eye/inventory/rinnegan_eye.png.mcmeta",
+        "inventory_static_preview": "relics/rinnegan_eye/inventory/rinnegan_eye_static.png",
+        "blockbench": "relics/rinnegan_eye/blockbench/rinnegan_eye.bbmodel",
+        "geometry": "relics/rinnegan_eye/geo/rinnegan_eye.geo.json",
+        "geometry_identifier": "geometry.rinnegan_eye",
+        "animation": "relics/rinnegan_eye/animations/rinnegan_eye.animation.json",
+        "animation_clips": [
+          "animation.rinnegan_eye.idle",
+          "animation.rinnegan_eye.pulse"
+        ],
+        "textures": {
+          "base": "relics/rinnegan_eye/textures/rinnegan_eye.png",
+          "emissive": "relics/rinnegan_eye/textures/rinnegan_eye_emissive.png",
+          "tint_mask": "relics/rinnegan_eye/textures/rinnegan_eye_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "rinnegan_rings",
+          "orbiting_beads"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "rinnegan_sclera",
+          "orbiting_beads"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Six Paths Lilac",
+            "color": "#C0A8E2"
+          },
+          {
+            "name": "Rinne-Sharingan Crimson",
+            "color": "#E2384C"
+          },
+          {
+            "name": "Golden Samsara",
+            "color": "#E8C662"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.5,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Levitating slightly above palm"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            29.8,
+            -4.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.55,
+          "note": "Third-eye forehead emblem"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.0,
+            -2.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Hovering over sternum"
+        },
+        "accessory_floating": {
+          "position": [
+            0.0,
+            34.8,
+            0.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Halo floating above head or shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "shinigami_mask",
+      "name": "Shinigami Mask",
+      "franchise": "Naruto",
+      "category": "Ritual Wearable Mask",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Uzumaki Clan Shinigami (Death God) ritual mask (Naruto).",
+        "recognizability": "Stark white horned oni-like ritual mask with crimson forehead/cheek sigils, slanted dark eye slits, and twin lower fangs.",
+        "animation_concept": "Idle breathes with a subtle ominous jaw tremor; Awaken drops the hinged jaw wide and flares the demon horns."
+      },
+      "resources": {
+        "inventory": "relics/shinigami_mask/inventory/shinigami_mask.png",
+        "inventory_animation_metadata": "relics/shinigami_mask/inventory/shinigami_mask.png.mcmeta",
+        "inventory_static_preview": "relics/shinigami_mask/inventory/shinigami_mask_static.png",
+        "blockbench": "relics/shinigami_mask/blockbench/shinigami_mask.bbmodel",
+        "geometry": "relics/shinigami_mask/geo/shinigami_mask.geo.json",
+        "geometry_identifier": "geometry.shinigami_mask",
+        "animation": "relics/shinigami_mask/animations/shinigami_mask.animation.json",
+        "animation_clips": [
+          "animation.shinigami_mask.idle",
+          "animation.shinigami_mask.awaken"
+        ],
+        "textures": {
+          "base": "relics/shinigami_mask/textures/shinigami_mask.png",
+          "emissive": "relics/shinigami_mask/textures/shinigami_mask_emissive.png",
+          "tint_mask": "relics/shinigami_mask/textures/shinigami_mask_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "ritual_markings",
+          "eye_glints",
+          "horn_tips"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "ritual_markings",
+          "horn_tips"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Uzumaki Crimson",
+            "color": "#C61C26"
+          },
+          {
+            "name": "Reaper Indigo",
+            "color": "#6438D8"
+          },
+          {
+            "name": "Spectral Jade",
+            "color": "#30C892"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            15.0,
+            20.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Held by side rim"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            28.0,
+            -4.15
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Worn directly over player face"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.5,
+            -2.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Tied across chest or hip"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.5,
+            28.2,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            18.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Spectral floating mask beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "obitos_mask",
+      "name": "Obito's Mask",
+      "franchise": "Naruto",
+      "category": "Wearable Mask",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Obito Uchiha's orange spiral mask with single right-eye aperture (Naruto).",
+        "recognizability": "Bold burnt-orange oval mask carved with a tight concentric spiral converging on one dark eyehole with a crimson Sharingan glint.",
+        "animation_concept": "Idle tilts subtly while the hidden Sharingan glances from the shadow; Kamui Focus spins the vortex rim and flares the red eye."
+      },
+      "resources": {
+        "inventory": "relics/obitos_mask/inventory/obitos_mask.png",
+        "inventory_animation_metadata": "relics/obitos_mask/inventory/obitos_mask.png.mcmeta",
+        "inventory_static_preview": "relics/obitos_mask/inventory/obitos_mask_static.png",
+        "blockbench": "relics/obitos_mask/blockbench/obitos_mask.bbmodel",
+        "geometry": "relics/obitos_mask/geo/obitos_mask.geo.json",
+        "geometry_identifier": "geometry.obitos_mask",
+        "animation": "relics/obitos_mask/animations/obitos_mask.animation.json",
+        "animation_clips": [
+          "animation.obitos_mask.idle",
+          "animation.obitos_mask.kamui_focus"
+        ],
+        "textures": {
+          "base": "relics/obitos_mask/textures/obitos_mask.png",
+          "emissive": "relics/obitos_mask/textures/obitos_mask_emissive.png",
+          "tint_mask": "relics/obitos_mask/textures/obitos_mask_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "inner_sharingan_glint"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "spiral_mask_shell"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Tobi Orange",
+            "color": "#E87622"
+          },
+          {
+            "name": "War White",
+            "color": "#EAE4DA"
+          },
+          {
+            "name": "Akatsuki Crimson",
+            "color": "#C82832"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            10.0,
+            18.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Held facing outward"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            28.0,
+            -4.15
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Worn over face"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.6,
+            -2.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.72,
+          "note": "Sling-mounted on torso"
+        },
+        "accessory_floating": {
+          "position": [
+            6.4,
+            28.0,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -18.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Hovering beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 10,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "hanafuda_earrings",
+      "name": "Hanafuda Earrings",
+      "franchise": "Demon Slayer",
+      "category": "Wearable Ear Accessory",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Tanjiro Kamado's rectangular Hanafuda sun-and-mountain earrings (Demon Slayer).",
+        "recognizability": "Twin crisp rectangular white cards bordered in black with a bold crimson rising sun, sunrays, and dark mountain ridge.",
+        "animation_concept": "Idle gives each card an offset gentle pendulum sway; Flutter catches a sharp breeze with lively rotational swing."
+      },
+      "resources": {
+        "inventory": "relics/hanafuda_earrings/inventory/hanafuda_earrings.png",
+        "inventory_animation_metadata": "relics/hanafuda_earrings/inventory/hanafuda_earrings.png.mcmeta",
+        "inventory_static_preview": "relics/hanafuda_earrings/inventory/hanafuda_earrings_static.png",
+        "blockbench": "relics/hanafuda_earrings/blockbench/hanafuda_earrings.bbmodel",
+        "geometry": "relics/hanafuda_earrings/geo/hanafuda_earrings.geo.json",
+        "geometry_identifier": "geometry.hanafuda_earrings",
+        "animation": "relics/hanafuda_earrings/animations/hanafuda_earrings.animation.json",
+        "animation_clips": [
+          "animation.hanafuda_earrings.idle",
+          "animation.hanafuda_earrings.flutter"
+        ],
+        "textures": {
+          "base": "relics/hanafuda_earrings/textures/hanafuda_earrings.png",
+          "emissive": "relics/hanafuda_earrings/textures/hanafuda_earrings_emissive.png",
+          "tint_mask": "relics/hanafuda_earrings/textures/hanafuda_earrings_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "rising_sun_emblem"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "rising_sun_emblem",
+          "sun_rays"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Hinokami Crimson",
+            "color": "#D6222C"
+          },
+          {
+            "name": "Dawn Gold",
+            "color": "#ECA432"
+          },
+          {
+            "name": "Wisteria Violet",
+            "color": "#A464E2"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            25.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held between fingers"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            26.8,
+            -0.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Hanging from both sides of the player's head"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            21.0,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.75,
+          "note": "Pinned to collar"
+        },
+        "accessory_floating": {
+          "position": [
+            -5.8,
+            28.0,
+            -0.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Floating twin charms"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 6,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "arc_reactor",
+      "name": "Arc Reactor",
+      "franchise": "Marvel / MCU",
+      "category": "Technological Chest Wearable",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Tony Stark's miniaturized Arc Reactor chest core (Marvel / MCU).",
+        "recognizability": "Brushed metallic circular/octagonal reactor frame ringed by copper coils and an unmistakable glowing cyan-white core.",
+        "animation_concept": "Idle circulates the inner plasma ring steadily with a calm core hum; Overload spins the ring twice at high speed with a bright surge."
+      },
+      "resources": {
+        "inventory": "relics/arc_reactor/inventory/arc_reactor.png",
+        "inventory_animation_metadata": "relics/arc_reactor/inventory/arc_reactor.png.mcmeta",
+        "inventory_static_preview": "relics/arc_reactor/inventory/arc_reactor_static.png",
+        "blockbench": "relics/arc_reactor/blockbench/arc_reactor.bbmodel",
+        "geometry": "relics/arc_reactor/geo/arc_reactor.geo.json",
+        "geometry_identifier": "geometry.arc_reactor",
+        "animation": "relics/arc_reactor/animations/arc_reactor.animation.json",
+        "animation_clips": [
+          "animation.arc_reactor.idle",
+          "animation.arc_reactor.overload"
+        ],
+        "textures": {
+          "base": "relics/arc_reactor/textures/arc_reactor.png",
+          "emissive": "relics/arc_reactor/textures/arc_reactor_emissive.png",
+          "tint_mask": "relics/arc_reactor/textures/arc_reactor_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "energy_core",
+          "inner_plasma_ring"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "energy_core",
+          "inner_plasma_ring"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Mark III Palladium Cyan",
+            "color": "#52E0FF"
+          },
+          {
+            "name": "Whiplash Overdrive Orange",
+            "color": "#FF8C32"
+          },
+          {
+            "name": "Vibranium Violet",
+            "color": "#B866FF"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            15.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Held flat in palm"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            29.8,
+            -4.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.55,
+          "note": "Forehead tech core"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.4,
+            -2.15
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.92,
+          "note": "Embedded flush on center sternum"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.0,
+            27.6,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Orbiting power unit"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 16,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "strange_symbiote",
+      "name": "Strange Symbiote",
+      "franchise": "Marvel / MCU",
+      "category": "Organic Alien Biomass",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Living alien Symbiote organism with writhing tendrils (Marvel).",
+        "recognizability": "Asymmetrical glossy obsidian biomass with iconic jagged white eye-slits, glowing bio-veins, and four animated grasping tendrils.",
+        "animation_concept": "Idle pulses organically while tendrils writhe asynchronously; Lash lunges forward with all four tendrils snapping outward."
+      },
+      "resources": {
+        "inventory": "relics/strange_symbiote/inventory/strange_symbiote.png",
+        "inventory_animation_metadata": "relics/strange_symbiote/inventory/strange_symbiote.png.mcmeta",
+        "inventory_static_preview": "relics/strange_symbiote/inventory/strange_symbiote_static.png",
+        "blockbench": "relics/strange_symbiote/blockbench/strange_symbiote.bbmodel",
+        "geometry": "relics/strange_symbiote/geo/strange_symbiote.geo.json",
+        "geometry_identifier": "geometry.strange_symbiote",
+        "animation": "relics/strange_symbiote/animations/strange_symbiote.animation.json",
+        "animation_clips": [
+          "animation.strange_symbiote.idle",
+          "animation.strange_symbiote.lash"
+        ],
+        "textures": {
+          "base": "relics/strange_symbiote/textures/strange_symbiote.png",
+          "emissive": "relics/strange_symbiote/textures/strange_symbiote_emissive.png",
+          "tint_mask": "relics/strange_symbiote/textures/strange_symbiote_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "eye_slits",
+          "bio_veins"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "eye_slits",
+          "bio_veins"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Venom Midnight",
+            "color": "#845CD4"
+          },
+          {
+            "name": "Carnage Crimson",
+            "color": "#E62238"
+          },
+          {
+            "name": "Anti-Venom Ivory",
+            "color": "#EEF2FA"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Clinging to hand"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            31.0,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Parasitically perched on crown"
+        },
+        "chest_wearable": {
+          "position": [
+            1.6,
+            21.8,
+            -2.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -12.0,
+            8.0
+          ],
+          "scale": 0.85,
+          "note": "Clinging to left collarbone/shoulder"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.4,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering alien mass"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 12,
+        "bones": 6,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "super_soldier_serum",
+      "name": "Super Soldier Serum",
+      "franchise": "Marvel / MCU",
+      "category": "Retro-Scientific Enhancement Vial",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Erskine's cobalt Super Soldier Serum containment ampoule (Marvel / MCU).",
+        "recognizability": "Chrome-capped retro-lab vial with twin protective steel struts, plunger head, and luminous cobalt blue serum bubbling inside.",
+        "animation_concept": "Idle swirls the luminous blue serum gently inside the glass chamber; Prime depresses the plunger and pressurizes the core."
+      },
+      "resources": {
+        "inventory": "relics/super_soldier_serum/inventory/super_soldier_serum.png",
+        "inventory_animation_metadata": "relics/super_soldier_serum/inventory/super_soldier_serum.png.mcmeta",
+        "inventory_static_preview": "relics/super_soldier_serum/inventory/super_soldier_serum_static.png",
+        "blockbench": "relics/super_soldier_serum/blockbench/super_soldier_serum.bbmodel",
+        "geometry": "relics/super_soldier_serum/geo/super_soldier_serum.geo.json",
+        "geometry_identifier": "geometry.super_soldier_serum",
+        "animation": "relics/super_soldier_serum/animations/super_soldier_serum.animation.json",
+        "animation_clips": [
+          "animation.super_soldier_serum.idle",
+          "animation.super_soldier_serum.prime"
+        ],
+        "textures": {
+          "base": "relics/super_soldier_serum/textures/super_soldier_serum.png",
+          "emissive": "relics/super_soldier_serum/textures/super_soldier_serum_emissive.png",
+          "tint_mask": "relics/super_soldier_serum/textures/super_soldier_serum_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "vita_ray_serum"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "vita_ray_serum"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Project Rebirth Cobalt",
+            "color": "#2A9EFC"
+          },
+          {
+            "name": "Gamma Emerald",
+            "color": "#3CE862"
+          },
+          {
+            "name": "Extremis Solar",
+            "color": "#FF9828"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            -8.0
+          ],
+          "scale": 0.95,
+          "note": "Gripped vertically like an injector vial"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            4.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.7,
+          "note": "Optional display mount"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.5,
+            18.2,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            8.0,
+            12.0
+          ],
+          "scale": 0.78,
+          "note": "Strapped to chest bandolier"
+        },
+        "accessory_floating": {
+          "position": [
+            -5.8,
+            27.5,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            8.0
+          ],
+          "scale": 0.9,
+          "note": "Floating beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 9,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "threshs_lantern",
+      "name": "Thresh's Lantern",
+      "franchise": "League of Legends",
+      "category": "Haunted Spectral Relic",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Thresh's Dark Passage soul-cage lantern (League of Legends).",
+        "recognizability": "Spiked gothic iron cage hanging from a dark chain link, housing a vibrant ghostly emerald soul flame.",
+        "animation_concept": "Idle swings gently from its chain while the trapped soul flame orbits inside; Soul Harvest flares the spirit brightly with a heavy swing."
+      },
+      "resources": {
+        "inventory": "relics/threshs_lantern/inventory/threshs_lantern.png",
+        "inventory_animation_metadata": "relics/threshs_lantern/inventory/threshs_lantern.png.mcmeta",
+        "inventory_static_preview": "relics/threshs_lantern/inventory/threshs_lantern_static.png",
+        "blockbench": "relics/threshs_lantern/blockbench/threshs_lantern.bbmodel",
+        "geometry": "relics/threshs_lantern/geo/threshs_lantern.geo.json",
+        "geometry_identifier": "geometry.threshs_lantern",
+        "animation": "relics/threshs_lantern/animations/threshs_lantern.animation.json",
+        "animation_clips": [
+          "animation.threshs_lantern.idle",
+          "animation.threshs_lantern.soul_harvest"
+        ],
+        "textures": {
+          "base": "relics/threshs_lantern/textures/threshs_lantern.png",
+          "emissive": "relics/threshs_lantern/textures/threshs_lantern_emissive.png",
+          "tint_mask": "relics/threshs_lantern/textures/threshs_lantern_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "spectral_soul_flame"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "spectral_soul_flame"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Shadow Isles Emerald",
+            "color": "#3EE8A8"
+          },
+          {
+            "name": "Blood Moon Crimson",
+            "color": "#F03248"
+          },
+          {
+            "name": "High Noon Hellfire",
+            "color": "#FF982A"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            -0.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Held hanging from top chain link"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            5.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.72,
+          "note": "Optional hovering lantern"
+        },
+        "chest_wearable": {
+          "position": [
+            -3.2,
+            13.5,
+            -1.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            6.0
+          ],
+          "scale": 0.78,
+          "note": "Hooked to right hip belt"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.4,
+            27.8,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            10.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Floating ghostly lantern beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 17,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "saiyan_hair_strand",
+      "name": "Saiyan Strand of Hair",
+      "franchise": "Dragon Ball",
+      "category": "Energy-Charged Biological Relic",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "A radiant, ki-charged lock of Super Saiyan golden hair (Dragon Ball).",
+        "recognizability": "Sharp, upward-flaring angular golden spikes with bright yellow-white tips and crackling cyan-gold ki sparks orbiting the tuft.",
+        "animation_concept": "Idle hovers with crackling orbiting ki sparks and subtle hair surge; Power Up flares the spikes upward in a Super Saiyan burst."
+      },
+      "resources": {
+        "inventory": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand.png",
+        "inventory_animation_metadata": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand.png.mcmeta",
+        "inventory_static_preview": "relics/saiyan_hair_strand/inventory/saiyan_hair_strand_static.png",
+        "blockbench": "relics/saiyan_hair_strand/blockbench/saiyan_hair_strand.bbmodel",
+        "geometry": "relics/saiyan_hair_strand/geo/saiyan_hair_strand.geo.json",
+        "geometry_identifier": "geometry.saiyan_hair_strand",
+        "animation": "relics/saiyan_hair_strand/animations/saiyan_hair_strand.animation.json",
+        "animation_clips": [
+          "animation.saiyan_hair_strand.idle",
+          "animation.saiyan_hair_strand.power_up"
+        ],
+        "textures": {
+          "base": "relics/saiyan_hair_strand/textures/saiyan_hair_strand.png",
+          "emissive": "relics/saiyan_hair_strand/textures/saiyan_hair_strand_emissive.png",
+          "tint_mask": "relics/saiyan_hair_strand/textures/saiyan_hair_strand_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "golden_spikes",
+          "ki_sparks"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "golden_spikes",
+          "ki_sparks"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Super Saiyan Gold",
+            "color": "#FCD62E"
+          },
+          {
+            "name": "Super Saiyan Blue",
+            "color": "#3CE0FF"
+          },
+          {
+            "name": "Super Saiyan Rose",
+            "color": "#FF68B4"
+          },
+          {
+            "name": "Ultra Instinct Silver",
+            "color": "#E6EEF8"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            -12.0
+          ],
+          "scale": 0.9,
+          "note": "Held by golden energy root"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            32.2,
+            -1.5
+          ],
+          "rotation_xyz_degrees": [
+            -12.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Spiky golden crest on crown"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.6,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Pinned over heart"
+        },
+        "accessory_floating": {
+          "position": [
+            5.8,
+            28.2,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Floating energy tuft beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 11,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "inventory_curse",
+      "name": "Inventory Curse (Kakun\u014d-gata Jurei)",
+      "franchise": "Jujutsu Kaisen",
+      "category": "Living Cursed Storage Spirit",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Toji Fushiguro's Inventory Curse (Kakun\u014d-gata Jurei) worm-spirit (Jujutsu Kaisen).",
+        "recognizability": "Pale lavender-grey segmented grub body with dorsal folds, stubby arms, wide staring yellow eyes, and a gaping mouth holding a cursed hilt.",
+        "animation_concept": "Idle breathes with a creeping coiled undulation and chewing jaw; Regurgitate opens the jaw wide to offer its stored cursed tools."
+      },
+      "resources": {
+        "inventory": "relics/inventory_curse/inventory/inventory_curse.png",
+        "inventory_animation_metadata": "relics/inventory_curse/inventory/inventory_curse.png.mcmeta",
+        "inventory_static_preview": "relics/inventory_curse/inventory/inventory_curse_static.png",
+        "blockbench": "relics/inventory_curse/blockbench/inventory_curse.bbmodel",
+        "geometry": "relics/inventory_curse/geo/inventory_curse.geo.json",
+        "geometry_identifier": "geometry.inventory_curse",
+        "animation": "relics/inventory_curse/animations/inventory_curse.animation.json",
+        "animation_clips": [
+          "animation.inventory_curse.idle",
+          "animation.inventory_curse.regurgitate"
+        ],
+        "textures": {
+          "base": "relics/inventory_curse/textures/inventory_curse.png",
+          "emissive": "relics/inventory_curse/textures/inventory_curse_emissive.png",
+          "tint_mask": "relics/inventory_curse/textures/inventory_curse_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "cursed_eyes",
+          "cursed_throat_maw"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "curse_body_hide"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Fushiguro Pale",
+            "color": "#B6A2C2"
+          },
+          {
+            "name": "Special Grade Violet",
+            "color": "#8E52C8"
+          },
+          {
+            "name": "Rotting Moss",
+            "color": "#82A876"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            20.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Coiled around forearm"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            31.6,
+            0.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Draped over head"
+        },
+        "chest_wearable": {
+          "position": [
+            2.4,
+            21.5,
+            -1.5
+          ],
+          "rotation_xyz_degrees": [
+            8.0,
+            -22.0,
+            12.0
+          ],
+          "scale": 0.95,
+          "note": "Draped over left shoulder like a sash"
+        },
+        "accessory_floating": {
+          "position": [
+            6.2,
+            27.2,
+            -0.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -16.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering cursed companion"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 10,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "titan_serum",
+      "name": "Titan Serum",
+      "franchise": "Attack on Titan",
+      "category": "Experimental Military Injection Vial",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Marleyan/Reiss antique brass medical syringe containing Titan spinal fluid (Attack on Titan).",
+        "recognizability": "Diagonal brass-flanged syringe with a long steel needle, glowing pale-blue/gold spinal fluid, and faint rising steam wisps.",
+        "animation_concept": "Idle gently pulses the volatile spinal fluid while wisps of steam curl off the needle; Inject drives the plunger down in a steam burst."
+      },
+      "resources": {
+        "inventory": "relics/titan_serum/inventory/titan_serum.png",
+        "inventory_animation_metadata": "relics/titan_serum/inventory/titan_serum.png.mcmeta",
+        "inventory_static_preview": "relics/titan_serum/inventory/titan_serum_static.png",
+        "blockbench": "relics/titan_serum/blockbench/titan_serum.bbmodel",
+        "geometry": "relics/titan_serum/geo/titan_serum.geo.json",
+        "geometry_identifier": "geometry.titan_serum",
+        "animation": "relics/titan_serum/animations/titan_serum.animation.json",
+        "animation_clips": [
+          "animation.titan_serum.idle",
+          "animation.titan_serum.inject"
+        ],
+        "textures": {
+          "base": "relics/titan_serum/textures/titan_serum.png",
+          "emissive": "relics/titan_serum/textures/titan_serum_emissive.png",
+          "tint_mask": "relics/titan_serum/textures/titan_serum_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "titan_spinal_fluid"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "titan_spinal_fluid"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Founding Ice-Gold",
+            "color": "#B0EAFF"
+          },
+          {
+            "name": "Colossal Amber",
+            "color": "#FFAC38"
+          },
+          {
+            "name": "Armored Crimson",
+            "color": "#E64652"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.1,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            -30.0
+          ],
+          "scale": 0.95,
+          "note": "Held angled ready to inject"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            4.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            -25.0
+          ],
+          "scale": 0.72,
+          "note": "Optional display mount"
+        },
+        "chest_wearable": {
+          "position": [
+            2.4,
+            18.0,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -8.0,
+            -28.0
+          ],
+          "scale": 0.78,
+          "note": "Tucked into military chest harness"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.6,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -10.0,
+            -25.0
+          ],
+          "scale": 0.9,
+          "note": "Floating beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 10,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "stone_mask",
+      "name": "Stone Mask",
+      "franchise": "JoJo's Bizarre Adventure",
+      "category": "Ancient Cursed Wearable Mask",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Kars's ancient Aztec Stone Mask with blood-triggered piercing prongs (JoJo's Bizarre Adventure).",
+        "recognizability": "Chiseled grey stone mask with deep brow ridges, glowing forehead Aja recess, fanged mouth, and articulated bone prongs.",
+        "animation_concept": "Idle tilts with ominous ancient weight; Awaken snaps all three bone-prongs outward as the crimson socket flares."
+      },
+      "resources": {
+        "inventory": "relics/stone_mask/inventory/stone_mask.png",
+        "inventory_animation_metadata": "relics/stone_mask/inventory/stone_mask.png.mcmeta",
+        "inventory_static_preview": "relics/stone_mask/inventory/stone_mask_static.png",
+        "blockbench": "relics/stone_mask/blockbench/stone_mask.bbmodel",
+        "geometry": "relics/stone_mask/geo/stone_mask.geo.json",
+        "geometry_identifier": "geometry.stone_mask",
+        "animation": "relics/stone_mask/animations/stone_mask.animation.json",
+        "animation_clips": [
+          "animation.stone_mask.idle",
+          "animation.stone_mask.awaken"
+        ],
+        "textures": {
+          "base": "relics/stone_mask/textures/stone_mask.png",
+          "emissive": "relics/stone_mask/textures/stone_mask_emissive.png",
+          "tint_mask": "relics/stone_mask/textures/stone_mask_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "aja_forehead_socket",
+          "crimson_eye_glints"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "stone_shell",
+          "aja_forehead_socket"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Phantom Stone",
+            "color": "#E02234"
+          },
+          {
+            "name": "Ultimate Aja",
+            "color": "#FF4882"
+          },
+          {
+            "name": "Pillar Gold",
+            "color": "#E6B842"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            12.0,
+            18.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Held by carved stone rim"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            28.0,
+            -4.15
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Worn directly over face"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.8,
+            -2.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.74,
+          "note": "Mounted on torso"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.4,
+            28.0,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            16.0,
+            0.0
+          ],
+          "scale": 0.76,
+          "note": "Hovering ancient mask"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 8,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "sandevistan",
+      "name": "Sandevistan",
+      "franchise": "Cyberpunk",
+      "category": "Cybernetic Spine Implant",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Militech Apogee / David Martinez's Sandevistan neural spine cyberware (Cyberpunk 2077 / Edgerunners).",
+        "recognizability": "Segmented metallic dorsal spine with five stepped vertebrae, angled neural shoulder fins, and glowing cyan/amber LED nodes.",
+        "animation_concept": "Idle sends a rhythmic neural signal wave rippling down each vertebra; Overclock flares the fins and extends the heat-sink plates."
+      },
+      "resources": {
+        "inventory": "relics/sandevistan/inventory/sandevistan.png",
+        "inventory_animation_metadata": "relics/sandevistan/inventory/sandevistan.png.mcmeta",
+        "inventory_static_preview": "relics/sandevistan/inventory/sandevistan_static.png",
+        "blockbench": "relics/sandevistan/blockbench/sandevistan.bbmodel",
+        "geometry": "relics/sandevistan/geo/sandevistan.geo.json",
+        "geometry_identifier": "geometry.sandevistan",
+        "animation": "relics/sandevistan/animations/sandevistan.animation.json",
+        "animation_clips": [
+          "animation.sandevistan.idle",
+          "animation.sandevistan.overclock"
+        ],
+        "textures": {
+          "base": "relics/sandevistan/textures/sandevistan.png",
+          "emissive": "relics/sandevistan/textures/sandevistan_emissive.png",
+          "tint_mask": "relics/sandevistan/textures/sandevistan_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "neural_bus_leds",
+          "heat_sink_vents"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "neural_bus_leds",
+          "heat_sink_vents"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Edgerunner Cyan",
+            "color": "#44F6E0"
+          },
+          {
+            "name": "Militech Amber",
+            "color": "#FFB62E"
+          },
+          {
+            "name": "Arasaka Crimson",
+            "color": "#F2324A"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            20.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Held as detached cyberware"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            28.0,
+            4.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.7,
+          "note": "Neck-mounted neural interface"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            18.8,
+            2.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Mounted flush along the player's upper back spine"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.0,
+            0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -25.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Hovering cybernetic unit"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 25,
+        "bones": 8,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "hollow_mask",
+      "name": "Hollow Mask",
+      "franchise": "Bleach",
+      "category": "Skeletal Wearable Mask",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Visored / Ichigo Kurosaki's skeletal white Hollow Mask with crimson markings (Bleach).",
+        "recognizability": "Stark bleached-white skull mask with asymmetric crimson claw-stripes, deep black eye sockets with golden eyes, and interlocked teeth.",
+        "animation_concept": "Idle breathes subtly with menacing stillness; Hollowfy drops the skeletal jaw and flares with spiritual pressure."
+      },
+      "resources": {
+        "inventory": "relics/hollow_mask/inventory/hollow_mask.png",
+        "inventory_animation_metadata": "relics/hollow_mask/inventory/hollow_mask.png.mcmeta",
+        "inventory_static_preview": "relics/hollow_mask/inventory/hollow_mask_static.png",
+        "blockbench": "relics/hollow_mask/blockbench/hollow_mask.bbmodel",
+        "geometry": "relics/hollow_mask/geo/hollow_mask.geo.json",
+        "geometry_identifier": "geometry.hollow_mask",
+        "animation": "relics/hollow_mask/animations/hollow_mask.animation.json",
+        "animation_clips": [
+          "animation.hollow_mask.idle",
+          "animation.hollow_mask.hollowfy"
+        ],
+        "textures": {
+          "base": "relics/hollow_mask/textures/hollow_mask.png",
+          "emissive": "relics/hollow_mask/textures/hollow_mask_emissive.png",
+          "tint_mask": "relics/hollow_mask/textures/hollow_mask_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "hollow_golden_eyes",
+          "crimson_markings"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "crimson_markings"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Visored Crimson",
+            "color": "#CC1C28"
+          },
+          {
+            "name": "Arrancar Indigo",
+            "color": "#4858D8"
+          },
+          {
+            "name": "Cero Emerald",
+            "color": "#2CE088"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            14.0,
+            16.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Held by jaw rim"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            28.0,
+            -4.15
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Worn directly over face"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.8,
+            -2.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.74,
+          "note": "Worn as chest trophy"
+        },
+        "accessory_floating": {
+          "position": [
+            6.4,
+            28.2,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -16.0,
+            0.0
+          ],
+          "scale": 0.76,
+          "note": "Floating spectral mask"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 5,
+        "bones": 3,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "exp_share",
+      "name": "Exp. Share",
+      "franchise": "Pokemon",
+      "category": "Utility Tech Accessory",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The classic Exp. Share headband/signal device (Pokemon).",
+        "recognizability": "Sleek blue-and-white curved visor headband with gold accents, glowing cyan lens, and a red signal antenna orb on top.",
+        "animation_concept": "Idle gently bobs the signal antenna like an active receiver; Sync Pulse blinks and swells the lens and antenna as EXP flows."
+      },
+      "resources": {
+        "inventory": "relics/exp_share/inventory/exp_share.png",
+        "inventory_animation_metadata": "relics/exp_share/inventory/exp_share.png.mcmeta",
+        "inventory_static_preview": "relics/exp_share/inventory/exp_share_static.png",
+        "blockbench": "relics/exp_share/blockbench/exp_share.bbmodel",
+        "geometry": "relics/exp_share/geo/exp_share.geo.json",
+        "geometry_identifier": "geometry.exp_share",
+        "animation": "relics/exp_share/animations/exp_share.animation.json",
+        "animation_clips": [
+          "animation.exp_share.idle",
+          "animation.exp_share.sync_pulse"
+        ],
+        "textures": {
+          "base": "relics/exp_share/textures/exp_share.png",
+          "emissive": "relics/exp_share/textures/exp_share_emissive.png",
+          "tint_mask": "relics/exp_share/textures/exp_share_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "signal_bulb",
+          "data_lens"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "visor_casing",
+          "data_lens"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Silph Cobalt",
+            "color": "#487CC0"
+          },
+          {
+            "name": "Devon Emerald",
+            "color": "#3EC48A"
+          },
+          {
+            "name": "Master Violet",
+            "color": "#9A52D8"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "head_mask",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            10.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held as a compact tech token"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            30.8,
+            -1.8
+          ],
+          "rotation_xyz_degrees": [
+            -10.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Worn on forehead like a tech visor"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.6,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Clipped to collar"
+        },
+        "accessory_floating": {
+          "position": [
+            -5.8,
+            28.4,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 9,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "lucky_egg",
+      "name": "Lucky Egg",
+      "franchise": "Pokemon",
+      "category": "Beneficial Mystical Charm",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Lucky Egg held item brimming with happiness and bonus fortune (Pokemon).",
+        "recognizability": "Plump pearlescent-ivory and blush-pink egg surrounded by gently orbiting golden sparkle motes.",
+        "animation_concept": "Idle softly bobs and rocks with orbiting lucky stars; Blessing performs a joyful levitating spin with an expanding golden halo."
+      },
+      "resources": {
+        "inventory": "relics/lucky_egg/inventory/lucky_egg.png",
+        "inventory_animation_metadata": "relics/lucky_egg/inventory/lucky_egg.png.mcmeta",
+        "inventory_static_preview": "relics/lucky_egg/inventory/lucky_egg_static.png",
+        "blockbench": "relics/lucky_egg/blockbench/lucky_egg.bbmodel",
+        "geometry": "relics/lucky_egg/geo/lucky_egg.geo.json",
+        "geometry_identifier": "geometry.lucky_egg",
+        "animation": "relics/lucky_egg/animations/lucky_egg.animation.json",
+        "animation_clips": [
+          "animation.lucky_egg.idle",
+          "animation.lucky_egg.blessing"
+        ],
+        "textures": {
+          "base": "relics/lucky_egg/textures/lucky_egg.png",
+          "emissive": "relics/lucky_egg/textures/lucky_egg_emissive.png",
+          "tint_mask": "relics/lucky_egg/textures/lucky_egg_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "orbiting_lucky_stars"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "blush_shell_band",
+          "orbiting_lucky_stars"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Chansey Pearl",
+            "color": "#F4D6CE"
+          },
+          {
+            "name": "Shiny Mint",
+            "color": "#B8F0D2"
+          },
+          {
+            "name": "Radiant Gold",
+            "color": "#FFE46C"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Cradled gently in hand"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            33.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Floating cheerfully above head"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.6,
+            -2.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Tucked into chest pouch"
+        },
+        "accessory_floating": {
+          "position": [
+            5.8,
+            27.8,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.92,
+          "note": "Orbiting beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 9,
+        "bones": 3,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "weaversong",
+      "name": "Weaversong",
+      "franchise": "Hollow Knight",
+      "category": "Enchanted Summoner Charm",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Weaversong spider-charm of Deepnest (Hollow Knight).",
+        "recognizability": "Delicate horned white Weaver mask with six dark eyes, crimson woven silk cloak, six spindly black legs, and a pale silk thread.",
+        "animation_concept": "Idle twitches the six spider legs gently while suspended on silk; Skitter darts forward with an eager arachnid hop."
+      },
+      "resources": {
+        "inventory": "relics/weaversong/inventory/weaversong.png",
+        "inventory_animation_metadata": "relics/weaversong/inventory/weaversong.png.mcmeta",
+        "inventory_static_preview": "relics/weaversong/inventory/weaversong_static.png",
+        "blockbench": "relics/weaversong/blockbench/weaversong.bbmodel",
+        "geometry": "relics/weaversong/geo/weaversong.geo.json",
+        "geometry_identifier": "geometry.weaversong",
+        "animation": "relics/weaversong/animations/weaversong.animation.json",
+        "animation_clips": [
+          "animation.weaversong.idle",
+          "animation.weaversong.skitter"
+        ],
+        "textures": {
+          "base": "relics/weaversong/textures/weaversong.png",
+          "emissive": "relics/weaversong/textures/weaversong_emissive.png",
+          "tint_mask": "relics/weaversong/textures/weaversong_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "pale_silk_thread",
+          "mask_crest"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "crimson_weaver_cloak"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Deepnest Crimson",
+            "color": "#A2243A"
+          },
+          {
+            "name": "Soul Weaver Blue",
+            "color": "#4A7CE0"
+          },
+          {
+            "name": "Grimm Scarlet",
+            "color": "#E2283C"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Perched lightly on hand"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            32.0,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Perched on crown"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.2,
+            20.8,
+            -2.3
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.82,
+          "note": "Pinned to lapel as a charm"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.0,
+            27.6,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            14.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 11,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "gathering_swarm",
+      "name": "Gathering Swarm",
+      "franchise": "Hollow Knight",
+      "category": "Companion Swarm Charm",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Gathering Swarm charm that summons tiny geo-collecting bugs (Hollow Knight).",
+        "recognizability": "Dark chitinous bug-crest medallion with a warm geo-amber core surrounded by three tiny luminous winged bugs.",
+        "animation_concept": "Idle orbits the three winged bugs smoothly in counter-rotating rings; Swarm Dart sends them zipping outward in an excited burst."
+      },
+      "resources": {
+        "inventory": "relics/gathering_swarm/inventory/gathering_swarm.png",
+        "inventory_animation_metadata": "relics/gathering_swarm/inventory/gathering_swarm.png.mcmeta",
+        "inventory_static_preview": "relics/gathering_swarm/inventory/gathering_swarm_static.png",
+        "blockbench": "relics/gathering_swarm/blockbench/gathering_swarm.bbmodel",
+        "geometry": "relics/gathering_swarm/geo/gathering_swarm.geo.json",
+        "geometry_identifier": "geometry.gathering_swarm",
+        "animation": "relics/gathering_swarm/animations/gathering_swarm.animation.json",
+        "animation_clips": [
+          "animation.gathering_swarm.idle",
+          "animation.gathering_swarm.swarm_dart"
+        ],
+        "textures": {
+          "base": "relics/gathering_swarm/textures/gathering_swarm.png",
+          "emissive": "relics/gathering_swarm/textures/gathering_swarm_emissive.png",
+          "tint_mask": "relics/gathering_swarm/textures/gathering_swarm_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "geo_core",
+          "swarm_bugs"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "geo_core",
+          "swarm_bugs"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Geo Amber",
+            "color": "#F4CC62"
+          },
+          {
+            "name": "Lifeblood Cyan",
+            "color": "#5CE2FF"
+          },
+          {
+            "name": "Essence Rose",
+            "color": "#F284C8"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held while bugs orbit"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            34.0,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Swarming halo above head"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.2,
+            -2.4
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Pinned to chest"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            28.0,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "scale": 0.92,
+          "note": "Orbiting beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "tougher_times",
+      "name": "Tougher Times",
+      "franchise": "Risk of Rain 2",
+      "category": "Protective Plush Relic",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Tougher Times stitched teddy bear defense item (Risk of Rain 2).",
+        "recognizability": "Stitched cocoa-brown teddy bear with one button eye, one golden X-stitched eye, a patched tan belly, and a red relic ribbon.",
+        "animation_concept": "Idle bounces gently with a friendly head tilt; Block Brace puffs up and crosses its plush arms to absorb a blow."
+      },
+      "resources": {
+        "inventory": "relics/tougher_times/inventory/tougher_times.png",
+        "inventory_animation_metadata": "relics/tougher_times/inventory/tougher_times.png.mcmeta",
+        "inventory_static_preview": "relics/tougher_times/inventory/tougher_times_static.png",
+        "blockbench": "relics/tougher_times/blockbench/tougher_times.bbmodel",
+        "geometry": "relics/tougher_times/geo/tougher_times.geo.json",
+        "geometry_identifier": "geometry.tougher_times",
+        "animation": "relics/tougher_times/animations/tougher_times.animation.json",
+        "animation_clips": [
+          "animation.tougher_times.idle",
+          "animation.tougher_times.block_brace"
+        ],
+        "textures": {
+          "base": "relics/tougher_times/textures/tougher_times.png",
+          "emissive": "relics/tougher_times/textures/tougher_times_emissive.png",
+          "tint_mask": "relics/tougher_times/textures/tougher_times_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "golden_protective_stitches"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "relic_ribbon",
+          "belly_patch"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Survivor Ribbon",
+            "color": "#CC2E3A"
+          },
+          {
+            "name": "Safer Spaces Violet",
+            "color": "#9A52D8"
+          },
+          {
+            "name": "Lucky Clover Mint",
+            "color": "#48C882"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held by plush torso"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            32.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Sitting snugly on head"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.6,
+            16.0,
+            -2.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            14.0,
+            8.0
+          ],
+          "scale": 0.8,
+          "note": "Clipped to hip or chest strap"
+        },
+        "accessory_floating": {
+          "position": [
+            -5.8,
+            27.6,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Floating protective plush beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 9,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "palantir",
+      "name": "Palant\u00edr",
+      "franchise": "Lord of the Rings",
+      "category": "Scrying Seeing-Stone Relic",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Palant\u00edr seeing-stone of Orthanc / N\u00famenor (Lord of the Rings).",
+        "recognizability": "Polished dark obsidian sphere cradled in a clawed iron-and-gold stand, concealing a glowing fiery inner vision.",
+        "animation_concept": "Idle gently levitates the dark orb while the fiery vision swirls inside; Gaze Flare raises the orb and blazes its inner eye."
+      },
+      "resources": {
+        "inventory": "relics/palantir/inventory/palantir.png",
+        "inventory_animation_metadata": "relics/palantir/inventory/palantir.png.mcmeta",
+        "inventory_static_preview": "relics/palantir/inventory/palantir_static.png",
+        "blockbench": "relics/palantir/blockbench/palantir.bbmodel",
+        "geometry": "relics/palantir/geo/palantir.geo.json",
+        "geometry_identifier": "geometry.palantir",
+        "animation": "relics/palantir/animations/palantir.animation.json",
+        "animation_clips": [
+          "animation.palantir.idle",
+          "animation.palantir.gaze_flare"
+        ],
+        "textures": {
+          "base": "relics/palantir/textures/palantir.png",
+          "emissive": "relics/palantir/textures/palantir_emissive.png",
+          "tint_mask": "relics/palantir/textures/palantir_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "inner_fiery_vision"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "inner_fiery_vision"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Mordor Flame",
+            "color": "#EC621C"
+          },
+          {
+            "name": "Gondor Starlight",
+            "color": "#78C2FF"
+          },
+          {
+            "name": "Ithil Violet",
+            "color": "#B866FF"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held by clawed pedestal"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            34.4,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Hovering above crown"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.8,
+            -2.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Held in chest cradle"
+        },
+        "accessory_floating": {
+          "position": [
+            6.2,
+            27.6,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Hovering seeing-stone beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 8,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "the_one_ring",
+      "name": "The One Ring",
+      "franchise": "Lord of the Rings",
+      "category": "Cursed Ring of Power",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The One Ring forged in Mount Doom with fiery Black Speech script (Lord of the Rings).",
+        "recognizability": "Pure gleaming gold band with a hollow center and subtle fiery-orange Tengwar runes glowing along its circumference.",
+        "animation_concept": "Idle rotates with restrained, hypnotic elegance at an angle; Whisper rises and spins rapidly as its fiery runes awaken."
+      },
+      "resources": {
+        "inventory": "relics/the_one_ring/inventory/the_one_ring.png",
+        "inventory_animation_metadata": "relics/the_one_ring/inventory/the_one_ring.png.mcmeta",
+        "inventory_static_preview": "relics/the_one_ring/inventory/the_one_ring_static.png",
+        "blockbench": "relics/the_one_ring/blockbench/the_one_ring.bbmodel",
+        "geometry": "relics/the_one_ring/geo/the_one_ring.geo.json",
+        "geometry_identifier": "geometry.the_one_ring",
+        "animation": "relics/the_one_ring/animations/the_one_ring.animation.json",
+        "animation_clips": [
+          "animation.the_one_ring.idle",
+          "animation.the_one_ring.whisper"
+        ],
+        "textures": {
+          "base": "relics/the_one_ring/textures/the_one_ring.png",
+          "emissive": "relics/the_one_ring/textures/the_one_ring_emissive.png",
+          "tint_mask": "relics/the_one_ring/textures/the_one_ring_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "black_speech_script",
+          "whisper_embers"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "black_speech_script",
+          "whisper_embers"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Mount Doom Fire",
+            "color": "#FF7C18"
+          },
+          {
+            "name": "Narya Ruby",
+            "color": "#F03248"
+          },
+          {
+            "name": "Nenya Starlight",
+            "color": "#82D8FF"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            35.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.72,
+          "note": "Worn on finger or held gently"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            33.4,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Golden halo ring above head"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.6,
+            -2.2
+          ],
+          "rotation_xyz_degrees": [
+            90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.65,
+          "note": "Hanging on a chest chain"
+        },
+        "accessory_floating": {
+          "position": [
+            -5.8,
+            28.0,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            22.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 11,
+        "bones": 3,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "lament_configuration",
+      "name": "Lament Configuration",
+      "franchise": "Hellraiser",
+      "category": "Cursed Mechanical Puzzle Box",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Lament Configuration (LeMarchand's Box) puzzle cube (Hellraiser).",
+        "recognizability": "Crisp dark-lacquer cube inlaid with intricate geometric gold brass linework, concentric circles, and shifting puzzle panels.",
+        "animation_concept": "Idle hovers eerily with an occasional mechanical twist of its upper lid; Reconfigure slides the panels apart to reveal glowing inner light."
+      },
+      "resources": {
+        "inventory": "relics/lament_configuration/inventory/lament_configuration.png",
+        "inventory_animation_metadata": "relics/lament_configuration/inventory/lament_configuration.png.mcmeta",
+        "inventory_static_preview": "relics/lament_configuration/inventory/lament_configuration_static.png",
+        "blockbench": "relics/lament_configuration/blockbench/lament_configuration.bbmodel",
+        "geometry": "relics/lament_configuration/geo/lament_configuration.geo.json",
+        "geometry_identifier": "geometry.lament_configuration",
+        "animation": "relics/lament_configuration/animations/lament_configuration.animation.json",
+        "animation_clips": [
+          "animation.lament_configuration.idle",
+          "animation.lament_configuration.reconfigure"
+        ],
+        "textures": {
+          "base": "relics/lament_configuration/textures/lament_configuration.png",
+          "emissive": "relics/lament_configuration/textures/lament_configuration_emissive.png",
+          "tint_mask": "relics/lament_configuration/textures/lament_configuration_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "inner_dimensional_prism",
+          "center_seam"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "inner_dimensional_prism",
+          "gold_filigree"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Leviathan Cyan",
+            "color": "#88D6FF"
+          },
+          {
+            "name": "Hellfire Gold",
+            "color": "#FFB838"
+          },
+          {
+            "name": "Blood Brass",
+            "color": "#E63848"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            15.0,
+            25.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held in palm like a puzzle cube"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            34.0,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            10.0,
+            45.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "note": "Hovering dark cube above crown"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.8,
+            -2.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Suspended over sternum"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.6,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            12.0,
+            -25.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 5,
+        "bones": 5,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "enchiridion",
+      "name": "Enchiridion",
+      "franchise": "Adventure Time",
+      "category": "Ancient Magical Tome",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Enchiridion, ancient hero's handbook of Ooo (Adventure Time).",
+        "recognizability": "Thick aged-leather spellbook with brass corner clasps, embossed golden sword emblem, cream parchment edge, and glowing cover jewel.",
+        "animation_concept": "Idle floats gently with a slight cover breath; Open Cast swings the hinged cover wide as enchanted pages flutter."
+      },
+      "resources": {
+        "inventory": "relics/enchiridion/inventory/enchiridion.png",
+        "inventory_animation_metadata": "relics/enchiridion/inventory/enchiridion.png.mcmeta",
+        "inventory_static_preview": "relics/enchiridion/inventory/enchiridion_static.png",
+        "blockbench": "relics/enchiridion/blockbench/enchiridion.bbmodel",
+        "geometry": "relics/enchiridion/geo/enchiridion.geo.json",
+        "geometry_identifier": "geometry.enchiridion",
+        "animation": "relics/enchiridion/animations/enchiridion.animation.json",
+        "animation_clips": [
+          "animation.enchiridion.idle",
+          "animation.enchiridion.open_cast"
+        ],
+        "textures": {
+          "base": "relics/enchiridion/textures/enchiridion.png",
+          "emissive": "relics/enchiridion/textures/enchiridion_emissive.png",
+          "tint_mask": "relics/enchiridion/textures/enchiridion_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "cover_jewel",
+          "arcane_page_runes"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "leather_binding",
+          "cover_jewel"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Hero's Leather",
+            "color": "#5CECD8"
+          },
+          {
+            "name": "Lich Emerald",
+            "color": "#64F052"
+          },
+          {
+            "name": "Candy Rose",
+            "color": "#FF84C4"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            18.0,
+            22.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held open or cradled in hand"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            33.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            15.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Floating spellbook overhead"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.8,
+            14.5,
+            -1.8
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            20.0,
+            8.0
+          ],
+          "scale": 0.75,
+          "note": "Chained to hip belt"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.2,
+            27.6,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            10.0,
+            18.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering spellbook beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 5,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "pip_boy",
+      "name": "Pip-Boy",
+      "franchise": "Fallout",
+      "category": "Retro-Futuristic Wrist Computer",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "Vault-Tec Pip-Boy 3000 personal wrist computer (Fallout).",
+        "recognizability": "Chunky olive-drab and gunmetal forearm cuff housing a glowing phosphor-green CRT screen, amber status LED, and side rotary dials.",
+        "animation_concept": "Idle pulses the CRT softly with occasional dial micro-clicks; VATS Scan rotates the tuning dial and flares the green display."
+      },
+      "resources": {
+        "inventory": "relics/pip_boy/inventory/pip_boy.png",
+        "inventory_animation_metadata": "relics/pip_boy/inventory/pip_boy.png.mcmeta",
+        "inventory_static_preview": "relics/pip_boy/inventory/pip_boy_static.png",
+        "blockbench": "relics/pip_boy/blockbench/pip_boy.bbmodel",
+        "geometry": "relics/pip_boy/geo/pip_boy.geo.json",
+        "geometry_identifier": "geometry.pip_boy",
+        "animation": "relics/pip_boy/animations/pip_boy.animation.json",
+        "animation_clips": [
+          "animation.pip_boy.idle",
+          "animation.pip_boy.vats_scan"
+        ],
+        "textures": {
+          "base": "relics/pip_boy/textures/pip_boy.png",
+          "emissive": "relics/pip_boy/textures/pip_boy_emissive.png",
+          "tint_mask": "relics/pip_boy/textures/pip_boy_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "crt_phosphor_screen",
+          "amber_status_led"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "crt_phosphor_screen"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Vault 101 Phosphor Green",
+            "color": "#4CF87A"
+          },
+          {
+            "name": "Mojave Amber",
+            "color": "#FFB836"
+          },
+          {
+            "name": "Institute Ice Blue",
+            "color": "#64D8FF"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "hand_held",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            1.4,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            90.0,
+            0.0
+          ],
+          "scale": 1.0,
+          "note": "Clamped around the player's left forearm/wrist"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            32.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.72,
+          "note": "Optional display mount"
+        },
+        "chest_wearable": {
+          "position": [
+            -2.6,
+            17.6,
+            -2.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Clipped to chest rig"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.4,
+            -0.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -18.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Hovering beside shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 6,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "eye_of_agamotto",
+      "name": "Eye of Agamotto (Time Stone Vessel)",
+      "franchise": "Marvel / MCU (Infinity Stone Vessel)",
+      "category": "Mystic Vessel Amulet (Time Stone Variant)",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Eye of Agamotto mystic housing containing the green Time Stone (Marvel / MCU).",
+        "recognizability": "Gilded eye-shaped sorcerer amulet with hinged golden eyelids parting to reveal the luminous emerald Time Stone and orbiting mystic runes.",
+        "animation_concept": "Idle breathes the golden lids gently while mystic runes turn; Awaken Open parts the eyelids wide and thrusts the Time Stone forward."
+      },
+      "resources": {
+        "inventory": "relics/eye_of_agamotto/inventory/eye_of_agamotto.png",
+        "inventory_animation_metadata": "relics/eye_of_agamotto/inventory/eye_of_agamotto.png.mcmeta",
+        "inventory_static_preview": "relics/eye_of_agamotto/inventory/eye_of_agamotto_static.png",
+        "blockbench": "relics/eye_of_agamotto/blockbench/eye_of_agamotto.bbmodel",
+        "geometry": "relics/eye_of_agamotto/geo/eye_of_agamotto.geo.json",
+        "geometry_identifier": "geometry.eye_of_agamotto",
+        "animation": "relics/eye_of_agamotto/animations/eye_of_agamotto.animation.json",
+        "animation_clips": [
+          "animation.eye_of_agamotto.idle",
+          "animation.eye_of_agamotto.awaken_open"
+        ],
+        "textures": {
+          "base": "relics/eye_of_agamotto/textures/eye_of_agamotto.png",
+          "emissive": "relics/eye_of_agamotto/textures/eye_of_agamotto_emissive.png",
+          "tint_mask": "relics/eye_of_agamotto/textures/eye_of_agamotto_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "time_stone_gem",
+          "mystic_rune_ring"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "time_stone_gem",
+          "mystic_rune_ring"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Agamotto Emerald",
+            "color": "#3AF27A"
+          },
+          {
+            "name": "Astral Gold",
+            "color": "#FFD24C"
+          },
+          {
+            "name": "Mirror Dimension Cyan",
+            "color": "#58E4FF"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "chest_wearable",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            15.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held open in palm"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            29.8,
+            -4.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.65,
+          "note": "Mystic third-eye crest"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.6,
+            -2.2
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.95,
+          "note": "Worn as central chest medallion"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.0,
+            27.8,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            14.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 13,
+        "bones": 6,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "power_stone_orb",
+      "name": "The Orb (Power Stone Vessel)",
+      "franchise": "Marvel / MCU (Infinity Stone Vessel)",
+      "category": "Cosmic Containment Vessel (Power Stone Variant)",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "The Morag Orb metallic containment shell housing the purple Power Stone (Marvel / MCU).",
+        "recognizability": "Dark grooved silver-iron sphere cracked with glowing violet containment seams holding a volatile purple cosmic core.",
+        "animation_concept": "Idle pulses with restrained cosmic pressure as the shell breathes; Containment Breach splits the hemispheres to expose the blazing Power Stone."
+      },
+      "resources": {
+        "inventory": "relics/power_stone_orb/inventory/power_stone_orb.png",
+        "inventory_animation_metadata": "relics/power_stone_orb/inventory/power_stone_orb.png.mcmeta",
+        "inventory_static_preview": "relics/power_stone_orb/inventory/power_stone_orb_static.png",
+        "blockbench": "relics/power_stone_orb/blockbench/power_stone_orb.bbmodel",
+        "geometry": "relics/power_stone_orb/geo/power_stone_orb.geo.json",
+        "geometry_identifier": "geometry.power_stone_orb",
+        "animation": "relics/power_stone_orb/animations/power_stone_orb.animation.json",
+        "animation_clips": [
+          "animation.power_stone_orb.idle",
+          "animation.power_stone_orb.containment_breach"
+        ],
+        "textures": {
+          "base": "relics/power_stone_orb/textures/power_stone_orb.png",
+          "emissive": "relics/power_stone_orb/textures/power_stone_orb_emissive.png",
+          "tint_mask": "relics/power_stone_orb/textures/power_stone_orb_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "power_stone_core",
+          "containment_seams"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "power_stone_core",
+          "containment_seams"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Morag Cosmic Violet",
+            "color": "#BC38FF"
+          },
+          {
+            "name": "Xandar Nova Gold",
+            "color": "#FFBE38"
+          },
+          {
+            "name": "Dark Aster Crimson",
+            "color": "#F03258"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9,
+          "note": "Held in palm"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            34.2,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Hovering orb above crown"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            19.8,
+            -2.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Suspended over chest"
+        },
+        "accessory_floating": {
+          "position": [
+            6.0,
+            27.6,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            -14.0,
+            0.0
+          ],
+          "scale": 0.92,
+          "note": "Orbiting beside left shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 5,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    },
+    {
+      "id": "vision_mind_stone",
+      "name": "Vision Head Relic (Mind Stone Vessel)",
+      "franchise": "Marvel / MCU (Infinity Stone Vessel)",
+      "category": "Synthetic Head Vessel (Mind Stone Variant)",
+      "status": "Provisional artistic specification \u2014 independent of runtime framework",
+      "artistic_notes": {
+        "source_inspiration": "White Vision's monochrome synthetic head housing the glowing yellow Mind Stone in its forehead (Marvel / MCU).",
+        "recognizability": "Stark black-and-white sculpted android head with geometric panel lines and a brilliant golden Mind Stone blazing on the forehead.",
+        "animation_concept": "Idle floats serenely with a calm golden aura rotating over the forehead gem; Mind Beam Charge tilts back and intensifies the Mind Stone."
+      },
+      "resources": {
+        "inventory": "relics/vision_mind_stone/inventory/vision_mind_stone.png",
+        "inventory_animation_metadata": "relics/vision_mind_stone/inventory/vision_mind_stone.png.mcmeta",
+        "inventory_static_preview": "relics/vision_mind_stone/inventory/vision_mind_stone_static.png",
+        "blockbench": "relics/vision_mind_stone/blockbench/vision_mind_stone.bbmodel",
+        "geometry": "relics/vision_mind_stone/geo/vision_mind_stone.geo.json",
+        "geometry_identifier": "geometry.vision_mind_stone",
+        "animation": "relics/vision_mind_stone/animations/vision_mind_stone.animation.json",
+        "animation_clips": [
+          "animation.vision_mind_stone.idle",
+          "animation.vision_mind_stone.mind_beam_charge"
+        ],
+        "textures": {
+          "base": "relics/vision_mind_stone/textures/vision_mind_stone.png",
+          "emissive": "relics/vision_mind_stone/textures/vision_mind_stone_emissive.png",
+          "tint_mask": "relics/vision_mind_stone/textures/vision_mind_stone_tint_mask.png"
+        }
+      },
+      "emissive": {
+        "present": true,
+        "regions": [
+          "mind_stone_forehead",
+          "forehead_aura",
+          "synthetic_eyes"
+        ]
+      },
+      "cosmetic_variation": {
+        "tint_mask_present": true,
+        "tintable_regions": [
+          "mind_stone_forehead",
+          "forehead_aura"
+        ],
+        "palette_suggestions": [
+          {
+            "name": "Mind Stone Gold",
+            "color": "#FFD630"
+          },
+          {
+            "name": "White Vision Cyan",
+            "color": "#64E2FF"
+          },
+          {
+            "name": "Solaris Amber",
+            "color": "#FFA228"
+          }
+        ]
+      },
+      "recommended_transforms": {
+        "primary_recommended_slot": "accessory_floating",
+        "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+        "hand_held": {
+          "position": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "scale": 0.88,
+          "note": "Held like a synthetic bust relic"
+        },
+        "head_mask": {
+          "position": [
+            0.0,
+            33.8,
+            0.0
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.85,
+          "note": "Hovering synthetic crest"
+        },
+        "chest_wearable": {
+          "position": [
+            0.0,
+            20.0,
+            -2.5
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.78,
+          "note": "Mounted on sternum"
+        },
+        "accessory_floating": {
+          "position": [
+            -6.2,
+            28.0,
+            -0.6
+          ],
+          "rotation_xyz_degrees": [
+            0.0,
+            16.0,
+            0.0
+          ],
+          "scale": 0.92,
+          "note": "Hovering beside right shoulder"
+        }
+      },
+      "geometry_budget": {
+        "cuboids": 6,
+        "bones": 4,
+        "atlas": [
+          64,
+          64
+        ],
+        "inventory_frames": 4
+      }
+    }
+  ]
+}

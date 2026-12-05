@@ -1,0 +1,125 @@
+{
+  "id": "threshs_lantern",
+  "name": "Thresh's Lantern",
+  "franchise": "League of Legends",
+  "category": "Haunted Spectral Relic",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Thresh's Dark Passage soul-cage lantern (League of Legends).",
+    "recognizability": "Spiked gothic iron cage hanging from a dark chain link, housing a vibrant ghostly emerald soul flame.",
+    "animation_concept": "Idle swings gently from its chain while the trapped soul flame orbits inside; Soul Harvest flares the spirit brightly with a heavy swing."
+  },
+  "resources": {
+    "inventory": "relics/threshs_lantern/inventory/threshs_lantern.png",
+    "inventory_animation_metadata": "relics/threshs_lantern/inventory/threshs_lantern.png.mcmeta",
+    "inventory_static_preview": "relics/threshs_lantern/inventory/threshs_lantern_static.png",
+    "blockbench": "relics/threshs_lantern/blockbench/threshs_lantern.bbmodel",
+    "geometry": "relics/threshs_lantern/geo/threshs_lantern.geo.json",
+    "geometry_identifier": "geometry.threshs_lantern",
+    "animation": "relics/threshs_lantern/animations/threshs_lantern.animation.json",
+    "animation_clips": [
+      "animation.threshs_lantern.idle",
+      "animation.threshs_lantern.soul_harvest"
+    ],
+    "textures": {
+      "base": "relics/threshs_lantern/textures/threshs_lantern.png",
+      "emissive": "relics/threshs_lantern/textures/threshs_lantern_emissive.png",
+      "tint_mask": "relics/threshs_lantern/textures/threshs_lantern_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "spectral_soul_flame"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "spectral_soul_flame"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Shadow Isles Emerald",
+        "color": "#3EE8A8"
+      },
+      {
+        "name": "Blood Moon Crimson",
+        "color": "#F03248"
+      },
+      {
+        "name": "High Noon Hellfire",
+        "color": "#FF982A"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "hand_held",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        -0.8,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Held hanging from top chain link"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        5.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.72,
+      "note": "Optional hovering lantern"
+    },
+    "chest_wearable": {
+      "position": [
+        -3.2,
+        13.5,
+        -1.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        6.0
+      ],
+      "scale": 0.78,
+      "note": "Hooked to right hip belt"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.4,
+        27.8,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        10.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Floating ghostly lantern beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 17,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

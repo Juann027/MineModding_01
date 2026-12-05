@@ -1,0 +1,126 @@
+{
+  "id": "weaversong",
+  "name": "Weaversong",
+  "franchise": "Hollow Knight",
+  "category": "Enchanted Summoner Charm",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Weaversong spider-charm of Deepnest (Hollow Knight).",
+    "recognizability": "Delicate horned white Weaver mask with six dark eyes, crimson woven silk cloak, six spindly black legs, and a pale silk thread.",
+    "animation_concept": "Idle twitches the six spider legs gently while suspended on silk; Skitter darts forward with an eager arachnid hop."
+  },
+  "resources": {
+    "inventory": "relics/weaversong/inventory/weaversong.png",
+    "inventory_animation_metadata": "relics/weaversong/inventory/weaversong.png.mcmeta",
+    "inventory_static_preview": "relics/weaversong/inventory/weaversong_static.png",
+    "blockbench": "relics/weaversong/blockbench/weaversong.bbmodel",
+    "geometry": "relics/weaversong/geo/weaversong.geo.json",
+    "geometry_identifier": "geometry.weaversong",
+    "animation": "relics/weaversong/animations/weaversong.animation.json",
+    "animation_clips": [
+      "animation.weaversong.idle",
+      "animation.weaversong.skitter"
+    ],
+    "textures": {
+      "base": "relics/weaversong/textures/weaversong.png",
+      "emissive": "relics/weaversong/textures/weaversong_emissive.png",
+      "tint_mask": "relics/weaversong/textures/weaversong_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "pale_silk_thread",
+      "mask_crest"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "crimson_weaver_cloak"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Deepnest Crimson",
+        "color": "#A2243A"
+      },
+      {
+        "name": "Soul Weaver Blue",
+        "color": "#4A7CE0"
+      },
+      {
+        "name": "Grimm Scarlet",
+        "color": "#E2283C"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Perched lightly on hand"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        32.0,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Perched on crown"
+    },
+    "chest_wearable": {
+      "position": [
+        -2.2,
+        20.8,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.82,
+      "note": "Pinned to lapel as a charm"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.0,
+        27.6,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Hovering beside right shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 11,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "tougher_times",
+  "name": "Tougher Times",
+  "franchise": "Risk of Rain 2",
+  "category": "Protective Plush Relic",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Tougher Times stitched teddy bear defense item (Risk of Rain 2).",
+    "recognizability": "Stitched cocoa-brown teddy bear with one button eye, one golden X-stitched eye, a patched tan belly, and a red relic ribbon.",
+    "animation_concept": "Idle bounces gently with a friendly head tilt; Block Brace puffs up and crosses its plush arms to absorb a blow."
+  },
+  "resources": {
+    "inventory": "relics/tougher_times/inventory/tougher_times.png",
+    "inventory_animation_metadata": "relics/tougher_times/inventory/tougher_times.png.mcmeta",
+    "inventory_static_preview": "relics/tougher_times/inventory/tougher_times_static.png",
+    "blockbench": "relics/tougher_times/blockbench/tougher_times.bbmodel",
+    "geometry": "relics/tougher_times/geo/tougher_times.geo.json",
+    "geometry_identifier": "geometry.tougher_times",
+    "animation": "relics/tougher_times/animations/tougher_times.animation.json",
+    "animation_clips": [
+      "animation.tougher_times.idle",
+      "animation.tougher_times.block_brace"
+    ],
+    "textures": {
+      "base": "relics/tougher_times/textures/tougher_times.png",
+      "emissive": "relics/tougher_times/textures/tougher_times_emissive.png",
+      "tint_mask": "relics/tougher_times/textures/tougher_times_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "golden_protective_stitches"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "relic_ribbon",
+      "belly_patch"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Survivor Ribbon",
+        "color": "#CC2E3A"
+      },
+      {
+        "name": "Safer Spaces Violet",
+        "color": "#9A52D8"
+      },
+      {
+        "name": "Lucky Clover Mint",
+        "color": "#48C882"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held by plush torso"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        32.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Sitting snugly on head"
+    },
+    "chest_wearable": {
+      "position": [
+        -2.6,
+        16.0,
+        -2.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        14.0,
+        8.0
+      ],
+      "scale": 0.8,
+      "note": "Clipped to hip or chest strap"
+    },
+    "accessory_floating": {
+      "position": [
+        -5.8,
+        27.6,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Floating protective plush beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 9,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "sandevistan",
+  "name": "Sandevistan",
+  "franchise": "Cyberpunk",
+  "category": "Cybernetic Spine Implant",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Militech Apogee / David Martinez's Sandevistan neural spine cyberware (Cyberpunk 2077 / Edgerunners).",
+    "recognizability": "Segmented metallic dorsal spine with five stepped vertebrae, angled neural shoulder fins, and glowing cyan/amber LED nodes.",
+    "animation_concept": "Idle sends a rhythmic neural signal wave rippling down each vertebra; Overclock flares the fins and extends the heat-sink plates."
+  },
+  "resources": {
+    "inventory": "relics/sandevistan/inventory/sandevistan.png",
+    "inventory_animation_metadata": "relics/sandevistan/inventory/sandevistan.png.mcmeta",
+    "inventory_static_preview": "relics/sandevistan/inventory/sandevistan_static.png",
+    "blockbench": "relics/sandevistan/blockbench/sandevistan.bbmodel",
+    "geometry": "relics/sandevistan/geo/sandevistan.geo.json",
+    "geometry_identifier": "geometry.sandevistan",
+    "animation": "relics/sandevistan/animations/sandevistan.animation.json",
+    "animation_clips": [
+      "animation.sandevistan.idle",
+      "animation.sandevistan.overclock"
+    ],
+    "textures": {
+      "base": "relics/sandevistan/textures/sandevistan.png",
+      "emissive": "relics/sandevistan/textures/sandevistan_emissive.png",
+      "tint_mask": "relics/sandevistan/textures/sandevistan_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "neural_bus_leds",
+      "heat_sink_vents"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "neural_bus_leds",
+      "heat_sink_vents"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Edgerunner Cyan",
+        "color": "#44F6E0"
+      },
+      {
+        "name": "Militech Amber",
+        "color": "#FFB62E"
+      },
+      {
+        "name": "Arasaka Crimson",
+        "color": "#F2324A"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Held as detached cyberware"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        28.0,
+        4.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.7,
+      "note": "Neck-mounted neural interface"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        18.8,
+        2.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Mounted flush along the player's upper back spine"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.0,
+        0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -25.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Hovering cybernetic unit"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 25,
+    "bones": 8,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

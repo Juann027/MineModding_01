@@ -1,0 +1,127 @@
+{
+  "id": "power_stone_orb",
+  "name": "The Orb (Power Stone Vessel)",
+  "franchise": "Marvel / MCU (Infinity Stone Vessel)",
+  "category": "Cosmic Containment Vessel (Power Stone Variant)",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Morag Orb metallic containment shell housing the purple Power Stone (Marvel / MCU).",
+    "recognizability": "Dark grooved silver-iron sphere cracked with glowing violet containment seams holding a volatile purple cosmic core.",
+    "animation_concept": "Idle pulses with restrained cosmic pressure as the shell breathes; Containment Breach splits the hemispheres to expose the blazing Power Stone."
+  },
+  "resources": {
+    "inventory": "relics/power_stone_orb/inventory/power_stone_orb.png",
+    "inventory_animation_metadata": "relics/power_stone_orb/inventory/power_stone_orb.png.mcmeta",
+    "inventory_static_preview": "relics/power_stone_orb/inventory/power_stone_orb_static.png",
+    "blockbench": "relics/power_stone_orb/blockbench/power_stone_orb.bbmodel",
+    "geometry": "relics/power_stone_orb/geo/power_stone_orb.geo.json",
+    "geometry_identifier": "geometry.power_stone_orb",
+    "animation": "relics/power_stone_orb/animations/power_stone_orb.animation.json",
+    "animation_clips": [
+      "animation.power_stone_orb.idle",
+      "animation.power_stone_orb.containment_breach"
+    ],
+    "textures": {
+      "base": "relics/power_stone_orb/textures/power_stone_orb.png",
+      "emissive": "relics/power_stone_orb/textures/power_stone_orb_emissive.png",
+      "tint_mask": "relics/power_stone_orb/textures/power_stone_orb_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "power_stone_core",
+      "containment_seams"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "power_stone_core",
+      "containment_seams"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Morag Cosmic Violet",
+        "color": "#BC38FF"
+      },
+      {
+        "name": "Xandar Nova Gold",
+        "color": "#FFBE38"
+      },
+      {
+        "name": "Dark Aster Crimson",
+        "color": "#F03258"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held in palm"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        34.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Hovering orb above crown"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.8,
+        -2.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Suspended over chest"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.6,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -14.0,
+        0.0
+      ],
+      "scale": 0.92,
+      "note": "Orbiting beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 5,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

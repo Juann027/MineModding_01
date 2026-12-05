@@ -1,0 +1,125 @@
+{
+  "id": "obitos_mask",
+  "name": "Obito's Mask",
+  "franchise": "Naruto",
+  "category": "Wearable Mask",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Obito Uchiha's orange spiral mask with single right-eye aperture (Naruto).",
+    "recognizability": "Bold burnt-orange oval mask carved with a tight concentric spiral converging on one dark eyehole with a crimson Sharingan glint.",
+    "animation_concept": "Idle tilts subtly while the hidden Sharingan glances from the shadow; Kamui Focus spins the vortex rim and flares the red eye."
+  },
+  "resources": {
+    "inventory": "relics/obitos_mask/inventory/obitos_mask.png",
+    "inventory_animation_metadata": "relics/obitos_mask/inventory/obitos_mask.png.mcmeta",
+    "inventory_static_preview": "relics/obitos_mask/inventory/obitos_mask_static.png",
+    "blockbench": "relics/obitos_mask/blockbench/obitos_mask.bbmodel",
+    "geometry": "relics/obitos_mask/geo/obitos_mask.geo.json",
+    "geometry_identifier": "geometry.obitos_mask",
+    "animation": "relics/obitos_mask/animations/obitos_mask.animation.json",
+    "animation_clips": [
+      "animation.obitos_mask.idle",
+      "animation.obitos_mask.kamui_focus"
+    ],
+    "textures": {
+      "base": "relics/obitos_mask/textures/obitos_mask.png",
+      "emissive": "relics/obitos_mask/textures/obitos_mask_emissive.png",
+      "tint_mask": "relics/obitos_mask/textures/obitos_mask_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "inner_sharingan_glint"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "spiral_mask_shell"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Tobi Orange",
+        "color": "#E87622"
+      },
+      {
+        "name": "War White",
+        "color": "#EAE4DA"
+      },
+      {
+        "name": "Akatsuki Crimson",
+        "color": "#C82832"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        10.0,
+        18.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Held facing outward"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        28.0,
+        -4.15
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Worn over face"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.6,
+        -2.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.72,
+      "note": "Sling-mounted on torso"
+    },
+    "accessory_floating": {
+      "position": [
+        6.4,
+        28.0,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -18.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Hovering beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 10,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

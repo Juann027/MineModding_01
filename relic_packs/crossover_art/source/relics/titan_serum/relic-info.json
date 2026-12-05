@@ -1,0 +1,125 @@
+{
+  "id": "titan_serum",
+  "name": "Titan Serum",
+  "franchise": "Attack on Titan",
+  "category": "Experimental Military Injection Vial",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Marleyan/Reiss antique brass medical syringe containing Titan spinal fluid (Attack on Titan).",
+    "recognizability": "Diagonal brass-flanged syringe with a long steel needle, glowing pale-blue/gold spinal fluid, and faint rising steam wisps.",
+    "animation_concept": "Idle gently pulses the volatile spinal fluid while wisps of steam curl off the needle; Inject drives the plunger down in a steam burst."
+  },
+  "resources": {
+    "inventory": "relics/titan_serum/inventory/titan_serum.png",
+    "inventory_animation_metadata": "relics/titan_serum/inventory/titan_serum.png.mcmeta",
+    "inventory_static_preview": "relics/titan_serum/inventory/titan_serum_static.png",
+    "blockbench": "relics/titan_serum/blockbench/titan_serum.bbmodel",
+    "geometry": "relics/titan_serum/geo/titan_serum.geo.json",
+    "geometry_identifier": "geometry.titan_serum",
+    "animation": "relics/titan_serum/animations/titan_serum.animation.json",
+    "animation_clips": [
+      "animation.titan_serum.idle",
+      "animation.titan_serum.inject"
+    ],
+    "textures": {
+      "base": "relics/titan_serum/textures/titan_serum.png",
+      "emissive": "relics/titan_serum/textures/titan_serum_emissive.png",
+      "tint_mask": "relics/titan_serum/textures/titan_serum_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "titan_spinal_fluid"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "titan_spinal_fluid"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Founding Ice-Gold",
+        "color": "#B0EAFF"
+      },
+      {
+        "name": "Colossal Amber",
+        "color": "#FFAC38"
+      },
+      {
+        "name": "Armored Crimson",
+        "color": "#E64652"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "hand_held",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        -30.0
+      ],
+      "scale": 0.95,
+      "note": "Held angled ready to inject"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        4.8,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        -25.0
+      ],
+      "scale": 0.72,
+      "note": "Optional display mount"
+    },
+    "chest_wearable": {
+      "position": [
+        2.4,
+        18.0,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -8.0,
+        -28.0
+      ],
+      "scale": 0.78,
+      "note": "Tucked into military chest harness"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.6,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -10.0,
+        -25.0
+      ],
+      "scale": 0.9,
+      "note": "Floating beside left shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 10,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

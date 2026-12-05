@@ -1,0 +1,126 @@
+{
+  "id": "hanafuda_earrings",
+  "name": "Hanafuda Earrings",
+  "franchise": "Demon Slayer",
+  "category": "Wearable Ear Accessory",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Tanjiro Kamado's rectangular Hanafuda sun-and-mountain earrings (Demon Slayer).",
+    "recognizability": "Twin crisp rectangular white cards bordered in black with a bold crimson rising sun, sunrays, and dark mountain ridge.",
+    "animation_concept": "Idle gives each card an offset gentle pendulum sway; Flutter catches a sharp breeze with lively rotational swing."
+  },
+  "resources": {
+    "inventory": "relics/hanafuda_earrings/inventory/hanafuda_earrings.png",
+    "inventory_animation_metadata": "relics/hanafuda_earrings/inventory/hanafuda_earrings.png.mcmeta",
+    "inventory_static_preview": "relics/hanafuda_earrings/inventory/hanafuda_earrings_static.png",
+    "blockbench": "relics/hanafuda_earrings/blockbench/hanafuda_earrings.bbmodel",
+    "geometry": "relics/hanafuda_earrings/geo/hanafuda_earrings.geo.json",
+    "geometry_identifier": "geometry.hanafuda_earrings",
+    "animation": "relics/hanafuda_earrings/animations/hanafuda_earrings.animation.json",
+    "animation_clips": [
+      "animation.hanafuda_earrings.idle",
+      "animation.hanafuda_earrings.flutter"
+    ],
+    "textures": {
+      "base": "relics/hanafuda_earrings/textures/hanafuda_earrings.png",
+      "emissive": "relics/hanafuda_earrings/textures/hanafuda_earrings_emissive.png",
+      "tint_mask": "relics/hanafuda_earrings/textures/hanafuda_earrings_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "rising_sun_emblem"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "rising_sun_emblem",
+      "sun_rays"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Hinokami Crimson",
+        "color": "#D6222C"
+      },
+      {
+        "name": "Dawn Gold",
+        "color": "#ECA432"
+      },
+      {
+        "name": "Wisteria Violet",
+        "color": "#A464E2"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "head_mask",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        25.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held between fingers"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        26.8,
+        -0.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0,
+      "note": "Hanging from both sides of the player's head"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        21.0,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Pinned to collar"
+    },
+    "accessory_floating": {
+      "position": [
+        -5.8,
+        28.0,
+        -0.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Floating twin charms"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 6,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

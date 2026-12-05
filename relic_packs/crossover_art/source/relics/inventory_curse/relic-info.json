@@ -1,0 +1,126 @@
+{
+  "id": "inventory_curse",
+  "name": "Inventory Curse (Kakun\u014d-gata Jurei)",
+  "franchise": "Jujutsu Kaisen",
+  "category": "Living Cursed Storage Spirit",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Toji Fushiguro's Inventory Curse (Kakun\u014d-gata Jurei) worm-spirit (Jujutsu Kaisen).",
+    "recognizability": "Pale lavender-grey segmented grub body with dorsal folds, stubby arms, wide staring yellow eyes, and a gaping mouth holding a cursed hilt.",
+    "animation_concept": "Idle breathes with a creeping coiled undulation and chewing jaw; Regurgitate opens the jaw wide to offer its stored cursed tools."
+  },
+  "resources": {
+    "inventory": "relics/inventory_curse/inventory/inventory_curse.png",
+    "inventory_animation_metadata": "relics/inventory_curse/inventory/inventory_curse.png.mcmeta",
+    "inventory_static_preview": "relics/inventory_curse/inventory/inventory_curse_static.png",
+    "blockbench": "relics/inventory_curse/blockbench/inventory_curse.bbmodel",
+    "geometry": "relics/inventory_curse/geo/inventory_curse.geo.json",
+    "geometry_identifier": "geometry.inventory_curse",
+    "animation": "relics/inventory_curse/animations/inventory_curse.animation.json",
+    "animation_clips": [
+      "animation.inventory_curse.idle",
+      "animation.inventory_curse.regurgitate"
+    ],
+    "textures": {
+      "base": "relics/inventory_curse/textures/inventory_curse.png",
+      "emissive": "relics/inventory_curse/textures/inventory_curse_emissive.png",
+      "tint_mask": "relics/inventory_curse/textures/inventory_curse_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "cursed_eyes",
+      "cursed_throat_maw"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "curse_body_hide"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Fushiguro Pale",
+        "color": "#B6A2C2"
+      },
+      {
+        "name": "Special Grade Violet",
+        "color": "#8E52C8"
+      },
+      {
+        "name": "Rotting Moss",
+        "color": "#82A876"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Coiled around forearm"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        31.6,
+        0.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Draped over head"
+    },
+    "chest_wearable": {
+      "position": [
+        2.4,
+        21.5,
+        -1.5
+      ],
+      "rotation_xyz_degrees": [
+        8.0,
+        -22.0,
+        12.0
+      ],
+      "scale": 0.95,
+      "note": "Draped over left shoulder like a sash"
+    },
+    "accessory_floating": {
+      "position": [
+        6.2,
+        27.2,
+        -0.4
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -16.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Hovering cursed companion"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 10,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

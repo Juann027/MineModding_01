@@ -1,0 +1,125 @@
+{
+  "id": "palantir",
+  "name": "Palant\u00edr",
+  "franchise": "Lord of the Rings",
+  "category": "Scrying Seeing-Stone Relic",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Palant\u00edr seeing-stone of Orthanc / N\u00famenor (Lord of the Rings).",
+    "recognizability": "Polished dark obsidian sphere cradled in a clawed iron-and-gold stand, concealing a glowing fiery inner vision.",
+    "animation_concept": "Idle gently levitates the dark orb while the fiery vision swirls inside; Gaze Flare raises the orb and blazes its inner eye."
+  },
+  "resources": {
+    "inventory": "relics/palantir/inventory/palantir.png",
+    "inventory_animation_metadata": "relics/palantir/inventory/palantir.png.mcmeta",
+    "inventory_static_preview": "relics/palantir/inventory/palantir_static.png",
+    "blockbench": "relics/palantir/blockbench/palantir.bbmodel",
+    "geometry": "relics/palantir/geo/palantir.geo.json",
+    "geometry_identifier": "geometry.palantir",
+    "animation": "relics/palantir/animations/palantir.animation.json",
+    "animation_clips": [
+      "animation.palantir.idle",
+      "animation.palantir.gaze_flare"
+    ],
+    "textures": {
+      "base": "relics/palantir/textures/palantir.png",
+      "emissive": "relics/palantir/textures/palantir_emissive.png",
+      "tint_mask": "relics/palantir/textures/palantir_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "inner_fiery_vision"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "inner_fiery_vision"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Mordor Flame",
+        "color": "#EC621C"
+      },
+      {
+        "name": "Gondor Starlight",
+        "color": "#78C2FF"
+      },
+      {
+        "name": "Ithil Violet",
+        "color": "#B866FF"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held by clawed pedestal"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        34.4,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.8,
+      "note": "Hovering above crown"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        19.8,
+        -2.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.78,
+      "note": "Held in chest cradle"
+    },
+    "accessory_floating": {
+      "position": [
+        6.2,
+        27.6,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -15.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Hovering seeing-stone beside shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 8,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "strange_symbiote",
+  "name": "Strange Symbiote",
+  "franchise": "Marvel / MCU",
+  "category": "Organic Alien Biomass",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Living alien Symbiote organism with writhing tendrils (Marvel).",
+    "recognizability": "Asymmetrical glossy obsidian biomass with iconic jagged white eye-slits, glowing bio-veins, and four animated grasping tendrils.",
+    "animation_concept": "Idle pulses organically while tendrils writhe asynchronously; Lash lunges forward with all four tendrils snapping outward."
+  },
+  "resources": {
+    "inventory": "relics/strange_symbiote/inventory/strange_symbiote.png",
+    "inventory_animation_metadata": "relics/strange_symbiote/inventory/strange_symbiote.png.mcmeta",
+    "inventory_static_preview": "relics/strange_symbiote/inventory/strange_symbiote_static.png",
+    "blockbench": "relics/strange_symbiote/blockbench/strange_symbiote.bbmodel",
+    "geometry": "relics/strange_symbiote/geo/strange_symbiote.geo.json",
+    "geometry_identifier": "geometry.strange_symbiote",
+    "animation": "relics/strange_symbiote/animations/strange_symbiote.animation.json",
+    "animation_clips": [
+      "animation.strange_symbiote.idle",
+      "animation.strange_symbiote.lash"
+    ],
+    "textures": {
+      "base": "relics/strange_symbiote/textures/strange_symbiote.png",
+      "emissive": "relics/strange_symbiote/textures/strange_symbiote_emissive.png",
+      "tint_mask": "relics/strange_symbiote/textures/strange_symbiote_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "eye_slits",
+      "bio_veins"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "eye_slits",
+      "bio_veins"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Venom Midnight",
+        "color": "#845CD4"
+      },
+      {
+        "name": "Carnage Crimson",
+        "color": "#E62238"
+      },
+      {
+        "name": "Anti-Venom Ivory",
+        "color": "#EEF2FA"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Clinging to hand"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        31.0,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Parasitically perched on crown"
+    },
+    "chest_wearable": {
+      "position": [
+        1.6,
+        21.8,
+        -2.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -12.0,
+        8.0
+      ],
+      "scale": 0.85,
+      "note": "Clinging to left collarbone/shoulder"
+    },
+    "accessory_floating": {
+      "position": [
+        6.0,
+        27.4,
+        -0.5
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        -15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Hovering alien mass"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 12,
+    "bones": 6,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

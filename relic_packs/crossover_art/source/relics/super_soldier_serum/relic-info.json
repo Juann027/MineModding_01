@@ -1,0 +1,125 @@
+{
+  "id": "super_soldier_serum",
+  "name": "Super Soldier Serum",
+  "franchise": "Marvel / MCU",
+  "category": "Retro-Scientific Enhancement Vial",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Erskine's cobalt Super Soldier Serum containment ampoule (Marvel / MCU).",
+    "recognizability": "Chrome-capped retro-lab vial with twin protective steel struts, plunger head, and luminous cobalt blue serum bubbling inside.",
+    "animation_concept": "Idle swirls the luminous blue serum gently inside the glass chamber; Prime depresses the plunger and pressurizes the core."
+  },
+  "resources": {
+    "inventory": "relics/super_soldier_serum/inventory/super_soldier_serum.png",
+    "inventory_animation_metadata": "relics/super_soldier_serum/inventory/super_soldier_serum.png.mcmeta",
+    "inventory_static_preview": "relics/super_soldier_serum/inventory/super_soldier_serum_static.png",
+    "blockbench": "relics/super_soldier_serum/blockbench/super_soldier_serum.bbmodel",
+    "geometry": "relics/super_soldier_serum/geo/super_soldier_serum.geo.json",
+    "geometry_identifier": "geometry.super_soldier_serum",
+    "animation": "relics/super_soldier_serum/animations/super_soldier_serum.animation.json",
+    "animation_clips": [
+      "animation.super_soldier_serum.idle",
+      "animation.super_soldier_serum.prime"
+    ],
+    "textures": {
+      "base": "relics/super_soldier_serum/textures/super_soldier_serum.png",
+      "emissive": "relics/super_soldier_serum/textures/super_soldier_serum_emissive.png",
+      "tint_mask": "relics/super_soldier_serum/textures/super_soldier_serum_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "vita_ray_serum"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "vita_ray_serum"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Project Rebirth Cobalt",
+        "color": "#2A9EFC"
+      },
+      {
+        "name": "Gamma Emerald",
+        "color": "#3CE862"
+      },
+      {
+        "name": "Extremis Solar",
+        "color": "#FF9828"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "hand_held",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        -8.0
+      ],
+      "scale": 0.95,
+      "note": "Gripped vertically like an injector vial"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        4.8,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.7,
+      "note": "Optional display mount"
+    },
+    "chest_wearable": {
+      "position": [
+        -2.5,
+        18.2,
+        -2.3
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        8.0,
+        12.0
+      ],
+      "scale": 0.78,
+      "note": "Strapped to chest bandolier"
+    },
+    "accessory_floating": {
+      "position": [
+        -5.8,
+        27.5,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "scale": 0.9,
+      "note": "Floating beside right shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 9,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

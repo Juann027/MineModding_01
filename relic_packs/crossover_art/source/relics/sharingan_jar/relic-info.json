@@ -1,0 +1,126 @@
+{
+  "id": "sharingan_jar",
+  "name": "Sharingan in a Jar",
+  "franchise": "Naruto",
+  "category": "Biological / Mystical Container",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Sharingan dojutsu preserved in an alchemical glass specimen jar (Naruto).",
+    "recognizability": "Clear glass bottle with cork stopper, teal preservative liquid, and a vivid red three-tomoe Sharingan eyeball floating inside.",
+    "animation_concept": "Idle gently bobs the suspended eyeball while its gaze tracks side-to-side; Agitate snaps the eye forward with a sharp, restless dart."
+  },
+  "resources": {
+    "inventory": "relics/sharingan_jar/inventory/sharingan_jar.png",
+    "inventory_animation_metadata": "relics/sharingan_jar/inventory/sharingan_jar.png.mcmeta",
+    "inventory_static_preview": "relics/sharingan_jar/inventory/sharingan_jar_static.png",
+    "blockbench": "relics/sharingan_jar/blockbench/sharingan_jar.bbmodel",
+    "geometry": "relics/sharingan_jar/geo/sharingan_jar.geo.json",
+    "geometry_identifier": "geometry.sharingan_jar",
+    "animation": "relics/sharingan_jar/animations/sharingan_jar.animation.json",
+    "animation_clips": [
+      "animation.sharingan_jar.idle",
+      "animation.sharingan_jar.agitate"
+    ],
+    "textures": {
+      "base": "relics/sharingan_jar/textures/sharingan_jar.png",
+      "emissive": "relics/sharingan_jar/textures/sharingan_jar_emissive.png",
+      "tint_mask": "relics/sharingan_jar/textures/sharingan_jar_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "sharingan_iris"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "preservative_liquid",
+      "sharingan_iris"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Crimson Specimen",
+        "color": "#DE1822"
+      },
+      {
+        "name": "Amber Preserve",
+        "color": "#E8A63A"
+      },
+      {
+        "name": "Cursed Violet",
+        "color": "#A838C8"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "accessory_floating",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held upright by the jar neck"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        4.8,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.75,
+      "note": "Optional novelty perched specimen"
+    },
+    "chest_wearable": {
+      "position": [
+        -2.6,
+        17.5,
+        -2.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        10.0,
+        6.0
+      ],
+      "scale": 0.75,
+      "note": "Clipped to belt or chest harness"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.2,
+        27.5,
+        -0.8
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Hovering beside right shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 8,
+    "bones": 5,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

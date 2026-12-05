@@ -1,0 +1,127 @@
+{
+  "id": "arc_reactor",
+  "name": "Arc Reactor",
+  "franchise": "Marvel / MCU",
+  "category": "Technological Chest Wearable",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "Tony Stark's miniaturized Arc Reactor chest core (Marvel / MCU).",
+    "recognizability": "Brushed metallic circular/octagonal reactor frame ringed by copper coils and an unmistakable glowing cyan-white core.",
+    "animation_concept": "Idle circulates the inner plasma ring steadily with a calm core hum; Overload spins the ring twice at high speed with a bright surge."
+  },
+  "resources": {
+    "inventory": "relics/arc_reactor/inventory/arc_reactor.png",
+    "inventory_animation_metadata": "relics/arc_reactor/inventory/arc_reactor.png.mcmeta",
+    "inventory_static_preview": "relics/arc_reactor/inventory/arc_reactor_static.png",
+    "blockbench": "relics/arc_reactor/blockbench/arc_reactor.bbmodel",
+    "geometry": "relics/arc_reactor/geo/arc_reactor.geo.json",
+    "geometry_identifier": "geometry.arc_reactor",
+    "animation": "relics/arc_reactor/animations/arc_reactor.animation.json",
+    "animation_clips": [
+      "animation.arc_reactor.idle",
+      "animation.arc_reactor.overload"
+    ],
+    "textures": {
+      "base": "relics/arc_reactor/textures/arc_reactor.png",
+      "emissive": "relics/arc_reactor/textures/arc_reactor_emissive.png",
+      "tint_mask": "relics/arc_reactor/textures/arc_reactor_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "energy_core",
+      "inner_plasma_ring"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "energy_core",
+      "inner_plasma_ring"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Mark III Palladium Cyan",
+        "color": "#52E0FF"
+      },
+      {
+        "name": "Whiplash Overdrive Orange",
+        "color": "#FF8C32"
+      },
+      {
+        "name": "Vibranium Violet",
+        "color": "#B866FF"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        15.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Held flat in palm"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        29.8,
+        -4.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.55,
+      "note": "Forehead tech core"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.4,
+        -2.15
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.92,
+      "note": "Embedded flush on center sternum"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.0,
+        27.6,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "scale": 0.85,
+      "note": "Orbiting power unit"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 16,
+    "bones": 4,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}

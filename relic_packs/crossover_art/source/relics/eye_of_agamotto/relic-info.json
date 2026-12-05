@@ -1,0 +1,127 @@
+{
+  "id": "eye_of_agamotto",
+  "name": "Eye of Agamotto (Time Stone Vessel)",
+  "franchise": "Marvel / MCU (Infinity Stone Vessel)",
+  "category": "Mystic Vessel Amulet (Time Stone Variant)",
+  "status": "Provisional artistic specification \u2014 independent of runtime framework",
+  "artistic_notes": {
+    "source_inspiration": "The Eye of Agamotto mystic housing containing the green Time Stone (Marvel / MCU).",
+    "recognizability": "Gilded eye-shaped sorcerer amulet with hinged golden eyelids parting to reveal the luminous emerald Time Stone and orbiting mystic runes.",
+    "animation_concept": "Idle breathes the golden lids gently while mystic runes turn; Awaken Open parts the eyelids wide and thrusts the Time Stone forward."
+  },
+  "resources": {
+    "inventory": "relics/eye_of_agamotto/inventory/eye_of_agamotto.png",
+    "inventory_animation_metadata": "relics/eye_of_agamotto/inventory/eye_of_agamotto.png.mcmeta",
+    "inventory_static_preview": "relics/eye_of_agamotto/inventory/eye_of_agamotto_static.png",
+    "blockbench": "relics/eye_of_agamotto/blockbench/eye_of_agamotto.bbmodel",
+    "geometry": "relics/eye_of_agamotto/geo/eye_of_agamotto.geo.json",
+    "geometry_identifier": "geometry.eye_of_agamotto",
+    "animation": "relics/eye_of_agamotto/animations/eye_of_agamotto.animation.json",
+    "animation_clips": [
+      "animation.eye_of_agamotto.idle",
+      "animation.eye_of_agamotto.awaken_open"
+    ],
+    "textures": {
+      "base": "relics/eye_of_agamotto/textures/eye_of_agamotto.png",
+      "emissive": "relics/eye_of_agamotto/textures/eye_of_agamotto_emissive.png",
+      "tint_mask": "relics/eye_of_agamotto/textures/eye_of_agamotto_tint_mask.png"
+    }
+  },
+  "emissive": {
+    "present": true,
+    "regions": [
+      "time_stone_gem",
+      "mystic_rune_ring"
+    ]
+  },
+  "cosmetic_variation": {
+    "tint_mask_present": true,
+    "tintable_regions": [
+      "time_stone_gem",
+      "mystic_rune_ring"
+    ],
+    "palette_suggestions": [
+      {
+        "name": "Agamotto Emerald",
+        "color": "#3AF27A"
+      },
+      {
+        "name": "Astral Gold",
+        "color": "#FFD24C"
+      },
+      {
+        "name": "Mirror Dimension Cyan",
+        "color": "#58E4FF"
+      }
+    ]
+  },
+  "recommended_transforms": {
+    "primary_recommended_slot": "chest_wearable",
+    "coordinate_convention": "Blockbench preview axes (+X player left, +Y up, -Z forward; 16 units = 1 block; XYZ Euler degrees).",
+    "hand_held": {
+      "position": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "rotation_xyz_degrees": [
+        15.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Held open in palm"
+    },
+    "head_mask": {
+      "position": [
+        0.0,
+        29.8,
+        -4.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.65,
+      "note": "Mystic third-eye crest"
+    },
+    "chest_wearable": {
+      "position": [
+        0.0,
+        20.6,
+        -2.2
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.95,
+      "note": "Worn as central chest medallion"
+    },
+    "accessory_floating": {
+      "position": [
+        -6.0,
+        27.8,
+        -0.6
+      ],
+      "rotation_xyz_degrees": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "scale": 0.9,
+      "note": "Hovering beside right shoulder"
+    }
+  },
+  "geometry_budget": {
+    "cuboids": 13,
+    "bones": 6,
+    "atlas": [
+      64,
+      64
+    ],
+    "inventory_frames": 4
+  }
+}
