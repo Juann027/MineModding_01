@@ -8,13 +8,13 @@ package com.respectcraft.profile;
  */
 public enum BirthOrigin {
     //                id                  peso  cor          icone (textures/item/skilltree)  F  A  V  I  C  S
-    FAVELA("favela", 20, 0xFFD9822B, "favela", 0, 2, 1, 0, 0, 0),
-    SERTAO("sertao", 17, 0xFFC9A04A, "sertao", 1, 0, 2, 0, 0, 0),
-    PAMPA("pampa", 14, 0xFF6FA35A, "chimarrao", 2, 0, 1, 0, 0, 0),
-    AMAZONIA("amazonia", 13, 0xFF2E9E5B, "amazonia", 0, 1, 1, 0, 0, 1),
+    FAVELA("favela", 20, 0xFFD9822B, "mask", 0, 2, 1, 0, 0, 0),
+    SERTAO("sertao", 17, 0xFFC9A04A, "mountain", 1, 0, 2, 0, 0, 0),
+    PAMPA("pampa", 14, 0xFF6FA35A, "tome", 2, 0, 1, 0, 0, 0),
+    AMAZONIA("amazonia", 13, 0xFF2E9E5B, "shield", 0, 1, 1, 0, 0, 1),
     CLASSE_MEDIA("classe_media", 17, 0xFF5C88C9, "tome", 0, 0, 0, 2, 1, 0),
-    INTELECTUAL("intelectual", 9, 0xFF8B6FD6, "cafe_extraforte", -1, 0, 0, 3, 0, 1),
-    FAMILIA_ARTISTICA("familia_artistica", 6, 0xFFB43C3C, "trevo", 0, 0, -1, 0, 3, 1),
+    INTELECTUAL("intelectual", 9, 0xFF8B6FD6, "tome", -1, 0, 0, 3, 0, 1),
+    FAMILIA_ARTISTICA("familia_artistica", 6, 0xFFB43C3C, "dice", 0, 0, -1, 0, 3, 1),
     BERCO_DE_OURO("berco_de_ouro", 4, 0xFFF2CF4A, "prism", 0, 0, -1, 1, 2, 2);
 
     private final String id;

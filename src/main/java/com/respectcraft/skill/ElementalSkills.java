@@ -20,7 +20,7 @@ public final class ElementalSkills {
     /** Passiva inicial: reduz em 50% o dano recebido de fontes de fogo aplicaveis. */
     public static final SkillDef FIRE_HEAT_RESISTANCE = Skills.register(
             SkillDef.elemental(RespectCraft.id("element/fire/heat_resistance"), Elements.FIRE, SkillKind.PASSIVE)
-                    .cost(1).pos(0, 0).iconName("sertao")
+                    .cost(1).pos(0, 0).iconName("mountain")
                     .effect(SkillEffect.passive(PassiveEffects.FIRE_RESISTANCE_ID, 0.50))
                     .build());
 
@@ -50,7 +50,7 @@ public final class ElementalSkills {
     /** Habilidade ativa simples de Fire: rajada frontal de chamas com cooldown, animacao e VFX no Calamidade. */
     public static final SkillDef FIRE_FLAME_BURST = Skills.register(
             SkillDef.elemental(ActiveSkills.FLAME_BURST_SKILL_ID, Elements.FIRE, SkillKind.ACTIVE)
-                    .cost(2).pos(1, 1).iconName("estadio")
+                    .cost(2).pos(1, 1).iconName("swords")
                     .parent(FIRE_HEAT_RESISTANCE)
                     .effect(SkillEffect.activeSkill(ActiveSkills.FLAME_BURST_ID))
                     .build());

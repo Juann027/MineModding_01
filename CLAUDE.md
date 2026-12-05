@@ -484,6 +484,10 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 - Aposentados na Etapa 4.16.2 (não reutilize): habilidade `respectcraft:malandragem/labia` (reembolso na leitura),
   itens/efeitos `agua_de_coco`, `cafezinho`, `guarana`, `pao_de_queijo`, `coxinha`, `brigadeiro` (alias de registro
   para pão, batata assada, cookie e garrafa de vidro), ícone `skilltree/cafezinho`.
+- Aposentados no hotfix 0.5.7 (não reutilize): itens/efeitos `cafe_extraforte`, `cha_calmante`, `energetico_do_tigrinho`
+  (alias para garrafa de vidro; catálogo de consumíveis do Core vazio) e os ícones `skilltree/` com nome em português
+  (`amazonia`, `cafe_extraforte`, `chimarrao`, `estadio`, `favela`, `jumento`, `niobio`, `picanha`, `sertao`, `trevo`,
+  `vacina`, `vira_lata`; `reliquia` virou `relic`), trocados pelos ícones neutros.
 - Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
   (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
 - Recomende sempre backup dos mundos antes de atualizar.

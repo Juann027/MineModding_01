@@ -102,7 +102,7 @@ final class ElementView extends HoloView {
             y += c.wrap(Component.translatable("gui.respectcraft.element.legacy_origin"), x, y, iw, 3, c.muted()) + 6F;
         } else {
             y += c.wrap(Component.translatable("gui.respectcraft.hub.unborn"), x, y, iw, 2, HoloStyle.GOLD) + 4F;
-            c.button("sp.birth", tr("gui.respectcraft.hub.birth"), x, y, Math.min(iw, 130F), 14F, SkillDef.iconTexture("trevo"),
+            c.button("sp.birth", tr("gui.respectcraft.hub.birth"), x, y, Math.min(iw, 130F), 14F, SkillDef.iconTexture("dice"),
                     HoloStyle.GREEN, true, false, "!", menu::openRoulette);
             y += 22F;
         }

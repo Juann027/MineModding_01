@@ -1,11 +1,6 @@
 package com.respectcraft.registry;
 
 import com.respectcraft.RespectCraft;
-import com.respectcraft.consumable.ConsumableEffect;
-import com.respectcraft.consumable.ConsumableEffects;
-import com.respectcraft.consumable.ConsumableItem;
-import java.util.List;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -42,27 +37,14 @@ public final class ModItems {
             "guarana", "glass_bottle",
             "pao_de_queijo", "bread",
             "coxinha", "baked_potato",
-            "brigadeiro", "cookie");
+            "brigadeiro", "cookie",
+            // Hotfix 0.5.7: as tres bebidas da Etapa 3.1 tambem sairam (viram garrafa de vidro).
+            "cafe_extraforte", "glass_bottle",
+            "cha_calmante", "glass_bottle",
+            "energetico_do_tigrinho", "glass_bottle");
 
     static {
         RETIRED_ITEM_ALIASES.forEach((from, to) -> ITEMS.addAlias(RespectCraft.id(from), net.minecraft.resources.ResourceLocation.withDefaultNamespace(to)));
-    }
-
-    // Etapa 3.1: consumiveis ficticios com buffs/debuffs vanilla.
-    public static final DeferredItem<ConsumableItem> CAFE_EXTRAFORTE = drink("cafe_extraforte", ConsumableEffects.CAFE_EXTRAFORTE);
-    public static final DeferredItem<ConsumableItem> CHA_CALMANTE = drink("cha_calmante", ConsumableEffects.CHA_CALMANTE);
-    public static final DeferredItem<ConsumableItem> ENERGETICO_DO_TIGRINHO = drink("energetico_do_tigrinho", ConsumableEffects.ENERGETICO_DO_TIGRINHO);
-
-    public static List<DeferredItem<? extends Item>> consumables() {
-        return List.of(CAFE_EXTRAFORTE, CHA_CALMANTE, ENERGETICO_DO_TIGRINHO);
-    }
-
-    private static DeferredItem<ConsumableItem> drink(String name, ConsumableEffect effect) {
-        return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().stacksTo(16), effect, ConsumableItem.Kind.DRINK));
-    }
-
-    private static DeferredItem<ConsumableItem> food(String name, ConsumableEffect effect, FoodProperties food) {
-        return ITEMS.register(name, () -> new ConsumableItem(new Item.Properties().food(food), effect, ConsumableItem.Kind.FOOD));
     }
 
     private ModItems() {}
@@ -72,9 +54,6 @@ public final class ModItems {
             event.accept(AGUA_VIVA_SPAWN_EGG);
             event.accept(AGUA_VIVA_FILHOTE_SPAWN_EGG);
             event.accept(STRAWBERRY_SPAWN_EGG);
-        }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            for (DeferredItem<? extends Item> item : consumables()) event.accept(item);
         }
     }
 }

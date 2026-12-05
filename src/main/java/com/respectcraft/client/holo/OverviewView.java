@@ -69,7 +69,7 @@ final class OverviewView extends HoloView {
             y += 13F;
             y += c.wrap(Component.translatable("gui.respectcraft.hub.unborn"), x, y, iw, 2, HoloStyle.GOLD) + 3F;
             c.button("ov.birth", tr("gui.respectcraft.hub.birth"), x, y, Math.min(iw, 120F), 14F,
-                    SkillDef.iconTexture("trevo"), HoloStyle.GREEN, true, false, "!", menu::openRoulette);
+                    SkillDef.iconTexture("dice"), HoloStyle.GREEN, true, false, "!", menu::openRoulette);
             y += 19F;
         }
 

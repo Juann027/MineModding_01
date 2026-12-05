@@ -231,9 +231,7 @@ def lata(d, img):
     d.rectangle([5, 1, 10, 2], fill=rgba("b0b0b0"))
 
 
-for name, fn in [("cafe_extraforte", cup("2a1408")), ("cha_calmante", cup("8fc9a0")),
-                 ("energetico_do_tigrinho", lata)]:
-    item(name, fn)
+# Hotfix 0.5.7: cafe_extraforte, cha_calmante e energetico_do_tigrinho sairam (sem textura de item).
 
 # Etapa 4.16.2: agua_de_coco, cafezinho, guarana, pao_de_queijo, coxinha e brigadeiro sairam do mod (as funcoes de
 # desenho ficam so como historico e nao geram mais texturas).

@@ -22,22 +22,8 @@ public final class ConsumableEffects {
     // Etapa 4.16.2: os seis consumiveis originais (agua_de_coco, cafezinho, guarana, pao_de_queijo, coxinha,
     // brigadeiro) sairam; efeitos atrasados gravados com esses ids sao ignorados na leitura (get() devolve null).
 
-    // Etapa 3.1: consumiveis com buffs, debuffs e estagio atrasado.
-    /** Pressa e velocidade por um tempo. */
-    public static final ConsumableEffect CAFE_EXTRAFORTE = register(ConsumableEffect.builder("cafe_extraforte")
-            .effect(MobEffects.DIG_SPEED, 60 * S, 0).effect(MobEffects.MOVEMENT_SPEED, 30 * S, 0)
-            .cooldown(10 * S).particle(ParticleTypes.CLOUD).sound(ModSounds.NEEDS_EFFECT).build());
-    /** Regenera um pouco. */
-    public static final ConsumableEffect CHA_CALMANTE = register(ConsumableEffect.builder("cha_calmante")
-            .effect(MobEffects.REGENERATION, 5 * S, 0)
-            .cooldown(10 * S).particle(ParticleTypes.HAPPY_VILLAGER).sound(ModSounds.NEEDS_EFFECT).build());
-    /** Pressa e velocidade agora; depois de 60 s, o tombo: lentidao e fadiga. */
-    public static final ConsumableEffect ENERGETICO_DO_TIGRINHO = register(ConsumableEffect.builder("energetico_do_tigrinho")
-            .effect(MobEffects.MOVEMENT_SPEED, 60 * S, 1).effect(MobEffects.DIG_SPEED, 60 * S, 1)
-            .after(60)
-            .laterEffect(MobEffects.MOVEMENT_SLOWDOWN, 30 * S, 0).laterEffect(MobEffects.DIG_SLOWDOWN, 30 * S, 0)
-            .cooldown(30 * S).particle(ParticleTypes.FLAME).sound(ModSounds.NEEDS_EFFECT).laterSound(ModSounds.NEEDS_EFFECT_LATE)
-            .build());
+    // Hotfix 0.5.7: os tres da Etapa 3.1 (cafe_extraforte, cha_calmante, energetico_do_tigrinho) sairam; o catalogo
+    // do Core fica vazio. Efeitos atrasados gravados com esses ids sao ignorados na leitura (get() devolve null).
 
     private ConsumableEffects() {}
 

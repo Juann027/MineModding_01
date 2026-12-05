@@ -43,17 +43,17 @@ public final class HoloCharacterScreen extends RespectScreen {
     public enum Section {
         OVERVIEW("overview", "tome", HoloStyle.CYAN, false),
         CHARACTER("character", "scroll", HoloStyle.CYAN_SOFT, true),
-        BODY("body", "vacina", HoloStyle.GREEN, false),
+        BODY("body", "shield", HoloStyle.GREEN, false),
         ELEMENT("element", "prism", HoloStyle.VIOLET, false),
-        SKILLS("skills", "niobio", HoloStyle.BRONZE, true),
+        SKILLS("skills", "prism", HoloStyle.BRONZE, true),
         /** Etapa 4.11: historico dos avisos holograficos automaticos. */
-        ALERTS("alerts", "estadio", HoloStyle.MAGENTA, false),
+        ALERTS("alerts", "swords", HoloStyle.MAGENTA, false),
         /** Etapa 4.11: caca a recompensa contra outros jogadores. */
         BOUNTY("bounty", "skull", HoloStyle.EMBER, false),
         /** Quest Engine: missoes descobertas. */
         QUESTS("quests", "mountain", HoloStyle.VERDIGRIS, false),
         /** Relic Framework: reliquias (tres encaixes, cofre de colecao, vitrine por copia). */
-        RELICS("relics", "reliquia", HoloStyle.GOLD, false);
+        RELICS("relics", "relic", HoloStyle.GOLD, false);
 
         final String id;
         final ResourceLocation icon;

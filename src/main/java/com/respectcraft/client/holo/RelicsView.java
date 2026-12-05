@@ -68,7 +68,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
  * decide.
  */
 final class RelicsView extends HoloView {
-    static final ResourceLocation ICON = SkillDef.iconTexture("reliquia");
+    static final ResourceLocation ICON = SkillDef.iconTexture("relic");
 
     private enum Sort { RARITY, QUALITY, NAME, NEWEST }
     private enum Filter { ALL, FAVORITES, SAME_TYPE, WORKING }
