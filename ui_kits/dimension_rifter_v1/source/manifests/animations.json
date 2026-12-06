@@ -1,0 +1,1511 @@
+{
+  "schema_version": 1,
+  "animations": {
+    "rotating_scanner": {
+      "asset": "animations/rotating_scanner",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 16,
+      "columns": 4,
+      "rows": 4,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ],
+        [
+          0,
+          192,
+          64,
+          64
+        ],
+        [
+          64,
+          192,
+          64,
+          64
+        ],
+        [
+          128,
+          192,
+          64,
+          64
+        ],
+        [
+          192,
+          192,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 80,
+      "total_ms": 1280,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/rotating_scanner_still",
+      "sequence": [
+        "sequences/rotating_scanner/00.png",
+        "sequences/rotating_scanner/01.png",
+        "sequences/rotating_scanner/02.png",
+        "sequences/rotating_scanner/03.png",
+        "sequences/rotating_scanner/04.png",
+        "sequences/rotating_scanner/05.png",
+        "sequences/rotating_scanner/06.png",
+        "sequences/rotating_scanner/07.png",
+        "sequences/rotating_scanner/08.png",
+        "sequences/rotating_scanner/09.png",
+        "sequences/rotating_scanner/10.png",
+        "sequences/rotating_scanner/11.png",
+        "sequences/rotating_scanner/12.png",
+        "sequences/rotating_scanner/13.png",
+        "sequences/rotating_scanner/14.png",
+        "sequences/rotating_scanner/15.png"
+      ]
+    },
+    "rotating_sigil": {
+      "asset": "animations/rotating_sigil",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 100,
+      "total_ms": 1200,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/rotating_sigil_still",
+      "sequence": [
+        "sequences/rotating_sigil/00.png",
+        "sequences/rotating_sigil/01.png",
+        "sequences/rotating_sigil/02.png",
+        "sequences/rotating_sigil/03.png",
+        "sequences/rotating_sigil/04.png",
+        "sequences/rotating_sigil/05.png",
+        "sequences/rotating_sigil/06.png",
+        "sequences/rotating_sigil/07.png",
+        "sequences/rotating_sigil/08.png",
+        "sequences/rotating_sigil/09.png",
+        "sequences/rotating_sigil/10.png",
+        "sequences/rotating_sigil/11.png"
+      ]
+    },
+    "pulsating_rift": {
+      "asset": "animations/pulsating_rift",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 85,
+      "total_ms": 1020,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/pulsating_rift_still",
+      "sequence": [
+        "sequences/pulsating_rift/00.png",
+        "sequences/pulsating_rift/01.png",
+        "sequences/pulsating_rift/02.png",
+        "sequences/pulsating_rift/03.png",
+        "sequences/pulsating_rift/04.png",
+        "sequences/pulsating_rift/05.png",
+        "sequences/pulsating_rift/06.png",
+        "sequences/pulsating_rift/07.png",
+        "sequences/pulsating_rift/08.png",
+        "sequences/pulsating_rift/09.png",
+        "sequences/pulsating_rift/10.png",
+        "sequences/pulsating_rift/11.png"
+      ]
+    },
+    "holographic_activation": {
+      "asset": "animations/holographic_activation",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 8,
+      "columns": 4,
+      "rows": 2,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 60,
+      "total_ms": 480,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/holographic_activation/00.png",
+        "sequences/holographic_activation/01.png",
+        "sequences/holographic_activation/02.png",
+        "sequences/holographic_activation/03.png",
+        "sequences/holographic_activation/04.png",
+        "sequences/holographic_activation/05.png",
+        "sequences/holographic_activation/06.png",
+        "sequences/holographic_activation/07.png"
+      ]
+    },
+    "destination_discovery": {
+      "asset": "animations/destination_discovery",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 10,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 80,
+      "total_ms": 800,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/destination_discovery/00.png",
+        "sequences/destination_discovery/01.png",
+        "sequences/destination_discovery/02.png",
+        "sequences/destination_discovery/03.png",
+        "sequences/destination_discovery/04.png",
+        "sequences/destination_discovery/05.png",
+        "sequences/destination_discovery/06.png",
+        "sequences/destination_discovery/07.png",
+        "sequences/destination_discovery/08.png",
+        "sequences/destination_discovery/09.png"
+      ]
+    },
+    "dimensional_synchronization": {
+      "asset": "animations/dimensional_synchronization",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 90,
+      "total_ms": 1080,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/dimensional_synchronization_still",
+      "sequence": [
+        "sequences/dimensional_synchronization/00.png",
+        "sequences/dimensional_synchronization/01.png",
+        "sequences/dimensional_synchronization/02.png",
+        "sequences/dimensional_synchronization/03.png",
+        "sequences/dimensional_synchronization/04.png",
+        "sequences/dimensional_synchronization/05.png",
+        "sequences/dimensional_synchronization/06.png",
+        "sequences/dimensional_synchronization/07.png",
+        "sequences/dimensional_synchronization/08.png",
+        "sequences/dimensional_synchronization/09.png",
+        "sequences/dimensional_synchronization/10.png",
+        "sequences/dimensional_synchronization/11.png"
+      ]
+    },
+    "scanning_progress": {
+      "asset": "animations/scanning_progress",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 75,
+      "total_ms": 900,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/scanning_progress_still",
+      "sequence": [
+        "sequences/scanning_progress/00.png",
+        "sequences/scanning_progress/01.png",
+        "sequences/scanning_progress/02.png",
+        "sequences/scanning_progress/03.png",
+        "sequences/scanning_progress/04.png",
+        "sequences/scanning_progress/05.png",
+        "sequences/scanning_progress/06.png",
+        "sequences/scanning_progress/07.png",
+        "sequences/scanning_progress/08.png",
+        "sequences/scanning_progress/09.png",
+        "sequences/scanning_progress/10.png",
+        "sequences/scanning_progress/11.png"
+      ]
+    },
+    "authorization_success": {
+      "asset": "animations/authorization_success",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 10,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 65,
+      "total_ms": 650,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/authorization_success/00.png",
+        "sequences/authorization_success/01.png",
+        "sequences/authorization_success/02.png",
+        "sequences/authorization_success/03.png",
+        "sequences/authorization_success/04.png",
+        "sequences/authorization_success/05.png",
+        "sequences/authorization_success/06.png",
+        "sequences/authorization_success/07.png",
+        "sequences/authorization_success/08.png",
+        "sequences/authorization_success/09.png"
+      ]
+    },
+    "authorization_failure": {
+      "asset": "animations/authorization_failure",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 10,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 65,
+      "total_ms": 650,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/authorization_failure/00.png",
+        "sequences/authorization_failure/01.png",
+        "sequences/authorization_failure/02.png",
+        "sequences/authorization_failure/03.png",
+        "sequences/authorization_failure/04.png",
+        "sequences/authorization_failure/05.png",
+        "sequences/authorization_failure/06.png",
+        "sequences/authorization_failure/07.png",
+        "sequences/authorization_failure/08.png",
+        "sequences/authorization_failure/09.png"
+      ]
+    },
+    "travel_preparation": {
+      "asset": "animations/travel_preparation",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 75,
+      "total_ms": 900,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/travel_preparation_still",
+      "sequence": [
+        "sequences/travel_preparation/00.png",
+        "sequences/travel_preparation/01.png",
+        "sequences/travel_preparation/02.png",
+        "sequences/travel_preparation/03.png",
+        "sequences/travel_preparation/04.png",
+        "sequences/travel_preparation/05.png",
+        "sequences/travel_preparation/06.png",
+        "sequences/travel_preparation/07.png",
+        "sequences/travel_preparation/08.png",
+        "sequences/travel_preparation/09.png",
+        "sequences/travel_preparation/10.png",
+        "sequences/travel_preparation/11.png"
+      ]
+    },
+    "active_connection": {
+      "asset": "animations/active_connection",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 105,
+      "total_ms": 1260,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/active_connection_still",
+      "sequence": [
+        "sequences/active_connection/00.png",
+        "sequences/active_connection/01.png",
+        "sequences/active_connection/02.png",
+        "sequences/active_connection/03.png",
+        "sequences/active_connection/04.png",
+        "sequences/active_connection/05.png",
+        "sequences/active_connection/06.png",
+        "sequences/active_connection/07.png",
+        "sequences/active_connection/08.png",
+        "sequences/active_connection/09.png",
+        "sequences/active_connection/10.png",
+        "sequences/active_connection/11.png"
+      ]
+    },
+    "connection_interruption": {
+      "asset": "animations/connection_interruption",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 8,
+      "columns": 4,
+      "rows": 2,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 75,
+      "total_ms": 600,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/connection_interruption/00.png",
+        "sequences/connection_interruption/01.png",
+        "sequences/connection_interruption/02.png",
+        "sequences/connection_interruption/03.png",
+        "sequences/connection_interruption/04.png",
+        "sequences/connection_interruption/05.png",
+        "sequences/connection_interruption/06.png",
+        "sequences/connection_interruption/07.png"
+      ]
+    },
+    "unknown_world_reveal": {
+      "asset": "animations/unknown_world_reveal",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 10,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 70,
+      "total_ms": 700,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/unknown_world_reveal/00.png",
+        "sequences/unknown_world_reveal/01.png",
+        "sequences/unknown_world_reveal/02.png",
+        "sequences/unknown_world_reveal/03.png",
+        "sequences/unknown_world_reveal/04.png",
+        "sequences/unknown_world_reveal/05.png",
+        "sequences/unknown_world_reveal/06.png",
+        "sequences/unknown_world_reveal/07.png",
+        "sequences/unknown_world_reveal/08.png",
+        "sequences/unknown_world_reveal/09.png"
+      ]
+    },
+    "dimensional_instability": {
+      "asset": "animations/dimensional_instability",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 75,
+      "total_ms": 900,
+      "loop": true,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "wrap",
+      "reduced_motion_asset": "effects/dimensional_instability_still",
+      "sequence": [
+        "sequences/dimensional_instability/00.png",
+        "sequences/dimensional_instability/01.png",
+        "sequences/dimensional_instability/02.png",
+        "sequences/dimensional_instability/03.png",
+        "sequences/dimensional_instability/04.png",
+        "sequences/dimensional_instability/05.png",
+        "sequences/dimensional_instability/06.png",
+        "sequences/dimensional_instability/07.png",
+        "sequences/dimensional_instability/08.png",
+        "sequences/dimensional_instability/09.png",
+        "sequences/dimensional_instability/10.png",
+        "sequences/dimensional_instability/11.png"
+      ]
+    },
+    "energy_accumulation": {
+      "asset": "animations/energy_accumulation",
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 12,
+      "columns": 4,
+      "rows": 3,
+      "order": "left_to_right_top_to_bottom",
+      "source_rects": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          0,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          128,
+          64,
+          64,
+          64
+        ],
+        [
+          192,
+          64,
+          64,
+          64
+        ],
+        [
+          0,
+          128,
+          64,
+          64
+        ],
+        [
+          64,
+          128,
+          64,
+          64
+        ],
+        [
+          128,
+          128,
+          64,
+          64
+        ],
+        [
+          192,
+          128,
+          64,
+          64
+        ]
+      ],
+      "frame_ms": 80,
+      "total_ms": 960,
+      "loop": false,
+      "blend": "straight_alpha_source_over",
+      "layer": "viewport_fx_above_subject_below_labels",
+      "end_behavior": "hide",
+      "reduced_motion_asset": null,
+      "sequence": [
+        "sequences/energy_accumulation/00.png",
+        "sequences/energy_accumulation/01.png",
+        "sequences/energy_accumulation/02.png",
+        "sequences/energy_accumulation/03.png",
+        "sequences/energy_accumulation/04.png",
+        "sequences/energy_accumulation/05.png",
+        "sequences/energy_accumulation/06.png",
+        "sequences/energy_accumulation/07.png",
+        "sequences/energy_accumulation/08.png",
+        "sequences/energy_accumulation/09.png",
+        "sequences/energy_accumulation/10.png",
+        "sequences/energy_accumulation/11.png"
+      ]
+    }
+  }
+}

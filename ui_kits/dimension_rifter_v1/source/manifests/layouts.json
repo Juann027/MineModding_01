@@ -1,0 +1,6076 @@
+{
+  "schema_version": 1,
+  "coordinate_system": "integer logical pixels; top-left origin; xywh",
+  "minimum_screen": [
+    320,
+    240
+  ],
+  "standard_at": [
+    384,
+    240
+  ],
+  "origin": "floor((scaledScreen-layoutSize)/2) per axis",
+  "layer_order": [
+    "shell",
+    "backgrounds",
+    "celestial_back",
+    "destination",
+    "celestial_front",
+    "viewport_fx",
+    "controls",
+    "items",
+    "text",
+    "tooltips",
+    "modal"
+  ],
+  "layouts": {
+    "navigation": {
+      "standard": {
+        "size": [
+          384,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              384,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              361,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              361,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              368,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              350,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              353,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              368,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              101,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              104,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              120,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              190,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              193,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              209,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              279,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              282,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              298,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorization",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              368,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              246,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              265,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              195,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              183,
+              122
+            ],
+            "asset": "backgrounds/observatory",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              61,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/temperate",
+            "role": "viewport_subject"
+          },
+          "chart_label": {
+            "rect": [
+              23,
+              82,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "CELESTIAL PROJECTION",
+            "overflow": "ellipsis"
+          },
+          "chart_status": {
+            "rect": [
+              23,
+              188,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Route calculated",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              212,
+              72,
+              160,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "selected_destination": {
+            "rect": [
+              221,
+              80,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "destination_category": {
+            "rect": [
+              221,
+              96,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Procedural destination",
+            "overflow": "ellipsis"
+          },
+          "temperature_icon": {
+            "rect": [
+              221,
+              109,
+              16,
+              16
+            ],
+            "asset": "icons/temperature_16"
+          },
+          "temperature": {
+            "rect": [
+              238,
+              113,
+              53,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Temperate",
+            "overflow": "ellipsis"
+          },
+          "gravity_icon": {
+            "rect": [
+              292,
+              109,
+              16,
+              16
+            ],
+            "asset": "icons/gravity_16"
+          },
+          "gravity": {
+            "rect": [
+              309,
+              113,
+              53,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Normal",
+            "overflow": "ellipsis"
+          },
+          "atmosphere_icon": {
+            "rect": [
+              221,
+              126,
+              16,
+              16
+            ],
+            "asset": "icons/atmosphere_16"
+          },
+          "atmosphere": {
+            "rect": [
+              238,
+              130,
+              124,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Breathable",
+            "overflow": "ellipsis"
+          },
+          "stability": {
+            "rect": [
+              221,
+              143,
+              71,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Stable",
+            "overflow": "ellipsis"
+          },
+          "danger": {
+            "rect": [
+              292,
+              143,
+              71,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#ff85a9",
+            "example": "Low danger",
+            "overflow": "ellipsis"
+          },
+          "stability_track": {
+            "rect": [
+              221,
+              153,
+              68,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "stability_fill": {
+            "asset": "indicators/fill_stability",
+            "rect": [
+              225,
+              156,
+              60,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.85
+          },
+          "danger_track": {
+            "rect": [
+              292,
+              153,
+              71,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "danger_fill": {
+            "asset": "indicators/fill_danger",
+            "rect": [
+              296,
+              156,
+              63,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.27
+          },
+          "key_slot": {
+            "rect": [
+              221,
+              168,
+              32,
+              32
+            ],
+            "asset": "slots/dimensional_key",
+            "interactive": true
+          },
+          "empty_key": {
+            "rect": [
+              229,
+              176,
+              16,
+              16
+            ],
+            "asset": "slots/empty_dimensional_key"
+          },
+          "requirement": {
+            "rect": [
+              258,
+              168,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Key optional",
+            "overflow": "ellipsis"
+          },
+          "travel": {
+            "rect": [
+              257,
+              181,
+              106,
+              20
+            ],
+            "asset": "buttons/travel_normal",
+            "interactive": true
+          },
+          "travel_icon": {
+            "rect": [
+              261,
+              183,
+              16,
+              16
+            ],
+            "asset": "icons/travel_16"
+          },
+          "travel_text": {
+            "rect": [
+              274,
+              186,
+              85,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Travel ready",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          183,
+          122
+        ]
+      },
+      "compact": {
+        "size": [
+          320,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              320,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              297,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              297,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              304,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              286,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              289,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              304,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              85,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              88,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              104,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              158,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              161,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              177,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              231,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              234,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              250,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorize",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              304,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              182,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              201,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              163,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              151,
+              122
+            ],
+            "asset": "backgrounds/observatory",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              45,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/temperate",
+            "role": "viewport_subject"
+          },
+          "chart_label": {
+            "rect": [
+              23,
+              82,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "CELESTIAL PROJECTION",
+            "overflow": "ellipsis"
+          },
+          "chart_status": {
+            "rect": [
+              23,
+              188,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Route calculated",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              180,
+              72,
+              128,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "selected_destination": {
+            "rect": [
+              189,
+              80,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "destination_category": {
+            "rect": [
+              189,
+              96,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Procedural destination",
+            "overflow": "ellipsis"
+          },
+          "temperature_icon": {
+            "rect": [
+              189,
+              109,
+              16,
+              16
+            ],
+            "asset": "icons/temperature_16"
+          },
+          "temperature": {
+            "rect": [
+              206,
+              113,
+              37,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Mild",
+            "overflow": "ellipsis"
+          },
+          "gravity_icon": {
+            "rect": [
+              244,
+              109,
+              16,
+              16
+            ],
+            "asset": "icons/gravity_16"
+          },
+          "gravity": {
+            "rect": [
+              261,
+              113,
+              37,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "1 g",
+            "overflow": "ellipsis"
+          },
+          "atmosphere_icon": {
+            "rect": [
+              189,
+              126,
+              16,
+              16
+            ],
+            "asset": "icons/atmosphere_16"
+          },
+          "atmosphere": {
+            "rect": [
+              206,
+              130,
+              92,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Breathable",
+            "overflow": "ellipsis"
+          },
+          "stability": {
+            "rect": [
+              189,
+              143,
+              55,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Stable",
+            "overflow": "ellipsis"
+          },
+          "danger": {
+            "rect": [
+              244,
+              143,
+              55,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#ff85a9",
+            "example": "Low danger",
+            "overflow": "ellipsis"
+          },
+          "stability_track": {
+            "rect": [
+              189,
+              153,
+              52,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "stability_fill": {
+            "asset": "indicators/fill_stability",
+            "rect": [
+              193,
+              156,
+              44,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.85
+          },
+          "danger_track": {
+            "rect": [
+              244,
+              153,
+              55,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "danger_fill": {
+            "asset": "indicators/fill_danger",
+            "rect": [
+              248,
+              156,
+              47,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.27
+          },
+          "key_slot": {
+            "rect": [
+              189,
+              168,
+              32,
+              32
+            ],
+            "asset": "slots/dimensional_key",
+            "interactive": true
+          },
+          "empty_key": {
+            "rect": [
+              197,
+              176,
+              16,
+              16
+            ],
+            "asset": "slots/empty_dimensional_key"
+          },
+          "requirement": {
+            "rect": [
+              226,
+              168,
+              73,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Key optional",
+            "overflow": "ellipsis"
+          },
+          "travel": {
+            "rect": [
+              225,
+              181,
+              74,
+              20
+            ],
+            "asset": "buttons/travel_normal",
+            "interactive": true
+          },
+          "travel_icon": {
+            "rect": [
+              229,
+              183,
+              16,
+              16
+            ],
+            "asset": "icons/travel_16"
+          },
+          "travel_text": {
+            "rect": [
+              242,
+              186,
+              53,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Travel",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          151,
+          122
+        ]
+      }
+    },
+    "discovery": {
+      "standard": {
+        "size": [
+          384,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              384,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              361,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              361,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              368,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              350,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              353,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              368,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              101,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              104,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              120,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              190,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              193,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              209,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              279,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              282,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              298,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorization",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              368,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              246,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              265,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              195,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              183,
+              122
+            ],
+            "asset": "backgrounds/cold_nebula",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              61,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/unknown",
+            "role": "viewport_subject"
+          },
+          "fx": {
+            "animation": "rotating_scanner",
+            "rect": [
+              77,
+              107,
+              64,
+              64
+            ],
+            "mock_frame": 1
+          },
+          "scanner_label": {
+            "rect": [
+              23,
+              82,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "LONG-RANGE SCANNER",
+            "overflow": "ellipsis"
+          },
+          "signature": {
+            "rect": [
+              23,
+              188,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Unresolved signature",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              212,
+              72,
+              160,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "scan_title": {
+            "rect": [
+              221,
+              80,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Signal Analysis",
+            "overflow": "ellipsis"
+          },
+          "scan_progress_text": {
+            "rect": [
+              221,
+              98,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Resolving signal  /  68%",
+            "overflow": "ellipsis"
+          },
+          "scan_progress_track": {
+            "rect": [
+              221,
+              109,
+              142,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "scan_progress_fill": {
+            "asset": "indicators/fill_scan",
+            "rect": [
+              225,
+              112,
+              134,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.68
+          },
+          "environment": {
+            "rect": [
+              221,
+              124,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Atmosphere  /  Unknown",
+            "overflow": "ellipsis"
+          },
+          "stability": {
+            "rect": [
+              221,
+              137,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Stability  /  Variable",
+            "overflow": "ellipsis"
+          },
+          "danger": {
+            "rect": [
+              221,
+              150,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#ff85a9",
+            "example": "Danger  /  Unknown",
+            "overflow": "ellipsis"
+          },
+          "result": {
+            "rect": [
+              221,
+              163,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Result pending",
+            "overflow": "ellipsis"
+          },
+          "scan": {
+            "rect": [
+              221,
+              177,
+              142,
+              22
+            ],
+            "asset": "buttons/discovery_disabled",
+            "interactive": true
+          },
+          "scan_icon": {
+            "rect": [
+              225,
+              180,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "scan_text": {
+            "rect": [
+              238,
+              183,
+              121,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Scanning",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          183,
+          122
+        ]
+      },
+      "compact": {
+        "size": [
+          320,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              320,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              297,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              297,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              304,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              286,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              289,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              304,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              85,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              88,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              104,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              158,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              161,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              177,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              231,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              234,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              250,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorize",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              304,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              182,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              201,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              163,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              151,
+              122
+            ],
+            "asset": "backgrounds/cold_nebula",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              45,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/unknown",
+            "role": "viewport_subject"
+          },
+          "fx": {
+            "animation": "rotating_scanner",
+            "rect": [
+              61,
+              107,
+              64,
+              64
+            ],
+            "mock_frame": 1
+          },
+          "scanner_label": {
+            "rect": [
+              23,
+              82,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "LONG-RANGE SCANNER",
+            "overflow": "ellipsis"
+          },
+          "signature": {
+            "rect": [
+              23,
+              188,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Unresolved signature",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              180,
+              72,
+              128,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "scan_title": {
+            "rect": [
+              189,
+              80,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Signal Analysis",
+            "overflow": "ellipsis"
+          },
+          "scan_progress_text": {
+            "rect": [
+              189,
+              98,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Resolving signal  /  68%",
+            "overflow": "ellipsis"
+          },
+          "scan_progress_track": {
+            "rect": [
+              189,
+              109,
+              110,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "scan_progress_fill": {
+            "asset": "indicators/fill_scan",
+            "rect": [
+              193,
+              112,
+              102,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0.68
+          },
+          "environment": {
+            "rect": [
+              189,
+              124,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Atmosphere  /  Unknown",
+            "overflow": "ellipsis"
+          },
+          "stability": {
+            "rect": [
+              189,
+              137,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Stability  /  Variable",
+            "overflow": "ellipsis"
+          },
+          "danger": {
+            "rect": [
+              189,
+              150,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#ff85a9",
+            "example": "Danger  /  Unknown",
+            "overflow": "ellipsis"
+          },
+          "result": {
+            "rect": [
+              189,
+              163,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Result pending",
+            "overflow": "ellipsis"
+          },
+          "scan": {
+            "rect": [
+              189,
+              177,
+              110,
+              22
+            ],
+            "asset": "buttons/discovery_disabled",
+            "interactive": true
+          },
+          "scan_icon": {
+            "rect": [
+              193,
+              180,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "scan_text": {
+            "rect": [
+              206,
+              183,
+              89,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Scanning",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          151,
+          122
+        ]
+      },
+      "result_states": {
+        "standard": {
+          "size": [
+            384,
+            240
+          ],
+          "padding": 12,
+          "elements": {
+            "window": {
+              "rect": [
+                0,
+                0,
+                384,
+                240
+              ],
+              "asset": "frames/window"
+            },
+            "corner_0": {
+              "rect": [
+                1,
+                1,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": false,
+              "flip_y": false
+            },
+            "corner_1": {
+              "rect": [
+                361,
+                1,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": true,
+              "flip_y": false
+            },
+            "corner_2": {
+              "rect": [
+                1,
+                217,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": false,
+              "flip_y": true
+            },
+            "corner_3": {
+              "rect": [
+                361,
+                217,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": true,
+              "flip_y": true
+            },
+            "header": {
+              "rect": [
+                8,
+                7,
+                368,
+                30
+              ],
+              "asset": "frames/header"
+            },
+            "crest": {
+              "rect": [
+                11,
+                6,
+                32,
+                32
+              ],
+              "asset": "icons/navigation_32"
+            },
+            "title": {
+              "rect": [
+                48,
+                13,
+                178,
+                19
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Dimension Rifter",
+              "overflow": "ellipsis"
+            },
+            "close": {
+              "rect": [
+                350,
+                13,
+                22,
+                18
+              ],
+              "asset": "buttons/toggle_normal",
+              "interactive": true
+            },
+            "close_glyph": {
+              "rect": [
+                353,
+                14,
+                16,
+                16
+              ],
+              "asset": "icons/close_16"
+            },
+            "tabs_background": {
+              "rect": [
+                8,
+                41,
+                368,
+                26
+              ],
+              "asset": "panels/tab_container"
+            },
+            "tab_navigation": {
+              "rect": [
+                12,
+                44,
+                86,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_navigation": {
+              "rect": [
+                15,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/navigation_16"
+            },
+            "tab_text_navigation": {
+              "rect": [
+                31,
+                49,
+                66,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Navigation",
+              "overflow": "ellipsis"
+            },
+            "tab_discovery": {
+              "rect": [
+                101,
+                44,
+                86,
+                19
+              ],
+              "asset": "tabs/navigation_selected",
+              "interactive": true
+            },
+            "tab_icon_discovery": {
+              "rect": [
+                104,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/scan_16"
+            },
+            "tab_text_discovery": {
+              "rect": [
+                120,
+                49,
+                66,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Discovery",
+              "overflow": "ellipsis"
+            },
+            "tab_journal": {
+              "rect": [
+                190,
+                44,
+                86,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_journal": {
+              "rect": [
+                193,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/journal_16"
+            },
+            "tab_text_journal": {
+              "rect": [
+                209,
+                49,
+                66,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Journal",
+              "overflow": "ellipsis"
+            },
+            "tab_authorization": {
+              "rect": [
+                279,
+                44,
+                86,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_authorization": {
+              "rect": [
+                282,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/locked_16"
+            },
+            "tab_text_authorization": {
+              "rect": [
+                298,
+                49,
+                66,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Authorization",
+              "overflow": "ellipsis"
+            },
+            "footer": {
+              "rect": [
+                8,
+                211,
+                368,
+                21
+              ],
+              "asset": "frames/footer"
+            },
+            "return_icon": {
+              "rect": [
+                13,
+                213,
+                16,
+                16
+              ],
+              "asset": "icons/return_destination_16"
+            },
+            "return_destination": {
+              "rect": [
+                32,
+                217,
+                131,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#aabbcc",
+              "example": "Return  /  Overworld",
+              "overflow": "ellipsis"
+            },
+            "current_icon": {
+              "rect": [
+                246,
+                213,
+                16,
+                16
+              ],
+              "asset": "icons/navigation_16"
+            },
+            "current_dimension": {
+              "rect": [
+                265,
+                217,
+                105,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Current  /  Overworld",
+              "overflow": "ellipsis"
+            },
+            "viewport": {
+              "rect": [
+                12,
+                72,
+                195,
+                134
+              ],
+              "asset": "panels/viewport_bezel"
+            },
+            "sky": {
+              "rect": [
+                18,
+                78,
+                183,
+                122
+              ],
+              "asset": "backgrounds/cold_nebula",
+              "role": "viewport_background"
+            },
+            "grid": {
+              "rect": [
+                45,
+                91,
+                128,
+                96
+              ],
+              "asset": "celestial/grid",
+              "role": "viewport_background"
+            },
+            "orbit": {
+              "rect": [
+                45,
+                91,
+                128,
+                96
+              ],
+              "asset": "celestial/orbit",
+              "role": "viewport_backdrop"
+            },
+            "subject": {
+              "rect": [
+                61,
+                91,
+                96,
+                96
+              ],
+              "asset": "destinations/crystalline",
+              "role": "viewport_subject"
+            },
+            "fx": {
+              "animation": "destination_discovery",
+              "rect": [
+                77,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1
+            },
+            "scanner_label": {
+              "rect": [
+                23,
+                82,
+                173,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#e2bd80",
+              "example": "LONG-RANGE SCANNER",
+              "overflow": "ellipsis"
+            },
+            "signature": {
+              "rect": [
+                23,
+                188,
+                173,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "New destination found",
+              "overflow": "ellipsis"
+            },
+            "details": {
+              "rect": [
+                212,
+                72,
+                160,
+                134
+              ],
+              "asset": "panels/inner"
+            },
+            "scan_title": {
+              "rect": [
+                221,
+                80,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Signal Analysis",
+              "overflow": "ellipsis"
+            },
+            "scan_progress_text": {
+              "rect": [
+                221,
+                98,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#c4a1f2",
+              "example": "Signal resolved  /  100%",
+              "overflow": "ellipsis"
+            },
+            "scan_progress_track": {
+              "rect": [
+                221,
+                109,
+                142,
+                10
+              ],
+              "asset": "indicators/progress_track"
+            },
+            "scan_progress_fill": {
+              "asset": "indicators/fill_scan",
+              "rect": [
+                225,
+                112,
+                134,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 1
+            },
+            "environment": {
+              "rect": [
+                221,
+                124,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#aabbcc",
+              "example": "Atmosphere  /  Trace",
+              "overflow": "ellipsis"
+            },
+            "stability": {
+              "rect": [
+                221,
+                137,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Stability  /  Stable",
+              "overflow": "ellipsis"
+            },
+            "danger": {
+              "rect": [
+                221,
+                150,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#ff85a9",
+              "example": "Danger  /  Moderate",
+              "overflow": "ellipsis"
+            },
+            "result": {
+              "rect": [
+                221,
+                163,
+                142,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#e2bd80",
+              "example": "Glass Expanse",
+              "overflow": "ellipsis"
+            },
+            "scan": {
+              "rect": [
+                221,
+                177,
+                142,
+                22
+              ],
+              "asset": "buttons/discovery_normal",
+              "interactive": true
+            },
+            "scan_icon": {
+              "rect": [
+                225,
+                180,
+                16,
+                16
+              ],
+              "asset": "icons/journal_16"
+            },
+            "scan_text": {
+              "rect": [
+                238,
+                183,
+                121,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "center",
+              "color": "#f4e6cf",
+              "example": "Open journal",
+              "overflow": "ellipsis"
+            }
+          },
+          "preview_clip": [
+            18,
+            78,
+            183,
+            122
+          ]
+        },
+        "compact": {
+          "size": [
+            320,
+            240
+          ],
+          "padding": 12,
+          "elements": {
+            "window": {
+              "rect": [
+                0,
+                0,
+                320,
+                240
+              ],
+              "asset": "frames/window"
+            },
+            "corner_0": {
+              "rect": [
+                1,
+                1,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": false,
+              "flip_y": false
+            },
+            "corner_1": {
+              "rect": [
+                297,
+                1,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": true,
+              "flip_y": false
+            },
+            "corner_2": {
+              "rect": [
+                1,
+                217,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": false,
+              "flip_y": true
+            },
+            "corner_3": {
+              "rect": [
+                297,
+                217,
+                22,
+                22
+              ],
+              "asset": "frames/corner",
+              "flip_x": true,
+              "flip_y": true
+            },
+            "header": {
+              "rect": [
+                8,
+                7,
+                304,
+                30
+              ],
+              "asset": "frames/header"
+            },
+            "crest": {
+              "rect": [
+                11,
+                6,
+                32,
+                32
+              ],
+              "asset": "icons/navigation_32"
+            },
+            "title": {
+              "rect": [
+                48,
+                13,
+                178,
+                19
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Dimension Rifter",
+              "overflow": "ellipsis"
+            },
+            "close": {
+              "rect": [
+                286,
+                13,
+                22,
+                18
+              ],
+              "asset": "buttons/toggle_normal",
+              "interactive": true
+            },
+            "close_glyph": {
+              "rect": [
+                289,
+                14,
+                16,
+                16
+              ],
+              "asset": "icons/close_16"
+            },
+            "tabs_background": {
+              "rect": [
+                8,
+                41,
+                304,
+                26
+              ],
+              "asset": "panels/tab_container"
+            },
+            "tab_navigation": {
+              "rect": [
+                12,
+                44,
+                70,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_navigation": {
+              "rect": [
+                15,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/navigation_16"
+            },
+            "tab_text_navigation": {
+              "rect": [
+                31,
+                49,
+                50,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Navigation",
+              "overflow": "ellipsis"
+            },
+            "tab_discovery": {
+              "rect": [
+                85,
+                44,
+                70,
+                19
+              ],
+              "asset": "tabs/navigation_selected",
+              "interactive": true
+            },
+            "tab_icon_discovery": {
+              "rect": [
+                88,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/scan_16"
+            },
+            "tab_text_discovery": {
+              "rect": [
+                104,
+                49,
+                50,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Discovery",
+              "overflow": "ellipsis"
+            },
+            "tab_journal": {
+              "rect": [
+                158,
+                44,
+                70,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_journal": {
+              "rect": [
+                161,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/journal_16"
+            },
+            "tab_text_journal": {
+              "rect": [
+                177,
+                49,
+                50,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Journal",
+              "overflow": "ellipsis"
+            },
+            "tab_authorization": {
+              "rect": [
+                231,
+                44,
+                70,
+                19
+              ],
+              "asset": "tabs/navigation_normal",
+              "interactive": true
+            },
+            "tab_icon_authorization": {
+              "rect": [
+                234,
+                45,
+                16,
+                16
+              ],
+              "asset": "icons/locked_16"
+            },
+            "tab_text_authorization": {
+              "rect": [
+                250,
+                49,
+                50,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Authorize",
+              "overflow": "ellipsis"
+            },
+            "footer": {
+              "rect": [
+                8,
+                211,
+                304,
+                21
+              ],
+              "asset": "frames/footer"
+            },
+            "return_icon": {
+              "rect": [
+                13,
+                213,
+                16,
+                16
+              ],
+              "asset": "icons/return_destination_16"
+            },
+            "return_destination": {
+              "rect": [
+                32,
+                217,
+                131,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#aabbcc",
+              "example": "Return  /  Overworld",
+              "overflow": "ellipsis"
+            },
+            "current_icon": {
+              "rect": [
+                182,
+                213,
+                16,
+                16
+              ],
+              "asset": "icons/navigation_16"
+            },
+            "current_dimension": {
+              "rect": [
+                201,
+                217,
+                105,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Current  /  Overworld",
+              "overflow": "ellipsis"
+            },
+            "viewport": {
+              "rect": [
+                12,
+                72,
+                163,
+                134
+              ],
+              "asset": "panels/viewport_bezel"
+            },
+            "sky": {
+              "rect": [
+                18,
+                78,
+                151,
+                122
+              ],
+              "asset": "backgrounds/cold_nebula",
+              "role": "viewport_background"
+            },
+            "grid": {
+              "rect": [
+                29,
+                91,
+                128,
+                96
+              ],
+              "asset": "celestial/grid",
+              "role": "viewport_background"
+            },
+            "orbit": {
+              "rect": [
+                29,
+                91,
+                128,
+                96
+              ],
+              "asset": "celestial/orbit",
+              "role": "viewport_backdrop"
+            },
+            "subject": {
+              "rect": [
+                45,
+                91,
+                96,
+                96
+              ],
+              "asset": "destinations/crystalline",
+              "role": "viewport_subject"
+            },
+            "fx": {
+              "animation": "destination_discovery",
+              "rect": [
+                61,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1
+            },
+            "scanner_label": {
+              "rect": [
+                23,
+                82,
+                141,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#e2bd80",
+              "example": "LONG-RANGE SCANNER",
+              "overflow": "ellipsis"
+            },
+            "signature": {
+              "rect": [
+                23,
+                188,
+                141,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "New destination found",
+              "overflow": "ellipsis"
+            },
+            "details": {
+              "rect": [
+                180,
+                72,
+                128,
+                134
+              ],
+              "asset": "panels/inner"
+            },
+            "scan_title": {
+              "rect": [
+                189,
+                80,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#f4e6cf",
+              "example": "Signal Analysis",
+              "overflow": "ellipsis"
+            },
+            "scan_progress_text": {
+              "rect": [
+                189,
+                98,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#c4a1f2",
+              "example": "Signal resolved  /  100%",
+              "overflow": "ellipsis"
+            },
+            "scan_progress_track": {
+              "rect": [
+                189,
+                109,
+                110,
+                10
+              ],
+              "asset": "indicators/progress_track"
+            },
+            "scan_progress_fill": {
+              "asset": "indicators/fill_scan",
+              "rect": [
+                193,
+                112,
+                102,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 1
+            },
+            "environment": {
+              "rect": [
+                189,
+                124,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#aabbcc",
+              "example": "Atmosphere  /  Trace",
+              "overflow": "ellipsis"
+            },
+            "stability": {
+              "rect": [
+                189,
+                137,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Stability  /  Stable",
+              "overflow": "ellipsis"
+            },
+            "danger": {
+              "rect": [
+                189,
+                150,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#ff85a9",
+              "example": "Danger  /  Moderate",
+              "overflow": "ellipsis"
+            },
+            "result": {
+              "rect": [
+                189,
+                163,
+                110,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#e2bd80",
+              "example": "Glass Expanse",
+              "overflow": "ellipsis"
+            },
+            "scan": {
+              "rect": [
+                189,
+                177,
+                110,
+                22
+              ],
+              "asset": "buttons/discovery_normal",
+              "interactive": true
+            },
+            "scan_icon": {
+              "rect": [
+                193,
+                180,
+                16,
+                16
+              ],
+              "asset": "icons/journal_16"
+            },
+            "scan_text": {
+              "rect": [
+                206,
+                183,
+                89,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "center",
+              "color": "#f4e6cf",
+              "example": "Open journal",
+              "overflow": "ellipsis"
+            }
+          },
+          "preview_clip": [
+            18,
+            78,
+            151,
+            122
+          ]
+        }
+      }
+    },
+    "journal": {
+      "standard": {
+        "size": [
+          384,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              384,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              361,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              361,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              368,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              350,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              353,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              368,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              101,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              104,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              120,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              190,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              193,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              209,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              279,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              282,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              298,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorization",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              368,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              246,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              265,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "list_panel": {
+            "rect": [
+              12,
+              72,
+              195,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "search": {
+            "rect": [
+              18,
+              78,
+              125,
+              19
+            ],
+            "asset": "inputs/search_normal",
+            "interactive": true
+          },
+          "search_icon": {
+            "rect": [
+              20,
+              79,
+              16,
+              16
+            ],
+            "asset": "icons/search_16"
+          },
+          "search_text": {
+            "rect": [
+              38,
+              83,
+              103,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Search worlds",
+            "overflow": "ellipsis"
+          },
+          "filter": {
+            "rect": [
+              145,
+              78,
+              56,
+              19
+            ],
+            "asset": "inputs/dropdown_normal",
+            "interactive": true
+          },
+          "filter_text": {
+            "rect": [
+              152,
+              83,
+              28,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "All",
+            "overflow": "ellipsis"
+          },
+          "scroll_track": {
+            "rect": [
+              192,
+              100,
+              9,
+              98
+            ],
+            "asset": "scrollbars/track"
+          },
+          "scroll_thumb": {
+            "rect": [
+              192,
+              104,
+              9,
+              18
+            ],
+            "asset": "scrollbars/thumb_normal",
+            "interactive": true
+          },
+          "card_0": {
+            "rect": [
+              18,
+              100,
+              172,
+              31
+            ],
+            "asset": "panels/card_selected",
+            "interactive": true
+          },
+          "card_art_0": {
+            "rect": [
+              22,
+              101,
+              27,
+              27
+            ],
+            "asset": "destinations/temperate"
+          },
+          "card_name_0": {
+            "rect": [
+              52,
+              105,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "card_status_0": {
+            "rect": [
+              52,
+              117,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Visited",
+            "overflow": "ellipsis"
+          },
+          "card_icon_0": {
+            "rect": [
+              170,
+              108,
+              16,
+              16
+            ],
+            "asset": "icons/favorite_16"
+          },
+          "card_1": {
+            "rect": [
+              18,
+              133,
+              172,
+              31
+            ],
+            "asset": "panels/card_normal",
+            "interactive": true
+          },
+          "card_art_1": {
+            "rect": [
+              22,
+              134,
+              27,
+              27
+            ],
+            "asset": "destinations/crystalline"
+          },
+          "card_name_1": {
+            "rect": [
+              52,
+              138,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Glass Expanse",
+            "overflow": "ellipsis"
+          },
+          "card_status_1": {
+            "rect": [
+              52,
+              150,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Unexplored",
+            "overflow": "ellipsis"
+          },
+          "card_icon_1": {
+            "rect": [
+              170,
+              141,
+              16,
+              16
+            ],
+            "asset": "icons/rare_resources_16"
+          },
+          "card_2": {
+            "rect": [
+              18,
+              166,
+              172,
+              31
+            ],
+            "asset": "panels/card_normal",
+            "interactive": true
+          },
+          "card_art_2": {
+            "rect": [
+              22,
+              167,
+              27,
+              27
+            ],
+            "asset": "destinations/secret"
+          },
+          "card_name_2": {
+            "rect": [
+              52,
+              171,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Veiled Archive",
+            "overflow": "ellipsis"
+          },
+          "card_status_2": {
+            "rect": [
+              52,
+              183,
+              112,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Secret / Locked",
+            "overflow": "ellipsis"
+          },
+          "card_icon_2": {
+            "rect": [
+              170,
+              174,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "details": {
+            "rect": [
+              212,
+              72,
+              160,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "selected_destination": {
+            "rect": [
+              221,
+              80,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "category": {
+            "rect": [
+              221,
+              98,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Procedural / Rare",
+            "overflow": "ellipsis"
+          },
+          "visited": {
+            "rect": [
+              221,
+              113,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Visited \u00b7 Favorite",
+            "overflow": "ellipsis"
+          },
+          "environment": {
+            "rect": [
+              221,
+              128,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Temperate woodland",
+            "overflow": "ellipsis"
+          },
+          "notes": {
+            "rect": [
+              221,
+              142,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Stable return passage",
+            "overflow": "ellipsis"
+          },
+          "plot": {
+            "rect": [
+              221,
+              177,
+              142,
+              22
+            ],
+            "asset": "buttons/primary_normal",
+            "interactive": true
+          },
+          "plot_icon": {
+            "rect": [
+              225,
+              180,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "plot_text": {
+            "rect": [
+              238,
+              183,
+              121,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Plot route",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": null,
+        "scroll_clip": [
+          18,
+          100,
+          172,
+          99
+        ]
+      },
+      "compact": {
+        "size": [
+          320,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              320,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              297,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              297,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              304,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              286,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              289,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              304,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              85,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              88,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              104,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              158,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              161,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              177,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              231,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              234,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              250,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorize",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              304,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              182,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              201,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "list_panel": {
+            "rect": [
+              12,
+              72,
+              163,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "search": {
+            "rect": [
+              18,
+              78,
+              93,
+              19
+            ],
+            "asset": "inputs/search_normal",
+            "interactive": true
+          },
+          "search_icon": {
+            "rect": [
+              20,
+              79,
+              16,
+              16
+            ],
+            "asset": "icons/search_16"
+          },
+          "search_text": {
+            "rect": [
+              38,
+              83,
+              71,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Search worlds",
+            "overflow": "ellipsis"
+          },
+          "filter": {
+            "rect": [
+              113,
+              78,
+              56,
+              19
+            ],
+            "asset": "inputs/dropdown_normal",
+            "interactive": true
+          },
+          "filter_text": {
+            "rect": [
+              120,
+              83,
+              28,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "All",
+            "overflow": "ellipsis"
+          },
+          "scroll_track": {
+            "rect": [
+              160,
+              100,
+              9,
+              98
+            ],
+            "asset": "scrollbars/track"
+          },
+          "scroll_thumb": {
+            "rect": [
+              160,
+              104,
+              9,
+              18
+            ],
+            "asset": "scrollbars/thumb_normal",
+            "interactive": true
+          },
+          "card_0": {
+            "rect": [
+              18,
+              100,
+              140,
+              31
+            ],
+            "asset": "panels/card_selected",
+            "interactive": true
+          },
+          "card_art_0": {
+            "rect": [
+              22,
+              101,
+              27,
+              27
+            ],
+            "asset": "destinations/temperate"
+          },
+          "card_name_0": {
+            "rect": [
+              52,
+              105,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "card_status_0": {
+            "rect": [
+              52,
+              117,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Visited",
+            "overflow": "ellipsis"
+          },
+          "card_icon_0": {
+            "rect": [
+              138,
+              108,
+              16,
+              16
+            ],
+            "asset": "icons/favorite_16"
+          },
+          "card_1": {
+            "rect": [
+              18,
+              133,
+              140,
+              31
+            ],
+            "asset": "panels/card_normal",
+            "interactive": true
+          },
+          "card_art_1": {
+            "rect": [
+              22,
+              134,
+              27,
+              27
+            ],
+            "asset": "destinations/crystalline"
+          },
+          "card_name_1": {
+            "rect": [
+              52,
+              138,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Glass Expanse",
+            "overflow": "ellipsis"
+          },
+          "card_status_1": {
+            "rect": [
+              52,
+              150,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Unexplored",
+            "overflow": "ellipsis"
+          },
+          "card_icon_1": {
+            "rect": [
+              138,
+              141,
+              16,
+              16
+            ],
+            "asset": "icons/rare_resources_16"
+          },
+          "card_2": {
+            "rect": [
+              18,
+              166,
+              140,
+              31
+            ],
+            "asset": "panels/card_normal",
+            "interactive": true
+          },
+          "card_art_2": {
+            "rect": [
+              22,
+              167,
+              27,
+              27
+            ],
+            "asset": "destinations/secret"
+          },
+          "card_name_2": {
+            "rect": [
+              52,
+              171,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Veiled Archive",
+            "overflow": "ellipsis"
+          },
+          "card_status_2": {
+            "rect": [
+              52,
+              183,
+              80,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Secret / Locked",
+            "overflow": "ellipsis"
+          },
+          "card_icon_2": {
+            "rect": [
+              138,
+              174,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "details": {
+            "rect": [
+              180,
+              72,
+              128,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "selected_destination": {
+            "rect": [
+              189,
+              80,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Vesper Reach",
+            "overflow": "ellipsis"
+          },
+          "category": {
+            "rect": [
+              189,
+              98,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Procedural / Rare",
+            "overflow": "ellipsis"
+          },
+          "visited": {
+            "rect": [
+              189,
+              113,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Visited \u00b7 Favorite",
+            "overflow": "ellipsis"
+          },
+          "environment": {
+            "rect": [
+              189,
+              128,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Temperate woodland",
+            "overflow": "ellipsis"
+          },
+          "notes": {
+            "rect": [
+              189,
+              142,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Stable return passage",
+            "overflow": "ellipsis"
+          },
+          "plot": {
+            "rect": [
+              189,
+              177,
+              110,
+              22
+            ],
+            "asset": "buttons/primary_normal",
+            "interactive": true
+          },
+          "plot_icon": {
+            "rect": [
+              193,
+              180,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "plot_text": {
+            "rect": [
+              206,
+              183,
+              89,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Plot route",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": null,
+        "scroll_clip": [
+          18,
+          100,
+          140,
+          99
+        ]
+      }
+    },
+    "authorization": {
+      "standard": {
+        "size": [
+          384,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              384,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              361,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              361,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              368,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              350,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              353,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              368,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              101,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              104,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              120,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              190,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              193,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              209,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              279,
+              44,
+              86,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              282,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              298,
+              49,
+              66,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorization",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              368,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              246,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              265,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              195,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              183,
+              122
+            ],
+            "asset": "backgrounds/violet_nebula",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              45,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              61,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/secret",
+            "role": "viewport_subject"
+          },
+          "fx": {
+            "animation": "rotating_sigil",
+            "rect": [
+              77,
+              107,
+              64,
+              64
+            ],
+            "mock_frame": 1
+          },
+          "preview_label": {
+            "rect": [
+              23,
+              82,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "SEALED DESTINATION",
+            "overflow": "ellipsis"
+          },
+          "preview_state": {
+            "rect": [
+              23,
+              188,
+              173,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Signature masked",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              212,
+              72,
+              160,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "code_title": {
+            "rect": [
+              221,
+              80,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Destination Code",
+            "overflow": "ellipsis"
+          },
+          "code": {
+            "rect": [
+              221,
+              98,
+              120,
+              19
+            ],
+            "asset": "inputs/text_normal",
+            "interactive": true
+          },
+          "code_value": {
+            "rect": [
+              227,
+              103,
+              108,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "XXXX\u2013XXXX",
+            "overflow": "ellipsis"
+          },
+          "paste": {
+            "rect": [
+              343,
+              98,
+              20,
+              19
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "paste_icon": {
+            "rect": [
+              345,
+              99,
+              16,
+              16
+            ],
+            "asset": "icons/paste_16"
+          },
+          "slot_dimensional_key": {
+            "rect": [
+              221,
+              122,
+              32,
+              32
+            ],
+            "asset": "slots/dimensional_key",
+            "interactive": true
+          },
+          "empty_dimensional_key": {
+            "rect": [
+              229,
+              130,
+              16,
+              16
+            ],
+            "asset": "slots/empty_dimensional_key"
+          },
+          "slot_catalyst": {
+            "rect": [
+              258,
+              125,
+              26,
+              26
+            ],
+            "asset": "slots/catalyst",
+            "interactive": true
+          },
+          "empty_catalyst": {
+            "rect": [
+              263,
+              130,
+              16,
+              16
+            ],
+            "asset": "slots/empty_catalyst"
+          },
+          "requirement_1": {
+            "rect": [
+              287,
+              126,
+              75,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Key required",
+            "overflow": "ellipsis"
+          },
+          "requirement_2": {
+            "rect": [
+              287,
+              139,
+              75,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Catalyst slot",
+            "overflow": "ellipsis"
+          },
+          "authorization_state": {
+            "rect": [
+              221,
+              159,
+              142,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Awaiting authorization",
+            "overflow": "ellipsis"
+          },
+          "authorization_progress_track": {
+            "rect": [
+              221,
+              170,
+              142,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "authorization_progress_fill": {
+            "asset": "indicators/fill_authorization",
+            "rect": [
+              225,
+              173,
+              134,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0
+          },
+          "validate": {
+            "rect": [
+              221,
+              182,
+              142,
+              19
+            ],
+            "asset": "buttons/confirmation_normal",
+            "interactive": true
+          },
+          "validate_icon": {
+            "rect": [
+              225,
+              183,
+              16,
+              16
+            ],
+            "asset": "icons/destination_code_16"
+          },
+          "validate_text": {
+            "rect": [
+              238,
+              187,
+              121,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Validate",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          183,
+          122
+        ]
+      },
+      "compact": {
+        "size": [
+          320,
+          240
+        ],
+        "padding": 12,
+        "elements": {
+          "window": {
+            "rect": [
+              0,
+              0,
+              320,
+              240
+            ],
+            "asset": "frames/window"
+          },
+          "corner_0": {
+            "rect": [
+              1,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": false
+          },
+          "corner_1": {
+            "rect": [
+              297,
+              1,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": false
+          },
+          "corner_2": {
+            "rect": [
+              1,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": false,
+            "flip_y": true
+          },
+          "corner_3": {
+            "rect": [
+              297,
+              217,
+              22,
+              22
+            ],
+            "asset": "frames/corner",
+            "flip_x": true,
+            "flip_y": true
+          },
+          "header": {
+            "rect": [
+              8,
+              7,
+              304,
+              30
+            ],
+            "asset": "frames/header"
+          },
+          "crest": {
+            "rect": [
+              11,
+              6,
+              32,
+              32
+            ],
+            "asset": "icons/navigation_32"
+          },
+          "title": {
+            "rect": [
+              48,
+              13,
+              178,
+              19
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Dimension Rifter",
+            "overflow": "ellipsis"
+          },
+          "close": {
+            "rect": [
+              286,
+              13,
+              22,
+              18
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "close_glyph": {
+            "rect": [
+              289,
+              14,
+              16,
+              16
+            ],
+            "asset": "icons/close_16"
+          },
+          "tabs_background": {
+            "rect": [
+              8,
+              41,
+              304,
+              26
+            ],
+            "asset": "panels/tab_container"
+          },
+          "tab_navigation": {
+            "rect": [
+              12,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_navigation": {
+            "rect": [
+              15,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "tab_text_navigation": {
+            "rect": [
+              31,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Navigation",
+            "overflow": "ellipsis"
+          },
+          "tab_discovery": {
+            "rect": [
+              85,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_discovery": {
+            "rect": [
+              88,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/scan_16"
+          },
+          "tab_text_discovery": {
+            "rect": [
+              104,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Discovery",
+            "overflow": "ellipsis"
+          },
+          "tab_journal": {
+            "rect": [
+              158,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_normal",
+            "interactive": true
+          },
+          "tab_icon_journal": {
+            "rect": [
+              161,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/journal_16"
+          },
+          "tab_text_journal": {
+            "rect": [
+              177,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Journal",
+            "overflow": "ellipsis"
+          },
+          "tab_authorization": {
+            "rect": [
+              231,
+              44,
+              70,
+              19
+            ],
+            "asset": "tabs/navigation_selected",
+            "interactive": true
+          },
+          "tab_icon_authorization": {
+            "rect": [
+              234,
+              45,
+              16,
+              16
+            ],
+            "asset": "icons/locked_16"
+          },
+          "tab_text_authorization": {
+            "rect": [
+              250,
+              49,
+              50,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Authorize",
+            "overflow": "ellipsis"
+          },
+          "footer": {
+            "rect": [
+              8,
+              211,
+              304,
+              21
+            ],
+            "asset": "frames/footer"
+          },
+          "return_icon": {
+            "rect": [
+              13,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/return_destination_16"
+          },
+          "return_destination": {
+            "rect": [
+              32,
+              217,
+              131,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Return  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "current_icon": {
+            "rect": [
+              182,
+              213,
+              16,
+              16
+            ],
+            "asset": "icons/navigation_16"
+          },
+          "current_dimension": {
+            "rect": [
+              201,
+              217,
+              105,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#8cece5",
+            "example": "Current  /  Overworld",
+            "overflow": "ellipsis"
+          },
+          "viewport": {
+            "rect": [
+              12,
+              72,
+              163,
+              134
+            ],
+            "asset": "panels/viewport_bezel"
+          },
+          "sky": {
+            "rect": [
+              18,
+              78,
+              151,
+              122
+            ],
+            "asset": "backgrounds/violet_nebula",
+            "role": "viewport_background"
+          },
+          "grid": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/grid",
+            "role": "viewport_background"
+          },
+          "orbit": {
+            "rect": [
+              29,
+              91,
+              128,
+              96
+            ],
+            "asset": "celestial/orbit",
+            "role": "viewport_backdrop"
+          },
+          "subject": {
+            "rect": [
+              45,
+              91,
+              96,
+              96
+            ],
+            "asset": "destinations/secret",
+            "role": "viewport_subject"
+          },
+          "fx": {
+            "animation": "rotating_sigil",
+            "rect": [
+              61,
+              107,
+              64,
+              64
+            ],
+            "mock_frame": 1
+          },
+          "preview_label": {
+            "rect": [
+              23,
+              82,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "SEALED DESTINATION",
+            "overflow": "ellipsis"
+          },
+          "preview_state": {
+            "rect": [
+              23,
+              188,
+              141,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Signature masked",
+            "overflow": "ellipsis"
+          },
+          "details": {
+            "rect": [
+              180,
+              72,
+              128,
+              134
+            ],
+            "asset": "panels/inner"
+          },
+          "code_title": {
+            "rect": [
+              189,
+              80,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#f4e6cf",
+            "example": "Enter Code",
+            "overflow": "ellipsis"
+          },
+          "code": {
+            "rect": [
+              189,
+              98,
+              88,
+              19
+            ],
+            "asset": "inputs/text_normal",
+            "interactive": true
+          },
+          "code_value": {
+            "rect": [
+              195,
+              103,
+              76,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "XXXX\u2013XXXX",
+            "overflow": "ellipsis"
+          },
+          "paste": {
+            "rect": [
+              279,
+              98,
+              20,
+              19
+            ],
+            "asset": "buttons/toggle_normal",
+            "interactive": true
+          },
+          "paste_icon": {
+            "rect": [
+              281,
+              99,
+              16,
+              16
+            ],
+            "asset": "icons/paste_16"
+          },
+          "slot_dimensional_key": {
+            "rect": [
+              189,
+              122,
+              32,
+              32
+            ],
+            "asset": "slots/dimensional_key",
+            "interactive": true
+          },
+          "empty_dimensional_key": {
+            "rect": [
+              197,
+              130,
+              16,
+              16
+            ],
+            "asset": "slots/empty_dimensional_key"
+          },
+          "slot_catalyst": {
+            "rect": [
+              226,
+              125,
+              26,
+              26
+            ],
+            "asset": "slots/catalyst",
+            "interactive": true
+          },
+          "empty_catalyst": {
+            "rect": [
+              231,
+              130,
+              16,
+              16
+            ],
+            "asset": "slots/empty_catalyst"
+          },
+          "requirement_1": {
+            "rect": [
+              255,
+              126,
+              43,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#e2bd80",
+            "example": "Use key",
+            "overflow": "ellipsis"
+          },
+          "requirement_2": {
+            "rect": [
+              255,
+              139,
+              43,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#aabbcc",
+            "example": "Catalyst",
+            "overflow": "ellipsis"
+          },
+          "authorization_state": {
+            "rect": [
+              189,
+              159,
+              110,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "left",
+            "color": "#c4a1f2",
+            "example": "Awaiting authorization",
+            "overflow": "ellipsis"
+          },
+          "authorization_progress_track": {
+            "rect": [
+              189,
+              170,
+              110,
+              10
+            ],
+            "asset": "indicators/progress_track"
+          },
+          "authorization_progress_fill": {
+            "asset": "indicators/fill_authorization",
+            "rect": [
+              193,
+              173,
+              102,
+              4
+            ],
+            "mode": "tile_and_clip",
+            "example_fraction": 0
+          },
+          "validate": {
+            "rect": [
+              189,
+              182,
+              110,
+              19
+            ],
+            "asset": "buttons/confirmation_normal",
+            "interactive": true
+          },
+          "validate_icon": {
+            "rect": [
+              193,
+              183,
+              16,
+              16
+            ],
+            "asset": "icons/destination_code_16"
+          },
+          "validate_text": {
+            "rect": [
+              206,
+              187,
+              89,
+              13
+            ],
+            "kind": "dynamic_text",
+            "align": "center",
+            "color": "#f4e6cf",
+            "example": "Validate",
+            "overflow": "ellipsis"
+          }
+        },
+        "preview_clip": [
+          18,
+          78,
+          151,
+          122
+        ]
+      },
+      "authorization_states": {
+        "granted": {
+          "standard": {
+            "authorization_badge": {
+              "rect": [
+                221,
+                156,
+                16,
+                16
+              ],
+              "asset": "indicators/granted"
+            },
+            "authorization_state": {
+              "rect": [
+                239,
+                159,
+                124,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Access granted",
+              "overflow": "ellipsis"
+            },
+            "authorization_progress_fill": {
+              "asset": "indicators/fill_authorization",
+              "rect": [
+                225,
+                173,
+                134,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 1
+            },
+            "fx": {
+              "animation": "rotating_sigil",
+              "rect": [
+                77,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1,
+              "transition_animation": "authorization_success"
+            }
+          },
+          "compact": {
+            "authorization_badge": {
+              "rect": [
+                189,
+                156,
+                16,
+                16
+              ],
+              "asset": "indicators/granted"
+            },
+            "authorization_state": {
+              "rect": [
+                207,
+                159,
+                92,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#8cece5",
+              "example": "Access granted",
+              "overflow": "ellipsis"
+            },
+            "authorization_progress_fill": {
+              "asset": "indicators/fill_authorization",
+              "rect": [
+                193,
+                173,
+                102,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 1
+            },
+            "fx": {
+              "animation": "rotating_sigil",
+              "rect": [
+                61,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1,
+              "transition_animation": "authorization_success"
+            }
+          }
+        },
+        "denied": {
+          "standard": {
+            "authorization_badge": {
+              "rect": [
+                221,
+                156,
+                16,
+                16
+              ],
+              "asset": "indicators/denied"
+            },
+            "authorization_state": {
+              "rect": [
+                239,
+                159,
+                124,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#ff85a9",
+              "example": "Access denied",
+              "overflow": "ellipsis"
+            },
+            "authorization_progress_fill": {
+              "asset": "indicators/fill_authorization",
+              "rect": [
+                225,
+                173,
+                134,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 0
+            },
+            "fx": {
+              "animation": "rotating_sigil",
+              "rect": [
+                77,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1,
+              "transition_animation": "authorization_failure"
+            }
+          },
+          "compact": {
+            "authorization_badge": {
+              "rect": [
+                189,
+                156,
+                16,
+                16
+              ],
+              "asset": "indicators/denied"
+            },
+            "authorization_state": {
+              "rect": [
+                207,
+                159,
+                92,
+                13
+              ],
+              "kind": "dynamic_text",
+              "align": "left",
+              "color": "#ff85a9",
+              "example": "Access denied",
+              "overflow": "ellipsis"
+            },
+            "authorization_progress_fill": {
+              "asset": "indicators/fill_authorization",
+              "rect": [
+                193,
+                173,
+                102,
+                4
+              ],
+              "mode": "tile_and_clip",
+              "example_fraction": 0
+            },
+            "fx": {
+              "animation": "rotating_sigil",
+              "rect": [
+                61,
+                107,
+                64,
+                64
+              ],
+              "mock_frame": 1,
+              "transition_animation": "authorization_failure"
+            }
+          }
+        }
+      }
+    }
+  }
+}
