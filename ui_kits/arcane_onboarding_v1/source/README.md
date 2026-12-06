@@ -1,0 +1,3 @@
+# RespectCraft Arcane Onboarding UI Kit
+
+Original asset extension for Character Creator and Birth Roulette. No changes to source code or wheel. Use 32px elemental emblems in regular GUI, 16px for compact badges and 64px for large reveals. Rarity colors and odds are presentation metadata only. Do not change roll logic, probabilities, server authority, wheel layout, pointer or animation. The SVGs are conceptual previews, not production backgrounds: draw live text and actual body preview on top of separate components. Existing buttons, actions and localization must remain functional. Preserve original wheel entirely. The birth crest, attribute bars, badges and panel treatment are surrounding assets only. Inspect all chroma-keyed edges before final integration.

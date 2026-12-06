@@ -1,0 +1,787 @@
+{
+  "assets": [
+    {
+      "path": "assets/elements/16x16/fire.png",
+      "width": 16,
+      "height": 16,
+      "element": "fire",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/water.png",
+      "width": 16,
+      "height": 16,
+      "element": "water",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/earth.png",
+      "width": 16,
+      "height": 16,
+      "element": "earth",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/ice.png",
+      "width": 16,
+      "height": 16,
+      "element": "ice",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/lightning.png",
+      "width": 16,
+      "height": 16,
+      "element": "lightning",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/crystal.png",
+      "width": 16,
+      "height": 16,
+      "element": "crystal",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/poison.png",
+      "width": 16,
+      "height": 16,
+      "element": "poison",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/blood.png",
+      "width": 16,
+      "height": 16,
+      "element": "blood",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/redstone.png",
+      "width": 16,
+      "height": 16,
+      "element": "redstone",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/light.png",
+      "width": 16,
+      "height": 16,
+      "element": "light",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/sculk.png",
+      "width": 16,
+      "height": 16,
+      "element": "sculk",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/wither.png",
+      "width": 16,
+      "height": 16,
+      "element": "wither",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/ender.png",
+      "width": 16,
+      "height": 16,
+      "element": "ender",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/shadow.png",
+      "width": 16,
+      "height": 16,
+      "element": "shadow",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/gravity.png",
+      "width": 16,
+      "height": 16,
+      "element": "gravity",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/dragon.png",
+      "width": 16,
+      "height": 16,
+      "element": "dragon",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/void.png",
+      "width": 16,
+      "height": 16,
+      "element": "void",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/16x16/time.png",
+      "width": 16,
+      "height": 16,
+      "element": "time",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/fire.png",
+      "width": 32,
+      "height": 32,
+      "element": "fire",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/water.png",
+      "width": 32,
+      "height": 32,
+      "element": "water",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/earth.png",
+      "width": 32,
+      "height": 32,
+      "element": "earth",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/ice.png",
+      "width": 32,
+      "height": 32,
+      "element": "ice",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/lightning.png",
+      "width": 32,
+      "height": 32,
+      "element": "lightning",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/crystal.png",
+      "width": 32,
+      "height": 32,
+      "element": "crystal",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/poison.png",
+      "width": 32,
+      "height": 32,
+      "element": "poison",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/blood.png",
+      "width": 32,
+      "height": 32,
+      "element": "blood",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/redstone.png",
+      "width": 32,
+      "height": 32,
+      "element": "redstone",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/light.png",
+      "width": 32,
+      "height": 32,
+      "element": "light",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/sculk.png",
+      "width": 32,
+      "height": 32,
+      "element": "sculk",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/wither.png",
+      "width": 32,
+      "height": 32,
+      "element": "wither",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/ender.png",
+      "width": 32,
+      "height": 32,
+      "element": "ender",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/shadow.png",
+      "width": 32,
+      "height": 32,
+      "element": "shadow",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/gravity.png",
+      "width": 32,
+      "height": 32,
+      "element": "gravity",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/dragon.png",
+      "width": 32,
+      "height": 32,
+      "element": "dragon",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/void.png",
+      "width": 32,
+      "height": 32,
+      "element": "void",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/32x32/time.png",
+      "width": 32,
+      "height": 32,
+      "element": "time",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/fire.png",
+      "width": 64,
+      "height": 64,
+      "element": "fire",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/water.png",
+      "width": 64,
+      "height": 64,
+      "element": "water",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/earth.png",
+      "width": 64,
+      "height": 64,
+      "element": "earth",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/ice.png",
+      "width": 64,
+      "height": 64,
+      "element": "ice",
+      "rarity": "common",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/lightning.png",
+      "width": 64,
+      "height": 64,
+      "element": "lightning",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/crystal.png",
+      "width": 64,
+      "height": 64,
+      "element": "crystal",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/poison.png",
+      "width": 64,
+      "height": 64,
+      "element": "poison",
+      "rarity": "uncommon",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/blood.png",
+      "width": 64,
+      "height": 64,
+      "element": "blood",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/redstone.png",
+      "width": 64,
+      "height": 64,
+      "element": "redstone",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/light.png",
+      "width": 64,
+      "height": 64,
+      "element": "light",
+      "rarity": "rare",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/sculk.png",
+      "width": 64,
+      "height": 64,
+      "element": "sculk",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/wither.png",
+      "width": 64,
+      "height": 64,
+      "element": "wither",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/ender.png",
+      "width": 64,
+      "height": 64,
+      "element": "ender",
+      "rarity": "epic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/shadow.png",
+      "width": 64,
+      "height": 64,
+      "element": "shadow",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/gravity.png",
+      "width": 64,
+      "height": 64,
+      "element": "gravity",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/dragon.png",
+      "width": 64,
+      "height": 64,
+      "element": "dragon",
+      "rarity": "legendary",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/void.png",
+      "width": 64,
+      "height": 64,
+      "element": "void",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/elements/64x64/time.png",
+      "width": 64,
+      "height": 64,
+      "element": "time",
+      "rarity": "mythic",
+      "purpose": "Element emblem",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/gilded-corner.png",
+      "width": 64,
+      "height": 62,
+      "purpose": "gilded-corner",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/header-trim.png",
+      "width": 96,
+      "height": 27,
+      "purpose": "header-trim",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/button-normal.png",
+      "width": 96,
+      "height": 46,
+      "purpose": "button-normal",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/button-selected.png",
+      "width": 96,
+      "height": 58,
+      "purpose": "button-selected",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/portrait-frame.png",
+      "width": 99,
+      "height": 128,
+      "purpose": "portrait-frame",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/character-pedestal.png",
+      "width": 128,
+      "height": 101,
+      "purpose": "character-pedestal",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/body-male.png",
+      "width": 31,
+      "height": 32,
+      "purpose": "body-male",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/body-female.png",
+      "width": 31,
+      "height": 32,
+      "purpose": "body-female",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/randomize.png",
+      "width": 32,
+      "height": 25,
+      "purpose": "randomize",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/back.png",
+      "width": 32,
+      "height": 31,
+      "purpose": "back",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/confirm.png",
+      "width": 25,
+      "height": 32,
+      "purpose": "confirm",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/onboarding/birth-crest.png",
+      "width": 64,
+      "height": 56,
+      "purpose": "birth-crest",
+      "scale": "nearest"
+    },
+    {
+      "path": "assets/rarity/common-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "common",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/rarity/uncommon-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "uncommon",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/rarity/rare-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "rare",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/rarity/epic-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "epic",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/rarity/legendary-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "legendary",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/rarity/mythic-badge.png",
+      "width": 40,
+      "height": 12,
+      "rarity": "mythic",
+      "label": "runtime text",
+      "nineSlice": [
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "path": "assets/attributes/strength-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/strength-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/attributes/agility-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/agility-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/attributes/vigor-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/vigor-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/attributes/intelligence-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/intelligence-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/attributes/charisma-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/charisma-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/attributes/luck-track.png",
+      "width": 96,
+      "height": 8,
+      "nineSlice": [
+        3,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "path": "assets/attributes/luck-fill.png",
+      "width": 92,
+      "height": 4,
+      "clip": "left-to-right"
+    },
+    {
+      "path": "assets/onboarding/panel-nine-slice.png",
+      "width": 48,
+      "height": 48,
+      "nineSlice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "purpose": "Scalable transparent dark panel"
+    },
+    {
+      "path": "previews/elements-32px.png",
+      "width": 456,
+      "height": 228,
+      "purpose": "Element contact sheet in listed order"
+    },
+    {
+      "path": "previews/onboarding.png",
+      "width": 576,
+      "height": 432,
+      "purpose": "UI sprite contact sheet"
+    }
+  ],
+  "rarityOdds": {
+    "common": 41.5,
+    "uncommon": 25,
+    "rare": 20,
+    "epic": 10,
+    "legendary": 3,
+    "mythic": 0.5
+  },
+  "wheel": "Excluded; preserve source renderer, geometry, odds and animation"
+}

@@ -2,7 +2,9 @@
 """Arcane UI Asset Kit V1 -> runtime resources of the K menu (Stage 4.17.1).
 
 The kit delivered by the art pass lives untouched in ``ui_kits/arcane_v1/source/`` (PNGs, catalog, concepts, contact
-sheets, the source atlas). This script is the only path from it to the game:
+sheets, the source atlas). The Arcane Onboarding & Elemental UI kit (visual milestone after Stage 4.18.0) lives untouched
+in ``ui_kits/arcane_onboarding_v1/source/`` and goes through the same script (``build_onboarding``). This script is the
+only path from them to the game:
 
 * copies the runtime PNGs to ``assets/respectcraft/textures/gui/arcane/<category>/<name>.png`` (ids with ``_``);
 * targeted cleanup, never a regeneration of the kit:
@@ -29,6 +31,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "ui_kits" / "arcane_v1" / "source"
+SRC_ONBOARDING = ROOT / "ui_kits" / "arcane_onboarding_v1" / "source"
 RES = ROOT / "src" / "main" / "resources" / "assets" / "respectcraft"
 OUT = RES / "textures" / "gui" / "arcane"
 CATALOG_OUT = RES / "arcane" / "catalog.json"
@@ -54,8 +57,15 @@ def is_magenta(r, g, b):
     return g < 0.62 * min(r, b)
 
 
-def clean_fringe(img):
+def is_chroma_strict(r, g, b):
+    """Stricter test for art that is legitimately violet/purple (Crystal, Void, Gravity emblems, the birth crest): only
+    true key magenta (red and blue nearly equal, green very low) counts as fringe."""
+    return r >= 170 and b >= 150 and abs(r - b) <= 40 and g < 0.45 * min(r, b)
+
+
+def clean_fringe(img, test=None):
     """Edge pixels with a magenta hue -> average of the opaque non-magenta neighbours (or transparent)."""
+    is_magenta_ = test or is_magenta
     img = img.copy()
     w, h = img.size
     px = img.load()
@@ -65,7 +75,7 @@ def clean_fringe(img):
         for y in range(h):
             for x in range(w):
                 r, g, b, a = px[x, y]
-                if a == 0 or not is_magenta(r, g, b):
+                if a == 0 or not is_magenta_(r, g, b):
                     continue
                 edge = False
                 good = []
@@ -78,7 +88,7 @@ def clean_fringe(img):
                             edge = True
                             continue
                         nr, ng, nb, na = px[nx, ny]
-                        if not is_magenta(nr, ng, nb):
+                        if not is_magenta_(nr, ng, nb):
                             good.append((nr, ng, nb))
                 if not edge:
                     continue
@@ -410,6 +420,137 @@ def draw_icon(rows):
     return img
 
 
+# ------------------------------------------------------------------------------------------------ onboarding kit
+
+# Arcane Onboarding & Elemental UI kit (visual milestone after Stage 4.18.0): ui_kits/arcane_onboarding_v1/source.
+# Imported into the same runtime catalog: categories ``elements`` (``elements/<id>_<16|32|64>``), ``rarity``
+# (``rarity/<rarity>``), ``attributes`` (``attributes/<attribute>_track|_fill``) and ``onboarding``. The kit's
+# ``rarityOdds`` block is presentation metadata of the art pass and is never imported: odds always come from the server.
+
+ELEMENT_IDS = ["fire", "water", "earth", "ice", "lightning", "crystal", "poison", "blood", "redstone", "light", "sculk",
+               "wither", "ender", "shadow", "gravity", "dragon", "void", "time"]
+VIOLET_ART = {"crystal", "void", "gravity", "ender", "shadow", "wither", "sculk", "time"}
+ATTRIBUTES = ["strength", "agility", "vigor", "intelligence", "charisma", "luck"]
+RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"]
+
+# Button skins: the two state textures have different sizes and ornaments outside the plate (stars on both, swirls
+# on "selected"). Each is split into a plate (the stars erased by copying a plain column across them, so the edge bands
+# tile cleanly) and up to six ornament pieces anchored to the plate's left/centre/right x top/bottom. The game maps the
+# plate to the logical button rect for every state: label and hitbox never move between states.
+BUTTON_PLATES = {"normal": (0, 5, 96, 37), "selected": (4, 13, 92, 35)}   # x, y, w, h in the source texture
+BUTTON_STAR_COLUMNS = (42, 58)                                              # [from, to) columns erased in the plate
+BUTTON_PLAIN_COLUMN = 38
+BUTTON_PLATE_INSETS = {"normal": [14, 15, 14, 15], "selected": [14, 14, 14, 14]}
+OV_SIDE = 22  # source px from each plate side that belong to the left/right ornament pieces
+
+
+def split_button(img, state):
+    px0, py0, pw, ph = BUTTON_PLATES[state]
+    erased = img.copy()
+    src, dst = img.load(), erased.load()
+    a, b = BUTTON_STAR_COLUMNS
+    for x in range(a, b):
+        for y in range(py0, py0 + ph):
+            dst[x, y] = src[BUTTON_PLAIN_COLUMN, y]
+    plate = erased.crop((px0, py0, px0 + pw, py0 + ph))
+    # ornaments = what the erased plate does not reproduce (inside the plate rect) + everything outside it
+    w, h = img.size
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    o = ov.load()
+    for y in range(h):
+        for x in range(w):
+            inside = px0 <= x < px0 + pw and py0 <= y < py0 + ph
+            r, g, bl, al = src[x, y]
+            # inside the plate only the erased star itself counts (gold/bright pixels), never the glass behind it
+            star = src[x, y] != dst[x, y] and (r > 120 and r > bl + 25 or r + g + bl > 600)
+            if al and (not inside or star):
+                o[x, y] = src[x, y]
+    pieces = {}
+    cols = {"l": (0, px0 + OV_SIDE), "c": (px0 + OV_SIDE, px0 + pw - OV_SIDE), "r": (px0 + pw - OV_SIDE, w)}
+    rows = {"t": (0, py0 + ph // 2), "b": (py0 + ph // 2, h)}
+    for rk, (y0, y1) in rows.items():
+        for ck, (x0, x1) in cols.items():
+            piece = ov.crop((x0, y0, x1, y1))
+            bbox = piece.getbbox()
+            if not bbox:
+                continue
+            piece = piece.crop(bbox)
+            gx, gy = x0 + bbox[0], y0 + bbox[1]
+            # plate anchor point this piece follows (source px), expressed inside the piece
+            ax = px0 if ck == "l" else px0 + pw if ck == "r" else px0 + pw // 2
+            ay = py0 if rk == "t" else py0 + ph
+            pieces[rk + ck] = (piece, [ax - gx, ay - gy])
+    return plate, pieces
+
+
+def build_onboarding(add, report):
+    if not SRC_ONBOARDING.exists():
+        return
+    cat = json.loads((SRC_ONBOARDING / "ASSET-CATALOG.json").read_text(encoding="utf-8"))
+    specs = {a["path"]: a for a in cat["assets"]}
+    seen = 0
+
+    def load(path):
+        nonlocal seen
+        img = Image.open(SRC_ONBOARDING / path).convert("RGBA")
+        spec = specs.get(path)
+        assert spec is not None, f"{path}: not in the onboarding catalog"
+        assert img.size == (spec["width"], spec["height"]), path
+        seen += 1
+        return img, spec
+
+    for size in (16, 32, 64):
+        for el in ELEMENT_IDS:
+            path = f"assets/elements/{size}x{size}/{el}.png"
+            img, _ = load(path)
+            img, n = clean_fringe(img, is_chroma_strict if el in VIOLET_ART else None)
+            if n:
+                report.append(f"fringe {path}: {n} px")
+            add("elements", f"{el}_{size}", img, {})
+    for r in RARITIES:
+        path = f"assets/rarity/{r}-badge.png"
+        img, spec = load(path)   # badge outlines are the rarity colour (violet/pink included): no cleanup
+        ins = spec.get("nineSlice", [4, 3, 4, 3])
+        add("rarity", r, img, {"nineSlice": ins, "minSize": [ins[0] + ins[2] + 2, ins[1] + ins[3] + 2]})
+    for at in ATTRIBUTES:
+        img, spec = load(f"assets/attributes/{at}-track.png")
+        ins = spec.get("nineSlice", [3, 1, 3, 1])
+        add("attributes", f"{at}_track", img, {"nineSlice": ins, "minSize": [ins[0] + ins[2] + 2, ins[1] + ins[3] + 2],
+                                                "fillRect": [2, 2, img.size[0] - 4, img.size[1] - 4]})
+        img, _ = load(f"assets/attributes/{at}-fill.png")
+        add("attributes", f"{at}_fill", img, {})
+    ornaments = {"gilded-corner": None, "header-trim": None, "portrait-frame": None, "character-pedestal": None,
+                 "body-male": None, "body-female": None, "randomize": None, "back": None, "confirm": None,
+                 "birth-crest": is_chroma_strict}
+    anchors = {"character-pedestal": [64, 38], "header-trim": [48, 13], "birth-crest": [32, 28],
+               "portrait-frame": [49, 118]}
+    for name, test in ornaments.items():
+        path = f"assets/onboarding/{name}.png"
+        img, _ = load(path)
+        img, n = clean_fringe(img, test)
+        if n:
+            report.append(f"fringe {path}: {n} px")
+        extra = {"anchor": anchors[name]} if name in anchors else {}
+        add("onboarding", name, img, extra)
+    img, spec = load("assets/onboarding/panel-nine-slice.png")
+    ins = spec.get("nineSlice", [8, 8, 8, 8])
+    add("onboarding", "panel", img, {"nineSlice": ins, "minSize": [ins[0] + ins[2] + 2, ins[1] + ins[3] + 2]})
+    for state in ("normal", "selected"):
+        img, _ = load(f"assets/onboarding/button-{state}.png")
+        img, n = clean_fringe(img)
+        if n:
+            report.append(f"fringe assets/onboarding/button-{state}.png: {n} px")
+        plate, pieces = split_button(img, state)
+        ins = BUTTON_PLATE_INSETS[state]
+        add("onboarding", f"button_{state}", plate, {"nineSlice": ins, "minSize": [ins[0] + ins[2] + 2, ins[1] + ins[3] + 2]})
+        for key, (piece, anchor) in sorted(pieces.items()):
+            add("onboarding", f"button_{state}_ov_{key}", piece, {"anchor": anchor})
+        report.append(f"button {state}: plate {plate.size}, ornaments {', '.join(sorted(pieces))}")
+    production = [p for p in specs if p.startswith("assets/")]
+    assert seen == len(production), f"onboarding kit: imported {seen} of {len(production)} production PNGs"
+    report.append(f"onboarding kit: {seen} production PNGs")
+
+
 # Corrected nine-slice insets of the button skins [left, top, right, bottom] (see build()).
 BUTTON_INSETS = {"action": [13, 5, 13, 5], "tab": [13, 5, 13, 5], "toggle": [13, 5, 13, 5], "icon": [8, 5, 8, 5]}
 
@@ -478,8 +619,10 @@ def build():
         add("icons", name, draw_icon(rows), {"purpose": name})
     report.append(f"extra icons: {', '.join(EXTRA_ICONS)}")
 
+    build_onboarding(add, report)
+
     runtime = {
-        "_comment": "GENERATED by tools/arcane/import_kit.py from ui_kits/arcane_v1/source (do not edit by hand).",
+        "_comment": "GENERATED by tools/arcane/import_kit.py from ui_kits/arcane_v1/source and ui_kits/arcane_onboarding_v1/source (do not edit by hand).",
         "version": 1,
         "kit": "RespectCraft Arcane UI Asset Kit V1 (" + cat.get("version", "?") + ")",
         "sprites": dict(sorted(entries.items())),
