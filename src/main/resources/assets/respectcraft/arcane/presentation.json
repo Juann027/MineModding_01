@@ -1,0 +1,40 @@
+{
+  "_comment": "Arcane Onboarding & Elemental UI (visual milestone after Stage 4.18.0). Hand-written presentation data: emblems, accents, motion, rings, particle motifs, glow and scale per Element; reveal choreography per rarity; attribute bar sprites. VISUAL ONLY: no gameplay value is read from here (odds and values come from the server). Emblems default to <ns>:elements/<path>_<16|32|64> in the catalog. Guide: docs/ARCANE_UI_GUIDE.md.",
+  "elements": {
+    "default": {"motion": "pulse", "ring": "single", "ring_speed": 12, "particles": "motes", "particle_count": 8, "glow": 0.8, "scale": 1.0},
+    "respectcraft:fire":      {"accent": "#ff7a2e", "secondary": "#ffd27a", "motion": "flicker", "ring": "single",  "ring_speed": 16,  "particles": "embers",  "particle_count": 14, "glow": 1.0,  "scale": 1.0},
+    "respectcraft:water":     {"accent": "#3fa4ff", "secondary": "#bfe6ff", "motion": "sway",    "ring": "double",  "ring_speed": -9,  "particles": "bubbles", "particle_count": 10, "glow": 0.75, "scale": 1.0},
+    "respectcraft:earth":     {"accent": "#8fbf4a", "secondary": "#c9a46a", "motion": "still",   "ring": "single",  "ring_speed": 5,   "particles": "dust",    "particle_count": 9,  "glow": 0.55, "scale": 1.05},
+    "respectcraft:ice":       {"accent": "#9fe2ff", "secondary": "#ffffff", "motion": "hover",   "ring": "single",  "ring_speed": -6,  "particles": "flakes",  "particle_count": 12, "glow": 0.8,  "scale": 1.0},
+    "respectcraft:lightning": {"accent": "#ffe347", "secondary": "#fffbe0", "motion": "crackle", "ring": "broken",  "ring_speed": 40,  "particles": "sparks",  "particle_count": 12, "glow": 1.0,  "scale": 1.0},
+    "respectcraft:crystal":   {"accent": "#c99cff", "secondary": "#f2e6ff", "motion": "hover",   "ring": "double",  "ring_speed": 10,  "particles": "shards",  "particle_count": 10, "glow": 0.9,  "scale": 1.0},
+    "respectcraft:poison":    {"accent": "#7bd13b", "secondary": "#d4ff8a", "motion": "sway",    "ring": "single",  "ring_speed": -8,  "particles": "bubbles", "particle_count": 12, "glow": 0.8,  "scale": 1.0},
+    "respectcraft:blood":     {"accent": "#d42a45", "secondary": "#ff8a9a", "motion": "pulse",   "ring": "single",  "ring_speed": 7,   "particles": "drops",   "particle_count": 10, "glow": 0.85, "scale": 1.0},
+    "respectcraft:redstone":  {"accent": "#ff3a2a", "secondary": "#ffb08a", "motion": "pulse",   "ring": "counter", "ring_speed": 24,  "particles": "sparks",  "particle_count": 10, "glow": 0.95, "scale": 1.0},
+    "respectcraft:light":     {"accent": "#fff4c2", "secondary": "#ffffff", "motion": "pulse",   "ring": "double",  "ring_speed": 14,  "particles": "motes",   "particle_count": 16, "glow": 1.3,  "scale": 1.0},
+    "respectcraft:sculk":     {"accent": "#2ad4d9", "secondary": "#0f6e78", "motion": "pulse",   "ring": "broken",  "ring_speed": -5,  "particles": "motes",   "particle_count": 10, "glow": 0.8,  "scale": 1.0},
+    "respectcraft:wither":    {"accent": "#9a92a8", "secondary": "#5a5266", "motion": "sway",    "ring": "broken",  "ring_speed": -11, "particles": "ash",     "particle_count": 14, "glow": 0.5,  "scale": 1.0},
+    "respectcraft:ender":     {"accent": "#2bd9b0", "secondary": "#c084ff", "motion": "hover",   "ring": "counter", "ring_speed": 18,  "particles": "void",    "particle_count": 12, "glow": 0.9,  "scale": 1.0},
+    "respectcraft:shadow":    {"accent": "#8a6cc8", "secondary": "#2a1f40", "motion": "sway",    "ring": "double",  "ring_speed": -13, "particles": "ash",     "particle_count": 12, "glow": 0.65, "scale": 1.05},
+    "respectcraft:gravity":   {"accent": "#7e8aff", "secondary": "#d0d6ff", "motion": "orbit",   "ring": "double",  "ring_speed": 20,  "particles": "orbit",   "particle_count": 10, "glow": 0.9,  "scale": 1.0},
+    "respectcraft:dragon":    {"accent": "#ff8a3a", "secondary": "#b14be8", "motion": "rise",    "ring": "triple",  "ring_speed": 15,  "particles": "embers",  "particle_count": 16, "glow": 1.1,  "scale": 1.1},
+    "respectcraft:void":      {"accent": "#a35cff", "secondary": "#f0d0ff", "motion": "pulse",   "ring": "counter", "ring_speed": -22, "particles": "void",    "particle_count": 18, "glow": 1.0,  "scale": 1.1},
+    "respectcraft:time":      {"accent": "#e8c15a", "secondary": "#7fe6ff", "motion": "still",   "ring": "triple",  "ring_speed": 9,   "particles": "runes",   "particle_count": 10, "glow": 1.05, "scale": 1.1}
+  },
+  "rarities": {
+    "common":    {"rings": 0, "burst": 10, "flash": 0.15, "duration": 0.8, "orbiters": 0, "rays": 0,  "sigil": false, "stages": 1},
+    "uncommon":  {"rings": 1, "burst": 14, "flash": 0.2,  "duration": 0.9, "orbiters": 0, "rays": 0,  "sigil": false, "stages": 1},
+    "rare":      {"rings": 1, "burst": 22, "flash": 0.35, "duration": 1.2, "orbiters": 2, "rays": 0,  "sigil": true,  "stages": 1},
+    "epic":      {"rings": 2, "burst": 30, "flash": 0.45, "duration": 1.5, "orbiters": 3, "rays": 4,  "sigil": true,  "stages": 2},
+    "legendary": {"rings": 3, "burst": 42, "flash": 0.6,  "duration": 2.2, "orbiters": 5, "rays": 8,  "sigil": true,  "stages": 3},
+    "mythic":    {"rings": 4, "burst": 54, "flash": 0.7,  "duration": 2.8, "orbiters": 8, "rays": 12, "sigil": true,  "stages": 3}
+  },
+  "attributes": {
+    "forca": "attributes/strength",
+    "agilidade": "attributes/agility",
+    "vigor": "attributes/vigor",
+    "inteligencia": "attributes/intelligence",
+    "carisma": "attributes/charisma",
+    "sorte": "attributes/luck"
+  }
+}

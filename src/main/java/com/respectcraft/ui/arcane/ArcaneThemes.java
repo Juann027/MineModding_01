@@ -24,7 +24,8 @@ import java.util.TreeSet;
  *   <li>{@code assets/<ns>/arcane/catalog.json} - sprites (generated for the core kit);</li>
  *   <li>{@code assets/<ns>/arcane/themes.json} - index: {@code themes} (names of {@code arcane/themes/<name>.json}),
  *       optional {@code default} and {@code sections} (section id -> theme id); later namespaces override sections;</li>
- *   <li>{@code assets/<ns>/arcane/themes/<name>.json} - one {@link ArcaneTheme}.</li>
+ *   <li>{@code assets/<ns>/arcane/themes/<name>.json} - one {@link ArcaneTheme};</li>
+ *   <li>{@code assets/<ns>/arcane/presentation.json} - {@link ArcanePresentation} (Element visuals, reveals, attribute bars).</li>
  * </ul>
  * A resource pack adds a family with a theme file plus an index line; no Java. Pure: the client feeds it from the
  * resource manager on reload, the self-test from the jar.
@@ -44,10 +45,12 @@ public final class ArcaneThemes {
     private final Map<String, String> sections;
     private final String defaultId;
     private final List<String> errors;
+    private final ArcanePresentation presentation;
 
     private ArcaneThemes(ArcaneCatalog catalog, Map<String, ArcaneTheme> themes, Map<String, String> sections, String defaultId,
-                         List<String> errors) {
+                         List<String> errors, ArcanePresentation presentation) {
         this.catalog = catalog;
+        this.presentation = presentation;
         this.themes = Collections.unmodifiableMap(themes);
         this.sections = Collections.unmodifiableMap(sections);
         this.defaultId = defaultId;
@@ -56,7 +59,7 @@ public final class ArcaneThemes {
 
     /** Nothing loaded (before the first reload, or a broken pack): every component uses its procedural fallback. */
     public static final ArcaneThemes EMPTY = new ArcaneThemes(new ArcaneCatalog(), new LinkedHashMap<>(), new LinkedHashMap<>(),
-            CORE_DEFAULT, List.of());
+            CORE_DEFAULT, List.of(), ArcanePresentation.EMPTY);
 
     public static ArcaneThemes load(Collection<String> namespaces, Source source) {
         List<String> errors = new ArrayList<>();
@@ -64,12 +67,15 @@ public final class ArcaneThemes {
         Map<String, ArcaneTheme> themes = new LinkedHashMap<>();
         Map<String, String> sections = new LinkedHashMap<>();
         String def = CORE_DEFAULT;
+        ArcanePresentation presentation = new ArcanePresentation();
         // core first, then the others alphabetically (stable override order)
         List<String> order = new ArrayList<>(new TreeSet<>(namespaces));
         if (order.remove(ArcaneCatalog.DEFAULT_NS)) order.add(0, ArcaneCatalog.DEFAULT_NS);
         for (String ns : order) {
             JsonObject cat = read(source, ns, "arcane/catalog.json", errors);
             if (cat != null) catalog.addAll(ns, cat, errors);
+            JsonObject pres = read(source, ns, "arcane/presentation.json", errors);
+            if (pres != null) presentation.add(ns, pres, errors);
             JsonObject index = read(source, ns, "arcane/themes.json", errors);
             if (index == null) continue;
             if (index.has("themes")) {
@@ -96,11 +102,12 @@ public final class ArcaneThemes {
             }
         }
         for (ArcaneTheme t : themes.values()) errors.addAll(t.validate(catalog));
+        errors.addAll(presentation.validate(catalog));
         if (!themes.isEmpty() && !themes.containsKey(def)) {
             errors.add("default theme " + def + " not loaded");
             def = themes.keySet().iterator().next();
         }
-        return new ArcaneThemes(catalog, themes, sections, def, errors);
+        return new ArcaneThemes(catalog, themes, sections, def, errors, presentation);
     }
 
     private static JsonObject read(Source source, String ns, String path, List<String> errors) {
@@ -114,6 +121,8 @@ public final class ArcaneThemes {
     }
 
     public ArcaneCatalog catalog() { return catalog; }
+    /** Element visual profiles, rarity reveal profiles and attribute bars (onboarding & elemental kit). */
+    public ArcanePresentation presentation() { return presentation; }
     public Map<String, ArcaneTheme> themes() { return themes; }
     public List<String> errors() { return errors; }
     public boolean ready() { return !themes.isEmpty(); }

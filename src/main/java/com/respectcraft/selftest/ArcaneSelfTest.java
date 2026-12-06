@@ -44,6 +44,84 @@ final class ArcaneSelfTest {
         search(f);
         abilityCards(f);
         separation(f);
+        onboarding(f);
+    }
+
+    /**
+     * Arcane Onboarding & Elemental UI (visual milestone after Stage 4.18.0): every core Element resolves its emblem at
+     * 16/32/64 from the shipped catalog, profiles really differ between Elements, reveal ceremony never shrinks with
+     * rarity, each attribute has its bar, the two button plates are nine-slices, packs override profiles and an Element
+     * without data falls back to the naming convention. Presentation only: nothing here reads odds or gameplay values.
+     */
+    private static void onboarding(List<String> f) {
+        ArcaneThemes t = jarThemes();
+        com.respectcraft.ui.arcane.ArcanePresentation pr = t.presentation();
+        List<String> missing = new ArrayList<>();
+        java.util.Set<String> looks = new java.util.HashSet<>();
+        for (com.respectcraft.profile.Element e : com.respectcraft.profile.Elements.BUILTIN) {
+            com.respectcraft.ui.arcane.ElementVisual v = pr.element(e.id());
+            if (v == com.respectcraft.ui.arcane.ElementVisual.DEFAULT || !pr.elements().containsKey(e.id())) missing.add(e.id() + " (no profile)");
+            for (int size : com.respectcraft.ui.arcane.ElementVisual.SIZES) {
+                String ref = v.emblem(e.id(), size);
+                var sp = t.catalog().get(ref);
+                if (sp.isEmpty() || sp.get().width() != size || sp.get().height() != size) missing.add(ref);
+            }
+            looks.add(v.motion() + "/" + v.ring() + "/" + v.particles());
+        }
+        check(f, missing.isEmpty(), "onboarding: all 18 Elements resolve emblems 16/32/64 and a profile: " + missing);
+        check(f, looks.size() >= 14, "onboarding: Element profiles differ (motion/ring/particles), not one recoloured effect (" + looks.size() + ")");
+        check(f, pr.element("respectcraft:fire").particles() == com.respectcraft.ui.arcane.ElementVisual.Particles.EMBERS
+                && pr.element("respectcraft:gravity").particles() == com.respectcraft.ui.arcane.ElementVisual.Particles.ORBIT
+                && pr.element("respectcraft:time").ring() == com.respectcraft.ui.arcane.ElementVisual.Ring.TRIPLE,
+                "onboarding: signature motifs (fire embers, gravity orbits, time counter-rotating rings)");
+        float last = -1F;
+        boolean monotonic = true;
+        for (com.respectcraft.profile.ElementRarity r : com.respectcraft.profile.ElementRarity.values()) {
+            float in = pr.reveal(r.id(), r.ordinal()).intensity();
+            monotonic &= in >= last;
+            last = in;
+        }
+        check(f, monotonic, "onboarding: reveal ceremony grows with rarity (common restrained, mythic richest)");
+        var common = pr.reveal("common", 0);
+        var mythic = pr.reveal("mythic", 5);
+        check(f, common.rays() == 0 && common.orbiters() == 0 && !common.sigil() && mythic.rays() > 0 && mythic.orbiters() > 0 && mythic.stages() > 1,
+                "onboarding: common has no rays/orbiters/sigil; mythic has a staged choreography");
+        for (com.respectcraft.profile.CharacterAttribute a : com.respectcraft.profile.CharacterAttribute.values()) {
+            String base = pr.attribute(a.id());
+            check(f, base != null && t.catalog().get(base + "_track").flatMap(ArcaneCatalog.Sprite::nineSlice).isPresent()
+                    && t.catalog().get(base + "_track").get().fillRect() != null && t.catalog().has(base + "_fill"),
+                    "onboarding: attribute " + a.id() + " has a kit bar");
+        }
+        for (com.respectcraft.profile.ElementRarity r : com.respectcraft.profile.ElementRarity.values())
+            check(f, t.catalog().get("rarity/" + r.id()).flatMap(ArcaneCatalog.Sprite::nineSlice).isPresent(), "onboarding: rarity badge " + r.id());
+        check(f, t.catalog().get("onboarding/button_normal").flatMap(ArcaneCatalog.Sprite::nineSlice).isPresent()
+                && t.catalog().get("onboarding/button_selected").flatMap(ArcaneCatalog.Sprite::nineSlice).isPresent()
+                && t.catalog().get("onboarding/button_selected_ov_tr").map(sp -> sp.anchor() != null).orElse(false)
+                && t.catalog().get("onboarding/panel").flatMap(ArcaneCatalog.Sprite::nineSlice).isPresent(),
+                "onboarding: button plates and panel are nine-slices, ornament pieces carry anchors");
+        for (String o : List.of("portrait_frame", "character_pedestal", "gilded_corner", "header_trim", "birth_crest", "body_male",
+                "body_female", "randomize", "back", "confirm"))
+            check(f, t.catalog().has("onboarding/" + o), "onboarding: sprite " + o);
+        check(f, com.respectcraft.ui.arcane.ElementVisual.nearest(12) == 16 && com.respectcraft.ui.arcane.ElementVisual.nearest(24) == 32
+                && com.respectcraft.ui.arcane.ElementVisual.nearest(48) == 64 && com.respectcraft.ui.arcane.ElementVisual.nearest(200) == 64,
+                "onboarding: emblem size picks the nearest native size");
+        // a pack overrides one profile and adds an Element of its own; an unknown Element falls back to the convention
+        String packPres = "{\"elements\":{\"respectcraft:fire\":{\"particles\":\"drops\"},\"testpack:storm\":{\"motion\":\"crackle\"}}}";
+        ArcaneThemes mixed = ArcaneThemes.load(List.of("respectcraft", "testpack"), (ns, path) -> {
+            if (ns.equals("respectcraft")) return ArcaneSelfTest.class.getResourceAsStream("/assets/respectcraft/" + path);
+            if (path.equals("arcane/presentation.json")) return new java.io.ByteArrayInputStream(packPres.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return null;
+        });
+        var mp = mixed.presentation();
+        check(f, mp.element("respectcraft:fire").particles() == com.respectcraft.ui.arcane.ElementVisual.Particles.DROPS
+                && mp.element("respectcraft:fire").motion() == pr.element("respectcraft:fire").motion(),
+                "onboarding: a pack overrides only the fields it lists");
+        check(f, mp.element("testpack:storm").motion() == com.respectcraft.ui.arcane.ElementVisual.Motion.CRACKLE
+                && mp.element("testpack:storm").emblem("testpack:storm", 32).equals("testpack:elements/storm_32")
+                && mixed.errors().stream().anyMatch(e -> e.contains("testpack:elements/storm_32")),
+                "onboarding: addon Element profile uses its namespace's emblems and reports missing art");
+        check(f, pr.element("other:unknown") == pr.element(null) && pr.element("other:unknown").emblem("other:unknown", 64).equals("other:elements/unknown_64"),
+                "onboarding: Element without a profile uses the default and the naming convention");
     }
 
     private static void check(List<String> f, boolean ok, String what) {
@@ -132,7 +210,7 @@ final class ArcaneSelfTest {
     private static void shipped(List<String> f) {
         ArcaneThemes t = jarThemes();
         check(f, t.errors().isEmpty(), "shipped catalog/themes load without errors: " + t.errors());
-        check(f, t.themes().size() == 6 && t.catalog().size() >= 141, "shipped: 6 theme families and the full catalog (" + t.themes().size()
+        check(f, t.themes().size() == 6 && t.catalog().size() >= 141 + 93, "shipped: 6 theme families and the full catalog (V1 + onboarding) (" + t.themes().size()
                 + " themes, " + t.catalog().size() + " sprites)");
         for (String s : SECTIONS) check(f, t.forSection(s, ArcaneThemes.AUTO) != null, "shipped: section " + s + " has a theme");
         check(f, !t.forSection("relics", ArcaneThemes.AUTO).id().equals(t.forSection("quests", ArcaneThemes.AUTO).id()),
