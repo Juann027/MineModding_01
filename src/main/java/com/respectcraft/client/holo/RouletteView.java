@@ -50,7 +50,16 @@ final class RouletteView extends HoloPopup {
 
     private static float attrX() { return IX; }
     private static float attrW() { return W - 12F - IX; }
-    private static float attrY(int i) { return 92F + i * 17F; }
+    private static float attrY(int i) { return kit() ? 108F + i * 16F : 92F + i * 17F; }
+
+    /** Kit de onboarding presente (painel, brasao, barras, placas); sem ele a janela da 4.8.4-C. */
+    private static boolean kit() { return ArcaneDraw.on() && ArcaneDraw.onboardingSprite("birth_crest") != null; }
+
+    /** Revelacao do resultado (relogio do menu) e de cada atributo: coreografia por raridade, brilho na ponta da barra. */
+    private float revealAt = -10F;
+    private final float[] attrAt = {-10F, -10F, -10F, -10F, -10F, -10F};
+    /** Centro do emblema do resultado (local da janela). */
+    private static final float EMBLEM = 48F, EX = IX + EMBLEM / 2F + 2F, EY = 40F + EMBLEM / 2F;
 
     @Override
     void tick() {
@@ -71,11 +80,16 @@ final class RouletteView extends HoloPopup {
     private final RouletteMachine.Listener effects = new RouletteMachine.Listener() {
         @Override public void revealed(CharacterProfile p) {
             int color = resultColor(p);
-            menu.burstOnPopup(WX, WY - R, color, 36, 90F);
-            menu.burstOnPopup(attrX() + attrW() / 2F, 46F, color, 20, 60F);
+            revealAt = menu.time();
+            Element e = p.elementOrNull();
+            // quantidade de faiscas pelo perfil de revelacao da raridade (so apresentacao; a raridade e a da ficha)
+            int burst = e == null ? 20 : ArcaneDraw.presentation().reveal(e.rarity().id(), e.rarity().ordinal()).burst();
+            menu.burstOnPopup(WX, WY - R, color, 16 + burst / 2, 90F);
+            menu.burstOnPopup(kit() ? EX : attrX() + attrW() / 2F, kit() ? EY : 46F, e == null ? color : ArcaneDraw.elementAccent(e), burst, 60F);
         }
         @Override public void revealStep(int step) {
             CharacterAttribute a = CharacterAttribute.values()[step - 1];
+            attrAt[step - 1] = menu.time();
             menu.burstOnPopup(attrX() + attrW() * session.profile().attribute(a) / (float) CharacterAttribute.MAX,
                     attrY(step - 1) + 12F, a.color(), 6, 35F);
         }
@@ -134,11 +148,19 @@ final class RouletteView extends HoloPopup {
         // ---- resultado
         c.stage(since, i++);
         float x = attrX(), aw = attrW();
+        if (kit()) {
+            // um painel so para a coluna inteira (resultado + atributos) e o friso sob o titulo; a roda fica livre
+            ArcaneDraw.onboardingPanel(c, x - 7F, 31F, aw + 13F, attrY(CharacterAttribute.values().length) + 12F - 31F);
+            ArcaneDraw.ornament(c, "header_trim", x + aw / 2F, HoloView.HEADER - 3F, 0.5F,
+                    (c.menu.world ? 0.8F : 1F) * Math.max(0.35F, ArcaneDraw.decor()), false, false);
+        }
         boolean showResult = machine.showsResult(p);
         Element element = p.elementOrNull();
         BirthOrigin origin = element == null ? p.originOrNull() : null;
         float y = 34F;
-        if (showResult && element != null) {
+        if (kit()) {
+            resultKit(c, p, showResult, element, origin, x, aw);
+        } else if (showResult && element != null) {
             ElementRarity rarity = element.rarity();
             boolean mythic = rarity == ElementRarity.MYTHIC && session.mythicTick() >= 0;
             String badge = HoloView.tr(rarity.translationKey()) + " · " + ElementOdds.formatPercent(ProfileClientCache.odds().permille(rarity));
@@ -188,7 +210,11 @@ final class RouletteView extends HoloPopup {
                 c.textRight(bonus, x + aw - c.font.width(num) - 4F, ay, origin.bonus(attr) > 0 ? HoloStyle.GREEN : HoloStyle.RED, false);
             }
             c.textRight(num, x + aw, ay, HoloStyle.GOLD, false);
-            c.bar(x, ay + 10F, aw, 3F, value / (float) CharacterAttribute.MAX, attr.color(), 0, false);
+            float frac = value / (float) CharacterAttribute.MAX;
+            if (!ArcaneDraw.attributeBar(c, attr.id(), x, ay + 9F, aw, 5F, frac))
+                c.bar(x, ay + 10F, aw, 3F, frac, attr.color(), 0, false);
+            else if (visible && c.time - attrAt[idx] < 0.6F && !c.hc && HoloConfig.motion() > 0F)
+                c.glow(x + aw * frac, ay + 11.5F, 9F, Ui.alpha(attr.color(), 0.6F * (1F - (c.time - attrAt[idx]) / 0.6F)));
         }
 
         // ---- pontos
@@ -216,7 +242,11 @@ final class RouletteView extends HoloPopup {
         String spinId = "spin";
         String spinLabel = spinId.equals(armed) ? HoloView.tr(KEY + "confirm") : session.spinLabel().getString();
         float spinW = (aw - 6F) * 0.52F;
-        boolean spinHot = c.button("rl.spin", spinLabel, x, by, spinW, 20F, SkillDef.iconTexture("dice"), HoloStyle.GREEN,
+        boolean spinHot = kit() ? ArcaneDraw.plateButton(c, "rl.spin", spinLabel, "randomize", x, by, spinW, 20F, canSpin,
+                spinId.equals(armed), HoloStyle.GREEN, () -> {
+                    if (reroll) armOr(spinId, this::spin);
+                    else spin();
+                }) : c.button("rl.spin", spinLabel, x, by, spinW, 20F, SkillDef.iconTexture("dice"), HoloStyle.GREEN,
                 canSpin, spinId.equals(armed), "", () -> {
                     if (reroll) armOr(spinId, this::spin);
                     else spin();
@@ -228,7 +258,13 @@ final class RouletteView extends HoloPopup {
         String contId = "continue";
         String contLabel = contId.equals(armed) ? HoloView.tr(KEY + "confirm") : HoloView.tr(K + "continue");
         float contX = x + spinW + 6F, contW = aw - spinW - 6F;
-        boolean contHot = c.button("rl.continue", contLabel, contX, by, contW, 20F, null, HoloStyle.CYAN, session.canContinue(),
+        Runnable contAction = () -> {
+            if (warn) armOr(contId, this::confirm);
+            else confirm();
+        };
+        boolean contHot = kit() ? ArcaneDraw.plateButton(c, "rl.continue", contLabel, "confirm", contX, by, contW, 20F,
+                session.canContinue(), contId.equals(armed) || session.canContinue() && machine.phase() == RouletteMachine.Phase.DONE,
+                HoloStyle.CYAN, contAction) : c.button("rl.continue", contLabel, contX, by, contW, 20F, null, HoloStyle.CYAN, session.canContinue(),
                 contId.equals(armed), "", () -> {
                     if (warn) armOr(contId, this::confirm);
                     else confirm();
@@ -239,12 +275,60 @@ final class RouletteView extends HoloPopup {
 
         // ---- Back (embaixo da roda)
         c.stage(since, i);
-        boolean backHot = c.button("rl.back", HoloView.tr(KEY + "back"), 14F, h - 24F, 76F, 16F, null, HoloStyle.CYAN, true, false, "",
-                menu::closePopup);
+        boolean backHot = kit() ? ArcaneDraw.plateButton(c, "rl.back", HoloView.tr(KEY + "back"), "back", 10F, h - 25F, 72F, 18F, true,
+                false, HoloStyle.CYAN, menu::closePopup)
+                : c.button("rl.back", HoloView.tr(KEY + "back"), 14F, h - 24F, 76F, 16F, null, HoloStyle.CYAN, true, false, "", menu::closePopup);
         menu.hoverSound("rl.back", backHot);
         if (backHot) c.tooltip(List.of(Component.translatable(KEY + "back.roulette").withStyle(ChatFormatting.GRAY)));
         if (HoloConfig.motion() > 0F && p.born() && machine.phase() == RouletteMachine.Phase.DONE) {
             c.glow(WX, WY + R, 26F + 4F * Mth.sin(c.time * 2F), Ui.alpha(HoloStyle.GOLD, 0.25F));
+        }
+    }
+
+    /**
+     * Resultado com o kit: emblema 64 do Element com a manifestacao do perfil e a coreografia da raridade, selo da
+     * raridade com o rotulo traduzido e a chance real do servidor, nome e descricao. Antes do resultado, o brasao do
+     * nascimento. Tudo le a ficha (servidor); nada aqui decide o resultado.
+     */
+    private void resultKit(HoloCanvas c, CharacterProfile p, boolean showResult, Element element, BirthOrigin origin, float x, float aw) {
+        float tx = x + EMBLEM + 10F, tw = aw - EMBLEM - 10F;
+        float y = 36F;
+        if (showResult && element != null) {
+            ElementRarity rarity = element.rarity();
+            int accent = ArcaneDraw.elementAccent(element);
+            ArcaneDraw.reveal(c, rarity, EX, EY, EMBLEM * 0.5F, revealAt, accent);
+            float grow = HoloConfig.reducedMotion() ? 1F : HoloAnim.outCubic(HoloAnim.clamp01((c.time - revealAt) / 0.45F));
+            ArcaneDraw.manifest(c, element, EX, EY, EMBLEM * (0.6F + 0.4F * grow), 0.7F + 0.1F * rarity.ordinal());
+            String label = HoloView.tr(rarity.translationKey());
+            String chance = ElementOdds.formatPercent(ProfileClientCache.odds().permille(rarity));
+            float bw = ArcaneDraw.rarityBadge(c, rarity, label, tx, y, session.mythicTick() >= 0);
+            c.text(chance, tx + bw + 4F, y + 2F, c.muted(), false);
+            String name = HoloView.tr(element.translationKey());
+            int nameColor = Ui.lerpColor(accent, 0xFFFFFFFF, 0.3F);
+            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 0.95F, 0.5F, tw);
+            c.type(HoloCanvas.Type.DISPLAY, name, tx, y + 16F, size, nameColor);
+            float dy = y + 16F + HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 5F;
+            Component desc = Component.translatable(element.translationKey() + ".desc");
+            c.wrap(desc, tx, dy, tw, Math.max(1, (int) ((attrY(0) - 6F - dy) / 10F)), c.muted());
+            if (c.over(x, 32F, aw, attrY(0) - 36F)) c.tooltip(List.of(Component.literal(name).withStyle(s -> s.withColor(accent & 0xFFFFFF).withBold(true)),
+                    Component.literal(label + " · " + chance).withStyle(ChatFormatting.GRAY), desc.copy().withStyle(ChatFormatting.GRAY)));
+        } else if (showResult && origin != null) {
+            c.icon(SkillDef.iconTexture(origin.icon()), EX - 12F, EY - 12F, 24F, 1F);
+            c.text(HoloView.tr("origin.respectcraft." + origin.id()), tx, y + 1F, origin.color(), true);
+            c.wrap(Component.translatable("gui.respectcraft.element.legacy_origin"), tx, y + 13F, tw, 4, c.muted());
+        } else {
+            boolean waiting = machine.phase() == RouletteMachine.Phase.WAITING || machine.phase() == RouletteMachine.Phase.SPINNING;
+            boolean still = HoloConfig.reducedMotion() || HoloConfig.motion() <= 0F;
+            float t = still ? 0F : c.time;
+            if (!c.hc) {
+                c.glow(EX, EY, 34F, Ui.alpha(HoloStyle.BRIGHT_GOLD, waiting ? 0.18F + 0.12F * Mth.sin(t * 6F) : 0.12F));
+                c.sprite(HoloStyle.RUNE_RING, EX, EY, 70F, t * (waiting ? 60F : 8F), Ui.alpha(HoloStyle.ARCANE, waiting ? 0.4F : 0.22F), true);
+            }
+            var crest = ArcaneDraw.onboardingSprite("birth_crest");
+            float k = Math.min(EMBLEM / crest.width(), EMBLEM / crest.height()) * 1.1F;
+            ArcaneDraw.ornament(c, "birth_crest", EX, EY + (still ? 0F : Mth.sin(t * 1.4F)), k, 1F, false, false);
+            Component intro = Component.translatable(machine.phase() == RouletteMachine.Phase.WAITING ? KEY + "roulette.waiting" : K + "intro");
+            c.wrap(intro, tx, y + 4F, tw, 5, machine.phase() == RouletteMachine.Phase.WAITING ? HoloStyle.CYAN_SOFT : c.muted());
         }
     }
 

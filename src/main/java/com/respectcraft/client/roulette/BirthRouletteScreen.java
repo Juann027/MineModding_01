@@ -158,6 +158,7 @@ public final class BirthRouletteScreen extends RespectScreen {
         BirthOrigin origin = element == null ? p.originOrNull() : null;
         int x = attrX();
         boolean showResult = machine.showsResult(p);
+        com.respectcraft.client.ui.ArcaneGui.frame(g, left, top, panelWidth, panelHeight, true);
         if (showResult && element != null) {
             ElementRarity rarity = element.rarity();
             boolean mythic = rarity == ElementRarity.MYTHIC;
@@ -165,6 +166,8 @@ public final class BirthRouletteScreen extends RespectScreen {
             Component badge = Component.translatable(rarity.translationKey()).append(" · "
                     + ElementOdds.formatPercent(ProfileClientCache.odds().permille(rarity)));
             int bw = font.width(badge) + 8, bx = x + attrW() - bw;
+            // emblema 16 do Element (adaptador do kit de onboarding) antes do selo; o nome desce se nao couber
+            int emb = com.respectcraft.client.ui.ArcaneGui.emblem(g, element, bx - 19, top + 26, 16) ? 20 : 0;
             // Fundo escuro tingido + borda e texto na cor da raridade: contraste alto em todas (inclusive Common).
             int badgeBg = Ui.lerpColor(rarity.color(), 0xFF000000, 0.72F);
             int border = mythic ? Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.2F + 0.2F * Mth.sin((ticks + partialTick) * 0.35F))
@@ -175,7 +178,7 @@ public final class BirthRouletteScreen extends RespectScreen {
             int nameColor = mythic ? Ui.lerpColor(rarity.color(), 0xFFFFE27A, 0.5F + 0.5F * Mth.sin((ticks + partialTick) * 0.35F))
                     : Ui.lerpColor(rarity.color(), 0xFFFFFFFF, 0.25F);
             Component name = Component.translatable(element.translationKey());
-            if (font.width(name) > bx - x - 4) {
+            if (font.width(name) > bx - x - 4 - emb) {
                 // Nome longo: desce para baixo do selo (cabe em qualquer escala de GUI).
                 g.drawString(font, name, x, top + 42, nameColor, true);
                 drawWrapped(g, Component.translatable(element.translationKey() + ".desc"), x, top + 52, attrW(), 1);

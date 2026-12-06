@@ -99,7 +99,8 @@ final class BodyView extends HoloView {
             c.card(com.respectcraft.ui.HoloSilhouette.Kind.VESSEL, cx, y, cellW, 22F, Ui.alpha(col, 0.10F), Ui.alpha(col, 0.02F),
                     Ui.alpha(col, 0.35F), Ui.alpha(col, 0.9F));
             String label = tr(slot.translationKey());
-            c.text(Ui.fit(c.font, label, (int) (cellW * 0.45F)), cx + 6F, y + 7F, c.muted(), false);
+            float off = element != null && ArcaneDraw.emblem(c, element, cx + 4F, y + 3F, 16F, 1F) ? 18F : 0F;
+            c.text(Ui.fit(c.font, label, (int) (cellW * 0.45F - off)), cx + 6F + off, y + 7F, c.muted(), false);
             String name = element == null ? "--" : tr(element.translationKey());
             c.textRight(Ui.fit(c.font, name, (int) (cellW * 0.5F)), cx + cellW - 6F, y + 7F, element == null ? c.dim() : col, false);
             if (c.over(cx, y, cellW, 22F)) c.tooltip(List.of(Component.literal(label).withStyle(ChatFormatting.BOLD),

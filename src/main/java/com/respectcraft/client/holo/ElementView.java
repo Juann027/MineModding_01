@@ -20,6 +20,28 @@ import net.minecraft.network.chat.Component;
 final class ElementView extends HoloView {
     ElementView(HoloMenu menu) { super(menu, HoloCharacterScreen.Section.ELEMENT); }
 
+    /** Entrada na secao (relogio do menu): a coreografia curta da raridade toca a cada visita. */
+    private float enteredAt = -10F;
+
+    @Override
+    void onEnter() {
+        super.onEnter();
+        enteredAt = menu.time();
+    }
+
+    /** Cartao de um espaco de Element com o emblema 32. Devolve o y seguinte (40 abaixo). */
+    private float slotCard(HoloCanvas c, float x, float y, float iw, float w, Element e, String labelKey, boolean secondary) {
+        int accent = ArcaneDraw.elementAccent(e);
+        c.card(com.respectcraft.ui.HoloSilhouette.Kind.PRISM, x, y, w, 34F, Ui.alpha(accent, 0.10F), Ui.alpha(accent, 0.02F),
+                Ui.alpha(accent, 0.35F), Ui.alpha(accent, 0.85F));
+        ArcaneDraw.emblemOrGem(c, e, x + 4F, y + 1F, 32F, 1F);
+        String slot = tr(secondary ? com.respectcraft.profile.ElementSlot.SECONDARY.translationKey()
+                : com.respectcraft.profile.ElementSlot.PRIMARY.translationKey());
+        c.caption(Ui.fit(c.font, slot.toUpperCase(), (int) (w - 44F)), x + 40F, y + 7F, c.muted());
+        c.text(Ui.fit(c.font, tr(e.translationKey()), (int) (w - 44F)), x + 40F, y + 19F, Ui.lerpColor(accent, 0xFFFFFFFF, 0.2F), false);
+        return y + 40F;
+    }
+
     @Override
     int accent() {
         Element sp = ProfileClientCache.profile().elementOrNull();
@@ -45,52 +67,45 @@ final class ElementView extends HoloView {
         if (sp != null) {
             ElementRarity rarity = sp.rarity();
             int col = rarity.color();
-            // cartao da Element com moldura e brilho da raridade
+            int accent = ArcaneDraw.elementAccent(sp);
             String rarityName = tr(rarity.translationKey());
             String chance = ElementOdds.formatPercent(odds.permille(rarity));
             String name = tr(sp.translationKey());
             Component desc = Component.translatable(sp.translationKey() + ".desc");
-            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 1.25F, 0.6F, iw - 32F);
-            float nameH = HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 4F;
-            int descLines = Math.min(6, c.lineCount(desc, iw - 16F));
-            float cardH = 16F + nameH + 6F + descLines * 10F + 8F;
+            // ---- santuario: a manifestacao do Element no centro (perfil de dados: emblema, aneis, motivo, brilho)
+            float sanctumH = 118F;
             float pulse = 0.8F + 0.2F * (float) Math.sin(c.time * 2.2F);
-            // cartao em prisma (Etapa 4.15.1) com o cristal do Element girando no canto
-            c.card(com.respectcraft.ui.HoloSilhouette.Kind.PRISM, x, y, iw, cardH, Ui.alpha(col, 0.12F), Ui.alpha(col, 0.03F),
-                    Ui.alpha(col, 0.55F * pulse), Ui.alpha(Ui.lerpColor(col, HoloStyle.ICE, 0.3F), 0.95F));
-            c.sprite(com.respectcraft.RespectCraft.id("textures/gui/holo/sigil_element.png"), x + iw - 26F, y + cardH - 18F, 44F,
-                    HoloConfig.motion() > 0F ? c.time * 12F : 0F, Ui.alpha(sp.color(), 0.35F), true);
-            c.glow(x + iw * 0.3F, y + 20F + nameH / 2F, iw * 0.35F, Ui.alpha(col, 0.16F * pulse));
-            float pw = c.pill(rarityName, x + 6F, y + 5F, col);
-            c.pill(chance, x + 6F + pw + 3F, y + 5F, HoloStyle.PLAQUE_DARK);
-            c.caption(tr("gui.respectcraft.holo.current_element"), x + iw - 6F
-                    - c.measure(HoloCanvas.Type.LABEL, tr("gui.respectcraft.holo.current_element").toUpperCase(), 1F), y + 8F, c.muted());
-            float ny = y + 20F;
-            // Icone provisorio neutro (sem arte definitiva ainda): quadrado na cor do Element.
-            float sw = Math.max(6F, nameH - 6F);
-            // Etapa 4.17.1: energia cristalina do tema em volta da gema (faixa animada do kit; parada com movimento reduzido)
-            if (ArcaneDraw.on()) ArcaneDraw.anim(c, arcane(), arcane() == null ? "" : arcane().sprites().ambient(),
-                    x + 8F + sw / 2F - 12F, ny + sw / 2F - 12F, 24F, 0F, 0.7F, true);
-            c.rhombus(x + 8F + sw / 2F, ny + sw / 2F, sw / 2F + 1F, sw / 2F + 1F, Ui.alpha(sp.color(), 0.95F), Ui.alpha(HoloStyle.ICE, 0.6F));
-            c.rhombus(x + 8F + sw / 2F, ny + sw * 0.3F, sw * 0.22F, sw * 0.14F, Ui.alpha(0xFFFFFFFF, 0.35F), 0);
-            c.type(HoloCanvas.Type.DISPLAY, name, x + 8F + sw + 5F, ny, size, col);
-            c.stage(since, i++);
-            c.wrap(desc, x + 8F, ny + nameH + 5F, iw - 16F, 6, c.text());
-            if (c.over(x, y, iw, cardH)) c.tooltip(List.of(Component.literal(name).withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)),
+            c.card(com.respectcraft.ui.HoloSilhouette.Kind.PRISM, x, y, iw, sanctumH, Ui.alpha(accent, 0.10F), Ui.alpha(accent, 0.02F),
+                    Ui.alpha(col, 0.5F * pulse), Ui.alpha(Ui.lerpColor(col, HoloStyle.ICE, 0.3F), 0.95F));
+            float mcx = x + iw / 2F, mcy = y + 60F;
+            ArcaneDraw.reveal(c, rarity, mcx, mcy, 30F, enteredAt, accent);
+            float grow = HoloConfig.reducedMotion() ? 1F : HoloAnim.outCubic(HoloAnim.clamp01((c.time - enteredAt) / 0.6F));
+            ArcaneDraw.manifest(c, sp, mcx, mcy, 56F * (0.7F + 0.3F * grow), 1F);
+            float bw = ArcaneDraw.rarityBadge(c, rarity, rarityName, x + 8F, y + 7F, true);
+            c.text(chance, x + 8F + bw + 4F, y + 9F, c.muted(), false);
+            String cur = tr("gui.respectcraft.holo.current_element").toUpperCase();
+            c.caption(cur, x + iw - 8F - c.measure(HoloCanvas.Type.LABEL, cur, 1F), y + 9F, c.muted());
+            if (c.over(x, y, iw, sanctumH)) c.tooltip(List.of(Component.literal(name).withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)),
                     Component.literal(rarityName + " · " + chance).withStyle(ChatFormatting.GRAY), desc.copy().withStyle(ChatFormatting.GRAY)));
-            y += cardH + 8F;
+            y += sanctumH + 4F;
+            // ---- nome e descricao (so o que existe no jogo)
+            c.stage(since, i++);
+            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 1.25F, 0.6F, iw - 8F);
+            float nameW = c.measure(HoloCanvas.Type.DISPLAY, name, size);
+            c.type(HoloCanvas.Type.DISPLAY, name, x + (iw - nameW) / 2F, y, size, Ui.lerpColor(accent, 0xFFFFFFFF, 0.25F));
+            y += HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 7F;
+            y += c.wrap(desc, x + 4F, y, iw - 8F, 6, c.text()) + 6F;
+            // ---- espacos de Element (primario e, se liberado e preenchido, secundario) com emblemas 32
+            c.stage(since, i++);
+            Element sec = p.elemental().secondaryUnlocked() ? p.secondaryElementOrNull() : null;
+            y = slotCard(c, x, y, iw, sec != null ? (iw - 6F) / 2F : iw, sp, "gui.respectcraft.holo.current_element", false);
+            if (sec != null) slotCard(c, x + (iw - 6F) / 2F + 6F, y - 40F, iw, (iw - 6F) / 2F, sec, null, true);
             Element birth = p.birthElementOrNull();
             if (birth != null && birth != sp) {
                 c.stage(since, i++);
                 String line = tr("gui.respectcraft.holo.birth_element", tr(birth.translationKey()));
-                c.text(Ui.fit(c.font, line, (int) iw), x, y, birth.rarity().color(), false);
-                y += 13F;
-            }
-            Element sec = p.secondaryElementOrNull();
-            if (p.elemental().secondaryUnlocked() && sec != null) {
-                c.stage(since, i++);
-                String secLine = tr("gui.respectcraft.holo.secondary_element", tr(sec.translationKey()));
-                c.text(Ui.fit(c.font, secLine, (int) iw), x, y, sec.color(), false);
+                ArcaneDraw.emblemOrGem(c, birth, x, y - 2F, 12F, 1F);
+                c.text(Ui.fit(c.font, line, (int) (iw - 16F)), x + 16F, y, birth.rarity().color(), false);
                 y += 13F;
             }
         } else if (p.born() && origin != null) {
@@ -127,9 +142,13 @@ final class ElementView extends HoloView {
                 c.frame(x, y - 2F, iw, rowH, Ui.alpha(col, 0.7F));
                 c.glow(x + 6F, y + 4F, 12F, Ui.alpha(col, 0.5F));
             }
-            c.fill(x + 3F, y + 1F, 6F, 6F, col);
             String rn = tr(rarity.translationKey());
-            c.text(rn, x + 14F, y, mine ? 0xFFFFFFFF : Ui.lerpColor(col, c.muted(), 0.35F), mine);
+            if (mine) {
+                ArcaneDraw.rarityBadge(c, rarity, rn, x + 1F, y - 2F, true);
+            } else {
+                c.fill(x + 3F, y + 1F, 6F, 6F, col);
+                c.text(rn, x + 14F, y, Ui.lerpColor(col, c.muted(), 0.35F), false);
+            }
             String pct = ElementOdds.formatPercent(odds.permille(rarity));
             c.type(HoloCanvas.Type.MONO, pct, x + iw - 5F - c.measure(HoloCanvas.Type.MONO, pct, 1.15F), y + 1F, 1.15F, mine ? col : c.dim());
             // barra de chance proporcional (a roda tem fatias iguais; aqui e so a leitura das chances)

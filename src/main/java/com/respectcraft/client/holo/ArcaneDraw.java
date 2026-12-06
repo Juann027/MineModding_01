@@ -446,6 +446,398 @@ final class ArcaneDraw {
         return hot;
     }
 
+    // ======================================================================================== onboarding & elemental kit
+    // Visual milestone after Stage 4.18.0 (ui_kits/arcane_onboarding_v1): emblems, rarity badges, attribute bars, the
+    // onboarding plate buttons and panel, the elemental manifestation and the rarity reveal. All presentation only: the
+    // values drawn (rarity, odds, attributes, the Element itself) are always the caller's, read from the server caches.
+
+    /** Presentation contracts (profiles work even with the kit textures off: motion/rings/particles are procedural). */
+    static com.respectcraft.ui.arcane.ArcanePresentation presentation() { return ArcaneSkin.data().presentation(); }
+
+    static com.respectcraft.ui.arcane.ElementVisual visual(com.respectcraft.profile.Element e) {
+        return presentation().element(e == null ? null : e.id());
+    }
+
+    /** Accent of an Element's manifestation (profile accent, else its registered colour). */
+    static int elementAccent(com.respectcraft.profile.Element e) {
+        return e == null ? HoloStyle.GOLD : visual(e).accentOr(e.color());
+    }
+
+    /** Emblem of an Element at {@code size} units (16/32/64 native picked by size). False = no art (caller draws the gem). */
+    static boolean emblem(HoloCanvas c, com.respectcraft.profile.Element e, float x, float y, float size, float alpha) {
+        if (e == null) return false;
+        String ref = visual(e).emblem(e.id(), Math.round(size));
+        Optional<Sprite> o = sprite(ref);
+        if (o.isEmpty()) return false;
+        return blit(c, ref, x, y, size / o.get().width(), alpha, false, false);
+    }
+
+    /** Texture of an Element's emblem at a native size (for widgets that take a texture, e.g. tabs), or null. */
+    static ResourceLocation emblemTexture(com.respectcraft.profile.Element e, int size) {
+        if (e == null) return null;
+        return sprite(visual(e).emblem(e.id(), size)).map(ArcaneDraw::tex).orElse(null);
+    }
+
+    /** Emblem, or the procedural gem of the Stage 4.15 interface in the Element's colour when there is no art. */
+    static void emblemOrGem(HoloCanvas c, com.respectcraft.profile.Element e, float x, float y, float size, float alpha) {
+        if (emblem(c, e, x, y, size, alpha)) return;
+        int col = e == null ? HoloStyle.PLAQUE : e.color();
+        float r = size / 2F;
+        c.rhombus(x + r, y + r, r * 0.8F, r * 0.9F, Ui.alpha(col, 0.95F * alpha), Ui.alpha(HoloStyle.ICE, 0.6F * alpha));
+        c.rhombus(x + r, y + r * 0.6F, r * 0.35F, r * 0.22F, Ui.alpha(0xFFFFFFFF, 0.35F * alpha), 0);
+    }
+
+    /** Nine-slice drawn at a uniform scale {@code k} (ornate kit pieces at 1/2 so their rims fit compact controls). */
+    static boolean nineScaled(HoloCanvas c, String ref, float x, float y, float w, float h, float k, float alpha, float centerAlpha) {
+        if (sprite(ref).isEmpty()) return false;
+        c.g.pose().pushPose();
+        c.g.pose().translate(x, y, 0F);
+        c.g.pose().scale(k, k, 1F);
+        boolean ok = nine(c, ref, 0F, 0F, w / k, h / k, alpha, centerAlpha);
+        c.g.pose().popPose();
+        return ok;
+    }
+
+    /**
+     * Rarity badge (kit sprite, nine-slice in width, 12 high) with the localized runtime label drawn on top; falls back
+     * to the procedural pill. Returns the width used.
+     */
+    static float rarityBadge(HoloCanvas c, com.respectcraft.profile.ElementRarity r, String label, float x, float y, boolean bright) {
+        String ref = "rarity/" + r.id();
+        float w = c.font.width(label) + 12F;
+        if (sprite(ref).isEmpty()) return c.pill(label, x, y, r.color());
+        nine(c, ref, x, y, w, 12F, 1F, c.menu.world ? 0.85F : 1F);
+        int col = c.hc ? 0xFFFFFFFF : Ui.lerpColor(r.color(), 0xFFFFFFFF, bright ? 0.55F : 0.35F);
+        c.text(label, x + 6F, y + 2F, col, false);
+        return w;
+    }
+
+    /**
+     * Attribute bar of the kit (track nine-slice + tiled fill, clipped left to right) for the attribute id, {@code h}
+     * units high (the 8 px track is scaled to it). False = no art for that attribute (caller draws {@link HoloCanvas#bar}).
+     */
+    static boolean attributeBar(HoloCanvas c, String attributeId, float x, float y, float w, float h, float fraction) {
+        String base = presentation().attribute(attributeId);
+        if (base == null) return false;
+        Optional<Sprite> to = sprite(base + "_track"), fo = sprite(base + "_fill");
+        if (to.isEmpty() || fo.isEmpty() || to.get().fillRect() == null) return false;
+        Sprite track = to.get(), fill = fo.get();
+        float k = h / track.height();
+        if (w / k < track.nineSlice().map(n -> n.left() + n.right() + 4).orElse(8)) return false;
+        c.g.pose().pushPose();
+        c.g.pose().translate(x, y, 0F);
+        c.g.pose().scale(k, k, 1F);
+        float tw = w / k;
+        nine(c, base + "_track", 0F, 0F, tw, track.height(), 1F, c.menu.world ? 0.8F : 1F);
+        int[] fr = track.fillRect();
+        float innerW = tw - fr[0] - (track.width() - fr[0] - fr[2]);
+        int px = com.respectcraft.ui.arcane.NineSlice.fillPixels(innerW, fraction);
+        if (px > 0) {
+            begin(c, fill, false);
+            int color = col(c, 0, 1F);
+            for (float done = 0; done < px - 1e-3F; done += fill.width()) {
+                float piece = Math.min(fill.width(), px - done);
+                quad(fr[0] + done, fr[1], piece, fr[3], 0, 0, Math.round(piece), Math.min(fill.height(), fr[3]), color);
+            }
+            end();
+        }
+        c.g.pose().popPose();
+        return true;
+    }
+
+    /** Onboarding panel (dark translucent nine-slice); WORLD keeps the centre lighter so the world shows through. */
+    static boolean onboardingPanel(HoloCanvas c, float x, float y, float w, float h) {
+        float center = c.hc ? 1F : c.menu.world ? 0.55F : 0.9F;
+        return nineScaled(c, "onboarding/panel", x, y, w, h, 0.5F, c.menu.world ? 0.85F : 1F, center);
+    }
+
+    /** Onboarding ornament (frame, pedestal, crest, trim, corner, icon) centred on its catalog anchor. */
+    static boolean ornament(HoloCanvas c, String name, float cx, float cy, float scale, float alpha, boolean flipX, boolean flipY) {
+        return anchored(c, "onboarding/" + name, cx, cy, scale, alpha, flipX, flipY);
+    }
+
+    /** Native size of an onboarding sprite, or null. */
+    static Sprite onboardingSprite(String name) { return sprite("onboarding/" + name).orElse(null); }
+
+    private static final String[] PLATE_PIECES = {"tl", "tc", "tr", "bl", "bc", "br"};
+
+    /**
+     * Onboarding plate button. The two state textures have different native sizes; the importer split each into a plate
+     * and ornament pieces anchored to the plate, so the plate always maps exactly onto (x, y, w, h) at half scale: the
+     * hitbox and the label never move between normal/hover/pressed/selected. Optional onboarding icon ({@code randomize},
+     * {@code back}, {@code confirm}, {@code body-male}...) left of the label. Falls back to the procedural button.
+     */
+    static boolean plateButton(HoloCanvas c, String key, String label, String icon, float x, float y, float w, float h,
+                               boolean enabled, boolean selected, int accent, Runnable action) {
+        if (!on() || sprite("onboarding/button_normal").isEmpty() || sprite("onboarding/button_selected").isEmpty())
+            return c.button(key, label, x, y, w, h, null, accent, enabled, selected, "", action);
+        HoloZone z = c.zone(x, y, w, h);
+        z.enabled = enabled;
+        z.click = enabled ? wrap(c, key, action) : null;
+        boolean hot = enabled && c.over(x, y, w, h);
+        float k = c.hoverAnim(key, hot);
+        boolean down = pressed(c, key);
+        String state = selected ? "selected" : "normal";
+        float dy = down ? 0.5F : 0F;
+        float a = enabled ? 1F : 0.5F;
+        if (k > 0.01F || selected) c.glow(x + w / 2F, y + h / 2F, w * 0.45F, Ui.alpha(accent, (selected ? 0.18F : 0F) + 0.22F * k));
+        String plate = "onboarding/button_" + state;
+        nineScaled(c, plate, x, y + dy, w, h, 0.5F, a, c.menu.world && !c.hc ? 0.8F : 1F);
+        if (k > 0.01F && !c.hc) nineScaled(c, plate, x, y + dy, w, h, 0.5F, 0.25F * k, 0F); // rim brightens on hover
+        if (!c.hc) {
+            for (String piece : PLATE_PIECES) {
+                float px = piece.charAt(1) == 'l' ? x : piece.charAt(1) == 'r' ? x + w : x + w / 2F;
+                float py = piece.charAt(0) == 't' ? y + dy : y + dy + h;
+                anchored(c, plate + "_ov_" + piece, px, py, 0.5F, a * (selected ? 0.75F + 0.25F * k : 0.85F), false, false);
+            }
+        }
+        Sprite ic = icon == null ? null : sprite("onboarding/" + icon).orElse(null);
+        int color = !enabled ? c.dim() : selected ? HoloStyle.ICE : Ui.lerpColor(c.muted(), c.text(), Math.max(k, 0.45F));
+        if (ic != null && h >= 40F) {
+            // card: emblem-sized icon above the label (body selection); the icon breathes a little when selected
+            float sc = Math.min(1F, (h - 22F) / ic.height());
+            float lift = selected && HoloConfig.motion() > 0F && !HoloConfig.reducedMotion() ? (float) Math.sin(c.time * 2.2F) * 0.8F : 0F;
+            if (selected && !c.hc) c.glow(x + w / 2F, y + dy + 6F + ic.height() * sc / 2F, ic.height() * sc * 0.8F, Ui.alpha(accent, 0.35F));
+            blit(c, "onboarding/" + icon, x + (w - ic.width() * sc) / 2F, y + dy + 6F + lift, sc, a * (selected || hot ? 1F : 0.75F), false, false);
+            String shown = Ui.fit(c.font, label, (int) (w - 14F));
+            c.textCentered(shown, x + w / 2F, y + dy + h - 15F, color, !c.menu.world);
+            if (hot && !shown.equals(label)) c.tooltip(java.util.List.of(net.minecraft.network.chat.Component.literal(label)));
+            return hot;
+        }
+        float is = ic == null ? 0F : Math.min(h - 6F, 14F);
+        float room = w - 16F;
+        if (ic != null && room - c.font.width(label) < is + 3F) is = room > is + 12F ? is : 0F;
+        String shown = Ui.fit(c.font, label, (int) (room - (is > 0 ? is + 3F : 0F)));
+        float tw = c.font.width(shown) + (is > 0 ? is + 3F : 0F);
+        float tx = x + (w - tw) / 2F;
+        if (is > 0) {
+            float sc = is / Math.max(ic.width(), ic.height());
+            blit(c, "onboarding/" + icon, tx + (is - ic.width() * sc) / 2F, y + dy + (h - ic.height() * sc) / 2F, sc, a, false, false);
+            tx += is + 3F;
+        }
+        c.text(shown, tx, y + dy + (h - 8F) / 2F, color, !c.menu.world);
+        if (hot && !shown.equals(label)) c.tooltip(java.util.List.of(net.minecraft.network.chat.Component.literal(label)));
+        return hot;
+    }
+
+    // ---------------------------------------------------------------- elemental manifestation
+
+    private static float hash(int i, int salt) {
+        int h = i * 0x9E3779B1 + salt * 0x85EBCA77;
+        h ^= h >>> 15;
+        h *= 0x2C1B3C6D;
+        h ^= h >>> 12;
+        return (h & 0xFFFF) / 65535F;
+    }
+
+    /**
+     * Elemental manifestation centred at (cx, cy), emblem {@code size} units: glow, rings (the existing rune ring sprite,
+     * arranged by the profile), procedural motes of the profile's motif and the emblem with its own motion. One
+     * renderer, data-driven: no Element has code of its own. {@code intensity} scales glow/particles (0..1.5);
+     * reduced motion or motion 0 = a still composition (frozen clock, motes at rest).
+     */
+    static void manifest(HoloCanvas c, com.respectcraft.profile.Element e, float cx, float cy, float size, float intensity) {
+        if (e == null) return;
+        com.respectcraft.ui.arcane.ElementVisual v = visual(e);
+        int accent = v.accentOr(e.color());
+        int second = v.secondary() != 0 ? v.secondary() : Ui.lerpColor(accent, 0xFFFFFFFF, 0.5F);
+        boolean still = HoloConfig.reducedMotion() || HoloConfig.motion() <= 0F;
+        float t = still ? 0F : c.time * Math.max(0.25F, HoloConfig.rawMotion());
+        float s = size * v.scale();
+        float glow = v.glow() * intensity;
+        // 1. glow
+        if (!c.hc && glow > 0.01F) {
+            c.glow(cx, cy, s * 0.95F, Ui.alpha(accent, 0.22F * glow));
+            c.glow(cx, cy, s * 0.5F, Ui.alpha(second, 0.18F * glow));
+        }
+        // 2. rings
+        float rs = v.ringSpeed();
+        float ringA = c.hc ? 0.55F : 0.32F * Math.min(1.2F, 0.6F + glow * 0.5F);
+        switch (v.ring()) {
+            case SINGLE -> c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.55F, t * rs, Ui.alpha(accent, ringA), true);
+            case DOUBLE -> {
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.65F, t * rs, Ui.alpha(accent, ringA), true);
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.2F, t * rs * 1.6F, Ui.alpha(second, ringA * 0.7F), true);
+            }
+            case COUNTER -> {
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.6F, t * rs, Ui.alpha(accent, ringA), true);
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.3F, -t * rs * 1.3F, Ui.alpha(second, ringA * 0.8F), true);
+            }
+            case TRIPLE -> {
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.85F, t * rs, Ui.alpha(accent, ringA * 0.8F), true);
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.45F, -t * rs * 1.5F, Ui.alpha(second, ringA), true);
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.1F, t * rs * 2.4F, Ui.alpha(accent, ringA * 0.6F), true);
+            }
+            case BROKEN -> {
+                // a ring that stutters: steps in jumps and flickers (lightning, sculk, wither)
+                float step = (float) Math.floor(t * 3F);
+                float flick = still ? 1F : 0.55F + 0.45F * hash((int) step, 7);
+                c.sprite(HoloStyle.RUNE_RING, cx, cy, s * 1.55F, step * rs * 0.33F, Ui.alpha(accent, ringA * flick), true);
+            }
+            case NONE -> { }
+        }
+        // 3. motes
+        int n = c.hc ? 0 : Math.round(v.particleCount() * Math.min(1.5F, intensity) * (still ? 0.5F : 1F) * Math.max(0.3F, HoloConfig.motion() > 0F ? 1F : 0.3F));
+        if (n > 0) motes(c, v.particles(), n, cx, cy, s, t, accent, second, still);
+        // 4. emblem with its own motion
+        float ex = cx, ey = cy, es = s, ea = 1F;
+        switch (v.motion()) {
+            case PULSE -> es = s * (1F + 0.04F * (float) Math.sin(t * 2.4F));
+            case RISE -> ey = cy - 1.5F * (float) Math.sin(t * 1.6F) - 0.5F;
+            case FALL -> ey = cy + 1.5F * (float) Math.sin(t * 1.6F);
+            case SWAY -> ex = cx + 1.6F * (float) Math.sin(t * 1.3F);
+            case HOVER -> ey = cy + 1.8F * (float) Math.sin(t * 1.1F);
+            case FLICKER -> ea = 0.88F + 0.12F * (float) Math.sin(t * 13F + Math.sin(t * 5F) * 2F);
+            case CRACKLE -> {
+                int beat = (int) Math.floor(t * 6F);
+                if (!still && hash(beat, 3) > 0.82F) {
+                    ex += (hash(beat, 4) - 0.5F) * 2F;
+                    ey += (hash(beat, 5) - 0.5F) * 2F;
+                    if (!c.hc) c.glow(cx, cy, s * 0.7F, Ui.alpha(second, 0.3F));
+                }
+            }
+            case ORBIT -> ey = cy + 1.2F * (float) Math.sin(t * 0.9F);
+            case STILL -> { }
+        }
+        emblemOrGem(c, e, Math.round(ex - es / 2F), Math.round(ey - es / 2F), Math.round(es), ea);
+    }
+
+    private static void motes(HoloCanvas c, com.respectcraft.ui.arcane.ElementVisual.Particles kind, int n, float cx, float cy,
+                              float s, float t, int accent, int second, boolean still) {
+        float r = s * 0.75F;
+        c.managed(() -> {
+            for (int i = 0; i < n; i++) {
+                float ph = hash(i, 1), sp = 0.6F + hash(i, 2) * 0.8F, side = hash(i, 3) * 2F - 1F;
+                float life = still ? ph : (t * 0.35F * sp + ph) % 1F;
+                float fade = still ? 0.7F : (float) Math.sin(life * Math.PI);
+                int col = hash(i, 4) > 0.65F ? second : accent;
+                float x, y, sz = 1F;
+                switch (kind) {
+                    case EMBERS, ASH -> {             // rise and drift (fire, dragon) / slow grey fall-up (wither, shadow)
+                        x = cx + side * r * 0.8F + (float) Math.sin(life * 6F + ph * 9F) * 2F;
+                        y = cy + r * 0.6F - life * r * (kind == com.respectcraft.ui.arcane.ElementVisual.Particles.ASH ? 1.2F : 1.8F);
+                        sz = hash(i, 5) > 0.7F ? 2F : 1F;
+                    }
+                    case DROPS -> {                   // fall from above (blood)
+                        x = cx + side * r * 0.7F;
+                        y = cy - r * 0.9F + life * r * 1.8F;
+                        sz = hash(i, 5) > 0.6F ? 2F : 1F;
+                    }
+                    case BUBBLES -> {                 // wobble upward (water, poison)
+                        x = cx + side * r * 0.7F + (float) Math.sin(life * 10F + ph * 6F) * 2.5F;
+                        y = cy + r * 0.7F - life * r * 1.5F;
+                        sz = hash(i, 5) > 0.5F ? 2F : 1F;
+                    }
+                    case FLAKES -> {                  // drift down and sideways (ice)
+                        x = cx + side * r + (float) Math.sin(life * 4F + ph * 5F) * 3F;
+                        y = cy - r * 0.8F + life * r * 1.6F;
+                    }
+                    case DUST -> {                    // settle around the base (earth)
+                        x = cx + side * r * 1.1F;
+                        y = cy + r * 0.55F - (float) Math.abs(Math.sin(life * Math.PI)) * r * 0.35F;
+                        sz = 2F;
+                    }
+                    case SPARKS -> {                  // short radial bursts (lightning, redstone)
+                        float ang = ph * 6.2832F;
+                        float d = r * (0.45F + life * 0.7F);
+                        x = cx + (float) Math.cos(ang) * d;
+                        y = cy + (float) Math.sin(ang) * d;
+                        fade = still ? 0.6F : fade * fade * (hash((int) (t * 8F) + i, 6) > 0.4F ? 1F : 0.2F);
+                    }
+                    case SHARDS -> {                  // still twinkling facets on a ring (crystal)
+                        float ang = ph * 6.2832F + t * 0.2F;
+                        x = cx + (float) Math.cos(ang) * r * 0.95F;
+                        y = cy + (float) Math.sin(ang) * r * 0.75F;
+                        fade = still ? 0.6F : 0.3F + 0.7F * Math.max(0F, (float) Math.sin(t * 3F + ph * 20F));
+                        sz = 2F;
+                    }
+                    case VOID -> {                    // spiral inward and vanish (void, ender)
+                        float ang = ph * 6.2832F + life * 3F;
+                        float d = r * 1.2F * (1F - life);
+                        x = cx + (float) Math.cos(ang) * d;
+                        y = cy + (float) Math.sin(ang) * d * 0.8F;
+                    }
+                    case ORBIT -> {                   // bodies on tilted orbits (gravity)
+                        float ang = ph * 6.2832F + t * sp * 1.2F * (i % 2 == 0 ? 1F : -1F);
+                        float d = r * (0.85F + 0.35F * hash(i, 7));
+                        x = cx + (float) Math.cos(ang) * d;
+                        y = cy + (float) Math.sin(ang) * d * (0.3F + 0.25F * hash(i, 8));
+                        fade = 0.85F;
+                        sz = hash(i, 5) > 0.6F ? 2F : 1F;
+                    }
+                    case RUNES -> {                   // ticks marching round a dial (time)
+                        float ang = (i / (float) n) * 6.2832F + (float) Math.floor(t * 2F) * (6.2832F / 12F);
+                        x = cx + (float) Math.cos(ang) * r * 1.05F;
+                        y = cy + (float) Math.sin(ang) * r * 1.05F;
+                        fade = i == 0 ? 1F : 0.55F;
+                        sz = i == 0 ? 2F : 1F;
+                    }
+                    case MOTES -> {                   // drifting light (light, sculk, default)
+                        x = cx + side * r * 0.9F + (float) Math.sin(life * 3F + ph * 7F) * 3F;
+                        y = cy + (hash(i, 9) - 0.5F) * r * 1.4F - life * 4F;
+                    }
+                    default -> { continue; }
+                }
+                if (fade <= 0.05F) continue;
+                c.fill(x - sz / 2F, y - sz / 2F, sz, sz, Ui.alpha(col, 0.9F * fade));
+            }
+        });
+    }
+
+    /**
+     * Rarity reveal choreography around (cx, cy) started at {@code since} (menu clock): staged pulses, expanding rings,
+     * light rays, a counter-rotating sigil, orbiting sparks and a bounded glow flash, all from the rarity's
+     * {@link com.respectcraft.ui.arcane.RarityReveal} profile. Never full screen, never a white flash: the flash is a glow
+     * capped by the profile and the cinematic-effects slider; reduced motion keeps only a soft static glow.
+     */
+    static void reveal(HoloCanvas c, com.respectcraft.profile.ElementRarity rarity, float cx, float cy, float radius, float since, int color) {
+        if (rarity == null || since < 0F || c.hc) return;
+        com.respectcraft.ui.arcane.RarityReveal r = presentation().reveal(rarity.id(), rarity.ordinal());
+        float age = c.time - since;
+        boolean still = HoloConfig.reducedMotion() || HoloConfig.motion() <= 0F;
+        if (still) {
+            c.glow(cx, cy, radius * 1.2F, Ui.alpha(color, 0.18F + 0.15F * r.flash()));
+            return;
+        }
+        float fx = Math.max(0.2F, HoloConfig.cinematicFx());
+        // persistent layers while the result stays on screen
+        if (r.sigil()) c.sprite(HoloStyle.RUNE_RING, cx, cy, radius * 2.5F, -c.time * 14F, Ui.alpha(color, 0.16F + 0.04F * rarity.ordinal()), true);
+        if (r.rays() > 0) {
+            float spin = c.time * 6F;
+            float grow = HoloAnim.outCubic(HoloAnim.clamp01(age / Math.max(0.3F, r.duration() * 0.6F)));
+            for (int i = 0; i < r.rays(); i++) {
+                double ang = Math.toRadians(spin + i * 360F / r.rays());
+                float len = radius * (1.1F + 0.5F * hash(i, 11)) * grow;
+                float pulse = 0.5F + 0.5F * (float) Math.sin(c.time * 2F + i);
+                c.line(cx, cy, cx + (float) Math.cos(ang) * len, cy + (float) Math.sin(ang) * len, Ui.alpha(color, 0.12F + 0.12F * pulse));
+            }
+        }
+        for (int i = 0; i < r.orbiters(); i++) {
+            float ang = c.time * (1.4F + 0.15F * i) + i * 6.2832F / r.orbiters();
+            float d = radius * (1.05F + 0.12F * (i % 3));
+            float ox = cx + (float) Math.cos(ang) * d, oy = cy + (float) Math.sin(ang) * d * 0.55F;
+            c.fill(ox - 1F, oy - 1F, 2F, 2F, Ui.alpha(Ui.lerpColor(color, 0xFFFFFFFF, 0.5F), 0.9F));
+            c.glow(ox, oy, 5F, Ui.alpha(color, 0.35F));
+        }
+        if (age > r.duration()) return;
+        // one-shot choreography: staged pulses, then rings, with a bounded flash on the final beat
+        float beatLen = r.duration() * 0.35F / r.stages();
+        for (int b = 0; b < r.stages() - 1; b++) {
+            float ba = age - b * beatLen;
+            if (ba >= 0F && ba < beatLen) c.glow(cx, cy, radius * (0.6F + 0.3F * b), Ui.alpha(color, 0.35F * (1F - ba / beatLen) * fx));
+        }
+        float main = age - (r.stages() - 1) * beatLen;
+        if (main < 0F) return;
+        float k = HoloAnim.clamp01(main / Math.max(0.2F, r.duration() - (r.stages() - 1) * beatLen));
+        if (r.flash() > 0F) c.glow(cx, cy, radius * (1.1F + 0.6F * k), Ui.alpha(Ui.lerpColor(color, 0xFFFFFFFF, 0.35F), r.flash() * (1F - k) * (1F - k) * fx));
+        for (int i = 0; i < r.rings(); i++) {
+            float rk = HoloAnim.clamp01(k * 1.25F - i * 0.18F);
+            if (rk <= 0F || rk >= 1F) continue;
+            c.sprite(HoloStyle.RUNE_RING, cx, cy, radius * (1.2F + 2.2F * HoloAnim.outCubic(rk)), i * 30F + rk * 40F,
+                    Ui.alpha(color, 0.55F * (1F - rk)), true);
+        }
+    }
+
     /** Text colours of a theme by role (high contrast keeps the menu's own). */
     static int text(HoloCanvas c, ArcaneTheme t) { return t == null || c.hc || !on() ? c.text() : t.palette().text(); }
     static int muted(HoloCanvas c, ArcaneTheme t) { return t == null || c.hc || !on() ? c.muted() : t.palette().muted(); }
