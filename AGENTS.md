@@ -115,6 +115,13 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. Próximas etapas (4.18.x: 3+5 encaixes, acervo
   exclusivo, maestria, Arcane Forge, fusão cinematográfica, remoção do contador de derrotas): só plano em
   `docs/RELIC_EVOLUTION_ROADMAP.md`.
+- **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
+  `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
+  `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só
+  depois do teleporte confirmado); tela própria `client.rifter.DimensionRifterScreen` (fora do menu K) desenhada do kit
+  `ui_kits/dimension_rifter_v1/source/`; `tools/rifter/import_assets.py` é o único caminho dos assets (`--check` no CI).
+  Guia `docs/DIMENSION_RIFTER.md`, roadmap `docs/DIMENSION_RIFTER_ROADMAP.md`, handoff
+  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
 - **Arcane UI (Etapa 4.17.1):** kit original intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é o
   único caminho para `textures/gui/arcane/` + `arcane/catalog.json` (`--check` no CI; não edite os gerados). Temas =
   dados (`assets/<ns>/arcane/themes*.json`); núcleo puro em `ui.arcane` (no `ArcaneSelfTest`); desenho só em

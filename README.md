@@ -98,6 +98,15 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   recompensas, Accept/Track/Abandon/Claim) e rastreador compacto na tela. Missões são dados de datapack: formato e
   exemplos em [`docs/QUESTS.md`](docs/QUESTS.md). Três iniciais: *A Journey Begins*, *A Fruitful Encounter* (secreta) e
   *Beyond the Unknown*.
+- **Dimension Rifter (Phase 1):** bancada arcana 1×1×2 (modelo GeckoLib com brilho próprio e nove animações
+  sincronizadas) com **tela própria** feita do kit Arcane Dimensional UI (Navigation, Discovery, Journal e
+  Authorization; fora do menu K). Varra o espaço atrás de sinais, digite códigos de destino, libere rotas com chaves e
+  requisitos e viaje com segurança para o Overworld, o Nether e o Inverted Realm. Itens só são consumidos depois que o
+  teleporte é confirmado. Um diário pessoal guarda destinos descobertos, liberados, visitados e favoritos e o ponto de
+  retorno; a **Dimensional Key** abre uma fenda de volta em qualquer lugar. Destinos são dados de datapack
+  (`data/<ns>/rifter_destination/`). Guia: [`docs/DIMENSION_RIFTER.md`](docs/DIMENSION_RIFTER.md); roadmap (mundos
+  procedurais, WorldForge, efeitos do Calamidade): [`docs/DIMENSION_RIFTER_ROADMAP.md`](docs/DIMENSION_RIFTER_ROADMAP.md).
+  Admin: `/respectcraft rifter` (`anim`, `check`, `codes`, `resolve`, `verify`, `journal`).
 - **Time Warp (Etapa 4.15):** uma dimensão que parece um mundo antigo do Minecraft esquecido há anos — um oceano quase
   sem fim sob neblina densa, grama de verde forte, ilhas raras e, às vezes, casas de madeira, pedregulho ou terra e até
   um raro "servidor abandonado" com caminhos, plantações e docas. Ninguém mora lá. **Segure o botão de usar com o

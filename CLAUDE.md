@@ -9,7 +9,8 @@ Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2), o morang
 finalizações exclusivas e música própria (Etapa 4.13.3), o **Quest Engine** com a Notification HUD V2 e a seção Quests
 (Etapa 4.14), o **Relic Framework** (relíquias com RNG por cópia, 3 primárias + 5 secundárias equipadas (Etapa 4.18.0), acervo exclusivo, visual físico no corpo; Etapa 4.17:
 inventário animado na seção Relics do menu K e o pacote desligável **Experimental Relic Collection**),
-(Etapa 4.9, MVP) a dimensão **Inverted Realm**
+a **Dimension Rifter** (bancada 1×2 com tela própria, destinos em dados, códigos, diário e viagem segura; Dimension Rifter
+Phase 1), (Etapa 4.9, MVP) a dimensão **Inverted Realm**
 (céu roxo, Madeira Retorcida, agua-vivas) e (Etapa 4.15) a dimensão **Time Warp** (oceano antigo sob neblina densa,
 ilhas raras com casas abandonadas, viagem pelo relógio em escala 3,33:1, exposição e atmosfera). Versão atual: `0.5.7` (`gradle.properties`).
 
@@ -80,7 +81,8 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Etapa 4.13.2, ferramenta externa, nada roda no jogo): projeto conjunto do Blockbench com ATTACKER (jogador, `ATK_`) e VICTIM (CustomRig ou jogador, `VIC_`) no palco do Finisher Engine (`compose_scene.py`), separação em um clip por participante + relatório de eventos (`split_scene.py`), templates/exemplos gerados por `make_templates.py` (protegido por hash). Contrato em `scenekit/CONTRACT.md`. Cena de teste `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: só manequim B, `/respectcraft rig demo <alvo> authoring`). |
 | `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 primários + 5 secundários + coleção + fila pendente; Etapa 4.18.0: `RelicSlotCategory`, `RelicKind`, `RelicEquipDef`, `RelicMaterialDef`, `RelicVisibility`). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Etapa 4.17: pacotes (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (desenho único do corpo e da vitrine), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (ícone 16×16 por definição), `RelicStatusProvider` (Body & Status). Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
 | `ui.arcane`, `client.holo.ArcaneSkin`/`ArcaneDraw` | **Arcane UI** (Etapa 4.17.1): kit de pixel art do menu K. Núcleo puro `ui.arcane` (`NineSlice`, `ArcaneAnimation`, `ArcaneState`, `ArcaneCatalog`, `ArcaneTheme`/`ArcaneThemes`, `RelicLayout`, `RelicSearch`, `AbilityCardState`; no `ArcaneSelfTest`); dados `assets/<ns>/arcane/catalog.json` (gerado) e `themes.json` + `themes/<id>.json` (seis famílias, à mão); cache no cliente `ArcaneSkin` (recarga de recursos); componentes só em `ArcaneDraw`. Captura de texto no mundo `client.holo.HoloTypingScreen`. Guia `docs/ARCANE_UI_GUIDE.md`. **Arcane Onboarding & Elemental UI** (marco visual depois da 4.18.0): kit `ui_kits/arcane_onboarding_v1/source/` pelo mesmo importador; perfis visuais `ui.arcane.ArcanePresentation` (`ElementVisual`, `RarityReveal`, barras por atributo) de `arcane/presentation.json`; componentes `ArcaneDraw.emblem/rarityBadge/attributeBar/plateButton/manifest/reveal`; telas de reserva por `client.ui.ArcaneGui`. |
-| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
+| `rifter`, `client.rifter` | **Dimension Rifter** (Phase 1). Registro `DimensionRifter` (bloco/BE/item/Dimensional Key/menu), bloco 1×2 `rifter.block.DimensionRifterBlock` + `DimensionRifterBlockEntity` (fase = `RifterPhase`, fonte única da animação, trava de operador nunca salva), destinos em dados `rifter.destination` (`RifterDestination`, `DestinationRegistry` + `DestinationProvider`, `DestinationCodes`, `ProceduralSignatures`), requisitos `rifter.requirement` (`RifterRequirement.register`, `ItemTransaction`), diário `rifter.journal.RifterJournal` (attachment `respectcraft:rifter_journal`), `RifterService` é o **único dono** (viagem/retorno/âncora, varredura, autorização, commit), sessão `RiftSession` (não salva), chegada `RifterArrival`, regras puras `RifterRules`, config `RifterConfig`, limite de apresentação `RifterPresentationEvent`, comando `RifterCommands`. Rede `network.RifterNetworking` + `RifterClientCache`. Cliente: `DimensionRifterRenderer`, tela `DimensionRifterScreen` (fora do menu K), kit `RifterUiKit`/`RifterDraw`, `RifterClient`. Guia `docs/DIMENSION_RIFTER.md`. |
+| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`, `RifterSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
 
 ## Regras importantes
@@ -252,6 +254,18 @@ sistema em que vai mexer; veja o fim deste arquivo).
   PvP falso; só exclusiva de NPC) e eventos da vítima entidade em `entityVictimEvents` (quedas, `EVENT_SILENCE`),
   disparados pelo relógio da sessão. Suco/sementes/lascas de fruta saem do `FinisherFx` (partículas vanilla com a cor de
   `FruitMob.juice()`), sem framework de fluidos paralelo.
+- **Dimension Rifter (Phase 1):** servidor autoritativo em `RifterService` (o cliente só manda intenções com a posição
+  da bancada; tudo é revalidado: menu aberto, alcance, trava, limites de taxa, dados, requisitos). Consumo **só no
+  commit**: plano (`ItemTransaction`) → teleporte confirmado → itens tirados no mesmo tick; qualquer falha antes não
+  consome nem grava nada. O menu **não tem slots** (itens nunca entram na bancada). A fase da animação é do block entity
+  (pacote vanilla do BE + `serial`; nunca um pacote por clip); fases ocupadas não sobrevivem ao reinício. Preparação só
+  assíncrona (ticket `respectcraft_rift` + `getChunkNow`, tempo limite); nada de carga síncrona, plataformas ou blocos
+  colocados. Destinos são dados (`data/<ns>/rifter_destination/`, sem tipo de alvo que execute comando); segredos nunca
+  vão ao cliente antes da descoberta; nenhuma estatística inventada (ausente = Unknown). Time Warp é `sealed` (viagem só
+  pelo relógio). Sem registro de dimensão em tempo de execução (1.21.1 não suporta): procedurais e WorldForge seguem o
+  roadmap. Assets só por `tools/rifter/import_assets.py` (`--check` no CI; fontes intocadas em
+  `model_sources/block/dimension_rifter/` e `ui_kits/dimension_rifter_v1/source/`). A bancada nunca mexe na câmera.
+  Efeitos do Calamidade só pelo `RifterPresentationEvent` (Phase 6). Handoff `HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
 - **Câmera cinematográfica** segue o estado de animação sincronizado e restaura a perspectiva em qualquer saída.
 - **Regra permanente de chefes (Etapa 4.10.1):** chefes podem ser derrotados normalmente (dano comum, armas,
   habilidades; nunca imunes à morte), mas **só a finalização exclusiva designada para aquele chefe pode executá-lo pelo
@@ -483,6 +497,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | attachment `respectcraft:relics` (campos `storage`, `equipped`, `hidden`; Etapa 4.18.0: `visibility`, `conflict`, `pending`, `format`), campos `equip`, `kind`, `material` das definições e os valores de `RelicSlotCategory`/`RelicKind`/`ConflictMode`, ids `respectcraft:dev/materials/*`, Data Components `respectcraft:relic` (campos do Codec de `RelicInstance`) e `respectcraft:relic_template`, item `respectcraft:relic`, função de loot `respectcraft:roll_relic`, tipo de dano `respectcraft:relic_resonance`, ids de relíquias/stats/habilidades/modos (`respectcraft:dev/*`) | registries / dados / cópias (Relic Framework); `respectcraft:relic_runtime` não é salvo |
 | itens/blocos `respectcraft:anomalous_*` (incl. `anomalous_pocket_watch`), fluidos `respectcraft:anomalous_water`/`flowing_anomalous_water`, tipo de fluido `respectcraft:anomalous_water`, block entities `respectcraft:anomalous_chest|anomalous_bed|anomalous_sign`, materiais de armadura `respectcraft:anomalous_*`, `Boat.Type` `respectcraft:anomalous_oak` (enum `RESPECTCRAFT_ANOMALOUS_OAK`), processador `respectcraft:anomalous_palette` | registries, chunks e inventários (Etapa 4.15.6) |
 | dimensão `respectcraft:time_warp`, biomas `respectcraft:time_warp_ocean`/`time_warp_island`, estruturas `respectcraft:time_warp_house`/`time_warp_settlement`, tipo de estrutura `respectcraft:time_warp_dwelling`, peças `respectcraft:time_warp_building` (NBT `Kind`, `Seed`) e `respectcraft:time_warp_path`, conquistas `respectcraft:time_warp/*`, missão `respectcraft:secret/echoes_of_an_old_world`, `persistentData["respectcraft_time_warp"]` (`exposure`, `stage`, `last_travel`, `last_event`, `entered_at`, `anchor`) | pasta do mundo, chunks e jogador (Etapa 4.15); o attachment `respectcraft:time_warp_session` não é salvo |
+| bloco/item/block entity/menu `respectcraft:dimension_rifter` (NBT `format`, `phase`, `phase_start`, `hold`, `serial`, `preview`; ordinal de `RifterPhase`), item `respectcraft:dimensional_key`, attachment `respectcraft:rifter_journal` (campos `format`, `entries`, `return_point`, `scans` e de cada entrada `discovered_at`, `unlocked_at`, `first_visit_at`, `last_visit_at`, `visits`, `favorite`, `note`), ids de destino (`respectcraft:overworld`, `the_nether`, `inverted_realm`, `time_warp`, `dev/*`, `procedural/<código>`) e seus códigos | registries, chunks e jogador (Dimension Rifter Phase 1); o attachment `respectcraft:rifter_session` não é salvo |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
 
 - Id de origem aposentado: adicione o alias em `profile.LegacyOriginIds` (lido pelo Codec da ficha e regravado com o
@@ -544,6 +559,7 @@ python3 tools/scenekit/make_templates.py --check  # templates, exemplos e clips 
 python3 tools/relic/make_relic_assets.py --check  # assets das relíquias de desenvolvimento em dia (precisa do Pillow)
 python3 tools/relic/import_pack.py relic_packs/experimental --check  # pacote experimental de relíquias em dia (CI)
 python3 tools/arcane/import_kit.py --check        # Arcane UI: texturas e catálogo do kit em dia (precisa do Pillow; roda no CI)
+python3 tools/rifter/import_assets.py --check     # Dimension Rifter: modelo, animações e kit de GUI copiados das fontes (roda no CI)
 python3 tools/anomalous/make_content.py --check   # dados Anomalous (modelos, loot, receitas, tags, worldgen) em dia (roda no CI)
 bash tools/anomalous/check_paint.sh <pacote local>  # gerador de texturas x PNGs do script do dono (so local, PNGs fora do git)
 # Time Warp no servidor: /respectcraft warp survey [raio] [seed] (água/ilhas), census [raio] [seed] (estruturas),
@@ -622,6 +638,9 @@ bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real
   visibilidade e remoção do contador de derrotas → 4.18.0 (`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`); kit de onboarding,
   criador Arcane Mirror, roleta Arcane Ritual of Origin (roda inalterada), santuário elemental e perfis visuais dos
   Elements → marco visual depois da 4.18.0 (`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`).
+- Dimension Rifter (bancada, tela própria, destinos, códigos, requisitos, diário, viagem, limites WorldForge/Calamidade)
+  → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1.md`, guia `docs/DIMENSION_RIFTER.md`, roadmap Phases 1–7
+  `docs/DIMENSION_RIFTER_ROADMAP.md`.
 - **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
   Evolução das relíquias (Etapas 4.18.0–4.18.4, decisões do dono e pontos de entrada): [`docs/RELIC_EVOLUTION_ROADMAP.md`](docs/RELIC_EVOLUTION_ROADMAP.md).
 - Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.
