@@ -120,3 +120,7 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   dados (`assets/<ns>/arcane/themes*.json`); núcleo puro em `ui.arcane` (no `ArcaneSelfTest`); desenho só em
   `client.holo.ArcaneDraw` (cada componente devolve `false` sem o kit e a view desenha a reserva procedural); cache
   `client.holo.ArcaneSkin`. Guia `docs/ARCANE_UI_GUIDE.md`; handoff `docs/handoffs/HANDOFF_STAGE4_17_1_ARCANE_UI.md`.
+- **Arcane Onboarding & Elemental UI (marco visual depois da 4.18.0, sem número de etapa):** segundo kit intocado em
+  `ui_kits/arcane_onboarding_v1/source/`, importado pelo mesmo `import_kit.py`; perfis visuais de Element, revelação
+  por raridade e barras por atributo são dados (`arcane/presentation.json`, `ui.arcane.ArcanePresentation`); a roda da
+  roleta e as chances do servidor não mudam. Handoff `docs/handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md`.
