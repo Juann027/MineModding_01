@@ -68,11 +68,171 @@ final class CreatorView extends HoloPopup {
         else menu.closePopup();
     }
 
+    /** Momento (relogio do menu) da ultima troca de corpo/aleatorio e do Save: pulsos de manifestacao no palco. */
+    private float changedAt = -10F, confirmAt = -10F;
+    /** Corpos com icone proprio no kit (na ordem de {@link CharacterAppearance#BODY_IDS}). */
+    private static final String[] BODY_ICONS = {"body_male", "body_female"};
+
+    private void setBody(int index) {
+        if (index == draft.bodyType()) return;
+        draft.setBodyType(index);
+        changedAt = menu.time();
+        menu.burstOnPopup(feetX(), feetY() - hologramHeight() * 0.45F, HoloStyle.ARCANE, 12, 40F);
+    }
+
     @Override
     void draw(HoloCanvas c, float w, float h, float since) {
         header(c, w, since, KEY + "creator", firstTime ? 1 : 0);
-        int i = 1;
+        // Arcane Mirror (kit de onboarding): moldura de retrato, pedestal, botoes de placa; sem o kit, o desenho da 4.15.1
+        if (ArcaneDraw.on() && ArcaneDraw.onboardingSprite("portrait_frame") != null && ArcaneDraw.onboardingSprite("button_normal") != null)
+            drawMirror(c, w, h, since);
+        else drawProcedural(c, w, h, since);
+    }
 
+    /** Arcane Mirror: o jogador 3D ao vivo no centro de um portal de retrato, sobre o pedestal de projecao. */
+    private void drawMirror(HoloCanvas c, float w, float h, float since) {
+        int i = 1;
+        float world = c.menu.world ? 0.8F : 1F;
+        // ---- ornamentos da janela: friso sob o titulo e cantos dourados embaixo (nunca sobre controles)
+        c.stage(since, i++);
+        float decor = Math.max(0.35F, ArcaneDraw.decor());
+        ArcaneDraw.ornament(c, "header_trim", w / 2F + 40F, HoloView.HEADER - 3F, 0.5F, world * decor, false, false);
+        var corner = ArcaneDraw.onboardingSprite("gilded_corner");
+        if (corner != null) {
+            float k = 0.5F, cw = corner.width() * k, ch = corner.height() * k;
+            ArcaneDraw.blit(c, "onboarding/gilded_corner", 2F, h - ch - 2F, k, 0.75F * world * decor, false, true);
+            ArcaneDraw.blit(c, "onboarding/gilded_corner", w - cw - 2F, h - ch - 2F, k, 0.75F * world * decor, true, true);
+        }
+
+        // ---- palco: portal de retrato + pedestal + aneis de projecao (o jogador 3D vem na passada em perspectiva)
+        c.stage(since, i++);
+        float fx = feetX(), fy = feetY();
+        boolean still = HoloConfig.reducedMotion() || HoloConfig.motion() <= 0F;
+        float t = still ? 0F : c.time;
+        // manifestacao: o espelho "acende" ao abrir e a cada troca (sem piscar com movimento reduzido)
+        float open = HoloAnim.outCubic(HoloAnim.clamp01((c.time - since) / 0.9F));
+        float pulse = Math.max(0F, 1F - (c.time - changedAt) / 0.8F);
+        float saved = Math.max(0F, 1F - (c.time - confirmAt) / 1.2F);
+        if (!c.hc) {
+            c.glow(fx, fy - hologramHeight() * 0.5F, 70F, Ui.alpha(HoloStyle.ARCANE, (0.10F + 0.18F * pulse) * open));
+            c.glow(fx, fy - hologramHeight() * 0.5F, 50F, Ui.alpha(HoloStyle.GREEN, 0.35F * saved));
+        }
+        var frame = ArcaneDraw.onboardingSprite("portrait_frame");
+        float fk = Math.min((STAGE_W - 2F) / frame.width(), (STAGE_H - 14F) / frame.height());
+        float frameW = frame.width() * fk, frameH = frame.height() * fk;
+        float frameX = fx - frameW / 2F, frameY = STAGE_Y + 2F;
+        ArcaneDraw.blit(c, "onboarding/portrait_frame", frameX, frameY, fk, (0.55F + 0.45F * open) * world, false, false);
+        // vidro do espelho atras do jogador (dentro do arco), com o sigilo do espelho e a grade gravada
+        if (!c.hc) {
+            c.sprite(HoloStyle.RUNE_RING, fx, fy - hologramHeight() * 0.55F, 78F, still ? 0F : t * 6F,
+                    Ui.alpha(HoloStyle.ARCANE, 0.10F + 0.12F * pulse), true);
+        }
+        // aneis de projecao achatados no chao do pedestal (contra-rotacao) + pulso que se abre na troca/salvamento
+        c.g.pose().pushPose();
+        c.g.pose().translate(fx, fy + 1F, 0F);
+        c.g.pose().scale(1F, 0.3F, 1F);
+        if (!c.hc) {
+            c.sprite(HoloStyle.RUNE_RING, 0F, 0F, 92F, t * 18F, Ui.alpha(HoloStyle.VERDIGRIS, 0.42F * open), true);
+            c.sprite(HoloStyle.RUNE_RING, 0F, 0F, 64F, -t * 27F, Ui.alpha(HoloStyle.ARCANE, 0.38F * open), true);
+            float wave = Math.max(pulse, saved);
+            if (wave > 0F) c.sprite(HoloStyle.RUNE_RING, 0F, 0F, 70F + 70F * (1F - wave), t * 40F,
+                    Ui.alpha(saved > pulse ? HoloStyle.GREEN : HoloStyle.BRIGHT_GOLD, 0.6F * wave), true);
+        }
+        c.g.pose().popPose();
+        var ped = ArcaneDraw.onboardingSprite("character_pedestal");
+        float pk = Math.min(1F, (STAGE_W + 6F) / ped.width());
+        ArcaneDraw.ornament(c, "character_pedestal", fx, fy + 3F, pk * 0.85F, world, false, false);
+        c.zone(STAGE_X, STAGE_Y, STAGE_W, STAGE_H).drag = rotate;
+        boolean stageHot = c.over(STAGE_X, STAGE_Y, STAGE_W, STAGE_H);
+        if (stageHot) c.tooltip(List.of(Component.translatable("gui.respectcraft.holo.drag_rotate").withStyle(ChatFormatting.GRAY)));
+        String hint = HoloView.tr("gui.respectcraft.holo.drag_rotate");
+        float hy = frameY + frameH + 1F;
+        if (hy + 9F < h - 2F)
+            c.textCentered(Ui.fit(c.font, hint, (int) STAGE_W), fx, Math.min(hy, h - 11F), stageHot ? c.text() : c.dim(), false);
+
+        // ---- opcoes reais: corpo (os dois corpos do jogo, cartoes com o icone do kit)
+        float ix = STAGE_X + STAGE_W + 14F, iw = w - ix - 12F;
+        float y = STAGE_Y + 2F;
+        c.stage(since, i++);
+        c.caption(HoloView.tr(K + "body"), ix, y + 1F, c.muted());
+        String current = HoloView.tr(K + "body." + CharacterAppearance.BODY_IDS[draft.bodyType()]);
+        c.textRight(Ui.fit(c.font, current, (int) (iw * 0.5F)), ix + iw, y, HoloStyle.BRIGHT_GOLD, false);
+        y += 13F;
+        int bodies = CharacterAppearance.BODY_IDS.length;
+        float gap = 8F, cardW = (iw - gap * (bodies - 1)) / bodies, cardH = 62F;
+        boolean enabled = !draft.saving();
+        for (int b = 0; b < bodies; b++) {
+            final int index = b;
+            String label = HoloView.tr(K + "body." + CharacterAppearance.BODY_IDS[b]);
+            String icon = b < BODY_ICONS.length ? BODY_ICONS[b] : null;
+            float cx = ix + b * (cardW + gap);
+            boolean sel = draft.bodyType() == b;
+            boolean hot = ArcaneDraw.plateButton(c, "cr.body." + b, label, icon, cx, y, cardW, cardH, enabled, sel, HoloStyle.ARCANE,
+                    () -> setBody(index));
+            menu.hoverSound("cr.body." + b, hot);
+            if (hot) c.tooltip(List.of(Component.literal(HoloView.tr(K + "body") + ": " + label).withStyle(ChatFormatting.BOLD),
+                    Component.translatable(KEY + "selector.desc").withStyle(ChatFormatting.GRAY)));
+        }
+        // roda sobre os cartoes troca o corpo (mira no mundo)
+        HoloZone wheel = c.zone(ix, y, iw, cardH);
+        wheel.enabled = enabled;
+        wheel.scroll = amount -> {
+            if (amount == 0) return;
+            setBody(Math.floorMod(draft.bodyType() + (amount > 0 ? -1 : 1), bodies));
+            Ui.playClick(1.15F);
+        };
+        y += cardH + 10F;
+
+        // ---- painel de informacao: dica e estado do salvamento (sem opcoes ficticias)
+        c.stage(since, i++);
+        float footY = h - 30F;
+        float panelH = footY - 8F - y;
+        if (panelH > 24F) {
+            ArcaneDraw.onboardingPanel(c, ix - 2F, y, iw + 4F, panelH);
+            float tx = ix + 6F, tw = iw - 8F, ty = y + 7F;
+            AppearanceDraft.State state = draft.state();
+            if (state == AppearanceDraft.State.SAVING || state == AppearanceDraft.State.ERROR) {
+                boolean error = state == AppearanceDraft.State.ERROR;
+                c.wrap(Component.translatable(K + (error ? "save_error" : "saving")), tx, ty, tw, 3, error ? HoloStyle.RED : HoloStyle.GREEN);
+            } else {
+                c.wrap(Component.translatable(KEY + "creator.hint", CharacterCreatorKeybinds.cursorKey().getTranslatedKeyMessage()),
+                        tx, ty, tw, Math.max(1, (int) ((panelH - 12F) / 10F)), c.dim());
+            }
+        }
+
+        // ---- Back, Random e Save (mesma placa, limites fixos por estado)
+        c.stage(since, i++);
+        float bw = 66F, rw = 74F;
+        boolean backHot = ArcaneDraw.plateButton(c, "cr.back", HoloView.tr(KEY + "back"), "back", ix, footY, bw, 20F, true, false,
+                HoloStyle.CYAN, this::back);
+        menu.hoverSound("cr.back", backHot);
+        if (backHot) c.tooltip(List.of(Component.translatable(KEY + (firstTime ? "back.first" : "back.creator"))
+                .withStyle(ChatFormatting.GRAY)));
+        boolean randHot = ArcaneDraw.plateButton(c, "cr.random", HoloView.tr(K + "random"), "randomize", ix + bw + 5F, footY, rw, 20F,
+                enabled, false, HoloStyle.SILVER, () -> {
+                    draft.randomize();
+                    changedAt = menu.time();
+                    menu.burstOnPopup(feetX(), feetY() - hologramHeight() * 0.5F, HoloStyle.GOLD, 22, 55F);
+                });
+        menu.hoverSound("cr.random", randHot);
+        float saveX = ix + bw + rw + 10F, saveW = ix + iw - saveX;
+        boolean saveHot = ArcaneDraw.plateButton(c, "cr.save", HoloView.tr(K + "save"), "confirm", saveX, footY, saveW, 20F, enabled, true,
+                HoloStyle.GREEN, () -> {
+                    if (draft.save()) {
+                        confirmAt = menu.time();
+                        menu.burstOnPopup(saveX + saveW / 2F, footY + 10F, HoloStyle.GREEN, 14, 40F);
+                        menu.burstOnPopup(feetX(), feetY() - 4F, HoloStyle.GREEN, 18, 45F);
+                    }
+                });
+        menu.hoverSound("cr.save", saveHot);
+        if (saveHot) c.tooltip(List.of(Component.translatable(K + "save").withStyle(ChatFormatting.BOLD),
+                Component.translatable(KEY + (ProfileClientCache.profile().born() ? "save.desc" : "save.desc_first"))
+                        .withStyle(ChatFormatting.GRAY)));
+    }
+
+    /** Desenho da Etapa 4.15.1 (kit desligado ou sem as pecas de onboarding). */
+    private void drawProcedural(HoloCanvas c, float w, float h, float since) {
+        int i = 1;
         // ---- palco do holograma (o jogador 3D e desenhado na passada em perspectiva, na frente daqui)
         c.stage(since, i++);
         float x = STAGE_X, y = STAGE_Y, sw = STAGE_W, sh = STAGE_H;

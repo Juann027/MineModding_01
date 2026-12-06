@@ -134,6 +134,9 @@ public final class CharacterCreationScreen extends RespectScreen {
         g.fillGradient(previewX1, previewY1, previewX2, previewY2, 0x00000000, 0x6030A060);
         int cx = (previewX1 + previewX2) / 2;
         Ui.glow(g, cx, previewY2 - 10, 40, 0x6043D17A);
+        // kit de onboarding (adaptador das telas convencionais): portal de retrato e pedestal em volta da previa
+        com.respectcraft.client.ui.ArcaneGui.anchored(g, "onboarding/character_pedestal", cx, previewY2 - 14, 0.5F, 1F);
+        com.respectcraft.client.ui.ArcaneGui.frame(g, left, top, panelWidth, panelHeight, true);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             float bob = Mth.sin((ticks + partialTick) * 0.08F) * 2F;

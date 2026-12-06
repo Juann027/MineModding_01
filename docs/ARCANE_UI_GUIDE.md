@@ -1,4 +1,4 @@
-# Arcane UI — guia (Etapa 4.17.1)
+# Arcane UI — guia (Etapa 4.17.1 + marco visual Arcane Onboarding & Elemental UI)
 
 O menu K usa o **Arcane UI Asset Kit V1** (pixel art entregue pela direção de arte) sobre a Arcane Interface procedural
 das Etapas 4.15/4.15.1. O kit é **dado**: catálogo de sprites, famílias de tema em JSON e componentes reutilizáveis que
@@ -132,3 +132,109 @@ As silhuetas de cada seção (Etapa 4.15.1) continuam: o kit entra dentro delas,
 
 Um lote por componente; nenhuma alocação por quadro nos componentes (o `SliceSink` é reaproveitado); cofre desenha só as
 linhas visíveis; listas filtradas/ordenadas em cache por sincronização + filtros + busca; um modelo 3D na vitrine.
+
+## Arcane Onboarding & Elemental UI (marco visual depois da Etapa 4.18.0)
+
+Marco **só visual e de cliente**, independente da numeração mecânica (as Etapas 4.18.1–4.18.4 continuam como estão).
+Handoff: [`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`](handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md).
+
+### Integração dos assets
+
+```
+ui_kits/arcane_onboarding_v1/source/   kit entregue, intocado (85 PNGs de produção, ASSET-CATALOG.json, previews, conceitos SVG, atlas)
+        │  tools/arcane/import_kit.py  (mesmo script e mesmo --check do V1: build_onboarding)
+        ▼
+textures/gui/arcane/elements/<id>_<16|32|64>.png    54 emblemas (franja limpa; arte violeta com teste estrito)
+textures/gui/arcane/rarity/<raridade>.png           6 selos (nine-slice [4,3,4,3]; rótulo sempre em texto do jogo)
+textures/gui/arcane/attributes/<attr>_track|_fill   12 barras (trilho nine-slice [3,1,3,1] + fillRect; preenchimento cortado)
+textures/gui/arcane/onboarding/*                    moldura de retrato, pedestal, friso, cantos, brasão, ícones, painel, placas
+arcane/catalog.json                                 o mesmo catálogo gerado (V1 + onboarding, 234 sprites)
+arcane/presentation.json                            ESCRITO À MÃO: perfis de Element, revelações por raridade, barras por atributo
+```
+
+- O kit V1 continua intocado e é importado como antes; nada dele foi regenerado.
+- Conceitos SVG, previews e atlas ficam só na fonte (referência de composição, nunca textura de jogo).
+- O bloco `rarityOdds` do catálogo do kit **não é importado**: chances vêm sempre do servidor (`ElementOddsSync`).
+- **Botões de placa:** as duas texturas de estado têm tamanhos nativos diferentes (96×46 e 96×58) e ornamentos fora da
+  placa (estrelas; redemoinhos no "selected"). O importador separa cada uma em **placa** (nine-slice, estrelas apagadas
+  copiando uma coluna lisa, para as bordas repetirem limpas) + até seis **peças** ancoradas (esquerda/centro/direita ×
+  cima/baixo da placa, campo `anchor`). No jogo a placa ocupa exatamente o retângulo lógico do botão em meia escala, em
+  todos os estados: rótulo e área de clique nunca se mexem.
+- Franja magenta: só pixels de borda; emblemas violeta (Crystal, Void, Gravity, Ender, Shadow, Wither, Sculk, Time) e o
+  brasão usam o teste estrito (`is_chroma_strict`); selos não são limpos (o contorno é a cor da raridade).
+
+### Convenções dos emblemas
+
+- Sprite `<ns>:elements/<path>_<tamanho>`; `ElementVisual.emblem(id, tamanho)` escolhe 16/32/64 (o menor nativo ≥ pedido).
+- **16** em selos/HUD/fita (cabeçalho do menu, espaços de Element no Body & Status, roleta de reserva); **32** na UI comum
+  (Overview, cartões de espaço da seção Element, abas elementais da árvore de Skills); **64** na manifestação central da
+  seção Element e na revelação da roleta.
+- Sem arte: `ArcaneDraw.emblemOrGem` desenha a gema procedural na cor do Element (kit desligado ou Element de addon sem PNG).
+
+### Perfis visuais de Element (`presentation.json` → `elements`)
+
+| Campo | Valores |
+|---|---|
+| `emblem` | base do sprite (padrão `<ns>:elements/<path>`) |
+| `accent`, `secondary` | cores da manifestação (padrão: cor registrada do Element) |
+| `motion` | `pulse`, `rise`, `fall`, `sway`, `flicker`, `crackle`, `orbit`, `hover`, `still` |
+| `ring`, `ring_speed` | `none`, `single`, `double`, `counter`, `triple`, `broken`; graus/s (sinal = sentido) — o anel de runas existente |
+| `particles`, `particle_count` | `embers`, `drops`, `dust`, `flakes`, `sparks`, `shards`, `bubbles`, `motes`, `ash`, `void`, `orbit`, `runes`, `none`; 0–24 |
+| `glow`, `scale` | 0–1,5; 0,6–1,4 |
+
+Um único desenhista (`ArcaneDraw.manifest`) para todos: Fire sobe brasas e tremula, Gravity tem corpos em órbitas
+inclinadas, Time três anéis em contra-rotação com marcas de mostrador, Lightning anel que salta e emblema que estala, etc.
+**Só visual**: nenhum campo é fraqueza, afinidade, resistência ou habilidade. Partículas procedurais limitadas (≤ 24,
+deterministas pelo tempo, sem alocação por quadro); movimento reduzido/movimento 0 = composição parada; alto contraste
+tira brilho e partículas.
+
+### Revelação por raridade (`presentation.json` → `rarities`)
+
+`rings`, `burst`, `flash`, `duration`, `orbiters`, `rays`, `sigil`, `stages` (`RarityReveal`). Common/Uncommon: brilho e
+faíscas contidos. Rare/Epic: sigilo em contra-rotação, órbitas e (Epic) raios. Legendary/Mythic: coreografia em etapas
+(pulsos antes do assentamento), mais anéis, raios e órbitas. O "flash" é um brilho local limitado pelo perfil e pelo
+controle de efeitos cinematográficos — nunca tela cheia, nunca pós-processamento. O `SelfTest` garante que a cerimônia
+nunca diminui com a raridade. A raridade sempre vem da ficha do servidor.
+
+### Criador de personagem — Arcane Mirror (`CreatorView.drawMirror`)
+
+Palco: o jogador 3D ao vivo (mesma passada em perspectiva de antes, relíquias equipadas incluídas) dentro da moldura de
+retrato, sobre o pedestal, com dois anéis de projeção achatados em contra-rotação. Manifestação ao abrir; pulso dourado
+na troca de corpo/Random; pulso verde no Save. Coluna da direita: **só as opções reais** — os dois corpos como cartões
+(ícones do kit, placa selecionada), roda do mouse troca; painel com a dica/estado do salvamento; Back, Random e Save em
+placas com os ícones do kit. Sem o kit: o desenho da Etapa 4.15.1 (`drawProcedural`).
+
+### Roleta de nascimento — Arcane Ritual of Origin (`RouletteView`)
+
+**A roda é a mesma** (`PrizeWheel`, geometria, fatias iguais, ponteiro, giro, chances escritas nas fatias, nota "Equal
+slices · % = real server odds"). Em volta: um painel único para resultado + atributos, friso sob o título, brasão do
+nascimento antes do resultado (gira mais rápido esperando o servidor), resultado com emblema 64 + manifestação +
+coreografia da raridade, selo com o rótulo traduzido e a chance real, atributos revelados nas barras do kit (brilho na
+ponta a cada revelação), Spin/Continue/Back em placas (Continue fica "selecionado" quando o resultado está pronto). Novo
+giro e Continuar com giro sobrando continuam pedindo o segundo clique. Para testar raridades raras sem mudar
+probabilidades: `/respectcraft admin roulette <jogador> <raridade>` (já existente, permissão 2).
+
+### Seção Element — Elemental Sanctum (`ElementView`)
+
+Santuário em prisma com a manifestação do Element no centro (emblema 64, perfil de dados, coreografia curta da raridade a
+cada visita), selo da raridade + chance do servidor, nome e descrição, cartões dos espaços primário/secundário (emblemas
+32; o secundário só quando liberado e preenchido) e a escada de raridades (selo do kit na raridade do jogador). Para ver
+outros Elements: `/respectcraft admin element replace <jogador> primary|secondary <element>`.
+
+### Outras seções e telas de reserva
+
+Overview (emblema + selo + barras do kit), fita do cabeçalho (emblema 16), Body & Status (emblema nos espaços), Skills
+(emblema na aba elemental; manifestação na árvore vazia). Quests, Alerts, Bounty Hunt e Relics não mudaram. As telas
+convencionais de reserva (`CharacterCreationScreen`, `BirthRouletteScreen`) usam o adaptador leve `client.ui.ArcaneGui`
+(só blit de sprites do catálogo: cantos, friso, pedestal, emblema) — não é um framework novo.
+
+### Como trocar ou estender a arte
+
+- **Trocar um emblema:** substitua o PNG no kit de origem e rode `python3 tools/arcane/import_kit.py` (ou, num pacote de
+  recursos, sobrescreva `textures/gui/arcane/elements/<id>_<tamanho>.png` com o mesmo tamanho).
+- **Element de addon:** catálogo próprio `assets/<ns>/arcane/catalog.json` com `elements/<path>_16|_32|_64` e, se quiser
+  movimento próprio, uma entrada em `assets/<ns>/arcane/presentation.json`. Nenhuma tela muda. Faltando arte, o log
+  avisa (`Arcane UI: emblem ... missing`) e a gema procedural aparece.
+- **Ajustar um perfil/raridade:** edite `presentation.json` (ou sobrescreva campos por um pacote: só os campos listados
+  mudam). F3+T recarrega.
+- **Desligar:** `arcaneSkin = false` (Display → Arcane) volta ao desenho procedural em todas as telas.

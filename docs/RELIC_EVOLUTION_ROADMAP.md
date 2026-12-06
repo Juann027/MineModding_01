@@ -2,7 +2,9 @@
 
 Documento de planejamento da evolução do Relic Framework depois da Etapa 4.17. **A Etapa 4.18.0 está implementada**
 (seção 1, handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)); as
-Etapas 4.18.1–4.18.4 continuam só planejadas. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
+Etapas 4.18.1–4.18.4 continuam só planejadas. O marco visual **Arcane Onboarding & Elemental UI** (depois da 4.18.0,
+só cliente, handoff [`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`](handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md)) não é uma
+etapa desta sequência e não renumera nada. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
 `CLAUDE.md`. Autoria de relíquias hoje: [`RELIC_DEVELOPMENT_GUIDE.md`](RELIC_DEVELOPMENT_GUIDE.md).
 
 Leia **só a seção da etapa** em que vai trabalhar. Cada etapa, quando começar, ganha handoff próprio em

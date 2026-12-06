@@ -33,6 +33,19 @@ public final class ArcaneSkin {
 
     static ArcaneThemes data() { return current; }
 
+    /**
+     * Onboarding kit: a catalog sprite for the conventional reserve screens ({@code client.ui.ArcaneGui}); empty with the
+     * kit off or the sprite missing (the screens keep their own drawing).
+     */
+    public static java.util.Optional<com.respectcraft.ui.arcane.ArcaneCatalog.Sprite> sprite(String ref) {
+        return active() ? current.catalog().get(ref) : java.util.Optional.empty();
+    }
+
+    /** Emblem sprite reference of an Element at a native size (data-driven profile; never null). */
+    public static String emblemRef(com.respectcraft.profile.Element e, int size) {
+        return current.presentation().element(e.id()).emblem(e.id(), size);
+    }
+
     /** Kit textures in use: on in the config and loaded. */
     static boolean active() { return HoloConfig.arcaneSkin() && current.ready(); }
 

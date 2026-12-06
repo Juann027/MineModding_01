@@ -67,19 +67,25 @@ final class SkillsView extends HoloView {
 
     SkillsView(HoloMenu menu) { super(menu, HoloCharacterScreen.Section.SKILLS); }
 
+    /** Aba da arvore elemental: emblema 32 do Element (kit de onboarding), senao o sigilo de antes. */
+    private static ResourceLocation elementIcon(Element e) {
+        ResourceLocation t = ArcaneDraw.emblemTexture(e, 32);
+        return t != null ? t : ELEMENT_SIGIL;
+    }
+
     private List<TreeTab> buildTabs(CharacterProfile p) {
         List<TreeTab> tabs = new ArrayList<>();
         Element primary = p.elementOrNull();
         if (primary != null) {
             tabs.add(new TreeTab("element:primary", tr(primary.translationKey()), primary.color(),
-                    ELEMENT_SIGIL, ELEMENT_BG, null, ElementSlot.PRIMARY, primary));
+                    elementIcon(primary), ELEMENT_BG, null, ElementSlot.PRIMARY, primary));
         }
         // Espaco secundario so entra na interface quando ja estiver liberado e preenchido.
         if (p.elemental().secondaryUnlocked()) {
             Element secondary = p.secondaryElementOrNull();
             if (secondary != null) {
                 tabs.add(new TreeTab("element:secondary", tr(secondary.translationKey()), secondary.color(),
-                        ELEMENT_SIGIL, ELEMENT_BG, null, ElementSlot.SECONDARY, secondary));
+                        elementIcon(secondary), ELEMENT_BG, null, ElementSlot.SECONDARY, secondary));
             }
         }
         for (SkillBranch b : SkillBranch.values()) {
@@ -239,7 +245,9 @@ final class SkillsView extends HoloView {
         List<SkillDef> defs = tab.skills();
         if (defs.isEmpty() && tab.isElemental()) {
             // Arvore elemental ainda sem nos registrados (ex.: outros 17 Elements nesta etapa).
-            c.sprite(ELEMENT_SIGIL, canvasX + canvasW / 2F, canvasY + canvasH * 0.42F, 42F,
+            // a manifestacao do proprio Element (perfil visual de dados) no lugar do sigilo generico
+            if (tab.element() != null) ArcaneDraw.manifest(c, tab.element(), canvasX + canvasW / 2F, canvasY + canvasH * 0.42F, 40F, 0.8F);
+            else c.sprite(ELEMENT_SIGIL, canvasX + canvasW / 2F, canvasY + canvasH * 0.42F, 42F,
                     HoloConfig.motion() > 0F ? c.time * 10F : 0F, Ui.alpha(tab.accent(), 0.28F), true);
             String emptyMsg = tr(KEY + "element_empty", tab.label());
             c.textCentered(Ui.fit(c.font, emptyMsg, (int) (canvasW - 20F)),

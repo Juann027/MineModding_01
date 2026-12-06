@@ -76,8 +76,10 @@ final class HoloNav {
                 int col = sp.rarity().color();
                 String spName = HoloView.tr(sp.translationKey());
                 String rarity = HoloView.tr(sp.rarity().translationKey());
-                c.text(Ui.fit(c.font, spName, (int) sw), sx, mid - 9F, col, true);
-                c.text(Ui.fit(c.font, rarity, (int) sw), sx, mid + 1F, Ui.lerpColor(col, c.muted(), 0.3F), false);
+                // emblema 16 do Element (kit de onboarding) antes do nome; sem arte, o texto ocupa a faixa inteira
+                float off = sw > 60F && ArcaneDraw.emblem(c, sp, sx, mid - 8F, 16F, 1F) ? 19F : 0F;
+                c.text(Ui.fit(c.font, spName, (int) (sw - off)), sx + off, mid - 9F, col, true);
+                c.text(Ui.fit(c.font, rarity, (int) (sw - off)), sx + off, mid + 1F, Ui.lerpColor(col, c.muted(), 0.3F), false);
                 if (c.over(sx, 0, sw, h)) c.tooltip(List.of(Component.literal(spName).withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)),
                         Component.literal(rarity).withStyle(ChatFormatting.GRAY),
                         Component.translatable(sp.translationKey() + ".desc").withStyle(ChatFormatting.GRAY)));

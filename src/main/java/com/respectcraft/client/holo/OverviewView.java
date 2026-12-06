@@ -41,14 +41,17 @@ final class OverviewView extends HoloView {
         if (sp != null) {
             int col = sp.rarity().color();
             String rarity = tr(sp.rarity().translationKey());
-            float pillW = c.font.width(rarity) + 8F;
+            float pillW = c.font.width(rarity) + 12F;
             c.caption(tr("gui.respectcraft.element"), x, y + 2F, c.muted());
-            c.pill(rarity, x + iw - pillW, y, col);
+            ArcaneDraw.rarityBadge(c, sp.rarity(), rarity, x + iw - pillW, y, false);
             y += 14F;
             String name = tr(sp.translationKey());
-            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 1.05F, 0.6F, iw);
-            c.glow(x + 24F, y + 6F, 30F, Ui.alpha(col, 0.22F));
-            c.type(HoloCanvas.Type.DISPLAY, name, x, y, size, col);
+            // emblema 32 do Element ao lado do nome (kit de onboarding; sem ele, a gema procedural)
+            float ex = 26F;
+            float size = c.fitSize(HoloCanvas.Type.DISPLAY, name, 1.05F, 0.6F, iw - ex);
+            c.glow(x + 12F, y + 6F, 26F, Ui.alpha(ArcaneDraw.elementAccent(sp), 0.25F));
+            ArcaneDraw.emblemOrGem(c, sp, x, y - 6F, 22F, 1F);
+            c.type(HoloCanvas.Type.DISPLAY, name, x + ex, y, size, col);
             float nameH = HoloCanvas.capHeight(HoloCanvas.Type.DISPLAY, size) + 4F;
             if (c.over(x, y - 2, iw, nameH + 22)) c.tooltip(List.of(
                     Component.literal(name).withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)),
@@ -91,8 +94,9 @@ final class OverviewView extends HoloView {
             c.text(tr("attribute.respectcraft." + attr.id()), ax, ay, c.text(), false);
             String num = String.valueOf(v);
             c.type(HoloCanvas.Type.MONO, num, ax + colW - c.measure(HoloCanvas.Type.MONO, num, 1.2F), ay + 0.5F, 1.2F, HoloStyle.GOLD);
-            c.bar(ax, ay + 10F, colW, 3F, v / (float) CharacterAttribute.MAX * HoloAnim.outCubic(grow), attr.color(),
-                    CharacterAttribute.MAX, false);
+            float frac = v / (float) CharacterAttribute.MAX * HoloAnim.outCubic(grow);
+            if (!ArcaneDraw.attributeBar(c, attr.id(), ax, ay + 9F, colW, 5F, frac))
+                c.bar(ax, ay + 10F, colW, 3F, frac, attr.color(), CharacterAttribute.MAX, false);
             if (c.over(ax, ay - 1, colW, 16)) c.tooltip(List.of(
                     Component.translatable("attribute.respectcraft." + attr.id()).withStyle(ChatFormatting.BOLD),
                     Component.literal(v + " / " + CharacterAttribute.MAX).withStyle(ChatFormatting.GRAY)));
