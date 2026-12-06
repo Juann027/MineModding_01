@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "P": { "item": "minecraft:ender_pearl" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "pattern": ["APA", "GAG", "OOO"],
+  "result": { "count": 1, "id": "respectcraft:dimension_rifter" }
+}

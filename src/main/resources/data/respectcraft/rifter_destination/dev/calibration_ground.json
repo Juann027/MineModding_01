@@ -1,0 +1,14 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.calibration_ground",
+    "description": "destination.respectcraft.dev.calibration_ground.desc",
+    "art": "destinations/astral",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "code",
+  "codes": ["DEVX-CA7B"],
+  "target": { "type": "dimension", "dimension": "minecraft:overworld", "arrival": { "mode": "spawn", "radius": 12 } },
+  "dev_only": true,
+  "order": 900
+}

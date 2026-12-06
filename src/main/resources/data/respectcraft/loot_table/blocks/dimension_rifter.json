@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:block_state_property", "block": "respectcraft:dimension_rifter", "properties": { "half": "lower" } },
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [ { "type": "minecraft:item", "name": "respectcraft:dimension_rifter" } ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "respectcraft:blocks/dimension_rifter"
+}

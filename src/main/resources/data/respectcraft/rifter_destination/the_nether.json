@@ -1,0 +1,21 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.the_nether",
+    "description": "destination.respectcraft.the_nether.desc",
+    "art": "destinations/nether_like",
+    "sky": "backgrounds/violet_nebula"
+  },
+  "discovery": "public",
+  "target": { "type": "dimension", "dimension": "minecraft:the_nether", "arrival": { "mode": "cavern", "max_y": 120, "radius": 16 } },
+  "environment": {
+    "temperature": "rifter.env.value.scorching",
+    "gravity": "rifter.env.value.normal",
+    "atmosphere": "rifter.env.value.breathable",
+    "summary": "destination.respectcraft.the_nether.summary"
+  },
+  "requirements": [
+    { "type": "item", "item": "minecraft:ender_pearl", "count": 1, "consume": "on_unlock" }
+  ],
+  "order": 10
+}

@@ -141,7 +141,9 @@ public final class RespectCraftCommands {
                 // Etapa 4.12: diagnostico do Custom Rig Framework.
                 .then(com.respectcraft.rig.RigCommands.node())
                 .then(com.respectcraft.entity.fruit.FruitCommands.node())
-                .then(com.respectcraft.relic.RelicCommands.node()));
+                .then(com.respectcraft.relic.RelicCommands.node())
+                // Dimension Rifter (Phase 1): preview, catalog check, codes, journal, placement check.
+                .then(com.respectcraft.rifter.RifterCommands.node()));
     }
 
     /** Linhas do painel Body & Status do jogador, calculadas no servidor pelos mesmos provedores do cliente. */

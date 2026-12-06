@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=north,half=upper": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=south,half=lower": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=south,half=upper": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=east,half=lower": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=east,half=upper": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=west,half=lower": {
+      "model": "respectcraft:block/dimension_rifter"
+    },
+    "facing=west,half=upper": {
+      "model": "respectcraft:block/dimension_rifter"
+    }
+  }
+}

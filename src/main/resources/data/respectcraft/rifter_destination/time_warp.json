@@ -1,0 +1,17 @@
+{
+  "kind": "secret",
+  "display": {
+    "name": "destination.respectcraft.time_warp",
+    "description": "destination.respectcraft.time_warp.desc",
+    "art": "destinations/oceanic",
+    "sky": "backgrounds/cold_nebula"
+  },
+  "discovery": "secret",
+  "codes": ["W4RP-ECH5"],
+  "target": { "type": "sealed", "reason": "rifter.sealed.time_warp" },
+  "environment": {
+    "atmosphere": "rifter.env.value.dense_fog",
+    "summary": "destination.respectcraft.time_warp.summary"
+  },
+  "order": 30
+}
