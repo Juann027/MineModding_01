@@ -26,6 +26,33 @@ public final class RiftRegions {
         return rz * GRID + rx;
     }
 
+    /** Chebyshev distance of a column from a region's centre. */
+    public static int distance(int blockX, int blockZ, int index) {
+        return Math.max(Math.abs(blockX - centerX(index)), Math.abs(blockZ - centerZ(index)));
+    }
+
+    /**
+     * Whether a column is inside the region's generation footprint (the void radius plus one chunk). Only chunks here can
+     * carry terrain, so only they touch a free region (Phase 2.1).
+     */
+    public static boolean inFootprint(int blockX, int blockZ, int index) {
+        return distance(blockX, blockZ, index) <= VOID_RADIUS + 16;
+    }
+
+    /**
+     * Movement bound of a destination (Phase 2.1 isolation): a player of region {@code index} farther than this from its
+     * centre is brought back. It leaves {@link #NEIGHBOUR_GAP} blocks to the nearest neighbour footprint, so a server view
+     * distance up to {@link #SAFE_VIEW_CHUNKS} chunks never generates a neighbour's footprint.
+     */
+    public static final int BOUND = VOID_RADIUS + 140;
+    public static final int NEIGHBOUR_GAP = SIZE - VOID_RADIUS - 16 - BOUND;
+    public static final int SAFE_VIEW_CHUNKS = NEIGHBOUR_GAP / 16;
+
+    /** Whether a column is inside the movement bound of region {@code index}. */
+    public static boolean inBound(int blockX, int blockZ, int index) {
+        return index >= 0 && index < MAX_REGIONS && distance(blockX, blockZ, index) <= BOUND;
+    }
+
     /** 1 inside the land radius, 0 beyond the void radius, smooth in between (square distance). */
     public static double falloff(int blockX, int blockZ, int index) {
         double d = Math.max(Math.abs(blockX - centerX(index)), Math.abs(blockZ - centerZ(index)));

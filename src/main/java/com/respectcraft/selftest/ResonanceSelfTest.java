@@ -55,6 +55,7 @@ final class ResonanceSelfTest {
         terrain(f, cat);
         refusals(f);
         journal(f);
+        hardening(f, cat);
     }
 
     private static void check(List<String> f, boolean ok, String what) {
@@ -300,5 +301,135 @@ final class ResonanceSelfTest {
         // The "code" requirement follows the journal, not the player's inventory.
         RifterRequirement code = RifterRequirement.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"type\":\"code\"}")).result().orElse(null);
         check(f, code != null, "code requirement parses");
+    }
+
+    /**
+     * Terrain algorithm v1 golden values: a fixed profile (independent of the shipped data) must keep producing exactly
+     * these fingerprints. A change to RiftTerrain/ore veins that moves a block fails here: add a new algorithm instead.
+     */
+    static final long GOLDEN_V1_A = 0xcf9b5f7da688989fL, GOLDEN_V1_B = 0x9329a685ce8a83b3L;
+
+    static GenerationProfile goldenProfile(long seed, double water, double floating, double temperature) {
+        Map<String, Double> props = new java.util.TreeMap<>(Map.of(ResonanceProperty.ELEVATION, 0.55, ResonanceProperty.WATER, water,
+                ResonanceProperty.MOUNTAINS, 0.6, ResonanceProperty.FLOATING, floating, ResonanceProperty.CAVES, 0.4,
+                ResonanceProperty.ORES, 0.5, ResonanceProperty.RARE, 0.3, ResonanceProperty.TEMPERATURE, temperature,
+                ResonanceProperty.DIVERSITY, 0.5, ResonanceProperty.BIOME_SCALE, 0.4));
+        List<GenerationProfile.BiomeEntry> biomes = List.of(
+                new GenerationProfile.BiomeEntry("minecraft:plains", "respectcraft:temperate", Optional.empty(), Optional.empty()),
+                new GenerationProfile.BiomeEntry("minecraft:forest", "respectcraft:temperate", Optional.empty(), Optional.empty()),
+                new GenerationProfile.BiomeEntry("minecraft:stony_peaks", "respectcraft:peaks", Optional.of("minecraft:stone"), Optional.empty()));
+        return GenerationProfile.of(1, seed, GenerationProfile.ORIGIN_SEED, "respectcraft:terrestrial", List.of(), props, biomes, Map.of(),
+                ResonanceResolver.NATIVE_PROVIDER, "", Optional.empty());
+    }
+
+    /** Phase 2.1: region slots, save robustness, isolation rule, algorithm versioning, material influence statistics. */
+    private static void hardening(List<String> f, ResonanceCatalog cat) {
+        // -- golden terrain fingerprints (algorithm v1)
+        long ga = new RiftTerrain(goldenProfile(123456789L, 0.35, 0.0, 0.5), 3).fingerprint();
+        long gb = new RiftTerrain(goldenProfile(987654321L, 0.6, 0.8, 0.9), 40).fingerprint();
+        check(f, ga == new RiftTerrain(goldenProfile(123456789L, 0.35, 0.0, 0.5), 3).fingerprint(), "terrain fingerprint deterministic");
+        check(f, ga == GOLDEN_V1_A && gb == GOLDEN_V1_B, "terrain algorithm v1 changed without a new algorithm number (fingerprints "
+                + Long.toHexString(ga) + "L / " + Long.toHexString(gb) + "L)");
+        check(f, RiftTerrain.supported(RiftTerrain.ALGORITHM) && !RiftTerrain.supported(RiftTerrain.ALGORITHM + 1), "only implemented algorithms are supported");
+
+        // -- region slots: first claim wins, footprint only
+        RiftTerrain t = new RiftTerrain(goldenProfile(5, 0.4, 0, 0.5), 3);
+        com.respectcraft.rifter.worldgen.RiftRegionTable table = new com.respectcraft.rifter.worldgen.RiftRegionTable();
+        check(f, table.resolve(3, RiftRegions.centerX(3), RiftRegions.centerZ(3)) == null && table.touched(3), "void chunk of a free region touches it");
+        check(f, table.resolve(4, RiftRegions.centerX(4) + RiftRegions.VOID_RADIUS + 120, RiftRegions.centerZ(4)) == null && table.free(4),
+                "margin chunk never uses up a free region");
+        check(f, RiftRegions.SAFE_VIEW_CHUNKS >= 16, "isolation bound leaves room for view distance 16 (" + RiftRegions.SAFE_VIEW_CHUNKS + ")");
+        com.respectcraft.rifter.worldgen.RiftProfileStore race = new com.respectcraft.rifter.worldgen.RiftProfileStore();
+        race.putIfAbsent("respectcraft:rift/a", goldenProfile(1, 0.4, 0, 0.5), 1);
+        race.table().resolve(0, 0, 0);
+        check(f, race.allocate("respectcraft:rift/a", 8) == 1, "allocation skips a touched region");
+        // Concurrent claim: a worker resolving while the server assigns. Exactly one wins every time.
+        int bad = 0;
+        for (int i = 0; i < 200; i++) {
+            com.respectcraft.rifter.worldgen.RiftProfileStore st = new com.respectcraft.rifter.worldgen.RiftProfileStore();
+            st.putIfAbsent("respectcraft:rift/x", goldenProfile(i, 0.4, 0, 0.5), 1);
+            RiftTerrain[] seen = new RiftTerrain[1];
+            java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+            Thread w = new Thread(() -> {
+                try { go.await(); } catch (InterruptedException ignored) { }
+                seen[0] = st.table().resolve(0, 8, 8);
+            });
+            w.start();
+            go.countDown();
+            int region = st.allocate("respectcraft:rift/x", 1);
+            try { w.join(2000); } catch (InterruptedException ignored) { }
+            RiftTerrain after = st.table().resolve(0, 8, 8);
+            // Either the server allocated first (the worker generated that terrain) or the worker touched first (no terrain).
+            boolean ok = region == 0 ? after != null && seen[0] == after : region == -1 && seen[0] == null && after == null && st.table().touched(0);
+            if (!ok) bad++;
+        }
+        check(f, bad == 0, "allocation and chunk workers never disagree (" + bad + " of 200)");
+
+        // -- save robustness
+        com.respectcraft.rifter.worldgen.RiftProfileStore src = new com.respectcraft.rifter.worldgen.RiftProfileStore();
+        src.putIfAbsent("respectcraft:rift/good", goldenProfile(11, 0.4, 0, 0.5), 1);
+        src.allocate("respectcraft:rift/good", 8);
+        net.minecraft.nbt.CompoundTag tag = src.toTag();
+        net.minecraft.nbt.CompoundTag entries = tag.getCompound("profiles");
+        net.minecraft.nbt.CompoundTag good = entries.getCompound("respectcraft:rift/good");
+        net.minecraft.nbt.CompoundTag broken = new net.minecraft.nbt.CompoundTag();
+        broken.putString("profile", "garbage");
+        broken.putInt("region", 5);
+        entries.put("respectcraft:rift/broken", broken);
+        net.minecraft.nbt.CompoundTag dupA = good.copy(), dupB = good.copy(), future = good.copy(), outside = good.copy(), legacy = good.copy();
+        dupA.putInt("region", 7);
+        dupB.putInt("region", 7);
+        future.putInt("region", 9);
+        future.putInt("algorithm", 99);
+        outside.putInt("region", 5000);
+        legacy.putInt("region", 12);
+        legacy.remove("algorithm");
+        entries.put("respectcraft:rift/dup_a", dupA);
+        entries.put("respectcraft:rift/dup_b", dupB);
+        entries.put("respectcraft:rift/future", future);
+        entries.put("respectcraft:rift/outside", outside);
+        entries.put("respectcraft:rift/legacy", legacy);
+        tag.put("touched", new net.minecraft.nbt.IntArrayTag(new int[]{11}));
+        com.respectcraft.rifter.worldgen.RiftProfileStore loaded = com.respectcraft.rifter.worldgen.RiftProfileStore.fromTag(tag);
+        var tb = loaded.table();
+        check(f, loaded.usable("respectcraft:rift/good") && tb.terrain(0) != null, "readable entry keeps its region");
+        check(f, tb.mark(5) == com.respectcraft.rifter.worldgen.RiftRegionTable.Mark.CORRUPT && loaded.size() == 7, "unreadable entry kept, its region quarantined");
+        check(f, tb.mark(7) == com.respectcraft.rifter.worldgen.RiftRegionTable.Mark.CONFLICT && !loaded.usable("respectcraft:rift/dup_a"),
+                "two claims on one region quarantine it");
+        check(f, tb.mark(9) == com.respectcraft.rifter.worldgen.RiftRegionTable.Mark.UNSUPPORTED && !loaded.usable("respectcraft:rift/future"),
+                "unknown terrain algorithm quarantined");
+        check(f, loaded.get("respectcraft:rift/outside").region() == -1, "region outside the grid released");
+        check(f, loaded.get("respectcraft:rift/legacy").algorithm() == 1 && loaded.usable("respectcraft:rift/legacy"), "Phase 2 entry = algorithm 1");
+        check(f, tb.touched(11), "touched regions survive a save");
+        int fresh = loaded.allocate("respectcraft:rift/outside", 16);
+        check(f, fresh >= 0 && fresh != 5 && fresh != 7 && fresh != 9 && fresh != 11 && fresh != 12 && fresh != 0, "allocation avoids every taken region (" + fresh + ")");
+        net.minecraft.nbt.CompoundTag again = loaded.toTag();
+        check(f, again.getCompound("profiles").getCompound("respectcraft:rift/broken").equals(broken), "unreadable entry saved back unchanged");
+        check(f, com.respectcraft.rifter.worldgen.RiftProfileStore.fromTag(again).table().mark(7) == com.respectcraft.rifter.worldgen.RiftRegionTable.Mark.CONFLICT,
+                "quarantine is recomputed after a save");
+
+        // -- isolation rule
+        java.util.function.IntPredicate only2 = r -> r == 2;
+        check(f, com.respectcraft.rifter.RiftIsolation.allowed(RiftRegions.centerX(2), RiftRegions.centerZ(2), only2), "own region allowed");
+        check(f, !com.respectcraft.rifter.RiftIsolation.allowed(RiftRegions.centerX(2) + RiftRegions.BOUND + 1, RiftRegions.centerZ(2), only2),
+                "beyond the bound not allowed");
+        check(f, !com.respectcraft.rifter.RiftIsolation.allowed(RiftRegions.centerX(3), RiftRegions.centerZ(3), only2), "another destination not allowed");
+        check(f, !com.respectcraft.rifter.RiftIsolation.allowed(-5000, -5000, r -> true), "outside the grid not allowed");
+
+        // -- material influence (resolver v2): committed recipes mostly give their own archetypes, small amounts only nudge
+        Set<String> rocky = Set.of("respectcraft:mountainous", "respectcraft:barren", "respectcraft:volcanic");
+        var heavy = ResonanceResolver.analyze(cat, List.of(m("stone", 64), m("obsidian", 8)));
+        var s = com.respectcraft.rifter.resonance.ResonanceSurvey.run(cat, heavy, 96, 64);
+        double expected = rocky.stream().mapToDouble(a -> heavy.odds().getOrDefault(a, 0.0)).sum();
+        check(f, expected >= 0.7 && s.share(rocky) >= 0.6, "stone + obsidian mostly rocky (expected " + (int) (expected * 100) + "%, measured "
+                + (int) (s.share(rocky) * 100) + "%)");
+        var light = ResonanceResolver.analyze(cat, List.of(m("stone", 2)));
+        check(f, light.focus() > 0 && light.focus() < 0.25, "a few items only nudge the odds (focus " + light.focus() + ")");
+        check(f, ResonanceResolver.analyze(cat, List.of()).focus() == 0, "no materials, base odds");
+        var sea = com.respectcraft.rifter.resonance.ResonanceSurvey.run(cat, ResonanceResolver.analyze(cat, List.of(m("prismarine", 32))), 48, 64);
+        var dry = com.respectcraft.rifter.resonance.ResonanceSurvey.run(cat, ResonanceResolver.analyze(cat, List.of(m("sand", 32))), 48, 64);
+        check(f, sea.water() > dry.water() + 15, "prismarine gives more sea than sand (" + (int) sea.water() + "% vs " + (int) dry.water() + "%)");
+        var sky = com.respectcraft.rifter.resonance.ResonanceSurvey.run(cat, ResonanceResolver.analyze(cat, List.of(m("ender_pearl", 16), m("amethyst_shard", 16))), 48, 64);
+        check(f, sky.floating() > sea.floating() + 5, "pearls give floating land (" + (int) sky.floating() + "% vs " + (int) sea.floating() + "%)");
     }
 }

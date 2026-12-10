@@ -49,6 +49,11 @@ public final class RiftSession {
     final RifterRules.Limiter previewLimiter = new RifterRules.Limiter(2, 1200, 200);
     long travelReadyAt;
     long tetherReadyAt;
+    /** Isolation (Phase 2.1): last on-ground position inside an authorized rift region (never reset by {@link #reset}). */
+    @Nullable Vec3 safePos;
+    int safeRegion = -1;
+    /** Game time of the last isolation recovery (message throttle). */
+    long lastRecovery = Long.MIN_VALUE;
 
     public boolean active() { return kind != Kind.NONE; }
 

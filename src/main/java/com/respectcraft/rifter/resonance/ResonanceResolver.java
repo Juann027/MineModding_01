@@ -33,6 +33,13 @@ public final class ResonanceResolver {
     public static final int MAX_BIOMES = 8;
     /** Seeded variation of GENERATION terrain properties (± half of this), so seed-only profiles still differ. */
     static final double VARIATION = 0.12;
+    /** Total archetype bonus at which materials and base weights count equally (resolver v2). */
+    public static final double FOCUS_HALF = 1.5;
+    /**
+     * Salt of the seeded stream. Stays 1 when {@link GenerationProfile#VERSION} changes for a reason that does not touch
+     * the draws (v2 only changed the odds), so seed-only PRC signatures keep resolving to the same archetype and numbers.
+     */
+    static final int STREAM_SALT = 1;
 
     /** Phase 1 signature archetypes (legacy {@code ProceduralSignatures.ARCHETYPES}) → Phase 2 archetypes. */
     public static final Map<String, String> LEGACY = Map.ofEntries(
@@ -50,11 +57,11 @@ public final class ResonanceResolver {
 
     public record Analysis(List<GenerationProfile.MaterialAmount> materials, Map<String, Double> modifiers,
                            Map<String, Double> odds, Map<String, Double> familyBonus, Optional<String> guaranteed,
-                           List<String> discovers, Error error, String errorDetail) {
+                           List<String> discovers, Error error, String errorDetail, double focus) {
         public boolean ok() { return error == null; }
 
         static Analysis fail(List<GenerationProfile.MaterialAmount> m, Error e, String detail) {
-            return new Analysis(m, Map.of(), Map.of(), Map.of(), Optional.empty(), List.of(), e, detail);
+            return new Analysis(m, Map.of(), Map.of(), Map.of(), Optional.empty(), List.of(), e, detail, 0);
         }
     }
 
@@ -114,21 +121,33 @@ public final class ResonanceResolver {
         if (guaranteed != null && restrict != null && !restrict.contains(guaranteed)) {
             return Analysis.fail(input, Error.GUARANTEE_CONFLICT, guaranteed);
         }
-        Map<String, Double> odds = new LinkedHashMap<>();
-        double total = 0;
+        // Archetype odds (resolver v2, Phase 2.1): a mix of the base distribution (archetype weights) and the material
+        // distribution (archetype bonuses of the inserted materials), weighted by the resonance focus
+        // s = B / (B + FOCUS_HALF), B = total bonus. A handful of items nudges the odds; a committed recipe (B >= ~5) makes
+        // its archetypes ~75–80% likely while every allowed archetype keeps a chance. v1 added the bonuses to the base
+        // weights, so 64 stone + 8 obsidian still left rocky worlds at about one in three.
+        Map<String, Double> base = new LinkedHashMap<>(), bonus = new LinkedHashMap<>();
+        double baseTotal = 0, bonusTotal = 0;
         for (ArchetypeDefinition a : catalog.archetypes().values()) {
-            double w = (restrict != null && !restrict.contains(a.id())) ? 0 : Math.max(0, a.weight() + archBonus.getOrDefault(a.id(), 0.0));
-            if (guaranteed != null) w = a.id().equals(guaranteed) ? 1 : 0;
-            if (w > 0) {
-                odds.put(a.id(), w);
-                total += w;
-            }
+            if (restrict != null && !restrict.contains(a.id())) continue;
+            if (guaranteed != null && !a.id().equals(guaranteed)) continue;
+            double b = Math.max(0, a.weight()), x = Math.max(0, archBonus.getOrDefault(a.id(), 0.0));
+            if (guaranteed != null) b = 1;
+            if (b + x <= 0) continue;
+            base.put(a.id(), b);
+            bonus.put(a.id(), x);
+            baseTotal += b;
+            bonusTotal += x;
         }
-        if (total <= 0) return Analysis.fail(input, Error.NO_ARCHETYPE, "");
-        final double t = total;
-        odds.replaceAll((k, v) -> v / t);
+        if (baseTotal + bonusTotal <= 0) return Analysis.fail(input, Error.NO_ARCHETYPE, "");
+        double focus = guaranteed != null || bonusTotal <= 0 ? 0 : baseTotal <= 0 ? 1 : bonusTotal / (bonusTotal + FOCUS_HALF);
+        Map<String, Double> odds = new LinkedHashMap<>();
+        for (String id : base.keySet()) {
+            double p = (baseTotal > 0 ? (1 - focus) * base.get(id) / baseTotal : 0) + (bonusTotal > 0 ? focus * bonus.get(id) / bonusTotal : 0);
+            if (p > 0) odds.put(id, p);
+        }
         return new Analysis(input, java.util.Collections.unmodifiableMap(modifiers), java.util.Collections.unmodifiableMap(odds),
-                java.util.Collections.unmodifiableMap(famBonus), Optional.ofNullable(guaranteed), List.copyOf(discovers), null, "");
+                java.util.Collections.unmodifiableMap(famBonus), Optional.ofNullable(guaranteed), List.copyOf(discovers), null, "", focus);
     }
 
     private static void add(Map<String, Double> into, Map<String, Double> values, double factor, double lo, double hi) {
@@ -142,7 +161,7 @@ public final class ResonanceResolver {
     public static GenerationProfile resolve(ResonanceCatalog catalog, Analysis analysis, long seed, String origin,
                                             Optional<String> legacyArchetype) {
         if (!analysis.ok()) throw new IllegalArgumentException("analysis failed: " + analysis.error());
-        SplittableRandom r = new SplittableRandom(mix(seed, GenerationProfile.VERSION));
+        SplittableRandom r = new SplittableRandom(mix(seed, STREAM_SALT));
         // Always draw, so the stream position does not depend on which branch picked the archetype.
         double roll = r.nextDouble();
         String archetype = analysis.guaranteed().orElse(null);

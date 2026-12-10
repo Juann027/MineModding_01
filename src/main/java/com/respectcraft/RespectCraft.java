@@ -148,6 +148,12 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onDeath);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onChangedDimension);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onTeleport);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onPortalSpawn);
         modBus.addListener(ProfileService::onConfigReload);
         NeoForge.EVENT_BUS.addListener(RespectCraftCommands::register);
         NeoForge.EVENT_BUS.addListener(ProfileService::onLogin);

@@ -19,13 +19,15 @@ import java.util.TreeMap;
  * material definitions ({@link #fingerprint} = hash of the definitions that were used, to tell whether a recipe would
  * resolve the same elsewhere), from the destination identity (its code/id) and from the physical region (allocated later).
  *
- * <p>{@link #version} is the resolver/generator algorithm. A future algorithm adds a new version; providers keep the old
- * one for stored profiles (version 1 = {@code RiftTerrain} as of Phase 2). Field names are persistent ids.
+ * <p>{@link #version} is the <b>resolver</b> version: how player inputs became these numbers (1 = Phase 2; 2 = Phase 2.1,
+ * archetype odds weighted by the resonance focus). It never changes a stored profile, only how a portable recipe (PRC seed
+ * + materials) resolves. The <b>terrain</b> algorithm that turns a profile into blocks is versioned separately, per
+ * allocated region ({@code RiftProfileStore.Stored#algorithm}, {@code RiftTerrain#ALGORITHM}). Field names are persistent ids.
  */
 public record GenerationProfile(int version, long seed, String origin, String archetype, List<MaterialAmount> materials,
                                 Map<String, Double> properties, List<BiomeEntry> biomes, Map<String, String> blocks,
                                 String provider, String fingerprint, Optional<String> preset) {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final String ORIGIN_RANDOM = "random", ORIGIN_SEED = "seed", ORIGIN_SIGNATURE = "signature";
 
     public record MaterialAmount(String material, int count) {

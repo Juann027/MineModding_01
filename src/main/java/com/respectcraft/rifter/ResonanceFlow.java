@@ -150,6 +150,7 @@ final class ResonanceFlow {
         });
         List<Component> mods = modifierLines(a.modifiers(), 16);
         if (a.guaranteed().isPresent()) mods.add(0, Component.translatable("rifter.resonance.guaranteed", archetypeName(catalog, a.guaranteed().get())));
+        else mods.add(0, Component.translatable("rifter.resonance.focus", (int) Math.round(a.focus() * 100)));
         for (String d : a.discovers()) mods.add(Component.translatable("rifter.resonance.attunes"));
         mods.add(Component.translatable("rifter.profile.legend"));
         Component cost = RifterService.consumes(player) && RifterConfig.consumeResonance()

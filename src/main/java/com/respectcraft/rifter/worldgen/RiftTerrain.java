@@ -16,6 +16,17 @@ import javax.annotation.Nullable;
  * {@code resources.ores}/{@code resources.rare} (extra ore veins, see {@code RiftChunkGenerator}).
  */
 public final class RiftTerrain {
+    /**
+     * Terrain algorithm implemented by this class (Phase 2.1 versioning). Stamped on every allocated region of the
+     * {@link RiftProfileStore}; a region stamped with an algorithm this build does not implement is quarantined (no new
+     * chunk is ever generated there with different code). Any change that alters a block of an existing profile (columns,
+     * caves, biome cells, ore veins, palette) must add a new algorithm number and keep this one: the self-test compares
+     * {@link #fingerprint} of fixed profiles with the recorded {@link #GOLDEN_V1} values, so an unversioned change fails CI.
+     */
+    public static final int ALGORITHM = 1;
+
+    public static boolean supported(int algorithm) { return algorithm == ALGORITHM; }
+
     public static final int MIN_Y = 0, HEIGHT = 320, MAX_Y = MIN_Y + HEIGHT - 1;
     public static final int ISLAND_BASE = 150;
 
@@ -156,6 +167,80 @@ public final class RiftTerrain {
             }
         }
         return (int) Long.remainderUnsigned(bestHash >>> 32, n);
+    }
+
+    /** One ore vein of a chunk: start (local x/z, world y), block kind, length and the walk directions (0–5). */
+    public record Vein(int x, int y, int z, int kind, int[] walk) {}
+
+    /** Ore kinds of {@link #veins} (index = persistent part of algorithm v1). */
+    public static final int ORE_COAL = 0, ORE_IRON = 1, ORE_COPPER = 2, ORE_GOLD = 3, ORE_DIAMOND = 4, ORE_EMERALD = 5;
+
+    /**
+     * {@code resources.ores}: up to 10 extra veins per chunk; {@code resources.rare}: share of diamond/emerald veins. Pure
+     * (the chunk generator only replaces stone-like blocks along each walk), part of algorithm v1.
+     */
+    public java.util.List<Vein> veins(int chunkX, int chunkZ) {
+        double ores = profile.get(ResonanceProperty.ORES), rare = profile.get(ResonanceProperty.RARE);
+        int count = (int) Math.round(ores * 10);
+        if (count <= 0) return java.util.List.of();
+        java.util.List<Vein> out = new java.util.ArrayList<>(count);
+        java.util.SplittableRandom r = new java.util.SplittableRandom(hash(profile.seed() ^ 0x0E5L, chunkX, chunkZ));
+        for (int v = 0; v < count; v++) {
+            int lx = r.nextInt(16), lz = r.nextInt(16);
+            Column c = column(chunkX * 16 + lx, chunkZ * 16 + lz);
+            if (!c.hasGround() || c.ground() < 10) continue;
+            int y = 4 + r.nextInt(Math.max(1, Math.min(c.ground() - 6, 120)));
+            double roll = r.nextDouble();
+            int kind;
+            if (roll < rare * 0.6) kind = rare > 0.5 && r.nextBoolean() ? ORE_EMERALD : ORE_DIAMOND;
+            else {
+                int k = r.nextInt(11);
+                kind = k < 4 ? ORE_COAL : k < 7 ? ORE_IRON : k < 10 ? ORE_COPPER : ORE_GOLD;
+            }
+            int size = 3 + r.nextInt(6);
+            int[] walk = new int[size];
+            for (int i = 0; i < size; i++) walk[i] = r.nextInt(6);
+            out.add(new Vein(lx, y, lz, kind, walk));
+        }
+        return out;
+    }
+
+    /**
+     * Deterministic digest of everything algorithm v1 produces for this terrain: columns on a grid over the whole region,
+     * cave carving samples, biome cells, ore veins of sample chunks and the landing. Used by the self-test (golden values)
+     * and by {@code /respectcraft rifter regions verify}.
+     */
+    public long fingerprint() {
+        long h = 0xcbf29ce484222325L;
+        int cx = RiftRegions.centerX(region), cz = RiftRegions.centerZ(region);
+        for (int dx = -RiftRegions.VOID_RADIUS; dx <= RiftRegions.VOID_RADIUS; dx += 40) {
+            for (int dz = -RiftRegions.VOID_RADIUS; dz <= RiftRegions.VOID_RADIUS; dz += 40) {
+                int x = cx + dx, z = cz + dz;
+                Column c = column(x, z);
+                h = mix(h, c.ground());
+                h = mix(h, c.sea());
+                h = mix(h, c.islandTop());
+                h = mix(h, c.islandBottom());
+                h = mix(h, biomeIndex(x, z));
+                if (c.hasGround()) for (int y = 8; y < c.ground(); y += 24) h = mix(h, cave(x, y, z, c.ground()) ? 1 : 0);
+            }
+        }
+        for (int k = -2; k <= 2; k++) {
+            for (Vein v : veins((cx >> 4) + k * 7, (cz >> 4) - k * 5)) {
+                h = mix(h, v.x() * 31L + v.z() * 997L + v.y() * 65537L + v.kind());
+                for (int w : v.walk()) h = mix(h, w);
+            }
+        }
+        int[] land = landing();
+        h = mix(h, land == null ? -1 : land[0] * 31L + land[1] * 7L + land[2]);
+        h = mix(h, (lavaSea() ? 2 : 0) + (frozenSea() ? 1 : 0));
+        return h;
+    }
+
+    private static long mix(long h, long v) {
+        h ^= v;
+        h *= 0x100000001b3L;
+        return h ^ (h >>> 29);
     }
 
     static long hash(long seed, int a, int b) {

@@ -41,8 +41,14 @@ public final class RiftWorldgen {
 
     public static void onLevelLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level && level.getChunkSource().getGenerator() instanceof RiftChunkGenerator gen) {
-            gen.attach(RiftProfileStore.get(level.getServer()).table());
-            RespectCraft.LOGGER.info("RespectCraft rift level {} attached ({} allocated regions)", level.dimension().location(), gen.table().size());
+            RiftProfileStore store = RiftProfileStore.get(level.getServer());
+            // Before any chunk of the level is generated: regions whose footprint already has chunks on disk are never
+            // handed out again, even if the saved touched set was lost (unreadable store, restored backup).
+            int reserved = store.reserveGenerated(RiftRegionFiles.regionsWithChunks(level.getServer()));
+            gen.attach(store.table());
+            RiftProfileStore.Report r = store.report(Integer.MAX_VALUE);
+            RespectCraft.LOGGER.info("RespectCraft rift level {} attached: {} profiles, {} allocated, {} touched ({} reserved from region files), {} quarantined",
+                    level.dimension().location(), r.profiles(), r.allocated(), r.touched(), reserved, r.quarantined().size());
         }
     }
 }

@@ -69,9 +69,21 @@ public final class RifterCommands {
                                         .executes(c -> resonanceProbe(c, ""))
                                         .then(Commands.argument("materials", StringArgumentType.greedyString())
                                                 .executes(c -> resonanceProbe(c, StringArgumentType.getString(c, "materials"))))))
+                        .then(Commands.literal("survey")
+                                .then(Commands.argument("samples", com.mojang.brigadier.arguments.IntegerArgumentType.integer(8, 512))
+                                        .then(Commands.argument("materials", StringArgumentType.greedyString())
+                                                .executes(c -> resonanceSurvey(c, StringArgumentType.getString(c, "materials"))))))
+                        .then(Commands.literal("census")
+                                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
+                                        .then(Commands.argument("code", StringArgumentType.greedyString()).executes(RifterCommands::resonanceCensus))))
                         .then(Commands.literal("visit")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .then(Commands.argument("code", StringArgumentType.greedyString()).executes(RifterCommands::resonanceVisit)))))
+                .then(Commands.literal("regions")
+                        .executes(RifterCommands::regions)
+                        .then(Commands.literal("list").executes(RifterCommands::regionsList)))
+                .then(Commands.literal("isolation")
+                        .then(Commands.argument("player", EntityArgument.player()).executes(RifterCommands::isolation)))
                 .then(Commands.literal("journal")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.literal("show").executes(RifterCommands::journalShow))
@@ -294,6 +306,93 @@ public final class RifterCommands {
         return verdict.equals("OK") ? 1 : 0;
     }
 
+    /** {@code regions}: diagnostics of the experimental rift level (Phase 2.1). Read-only; lists one directory. */
+    private static int regions(CommandContext<CommandSourceStack> c) {
+        var server = c.getSource().getServer();
+        var store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(server);
+        var r = store.report(RifterConfig.maxRegions());
+        var u = com.respectcraft.rifter.worldgen.RiftRegionFiles.usage(server);
+        int view = server.getPlayerList().getViewDistance();
+        int safe = com.respectcraft.rifter.worldgen.RiftRegions.SAFE_VIEW_CHUNKS;
+        c.getSource().sendSystemMessage(Component.literal("  profiles " + r.profiles() + " (unreadable kept: " + r.unreadableEntries() + "), store format "
+                + r.format() + (r.recoveredFile() ? ", RECOVERED from an unreadable file (copy kept in data/)" : "")));
+        c.getSource().sendSystemMessage(Component.literal("  regions: " + r.allocated() + " allocated, " + r.touched() + " touched (never allocated), "
+                + r.quarantined().size() + " quarantined " + r.quarantined() + ", " + r.free() + " free of limit " + r.limit()));
+        c.getSource().sendSystemMessage(Component.literal(String.format(Locale.ROOT, "  disk: %d files, %.2f MiB, %d chunks saved (region/entities/poi of the rift level)",
+                u.files(), u.bytes() / 1048576.0, u.chunks())));
+        c.getSource().sendSystemMessage(Component.literal("  isolation bound " + com.respectcraft.rifter.worldgen.RiftRegions.BOUND + " blocks from a region centre; view distance "
+                + view + (view <= safe ? " (safe: <= " + safe + ")" : " (ABOVE " + safe + ": a player at the bound may generate a neighbour's edge)")));
+        boolean ok = r.quarantined().isEmpty() && r.unreadableEntries() == 0 && !r.recoveredFile();
+        c.getSource().sendSuccess(() -> Component.literal("Rift regions: " + r.allocated() + "/" + r.limit() + " allocated, " + r.free() + " free, "
+                + (ok ? "OK" : "PROBLEMS (see above)")), false);
+        return ok ? 1 : 0;
+    }
+
+    private static int regionsList(CommandContext<CommandSourceStack> c) {
+        var store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(c.getSource().getServer());
+        store.table().snapshot().forEach((region, v) -> {
+            String owner = store.owner(region);
+            var st = owner == null ? null : store.get(owner);
+            String what = v instanceof com.respectcraft.rifter.worldgen.RiftTerrain t
+                    ? owner + " " + t.profile.archetype() + " algorithm " + (st == null ? "?" : st.algorithm()) + " fingerprint " + Long.toHexString(t.fingerprint())
+                    : v + (owner == null ? "" : " (" + owner + ")");
+            c.getSource().sendSystemMessage(Component.literal("  region " + region + " @ " + com.respectcraft.rifter.worldgen.RiftRegions.centerX(region)
+                    + "," + com.respectcraft.rifter.worldgen.RiftRegions.centerZ(region) + ": " + what));
+        });
+        return 1;
+    }
+
+    /** {@code isolation <player>}: where the isolation check puts the player (Phase 2.1 testing). */
+    private static int isolation(CommandContext<CommandSourceStack> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = EntityArgument.getPlayer(c, "player");
+        var store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(c.getSource().getServer());
+        boolean inRift = RiftIsolation.inRift(p);
+        int x = p.getBlockX(), z = p.getBlockZ();
+        int region = com.respectcraft.rifter.worldgen.RiftRegions.indexOf(x, z);
+        boolean allowed = !inRift || RiftIsolation.allowed(x, z, r -> RiftIsolation.authorized(p, store, r));
+        String owner = region < 0 ? null : store.owner(region);
+        c.getSource().sendSuccess(() -> Component.literal("Isolation " + p.getGameProfile().getName() + ": " + (inRift ? "in rift region " + region
+                + " (" + (owner == null ? "no destination" : owner) + "), distance " + (region < 0 ? "-" : com.respectcraft.rifter.worldgen.RiftRegions.distance(x, z, region))
+                + ", " + (allowed ? "allowed" : "NOT allowed") + (RiftIsolation.exempt(p) ? " (exempt operator)" : "") : "not in the rift level")), false);
+        return allowed ? 1 : 0;
+    }
+
+    /**
+     * {@code resonance survey <samples> <materials>}: statistics of one material selection over {@code samples} fixed seeds
+     * (1..n; pure, nothing stored): archetype distribution, focus, mean resolved properties and the measured terrain shape.
+     */
+    private static int resonanceSurvey(CommandContext<CommandSourceStack> c, String materials) {
+        int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "samples");
+        com.respectcraft.rifter.resonance.ResonanceCatalog cat = com.respectcraft.rifter.resonance.RifterResonance.catalog();
+        List<com.respectcraft.rifter.resonance.GenerationProfile.MaterialAmount> amounts = new ArrayList<>();
+        for (String part : materials.trim().split("\\s+")) {
+            if (part.isEmpty() || part.equals("none")) continue;
+            String[] kv = part.split("\\*");
+            int count;
+            try { count = kv.length > 1 ? Integer.parseInt(kv[1]) : 1; } catch (NumberFormatException e) {
+                c.getSource().sendFailure(Component.literal("Bad amount in " + part));
+                return 0;
+            }
+            ResourceLocation rl = ResourceLocation.tryParse(kv[0]);
+            net.minecraft.world.item.Item item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
+            var def = item == null ? null : com.respectcraft.rifter.resonance.RifterResonance.match(new net.minecraft.world.item.ItemStack(item));
+            if (def == null) {
+                c.getSource().sendFailure(Component.literal(part + " is not a resonant item"));
+                return 0;
+            }
+            amounts.add(new com.respectcraft.rifter.resonance.GenerationProfile.MaterialAmount(def.id(), count));
+        }
+        var a = com.respectcraft.rifter.resonance.ResonanceResolver.analyze(cat, amounts);
+        if (!a.ok()) {
+            c.getSource().sendFailure(Component.literal("Resonance refused: " + a.error().name().toLowerCase(Locale.ROOT) + " " + a.errorDetail()));
+            return 0;
+        }
+        var s = com.respectcraft.rifter.resonance.ResonanceSurvey.run(cat, a, n);
+        for (String line : s.lines()) c.getSource().sendSystemMessage(Component.literal("  " + line));
+        c.getSource().sendSuccess(() -> Component.literal("Resonance survey (" + n + " seeds): " + s.summary()), false);
+        return 1;
+    }
+
     private static int resonanceProfiles(CommandContext<CommandSourceStack> c) {
         com.respectcraft.rifter.worldgen.RiftProfileStore store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(c.getSource().getServer());
         store.all().forEach((id, st) -> c.getSource().sendSystemMessage(Component.literal("  " + id + " -> " + st.profile().archetype()
@@ -456,9 +555,67 @@ public final class RifterCommands {
             c.getSource().sendFailure(Component.literal("Cannot place the player in this profile (no region, no landing or level missing)"));
             return 0;
         }
+        // An administrator sending someone grants the access (Phase 2.1 isolation keeps everybody else out).
+        long now = System.currentTimeMillis();
+        RifterService.setJournal(p, RifterService.journal(p).discover(d.get().id(), now).unlock(d.get().id(), now));
         p.teleportTo(level, at.x, at.y + 1, at.z, java.util.Set.of(), p.getYRot(), p.getXRot());
         c.getSource().sendSuccess(() -> Component.literal("Sent " + p.getGameProfile().getName() + " to " + d.get().id() + " at "
                 + (int) at.x + " " + (int) at.y + " " + (int) at.z), true);
+        return 1;
+    }
+
+    /**
+     * {@code resonance census <radius> <code>}: development measurement of a stored destination. Generates (synchronously,
+     * operators/console only) the (2r+1)² chunks around the region centre and counts what is really there: ore blocks,
+     * solid/fluid share and living entities by category. Measurements, not parameters.
+     */
+    private static int resonanceCensus(CommandContext<CommandSourceStack> c) {
+        int radius = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "radius");
+        DestinationCodes.Normalized n = DestinationCodes.normalize(StringArgumentType.getString(c, "code"));
+        var server = c.getSource().getServer();
+        var store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(server);
+        String id = n.ok() ? com.respectcraft.rifter.destination.ProceduralSignatures.idFor(n.code()).toString() : "";
+        var st = store.get(id);
+        ServerLevel level = server.getLevel(com.respectcraft.rifter.worldgen.RiftWorldgen.LEVEL);
+        if (st == null || level == null) {
+            c.getSource().sendFailure(Component.literal("Census: not a stored destination (discover or probe it first)"));
+            return 0;
+        }
+        int region = store.allocate(id, RifterConfig.maxRegions());
+        if (region < 0 || !store.usable(id)) {
+            c.getSource().sendFailure(Component.literal("Census: no usable region"));
+            return 0;
+        }
+        int ccx = com.respectcraft.rifter.worldgen.RiftRegions.centerX(region) >> 4, ccz = com.respectcraft.rifter.worldgen.RiftRegions.centerZ(region) >> 4;
+        java.util.Map<String, Integer> ores = new java.util.TreeMap<>();
+        long solid = 0, fluid = 0, total = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                var chunk = level.getChunk(ccx + dx, ccz + dz);
+                BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++) {
+                    BlockState b = chunk.getBlockState(m.set(x, y, z));
+                    total++;
+                    if (!b.getFluidState().isEmpty()) fluid++;
+                    else if (!b.isAir()) solid++;
+                    String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath();
+                    if (path.endsWith("_ore")) ores.merge(path.replace("deepslate_", "").replace("_ore", ""), 1, Integer::sum);
+                }
+            }
+        }
+        AABB box = new AABB((ccx - radius) * 16, level.getMinBuildHeight(), (ccz - radius) * 16, (ccx + radius + 1) * 16, level.getMaxBuildHeight(), (ccz + radius + 1) * 16);
+        java.util.Map<String, Integer> mobs = new java.util.TreeMap<>();
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box)) {
+            mobs.merge(e.getType().getCategory().getName(), 1, Integer::sum);
+        }
+        int chunks = (2 * radius + 1) * (2 * radius + 1);
+        int oreSum = ores.values().stream().mapToInt(Integer::intValue).sum();
+        String line = String.format(Locale.ROOT, "%d chunks of region %d (%s): ores %d (%.1f/chunk) %s, solid %.1f%% fluid %.1f%%, mobs %s",
+                chunks, region, st.profile().archetype().replace("respectcraft:", ""), oreSum, oreSum / (double) chunks, ores,
+                100.0 * solid / total, 100.0 * fluid / total, mobs);
+        c.getSource().sendSuccess(() -> Component.literal("Rift census " + DestinationCodes.display(n.code()) + ": " + line
+                + String.format(Locale.ROOT, " | profile ores %.2f rare %.2f density %.2f hostility %.2f", st.profile().get("resources.ores"),
+                st.profile().get("resources.rare"), st.profile().get("creatures.density"), st.profile().get("creatures.hostility"))), false);
         return 1;
     }
 

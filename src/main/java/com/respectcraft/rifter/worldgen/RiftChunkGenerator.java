@@ -6,7 +6,6 @@ import com.respectcraft.rifter.resonance.GenerationProfile;
 import com.respectcraft.rifter.resonance.ResonanceProperty;
 import java.util.List;
 import java.util.Map;
-import java.util.SplittableRandom;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -48,7 +47,7 @@ import net.minecraft.core.RegistryAccess;
  * Native experimental provider (Dimension Rifter Phase 2): chunk generator of the pre-registered level {@code
  * respectcraft:rift_experimental}. Every allocated procedural destination is a region of this one level
  * ({@link RiftRegions}); its terrain comes only from the destination's stored {@link GenerationProfile} through
- * {@link RiftTerrain} (algorithm version 1), its biomes from {@link RiftBiomeSource}, its decoration from those vanilla
+ * {@link RiftTerrain} (algorithm stamped per region, see {@link RiftTerrain#ALGORITHM}), its biomes from {@link RiftBiomeSource}, its decoration from those vanilla
  * biomes. Unallocated space is void. No runtime level registration, no synchronous generation: the chunk system calls
  * this on its own workers when the Rifter's ticket asks for chunks.
  *
@@ -100,11 +99,8 @@ public final class RiftChunkGenerator extends ChunkGenerator {
         ChunkPos pos = chunk.getPos();
         int bx = pos.getMinBlockX(), bz = pos.getMinBlockZ();
         int region = RiftRegions.indexOf(bx + 8, bz + 8);
-        RiftTerrain t = table.terrain(region);
-        if (t == null) {
-            table.touch(region);
-            return CompletableFuture.completedFuture(chunk);
-        }
+        RiftTerrain t = table.resolve(region, bx + 8, bz + 8);
+        if (t == null) return CompletableFuture.completedFuture(chunk);
         GenerationProfile p = t.profile;
         BlockState stone = block(p.block("stone", "minecraft:stone"), Blocks.STONE.defaultBlockState());
         BlockState deep = block(p.block("deep", "minecraft:deepslate"), Blocks.DEEPSLATE.defaultBlockState());
@@ -157,31 +153,22 @@ public final class RiftChunkGenerator extends ChunkGenerator {
         b.update(x, y, z, s);
     }
 
-    /** {@code resources.ores}: up to 10 extra veins per chunk; {@code resources.rare}: share of diamond/emerald veins. */
+    /** Ore veins of {@link RiftTerrain#veins} (pure, algorithm v1): only stone-like blocks are replaced. */
     void placeOres(ChunkAccess chunk, RiftTerrain t, BlockPos.MutableBlockPos m, Heightmap a, Heightmap b) {
-        double ores = t.profile.get(ResonanceProperty.ORES), rare = t.profile.get(ResonanceProperty.RARE);
-        int veins = (int) Math.round(ores * 10);
-        if (veins <= 0) return;
         ChunkPos pos = chunk.getPos();
-        SplittableRandom r = new SplittableRandom(RiftTerrain.hash(t.profile.seed() ^ 0x0E5L, pos.x, pos.z));
-        for (int v = 0; v < veins; v++) {
-            int lx = r.nextInt(16), lz = r.nextInt(16);
-            RiftTerrain.Column c = t.column(pos.getMinBlockX() + lx, pos.getMinBlockZ() + lz);
-            if (!c.hasGround() || c.ground() < 10) continue;
-            int y = 4 + r.nextInt(Math.max(1, Math.min(c.ground() - 6, 120)));
-            double roll = r.nextDouble();
-            boolean deepZone = y < 16;
-            BlockState ore;
-            if (roll < rare * 0.6) ore = (rare > 0.5 && r.nextBoolean() ? Blocks.EMERALD_ORE : deepZone ? Blocks.DEEPSLATE_DIAMOND_ORE : Blocks.DIAMOND_ORE).defaultBlockState();
-            else {
-                int k = r.nextInt(11);
-                Block base = k < 4 ? (deepZone ? Blocks.DEEPSLATE_COAL_ORE : Blocks.COAL_ORE) : k < 7 ? (deepZone ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE)
-                        : k < 10 ? (deepZone ? Blocks.DEEPSLATE_COPPER_ORE : Blocks.COPPER_ORE) : (deepZone ? Blocks.DEEPSLATE_GOLD_ORE : Blocks.GOLD_ORE);
-                ore = base.defaultBlockState();
-            }
-            int size = 3 + r.nextInt(6);
-            int x = lx, z = lz;
-            for (int i = 0; i < size; i++) {
+        for (RiftTerrain.Vein v : t.veins(pos.x, pos.z)) {
+            boolean deepZone = v.y() < 16;
+            Block base = switch (v.kind()) {
+                case RiftTerrain.ORE_EMERALD -> Blocks.EMERALD_ORE;
+                case RiftTerrain.ORE_DIAMOND -> deepZone ? Blocks.DEEPSLATE_DIAMOND_ORE : Blocks.DIAMOND_ORE;
+                case RiftTerrain.ORE_COAL -> deepZone ? Blocks.DEEPSLATE_COAL_ORE : Blocks.COAL_ORE;
+                case RiftTerrain.ORE_IRON -> deepZone ? Blocks.DEEPSLATE_IRON_ORE : Blocks.IRON_ORE;
+                case RiftTerrain.ORE_COPPER -> deepZone ? Blocks.DEEPSLATE_COPPER_ORE : Blocks.COPPER_ORE;
+                default -> deepZone ? Blocks.DEEPSLATE_GOLD_ORE : Blocks.GOLD_ORE;
+            };
+            BlockState ore = base.defaultBlockState();
+            int x = v.x(), y = v.y(), z = v.z();
+            for (int step : v.walk()) {
                 if (x >= 0 && x < 16 && z >= 0 && z < 16 && y > chunk.getMinBuildHeight()) {
                     BlockState here = chunk.getBlockState(m.set(x, y, z));
                     if (here.is(Blocks.STONE) || here.is(Blocks.DEEPSLATE) || here.is(Blocks.BASALT) || here.is(Blocks.BLACKSTONE)
@@ -189,7 +176,7 @@ public final class RiftChunkGenerator extends ChunkGenerator {
                         set(chunk, m, x, y, z, ore, a, b);
                     }
                 }
-                switch (r.nextInt(6)) {
+                switch (step) {
                     case 0 -> x++;
                     case 1 -> x--;
                     case 2 -> z++;
@@ -217,8 +204,9 @@ public final class RiftChunkGenerator extends ChunkGenerator {
         int passes = (int) Math.round(t.profile.get(ResonanceProperty.DENSITY) * 3);
         Holder<Biome> biome = level.getBiome(pos.getWorldPosition().atY(level.getMaxBuildHeight() - 1));
         for (int i = 0; i < passes; i++) {
+            // Each pass its own decoration seed (Phase 2 reused one, so every pass placed the same group on the same spot).
             WorldgenRandom r = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
-            r.setDecorationSeed(level.getSeed(), pos.getMinBlockX(), pos.getMinBlockZ());
+            r.setDecorationSeed(level.getSeed() + i * 0x2545F4914F6CDD1DL, pos.getMinBlockX(), pos.getMinBlockZ());
             NaturalSpawner.spawnMobsForChunkGeneration(level, biome, pos, r);
         }
     }

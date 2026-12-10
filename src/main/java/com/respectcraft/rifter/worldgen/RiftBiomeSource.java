@@ -54,7 +54,9 @@ public final class RiftBiomeSource extends BiomeSource {
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
         int x = qx << 2, z = qz << 2;
-        RiftTerrain t = table.terrain(RiftRegions.indexOf(x, z));
+        // Same atomic resolution as the chunk generator: biomes are computed before the noise step, so a region allocated in
+        // between could otherwise give one chunk void biomes and terrain blocks.
+        RiftTerrain t = table.resolve(RiftRegions.indexOf(x, z), x, z);
         if (t == null || RiftRegions.falloff(x, z, t.region) <= 0) return fallback;
         return holder(t.profile.biomes().get(t.biomeIndex(x, z)).biome());
     }

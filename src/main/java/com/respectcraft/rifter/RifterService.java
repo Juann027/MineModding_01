@@ -312,6 +312,11 @@ public final class RifterService {
             lastLandingError = "rifter.error.no_region";
             return null;
         }
+        if (!store.usable(d.id().toString())) {
+            // Quarantined (save problem or a terrain algorithm this build does not have): never generate new chunks there.
+            lastLandingError = "rifter.error.region_quarantined";
+            return null;
+        }
         com.respectcraft.rifter.worldgen.RiftTerrain terrain = store.table().terrain(region);
         int[] land = terrain == null ? null : terrain.landing();
         if (land == null) {
@@ -782,6 +787,9 @@ public final class RifterService {
             }
             if (travel.equals("disabled") || (travel.equals("operators") && !player.hasPermissions(2))) {
                 return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.availability.procedural_disabled"), empty);
+            }
+            if (pt.stored() && pt.region() >= 0 && !com.respectcraft.rifter.worldgen.RiftProfileStore.get(player.getServer()).usable(d.id().toString())) {
+                return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.error.region_quarantined"), empty);
             }
         }
         if (d.target() instanceof RifterDestination.SealedTarget sealed) {
