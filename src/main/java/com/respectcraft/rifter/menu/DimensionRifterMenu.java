@@ -5,10 +5,13 @@ import com.respectcraft.rifter.RifterConfig;
 import com.respectcraft.rifter.block.DimensionRifterBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import javax.annotation.Nullable;
 
 /**
  * Server-tracked menu of a Dimension Rifter (Dimension Rifter Phase 1). It has <b>no item slots</b>, on purpose: the key
@@ -22,10 +25,36 @@ import net.minecraft.world.item.ItemStack;
  */
 public class DimensionRifterMenu extends AbstractContainerMenu {
     private final BlockPos pos;
+    /** Server side only: the viewer, whose own inventory is mirrored while this slotless menu is open. */
+    private final @Nullable ServerPlayer viewer;
+    private final ItemStack[] mirrored;
 
     public DimensionRifterMenu(int id, Inventory inventory, BlockPos pos) {
         super(DimensionRifter.MENU.get(), id);
         this.pos = pos.immutable();
+        this.viewer = inventory.player instanceof ServerPlayer sp ? sp : null;
+        this.mirrored = new ItemStack[viewer == null ? 0 : inventory.getContainerSize()];
+        for (int i = 0; i < mirrored.length; i++) mirrored[i] = inventory.getItem(i).copy();
+    }
+
+    /**
+     * Vanilla only synchronizes the open menu's slots; this menu has none, so a key or pearl that enters or leaves the
+     * inventory while the screen is open (pickup, command, another mod) would leave the screen's requirement indicators
+     * stale until it closes (Phase 1.1). Changed slots are sent straight to the client inventory (container -2, the same
+     * packet vanilla uses for pick-block).
+     */
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (viewer == null || viewer.connection == null) return;
+        Inventory inv = viewer.getInventory();
+        for (int i = 0; i < mirrored.length && i < inv.getContainerSize(); i++) {
+            ItemStack now = inv.getItem(i);
+            if (!ItemStack.matches(mirrored[i], now)) {
+                mirrored[i] = now.copy();
+                viewer.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, i, now.copy()));
+            }
+        }
     }
 
     public static DimensionRifterMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {

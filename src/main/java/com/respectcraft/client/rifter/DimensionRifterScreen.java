@@ -816,7 +816,16 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
             RifterUiKit.Animation a = RifterUiKit.animation("rotating_sigil");
             if (f != null && a != null && a.still() != null) RifterDraw.sprite(g, a.still(), f.x(), f.y(), f.w(), f.h());
         }
-        text(g, "preview_label", Component.translatable(state != null && state.equals("granted") ? "rifter.ui.preview_open" : "rifter.ui.preview_sealed"));
+        // A code can resolve a destination the Rifter cannot open (sealed Time Warp, procedural, not installed): it is
+        // recorded, never shown as an authorized route (Phase 1.1).
+        boolean granted = state != null && state.equals("granted");
+        boolean travelCapable = target != null && switch (RifterService.Availability.values()[Mth.clamp(target.availability(), 0,
+                RifterService.Availability.values().length - 1)]) {
+            case SEALED, PROCEDURAL_PENDING, NOT_INSTALLED, REQUIREMENT_UNAVAILABLE -> false;
+            default -> true;
+        };
+        text(g, "preview_label", Component.translatable(!granted ? "rifter.ui.preview_sealed"
+                : travelCapable ? "rifter.ui.preview_open" : "rifter.ui.preview_recorded"));
         text(g, "preview_state", authorizing ? Component.translatable("rifter.ui.authorizing")
                 : target != null && state != null ? target.name() : Component.translatable("rifter.ui.signature_masked"));
         RifterDraw.element(g, el("details"));

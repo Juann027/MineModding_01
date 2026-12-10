@@ -1391,6 +1391,7 @@
   "rifter.ui.plot.masked": "Resolve this signal first",
   "rifter.ui.preview_sealed": "SEALED DESTINATION",
   "rifter.ui.preview_open": "ROUTE AUTHORIZED",
+  "rifter.ui.preview_recorded": "SIGNAL RECORDED",
   "rifter.ui.signature_masked": "Signature masked",
   "rifter.ui.authorizing": "Authorizing…",
   "rifter.ui.awaiting": "Awaiting authorization",

@@ -153,9 +153,16 @@ public final class Ui {
         var lines = font.getSplitter().splitLines(text, Math.max(1, width), net.minecraft.network.chat.Style.EMPTY);
         for (int i = 0; i < lines.size() && i < maxLines; i++) out.add(lines.get(i).getString().strip());
         if (lines.size() > maxLines) {
-            StringBuilder rest = new StringBuilder();
-            for (int i = maxLines - 1; i < lines.size(); i++) rest.append(lines.get(i).getString());
-            out.set(maxLines - 1, fit(font, rest.toString().strip(), width));
+            // The rest is sliced from the original text: the splitter drops the space at each break, so gluing the
+            // remaining lines back together would merge words ("is upside" -> "isupside").
+            int from = 0;
+            for (int i = 0; i < maxLines - 1; i++) {
+                String done = lines.get(i).getString();
+                int at = text.indexOf(done, from);
+                from = at < 0 ? from + done.length() : at + done.length();
+            }
+            String rest = text.substring(Math.min(from, text.length()));
+            out.set(maxLines - 1, fit(font, rest.strip(), width));
         }
         if (out.isEmpty()) out.add(text);
         return out;

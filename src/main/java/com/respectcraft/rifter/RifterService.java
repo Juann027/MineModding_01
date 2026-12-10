@@ -642,7 +642,10 @@ public final class RifterService {
         };
         if (player.connection != null) {
             result(player, resultKind, false, reason, "");
-            if (kind == RiftSession.Kind.TETHER) player.displayClientMessage(reason, true);
+            // The screen shows the result; without a usable screen (tether, workstation broken, menu closed) the
+            // reason goes to the action bar so the operator always learns why the rift stopped (Phase 1.1).
+            boolean screen = player.containerMenu instanceof DimensionRifterMenu m && m.stillValid(player);
+            if (kind == RiftSession.Kind.TETHER || !screen) player.displayClientMessage(reason, true);
         }
     }
 
