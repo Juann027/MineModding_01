@@ -173,8 +173,10 @@ public final class RelicProgression {
      * Contexto do evento para o anti-farm (calculado no servidor): criatura de spawner, jogador parado, XP ja dada por
      * este alvo (memoria curta) e o teto de XP pelos portoes ({@link #xpCeiling}).
      */
+    /** {@code targetAwarded} = XP ja dada a este alvo na janela, ou {@link #NO_TARGET} (evento sem alvo: sem teto por alvo). */
     public record XpContext(boolean fromSpawner, boolean idle, int targetAwarded, int xpCeiling) {
-        public static XpContext plain(int ceiling) { return new XpContext(false, false, 0, ceiling); }
+        public static final int NO_TARGET = -1;
+        public static XpContext plain(int ceiling) { return new XpContext(false, false, NO_TARGET, ceiling); }
     }
 
     /** Resultado de um premio: XP ganha (0 = recusado), o estado novo da copia e o motivo. */
@@ -230,7 +232,7 @@ public final class RelicProgression {
             long hRoom = Math.max(0, (long) (src.capPerHour() - hSum));
             if (gain > hRoom) { gain = hRoom; limit = Refusal.HOUR_CAP; }
         }
-        if (src.perTargetCap() > 0) {
+        if (src.perTargetCap() > 0 && ctx.targetAwarded() != XpContext.NO_TARGET) {
             long tRoom = Math.max(0, src.perTargetCap() - ctx.targetAwarded());
             if (gain > tRoom) { gain = tRoom; limit = Refusal.TARGET_CAP; }
         }
@@ -249,8 +251,11 @@ public final class RelicProgression {
 
     /** XP somada com limite (nunca passa do maximo nem estoura o {@code int}). */
     public static int addXp(RelicProgressionDef def, int current, long amount) {
-        long v = (long) current + amount;
-        return (int) Math.max(0, Math.min(maxXp(def), v));
+        long max = maxXp(def), cur = Math.max(0, Math.min(max, current));
+        // saturado: amount enorme (positivo ou negativo) nunca estoura o long
+        if (amount >= max - cur) return (int) max;
+        if (amount <= -cur) return 0;
+        return (int) (cur + amount);
     }
 
     /** Fontes declaradas pela definicao que o framework despacha sozinho por evento (o resto vem dos handlers). */

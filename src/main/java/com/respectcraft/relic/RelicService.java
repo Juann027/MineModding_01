@@ -775,7 +775,7 @@ public final class RelicService {
     }
 
     /**
-     * Premio com o motivo da recusa (o {@code /respectcraft relic xp test} mostra). Ordem: recursao (dano de reliquia),
+     * Premio com o motivo da recusa (o {@code /respectcraft relic xptest} mostra). Ordem: recursao (dano de reliquia),
      * copia/definicao, fonte declarada, alvo valido ({@link #xpRefusal}), regras puras ({@link RelicProgression#award}:
      * minimo, intervalo, tetos, spawner, AFK, portoes, nivel maximo). So grava algo quando ha XP.
      */
@@ -807,7 +807,7 @@ public final class RelicService {
         // portoes com condicoes precisam do contexto do portador; sem portoes nada e avaliado (eventos de dano sao frequentes)
         int ceiling = p.gates().isEmpty() ? RelicProgression.maxXp(p) : gateCeiling(player, def, p, inst);
         RelicProgression.XpContext ctx = new RelicProgression.XpContext(fromSpawner(target), idle(player, rt, now),
-                targetKey == null ? 0 : rt.targetAwarded(targetKey, now), ceiling);
+                targetKey == null ? RelicProgression.XpContext.NO_TARGET : rt.targetAwarded(targetKey, now), ceiling);
         RelicProgression.Award award = RelicProgression.award(p, inst.state(), source, amount, now, inst.xp(), ctx);
         if (award.xp() <= 0 || !apply) return award;
         if (targetKey != null) rt.addTargetXp(targetKey, now, award.xp());
