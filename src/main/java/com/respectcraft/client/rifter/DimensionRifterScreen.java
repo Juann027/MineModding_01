@@ -565,7 +565,10 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         meter(g, "danger", v.danger(), "rifter.env.danger");
         keySlot(g, v, "key_slot", "empty_key");
         Component req = v.requirements().isEmpty() ? Component.translatable("rifter.ui.no_requirements") : v.requirements().get(0).text();
-        int reqColor = v.requirements().isEmpty() || v.requirements().stream().allMatch(r -> r.state() == 1) ? OK_COLOR
+        // The server's verdict first: an "any" requirement is met with some alternatives unmet (Phase 2.1 fix: it was red).
+        RifterService.Availability av = availability(v);
+        int reqColor = v.requirements().isEmpty() || av == RifterService.Availability.AVAILABLE
+                || v.requirements().stream().allMatch(r -> r.state() == 1) ? OK_COLOR
                 : v.requirements().stream().anyMatch(r -> r.state() == 2) ? GOLD : BAD_COLOR;
         text(g, "requirement", req, reqColor);
         if (v.requirements().size() > 1) {

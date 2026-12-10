@@ -36,8 +36,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * forbidden spot are cancelled. Anything else (walking, bridging, elytra, vehicles, commands, other mods' movement, future
  * abilities) is caught by the periodic check, whatever moved the player.</li>
  * <li><b>Recovery</b> (never kills, never takes items): dismount, then back to the last on-ground position inside an
- * authorized region; else the landing of the region they stand in, if authorized; else the journal's return point (outside
- * the rift level or in an authorized region); else the Overworld spawn.</li>
+ * authorized region (recorded only {@link #SAFE_MARGIN} blocks or more inside the bound); else the landing of the region
+ * they stand in, if authorized; else the journal's return point (outside the rift level or in an authorized region); else
+ * the Overworld spawn.</li>
  * <li><b>Capacity</b>: the bound leaves {@link RiftRegions#NEIGHBOUR_GAP} blocks to the nearest neighbour footprint, so with
  * a view distance up to {@link RiftRegions#SAFE_VIEW_CHUNKS} chunks a player never generates (and so never uses up) a
  * neighbouring free region.</li>
@@ -49,6 +50,11 @@ public final class RiftIsolation {
     private RiftIsolation() {}
 
     static final int PERIOD = 10;
+    /**
+     * A safe position is only recorded this far inside the bound, so a recovered player is not put back on the edge (where
+     * the next step crosses it again).
+     */
+    static final int SAFE_MARGIN = 16;
 
     /** Pure rule (self-test): whether a position is allowed, given which regions the player is authorized for. */
     public static boolean allowed(int x, int z, IntPredicate authorized) {
@@ -116,7 +122,7 @@ public final class RiftIsolation {
         int x = p.getBlockX(), z = p.getBlockZ();
         int region = RiftRegions.indexOf(x, z);
         if (allowed(x, z, r -> authorized(p, store, r))) {
-            if (p.onGround()) {
+            if (p.onGround() && RiftRegions.distance(x, z, region) <= RiftRegions.BOUND - SAFE_MARGIN) {
                 s.safePos = p.position();
                 s.safeRegion = region;
             }
@@ -135,11 +141,15 @@ public final class RiftIsolation {
         float yaw = p.getYRot();
         if (s.safePos != null && s.safeRegion >= 0 && authorized(p, store, s.safeRegion)
                 && RiftRegions.indexOf((int) Math.floor(s.safePos.x), (int) Math.floor(s.safePos.z)) == s.safeRegion) {
-            to = s.safePos;
+            to = s.safePos; // still valid: kept for the next recovery
         } else if (region >= 0 && authorized(p, store, region)) {
+            s.safePos = null;
+            s.safeRegion = -1;
             to = landing(store, region);
         }
         if (to == null) {
+            s.safePos = null;
+            s.safeRegion = -1;
             Optional<RifterJournal.ReturnPoint> ret = RifterService.journal(p).returnPoint();
             if (ret.isPresent()) {
                 RifterJournal.ReturnPoint rp = ret.get();
@@ -158,8 +168,6 @@ public final class RiftIsolation {
             BlockPos spawn = level.getSharedSpawnPos();
             to = Vec3.atBottomCenterOf(spawn);
         }
-        s.safePos = null;
-        s.safeRegion = -1;
         p.teleportTo(level, to.x, to.y, to.z, yaw, p.getXRot());
         p.resetFallDistance();
         p.setDeltaMovement(Vec3.ZERO);

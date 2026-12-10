@@ -53,7 +53,7 @@ public final class RiftSession {
     @Nullable Vec3 safePos;
     int safeRegion = -1;
     /** Game time of the last isolation recovery (message throttle). */
-    long lastRecovery = Long.MIN_VALUE;
+    long lastRecovery = -1_000_000L;
 
     public boolean active() { return kind != Kind.NONE; }
 

@@ -353,8 +353,14 @@ public final class RifterCommands {
         String owner = region < 0 ? null : store.owner(region);
         c.getSource().sendSuccess(() -> Component.literal("Isolation " + p.getGameProfile().getName() + ": " + (inRift ? "in rift region " + region
                 + " (" + (owner == null ? "no destination" : owner) + "), distance " + (region < 0 ? "-" : com.respectcraft.rifter.worldgen.RiftRegions.distance(x, z, region))
-                + ", " + (allowed ? "allowed" : "NOT allowed") + (RiftIsolation.exempt(p) ? " (exempt operator)" : "") : "not in the rift level")), false);
+                + ", " + (allowed ? "allowed" : "NOT allowed") + (RiftIsolation.exempt(p) ? " (exempt operator)" : "") : "not in the rift level")
+                + safeText(RifterService.session(p))), false);
         return allowed ? 1 : 0;
+    }
+
+    private static String safeText(RiftSession s) {
+        return s.safePos == null ? "; no safe position recorded"
+                : "; safe position " + BlockPos.containing(s.safePos).toShortString() + " (region " + s.safeRegion + ")";
     }
 
     /**
@@ -610,7 +616,7 @@ public final class RifterCommands {
         }
         int chunks = (2 * radius + 1) * (2 * radius + 1);
         int oreSum = ores.values().stream().mapToInt(Integer::intValue).sum();
-        String line = String.format(Locale.ROOT, "%d chunks of region %d (%s): ores %d (%.1f/chunk) %s, solid %.1f%% fluid %.1f%%, mobs %s",
+        String line = String.format(Locale.ROOT, "%d chunks of region %d (%s): ores %d (%.1f/chunk) %s, solid %.1f%% fluid %.1f%%, mobs in entity-loaded chunks %s",
                 chunks, region, st.profile().archetype().replace("respectcraft:", ""), oreSum, oreSum / (double) chunks, ores,
                 100.0 * solid / total, 100.0 * fluid / total, mobs);
         c.getSource().sendSuccess(() -> Component.literal("Rift census " + DestinationCodes.display(n.code()) + ": " + line
