@@ -113,8 +113,12 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Experimental Relic Collection gerada por `tools/relic/import_pack.py relic_packs/experimental` (`--check` no CI; não
   edite os gerados), inventário em grade + vitrine 3D na seção Relics; relíquia nova = dados, nunca código na view.
   Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. A 4.18.0 (3+5 encaixes, acervo
-  exclusivo, classificação de material, remoção do contador de derrotas) está implementada; as próximas (4.18.1–4.18.4:
-  maestria, Arcane Forge, fusão cinematográfica…) são só plano em `docs/RELIC_EVOLUTION_ROADMAP.md`.
+  exclusivo, classificação de material, remoção do contador de derrotas) está implementada. A 4.18.1 (maestria: curvas,
+  fontes de XP declaradas com anti-farm, patentes, portões, desbloqueio de habilidades, especialização, modificadores de
+  progresso, escala por atributo pelo dono `RELIC` do `scaling`, estágios visuais, aba Growth; fixtures
+  `respectcraft:dev/mastery/*`) está numa branch, sem release: handoff `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`.
+  As próximas (4.18.2–4.18.4: Arcane Forge, fusão cinematográfica, sinergias) são só plano em
+  `docs/RELIC_EVOLUTION_ROADMAP.md`.
 - **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
   `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
   `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só

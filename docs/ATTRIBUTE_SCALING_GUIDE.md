@@ -1,4 +1,4 @@
-# Attribute Scaling Guide (Etapa 4.16.2)
+# Attribute Scaling Guide (Etapa 4.16.2; relíquias na 4.18.1)
 
 O **Attribute Scaling Framework** (`com.respectcraft.scaling`) faz os atributos do personagem (Força, Agilidade,
 Vigor, Inteligência, Carisma, Sorte — os mesmos da ficha, `CharacterProfile.attribute`) mudarem **qualquer
@@ -10,13 +10,13 @@ numa habilidade, dar alvos extras em outra e proteger aliados numa terceira.
 
 | Classe | O que é |
 |---|---|
-| `ScalingFormula` | Curva pura `x -> bônus`: `linear`, `perPointAbove(pivô, por)`, `power`, `diminishing`, `steps` (limiares), `constant`, ou lambda própria. |
+| `ScalingFormula` | Curva pura `x -> bônus`: `linear`, `offset(pivô, por)` (com sinal: abaixo do pivô fica negativo; 4.18.1), `perPointAbove(pivô, por)`, `power`, `diminishing`, `steps` (limiares), `constant`, ou lambda própria. |
 | `ScalingFormulas` | Registro de fórmulas com nome (addons): `register(id, f)` + `ScalingTerm.custom(input, id, mode)`. |
 | `ScalingInput` | Um ou mais atributos com peso: `of(CARISMA)`, `weighted(FORCA, 0.6, INTELIGENCIA, 0.4)`. |
 | `ScalingTerm` | Entrada → fórmula → bônus `FLAT` (soma) ou `PERCENT` (fração da base), com `when(condição)` opcional. |
 | `ScalableProperty` | Uma propriedade: base, termos, `min`/`max`, inteiro (`integer()` + `Rounding`), condição da propriedade (`when`), `EvaluationPolicy`, formato de exibição (`PropertyFormat`). |
 | `SkillScaling` | Todas as propriedades de um dono (várias independentes). |
-| `ScalingRegistry` | Escalas por dono: `SKILL`, `PASSIVE`, `ACTIVE`, `FINISHER`. |
+| `ScalingRegistry` | Escalas por dono: `SKILL`, `PASSIVE`, `ACTIVE`, `FINISHER`, `RELIC` (Etapa 4.18.1). |
 | `ScalingContext` | Atributos da ficha + condições ativas (flags). Chave do cache. |
 | `ScalingConditions` | Flags padrão (`TARGET_ALLY`, `TARGET_PLAYER`, `SELF_BURNING`, `SELF_LOW_HEALTH`), `flagsFor(self, other)` no servidor e `registerProvider` para flags de addons. |
 | `ScaledValue(s)` | Resultado: valor efetivo, sem teto, se a condição vale, contribuição de cada termo. |
@@ -48,6 +48,20 @@ inteiro. `NaN`/infinito de uma fórmula vira bônus 0; fórmula que reavalia a s
 | Passiva (`PassiveDef`) | `PassiveDef.builder(id).scaling(s).scaledStatus(...)` | `ctx.values` nos ganchos de dano (com as flags do par); Body & Status por `scaledStatus` |
 | Ativa (`ActiveSkillDef`) | `ActiveSkillDef.builder(id).scaling(s)` | Motor: `COOLDOWN`, `RANGE`, `RADIUS`, `MAX_TARGETS`; o resto no `Handler` por `ctx.scaling()` / `ctx.against(alvo)` |
 | Finalização (`FinisherDef`) | `ScalingRegistry.register(FINISHER, id, s)` + `FinisherScalingHooks.register(id, hook)` | O gancho roda só depois de execução `SUCCESS`, com o snapshot do início da cena |
+
+| Relíquia (`RelicStatDef`, Etapa 4.18.1) | JSON: `"attribute_scaling"` no stat (termos, fórmulas por nome, `when`, limites `relative`/`add` obrigatórios); `Relics` registra no dono `RELIC` (id da definição) | `RelicService.Evaluation` → `RelicScaling.of` → `RelicMath.effective` (camada "atributos"); ativas guardam o contexto da ativação (`ActivationSnapshot`, `timed_buff`), passivas leem pelo `ScalingCache` |
+
+### Relíquias (Etapa 4.18.1)
+
+Cada stat de relíquia vira até duas propriedades canônicas: `<relíquia>/<stat>/relative` (PERCENT, aplicada pelo lado
+"melhor" do stat: recarga `better: lower` divide) e `<relíquia>/<stat>/add` (FLAT, na direção boa). O `scaling`
+`per_point` antigo vira termos `offset` com pivô `CharacterAttribute.BASE` (mesmos números, conferido no
+`RelicMasterySelfTest`). Qualquer atributo em qualquer stat, sinal negativo, vários atributos com peso
+(`{"vigor": 0.5, "agility": 0.5}`), fórmulas `linear`/`offset`/`per_point_above`/`power`/`diminishing`/`steps`/
+`constant`/`registered`, condições `when` (`flag`, `attribute`+`min`, `not`). O valor escalado entra **depois** do
+progresso e **antes** de condições/sinergias/limites da relíquia (`RelicMath.Breakdown`); a mesma avaliação alimenta o
+servidor, o menu K, o Body & Status e `/respectcraft relic calc`. `/respectcraft scaling registry` lista os donos
+`relic:*`.
 
 O menu K (dica do nó em `SkillsView`) e o Body & Status (`CoreStatusProviders`: linha da passiva + provedor
 `attribute_scaling`) mostram base, atributos, valor efetivo, teto, limiares (✔ atingido) e condições, e distinguem

@@ -3,6 +3,33 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Etapa 4.18.1: Relic Mastery & Progression (branch, sem release)
+
+Framework de progressão por cópia de relíquia, só com conteúdo provisório. Sem mudança de `mod_version`; sem dependências.
+Handoff `docs/handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`.
+
+- **Curvas por dados:** `geometric` (padrão de antes), `linear`, `table`; `max_level` 1–100, XP total limitada,
+  `xp_multiplier`, patentes com nome, portões (`gates`: nível segurado até escolher caminho ou cumprir condições).
+- **Fontes de XP declaradas por relíquia** (só as cópias equipadas que declaram a fonte ganham): dano causado/sofrido,
+  abates, dano/abate de chefe, uso de ativa, conquista, troca de dimensão, missão concluída (`QuestCompletedEvent` novo),
+  e fontes de manipulador (`damage_prevented`, `heal_ally`, qualquer id). Anti-farm: intervalo, teto por minuto/hora/alvo,
+  spawner, AFK (3 min), si mesmo/aliados/domados, tag `respectcraft:no_relic_xp`, invulneráveis, criativo, recursão.
+- **Desbloqueio de habilidades** (`requires`: nível, patente, caminho, outra habilidade, condições, alternativas),
+  conferido no servidor em toda ativação; tecla usa as ativas liberadas.
+- **Especialização** por tiers exclusivos com requisitos/exclusões, escolha explícita (dois cliques), gravada na cópia;
+  sem economia de respec (só reset de admin).
+- **Modificadores de progresso** (contínuos, degraus, faixas, por patente/caminho, não lineares, negativos).
+- **Escala por atributo canônica:** dono `RELIC` no `ScalingRegistry`, `attribute_scaling` por stat (qualquer atributo,
+  várias fórmulas, condições, limites obrigatórios), stats inteiros com arredondamento; formato antigo igual.
+- **Camadas** (rolagem → progresso → atributos → condições → sinergias → limites) iguais no servidor, menu K, Body &
+  Status e `/respectcraft relic calc`; ativas fixam valores na ativação (`timed_buff` novo), passivas dinâmicas.
+- **Evolução visual** por estágios (elementos, tinta, emissiva, escala, giro), respeitando a visibilidade.
+- **Menu K:** aba Growth (`tab.progress`: nível, XP, patentes, portão, fontes, travas, caminhos, aparência, prévia do próximo nível);
+  linha de camadas e próximo valor na Stats; motivo da trava nas habilidades.
+- **Contratos da 4.18.2 (só leitura):** `RelicRequirement`, `RelicTransfer.plan`.
+- **Fixtures** `respectcraft:dev/mastery/*` (pacote `mastery_dev`, dev_only, assets reusados); `RelicMasterySelfTest`.
+- Comandos: `/respectcraft relic progress|level|setxp|spec|calc|snapshot|xptest|thresholds`.
+
 ## Não lançado — Dimension Rifter Phase 2.1 (na `main` pelo PR #70, sem release)
 
 - **Teste de fumaça:** cada execução usa um mundo novo em `run/smoke_worlds/<data>-<pid>`; nunca reaproveita nem apaga o

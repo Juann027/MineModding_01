@@ -158,6 +158,12 @@ Capacidade padrão do acervo com materiais; layout de teclas para ativas; limite
 Depende de: 4.18.0 (categorias). Auditar e **estender** `RelicProgression`/`RelicProgressionDef` (já há XP por cópia,
 curva, patentes, fontes com `cooldownTicks`/`capPerMinute` e guarda contra recursão), sem reescrever.
 
+> **Estado (branch `ccr-0df4ad63-loyta2`, sem merge nem release):** implementada como framework, com fixtures
+> provisórias `respectcraft:dev/mastery/*` (pacote `mastery_dev`). Handoff
+> [`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`](handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md)
+> (esquemas, anti-exploit, contratos da 4.18.2, validação). Tudo do "Planejado" abaixo existe; o "Adiado" continua
+> adiado (curvas/tetos de produção, economia de transferência e de duplicatas, respec pago).
+
 ### Planejado
 
 - XP e nível por cópia (existe), fontes configuráveis (existe; ampliar catálogo), patentes opcionais (existe).
@@ -194,6 +200,11 @@ Curvas, tetos de nível, custo/economia de transferência de XP e de duplicatas.
 ## 3. Etapa 4.18.2 — Arcane Forge (criação e fusão)
 
 Depende de: 4.18.0 (acervo exclusivo, classificações), 4.18.1 (requisitos de progressão/qualidade).
+
+Contratos prontos da 4.18.1 (só leitura, nada consome): `RelicRequirement` (ingrediente por relíquia/tipo/nível/patente/
+qualidade/caminho/não protegida), `RelicTransfer.plan` (XP de doadoras com razão configurável, excesso informado, sem
+consumo), `RelicProgression.addXp`, `RelicInstance.withXp/withSpecializations` (identidade intacta), `RelicUnlocks` e
+`RelicSpecializationDef.check`. Falta tudo da transação (receitas, diário, consumo, herança de RNG, prévia).
 
 ### Planejado
 

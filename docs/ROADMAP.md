@@ -131,7 +131,9 @@ Etapa 4.17 consolidada (PR #61, `ef30e480`): inventário animado, pacotes de rel
 (temporária, removível). Próximas etapas — 3 primárias + 5 secundárias e acervo exclusivo (4.18.0, inclui remover o
 contador de derrotas do jogador), maestria e escala por atributos (4.18.1), Arcane Forge (4.18.2), fusão cinematográfica
 (4.18.3), sinergias e conteúdo (4.18.4) — com decisões do dono, critérios de aceite e pontos de entrada em
-[`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Não implementar sem pedido. A 4.18.0 está implementada; o
+[`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Não implementar sem pedido. A 4.18.1 (maestria, progressão,
+especialização e escala por atributo, só framework com fixtures provisórias) foi implementada numa branch
+(`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`). A 4.18.0 está implementada; o
 marco visual Arcane Onboarding & Elemental UI veio depois dela, fora da numeração (4.18.1–4.18.4 continuam iguais).
 
 ## 6. Active Ability System
