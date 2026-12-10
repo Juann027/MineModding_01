@@ -16,6 +16,7 @@ import com.respectcraft.relic.ability.RelicAbilityTypes;
 import com.respectcraft.relic.ability.RelicTrigger;
 import com.respectcraft.testgame.FinisherTestMechanic;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -753,7 +754,7 @@ public final class RelicService {
         Map<String, Double> stats = new LinkedHashMap<>();
         for (RelicStatDef s : def.stats()) stats.put(s.id(), eval.effective(def, inst, s).total());
         runtime(player).snapshots.put(slot, new RelicRuntime.ActivationSnapshot(ability.id(), player.level().getGameTime(),
-                eval.scalingContext().attributes(), Map.copyOf(stats)));
+                eval.scalingContext().attributes(), Collections.unmodifiableMap(stats)));
     }
 
     // ------------------------------------------------------------------ XP de progresso (Etapa 4.18.1)

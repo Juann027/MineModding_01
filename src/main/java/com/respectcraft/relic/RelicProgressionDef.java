@@ -3,7 +3,9 @@ package com.respectcraft.relic;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -135,7 +137,7 @@ public record RelicProgressionDef(int maxLevel, double baseXp, double growth, St
         if (curve == null) curve = "geometric";
         table = List.copyOf(table);
         ranks = List.copyOf(ranks);
-        sources = Map.copyOf(sources);
+        sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources)); // ordem declarada (Map.copyOf embaralha por JVM)
         gates = List.copyOf(gates);
         modifiers = List.copyOf(modifiers);
         if (specializations == null) specializations = Optional.empty();
