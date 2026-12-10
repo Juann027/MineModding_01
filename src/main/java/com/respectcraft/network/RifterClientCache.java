@@ -30,6 +30,23 @@ public final class RifterClientCache {
 
     @Nullable public static synchronized RifterNetworking.Snapshot snapshot() { return snapshot; }
 
+    private static java.util.List<RifterNetworking.MaterialView> materials = java.util.List.of();
+    @Nullable private static RifterNetworking.ResonancePreview preview;
+    private static int previewRevision;
+
+    public static synchronized void accept(RifterNetworking.ResonanceCatalogSync s) { materials = s.materials(); }
+
+    public static synchronized void accept(RifterNetworking.ResonancePreview p) {
+        preview = p;
+        previewRevision++;
+    }
+
+    public static synchronized java.util.List<RifterNetworking.MaterialView> materials() { return materials; }
+
+    @Nullable public static synchronized RifterNetworking.ResonancePreview preview() { return preview; }
+
+    public static synchronized int previewRevision() { return previewRevision; }
+
     public static synchronized int revision() { return revision; }
 
     /** Wall-clock millis when the current snapshot arrived (progress bars time the stage from here). */
@@ -40,6 +57,8 @@ public final class RifterClientCache {
     public static synchronized void clear() {
         snapshot = null;
         RESULTS.clear();
+        materials = java.util.List.of();
+        preview = null;
         revision++;
     }
 }

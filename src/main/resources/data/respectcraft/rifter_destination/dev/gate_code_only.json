@@ -1,0 +1,28 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_code_only",
+    "description": "destination.respectcraft.dev.gate_code_only.desc",
+    "art": "destinations/astral",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "secret",
+  "codes": [
+    "GATE-C0DE"
+  ],
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "code"
+    }
+  ],
+  "dev_only": true,
+  "order": 910
+}

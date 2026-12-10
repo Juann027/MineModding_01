@@ -76,7 +76,17 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
     private Layout layout;
     private boolean compact;
     private int ox, oy;
-    private EditBox search, code;
+    private EditBox search, code, seedBox;
+    // Material Resonance (Phase 2): virtual selection over the player's inventory; nothing ever moves into the Rifter.
+    private boolean resonanceMode;
+    private final java.util.LinkedHashMap<Item, Integer> picks = new java.util.LinkedHashMap<>();
+    private double materialScroll;
+    private int previewDue = -1, previewSentRevision = -1;
+    private long confirmUntil;
+    private Component resonanceMessage;
+    private boolean resonanceOk;
+    private String lastResonanceId = "";
+    private static final int ROW = 18, LIST_TOP = 96, LIST_BOTTOM = 186, LINE_TOP = 112, LINE_H = 10, LINES = 5;
     private final List<Control> controls = new ArrayList<>();
     private final List<Tip> tips = new ArrayList<>();
     private Component message = Component.empty();
@@ -117,8 +127,18 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         code.setHint(Component.literal("XXXX–XXXX").withStyle(ChatFormatting.DARK_GRAY));
         code.setFilter(s -> s.chars().allMatch(c -> c < 128 && (Character.isLetterOrDigit(c) || "-_. /".indexOf(c) >= 0)));
         code.setValue(keepCode);
+        String keepSeed = seedBox == null ? "" : seedBox.getValue();
+        seedBox = new EditBox(font, 0, 0, 10, 10, Component.translatable("rifter.resonance.gui.seed"));
+        seedBox.setBordered(false);
+        seedBox.setMaxLength(DestinationCodes.MAX_INPUT);
+        seedBox.setTextColor(0xF4E6CF);
+        seedBox.setHint(Component.translatable("rifter.resonance.gui.seed.hint").withStyle(ChatFormatting.DARK_GRAY));
+        seedBox.setFilter(s -> s.chars().allMatch(c -> c < 128 && (Character.isLetterOrDigit(c) || "-_. /".indexOf(c) >= 0)));
+        seedBox.setValue(keepSeed);
+        seedBox.setResponder(s -> schedulePreview());
         addWidget(search);
         addWidget(code);
+        addWidget(seedBox);
         relayout();
     }
 
@@ -130,6 +150,7 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         oy = Math.max(0, (height - lh) / 2);
         placeBox(search, section == Section.JOURNAL ? el("search_text") : null);
         placeBox(code, section == Section.AUTHORIZATION ? el("code_value") : null);
+        placeBox(seedBox, section == Section.DISCOVERY && resonanceMode ? seedRect(true) : null);
     }
 
     private void placeBox(EditBox box, @Nullable Element e) {
@@ -262,6 +283,15 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
                     if (r.ok()) lastScanId = r.destination();
                     scanAt = now;
                 }
+                case RifterNetworking.RESULT_RESONANCE -> {
+                    resonanceMessage = r.message();
+                    resonanceOk = r.ok();
+                    if (r.ok()) {
+                        lastResonanceId = r.destination();
+                        picks.clear();
+                        schedulePreview();
+                    }
+                }
                 case RifterNetworking.RESULT_AUTHORIZE -> {
                     authMessage = r.message();
                     authOk = r.ok();
@@ -272,6 +302,23 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
             }
             narrate(r.message());
         }
+        tickResonance();
+    }
+
+    private void tickResonance() {
+        if (previewDue >= 0 && ticks >= previewDue) {
+            previewDue = -1;
+            List<RifterNetworking.Pick> list = new ArrayList<>();
+            for (var e : picks.entrySet()) list.add(new RifterNetworking.Pick(BuiltInRegistries.ITEM.getKey(e.getKey()).toString(), e.getValue()));
+            PacketDistributor.sendToServer(new RifterNetworking.ResonanceRequest(menu.pos(), RifterNetworking.RESONANCE_PREVIEW,
+                    seedBox == null ? "" : seedBox.getValue(), list));
+            previewSentRevision = RifterClientCache.previewRevision();
+        }
+    }
+
+    private void schedulePreview() {
+        previewDue = ticks + 6;
+        confirmUntil = 0;
     }
 
     @Override
@@ -335,6 +382,7 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         g.pose().popPose();
         search.render(g, mouseX, mouseY, partialTick);
         code.render(g, mouseX, mouseY, partialTick);
+        seedBox.render(g, mouseX, mouseY, partialTick);
         drawTooltip(g, lx, ly, mouseX, mouseY);
     }
 
@@ -592,6 +640,10 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
     // ---- Discovery --------------------------------------------------------------------------------------------------
 
     private void drawDiscovery(GuiGraphics g, Snapshot s, int lx, int ly) {
+        if (resonanceMode) {
+            drawResonance(g, s, lx, ly);
+            return;
+        }
         boolean scanning = own(s) && kind(s) == RiftSession.Kind.SCAN;
         View found = lastScanId.isEmpty() ? null : find(s, lastScanId);
         long now = System.currentTimeMillis();
@@ -620,7 +672,7 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
                 : found != null ? found.name() : Component.translatable("rifter.ui.signal_none");
         text(g, "signature", sig);
         RifterDraw.element(g, el("details"));
-        text(g, "scan_title", Component.translatable("rifter.ui.scan_title"));
+        modeToggle(g, lx, ly);
         double p = scanning ? Math.max(0, stageProgress(s)) : found != null && scanMessage != null ? 1 : 0;
         text(g, "scan_progress_text", scanning ? Component.translatable("rifter.ui.scan_progress", (int) Math.round(p * 100))
                 : found != null ? Component.translatable("rifter.ui.scan_resolved") : Component.translatable("rifter.ui.scan_idle"));
@@ -645,6 +697,334 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
                 Component.translatable("rifter.ui.scan.tip"), () -> send(RifterNetworking.ACTION_SCAN, ""));
         RifterDraw.element(g, el("scan_icon"));
         text(g, "scan_text", Component.translatable(scanning ? "rifter.ui.scanning" : "rifter.ui.scan"));
+    }
+
+    // ---- Discovery: Material Resonance (Phase 2) ----------------------------------------------------------------------
+
+    /** One material row: the item the player would insert, its definition and how many they carry. */
+    record MaterialRow(Item item, RifterNetworking.MaterialView material, int have) {}
+
+    private static Element rect(String key, int x, int y, int w, int h, String align) {
+        return new Element(key, x, y, w, h, null, true, align, 0xFFF4E6CF, false, false, false, null, true);
+    }
+
+    /** Scan | Resonance switch drawn over the analysis title (kit toggle buttons). */
+    private void modeToggle(GuiGraphics g, int lx, int ly) {
+        Element t = el("scan_title");
+        if (t == null) return;
+        int half = (t.w() - 2) / 2;
+        Element a = rect("mode_scan", t.x(), t.y(), half, t.h(), "center");
+        Element b = rect("mode_resonance", t.x() + half + 2, t.y(), t.w() - half - 2, t.h(), "center");
+        toggle(g, a, !resonanceMode, lx, ly, "rifter.resonance.gui.mode.scan", () -> setResonance(false));
+        toggle(g, b, resonanceMode, lx, ly, "rifter.resonance.gui.mode.resonance", () -> setResonance(true));
+    }
+
+    private void toggle(GuiGraphics g, Element e, boolean selected, int lx, int ly, String key, Runnable action) {
+        int index = controls.size();
+        boolean hover = e.contains(lx, ly);
+        String variant = selected ? "selected" : hover || focus == index ? "hovered" : "normal";
+        if (!RifterDraw.element(g, e, "buttons/toggle_" + variant)) RifterDraw.element(g, e, "buttons/secondary_" + variant);
+        Component name = Component.translatable(key);
+        controls.add(new Control(e, action, true, name, null));
+        tips.add(new Tip(e.x(), e.y(), e.w(), e.h(), List.of(name, Component.translatable(key + ".tip").withStyle(ChatFormatting.GRAY))));
+        RifterDraw.text(g, font, rect(e.key() + "_text", e.x() + 2, e.y(), e.w() - 4, e.h(), "center"), name, selected ? GOLD : 0xFFF4E6CF);
+    }
+
+    private void setResonance(boolean on) {
+        if (resonanceMode == on) return;
+        resonanceMode = on;
+        focus = -1;
+        relayout();
+        if (on) schedulePreview();
+        narrate(Component.translatable(on ? "rifter.resonance.gui.mode.resonance" : "rifter.resonance.gui.mode.scan"));
+    }
+
+    /** Seed input frame (outer) or the EditBox inside it (inner). */
+    @Nullable private Element seedRect(boolean inner) {
+        Element t = el("scan_title");
+        if (t == null) return null;
+        Element frame = rect("seed", t.x(), t.y() + t.h() + 3, t.w(), 14, "left");
+        return inner ? rect("seed_value", frame.x() + 4, frame.y() + 1, frame.w() - 8, 12, "left") : frame;
+    }
+
+    private List<MaterialRow> materialRows() {
+        List<RifterNetworking.MaterialView> mats = RifterClientCache.materials();
+        Player p = minecraft == null ? null : minecraft.player;
+        java.util.LinkedHashMap<Item, MaterialRow> carried = new java.util.LinkedHashMap<>();
+        java.util.Set<String> covered = new java.util.HashSet<>();
+        if (p != null) {
+            Inventory inv = p.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack st = inv.getItem(i);
+                if (st.isEmpty() || carried.containsKey(st.getItem())) continue;
+                RifterNetworking.MaterialView m = matchMaterial(st, mats);
+                if (m == null) continue;
+                carried.put(st.getItem(), new MaterialRow(st.getItem(), m, count(st.getItem())));
+                covered.add(m.id());
+            }
+        }
+        List<MaterialRow> out = new ArrayList<>(carried.values());
+        // Selected items stay listed even after they ran out (so they can be removed).
+        for (Item it : picks.keySet()) {
+            if (carried.containsKey(it)) continue;
+            RifterNetworking.MaterialView m = matchMaterial(new ItemStack(it), mats);
+            if (m != null) {
+                out.add(new MaterialRow(it, m, 0));
+                covered.add(m.id());
+            }
+        }
+        out.sort(java.util.Comparator.comparing(r -> r.item().getDescription().getString()));
+        // Materials the player does not carry: listed (greyed) so their influences can still be inspected.
+        List<MaterialRow> missing = new ArrayList<>();
+        for (RifterNetworking.MaterialView m : mats) {
+            if (covered.contains(m.id()) || m.items().isEmpty()) continue;
+            ResourceLocation rl = ResourceLocation.tryParse(m.items().get(0));
+            Item it = rl == null ? null : BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
+            if (it != null) missing.add(new MaterialRow(it, m, 0));
+        }
+        missing.sort(java.util.Comparator.comparing(r -> r.item().getDescription().getString()));
+        out.addAll(missing);
+        return out;
+    }
+
+    /** Same order as the server ({@code RifterResonance.match}): a direct item id beats a tag. */
+    @Nullable private static RifterNetworking.MaterialView matchMaterial(ItemStack st, List<RifterNetworking.MaterialView> mats) {
+        String id = BuiltInRegistries.ITEM.getKey(st.getItem()).toString();
+        for (RifterNetworking.MaterialView m : mats) if (m.items().contains(id)) return m;
+        for (RifterNetworking.MaterialView m : mats) {
+            for (String t : m.tags()) {
+                ResourceLocation rl = ResourceLocation.tryParse(t);
+                if (rl != null && st.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, rl))) return m;
+            }
+        }
+        return null;
+    }
+
+    private void adjust(MaterialRow r, int dir) {
+        int step = hasShiftDown() ? 8 : 1;
+        int cur = picks.getOrDefault(r.item(), 0);
+        int next;
+        if (dir > 0) {
+            if (cur == 0 && picks.size() >= RifterNetworking.MAX_SELECTION) {
+                resonanceMessage = Component.translatable("rifter.resonance.error.too_many_kinds", RifterNetworking.MAX_SELECTION);
+                resonanceOk = false;
+                return;
+            }
+            next = Math.min(Math.min(r.have(), r.material().max()), cur + step);
+            if (cur == 0) next = Math.max(next, Math.min(r.have(), r.material().min()));
+        } else {
+            next = cur - step;
+            if (next < r.material().min()) next = 0;
+        }
+        if (next == cur) return;
+        if (next <= 0) picks.remove(r.item());
+        else picks.put(r.item(), next);
+        resonanceMessage = null;
+        schedulePreview();
+        narrate(Component.translatable("rifter.resonance.gui.selected", next).append(" ").append(r.item().getDescription()));
+    }
+
+    private int materialMaxScroll(int rows) { return Math.max(0, rows * ROW - (LIST_BOTTOM - LIST_TOP)); }
+
+    private void drawResonance(GuiGraphics g, Snapshot s, int lx, int ly) {
+        boolean resonating = own(s) && kind(s) == RiftSession.Kind.RESONANCE;
+        // Left: material list inside the viewport bezel.
+        RifterDraw.element(g, el("viewport"));
+        Element sky = el("sky");
+        if (sky != null) {
+            scissor(g, sky);
+            RifterDraw.element(g, sky, asset("backgrounds/violet_nebula", sky.asset()));
+            RifterDraw.element(g, el("grid"));
+            g.disableScissor();
+        }
+        Element label = el("scanner_label");
+        text(g, "scanner_label", Component.translatable("rifter.resonance.gui.materials"));
+        List<MaterialRow> rows = materialRows();
+        materialScroll = Mth.clamp(materialScroll, 0, materialMaxScroll(rows.size()));
+        int x0 = sky == null ? 21 : sky.x() + 3, w = sky == null ? 177 : sky.w() - 6;
+        g.enableScissor(ox + x0, oy + LIST_TOP, ox + x0 + w, oy + LIST_BOTTOM);
+        int first = (int) (materialScroll / ROW);
+        for (int i = first; i < rows.size() && i < first + 7; i++) {
+            int y = LIST_TOP + i * ROW - (int) materialScroll;
+            drawMaterialRow(g, rows.get(i), x0, y, w, lx, ly, y >= LIST_TOP && y + ROW <= LIST_BOTTOM + 1);
+        }
+        g.disableScissor();
+        if (rows.isEmpty()) RifterDraw.text(g, font, rect("none", x0, LIST_TOP + 4, w, 12, "left"), Component.translatable("rifter.resonance.gui.materials.none"), MUTED);
+        int total = 0;
+        for (int c : picks.values()) total += c;
+        text(g, "signature", Component.translatable("rifter.resonance.gui.summary", picks.size(), RifterNetworking.MAX_SELECTION, total),
+                picks.isEmpty() ? MUTED : OK_COLOR);
+        // Right: mode switch, seed, preview lines, result, Discover.
+        RifterDraw.element(g, el("details"));
+        modeToggle(g, lx, ly);
+        Element frame = seedRect(false);
+        if (frame != null) {
+            int idx = controls.size();
+            boolean focused = getFocused() == seedBox;
+            RifterDraw.element(g, frame, "inputs/text_" + (focused ? "selected" : frame.contains(lx, ly) || focus == idx ? "hovered" : "normal"));
+            controls.add(new Control(frame, () -> setFocused(seedBox), true, Component.translatable("rifter.resonance.gui.seed"), seedBox));
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("rifter.resonance.gui.seed"));
+            lines.add(Component.translatable("rifter.resonance.gui.seed.tip").withStyle(ChatFormatting.GRAY));
+            if (!seedBox.getValue().isBlank()) {
+                DestinationCodes.Normalized n = DestinationCodes.normalize(seedBox.getValue());
+                lines.add(n.ok() && DestinationCodes.proceduralSeed(n.code()) >= 0
+                        ? Component.translatable("rifter.ui.code.normalized", DestinationCodes.display(n.code())).withStyle(ChatFormatting.AQUA)
+                        : Component.translatable("rifter.resonance.error.bad_seed").withStyle(ChatFormatting.RED));
+            }
+            tips.add(new Tip(frame.x(), frame.y(), frame.w(), frame.h(), lines));
+        }
+        Element t = el("scan_title");
+        int lineX = t == null ? 221 : t.x(), lineW = t == null ? 142 : t.w();
+        if (resonating) {
+            double p = Math.max(0, stageProgress(s));
+            RifterDraw.text(g, font, rect("res_progress", lineX, LINE_TOP, lineW, LINE_H, "left"),
+                    Component.translatable("rifter.resonance.gui.resolving", (int) Math.round(p * 100)), VIOLET);
+            Element track = el("scan_progress_track"), fill = el("scan_progress_fill");
+            if (track != null) RifterDraw.element(g, shift(track, LINE_TOP + LINE_H + 2 - track.y()));
+            if (fill != null) RifterDraw.fill(g, shift(fill, LINE_TOP + LINE_H + 2 - (track == null ? fill.y() : track.y())), p);
+        } else {
+            drawPreviewLines(g, lineX, lineW);
+        }
+        Component result = resonanceMessage != null ? resonanceMessage : lastResonanceId.isEmpty()
+                ? Component.translatable("rifter.resonance.gui.hint") : Component.translatable("rifter.resonance.gui.saved");
+        text(g, "result", result, resonanceMessage == null ? MUTED : resonanceOk ? OK_COLOR : BAD_COLOR);
+        if (resonanceMessage != null) tip("result", resonanceMessage);
+        RifterNetworking.ResonancePreview pv = currentPreview();
+        boolean seedOk = seedBox.getValue().isBlank() || seedValid();
+        boolean ready = pv != null && pv.ok() && previewDue < 0 && seedOk && (!picks.isEmpty() || !seedBox.getValue().isBlank());
+        boolean can = ready && s.session() == 0 && s.status() != 2;
+        boolean confirming = can && System.currentTimeMillis() < confirmUntil;
+        button(g, "scan", confirming ? "buttons/confirmation" : "buttons/discovery", can, resonating || confirming, lx, ly,
+                Component.translatable(confirming ? "rifter.resonance.gui.discover.confirm" : "rifter.resonance.gui.discover"),
+                Component.translatable("rifter.resonance.gui.discover.tip"), this::discoverPressed);
+        RifterDraw.element(g, el("scan_icon"));
+        text(g, "scan_text", Component.translatable(resonating ? "rifter.resonance.gui.resolving_short"
+                : confirming ? "rifter.resonance.gui.discover.confirm" : "rifter.resonance.gui.discover"));
+    }
+
+    private boolean seedValid() {
+        DestinationCodes.Normalized n = DestinationCodes.normalize(seedBox.getValue());
+        return n.ok() && DestinationCodes.proceduralSeed(n.code()) >= 0;
+    }
+
+    @Nullable private RifterNetworking.ResonancePreview currentPreview() {
+        RifterNetworking.ResonancePreview pv = RifterClientCache.preview();
+        return pv != null && pv.pos().equals(menu.pos()) ? pv : null;
+    }
+
+    private void discoverPressed() {
+        if (System.currentTimeMillis() >= confirmUntil) {
+            // First click arms (materials are consumed once the profile is saved); the second click sends.
+            confirmUntil = System.currentTimeMillis() + 4000;
+            narrate(Component.translatable("rifter.resonance.gui.discover.confirm"));
+            return;
+        }
+        confirmUntil = 0;
+        List<RifterNetworking.Pick> list = new ArrayList<>();
+        for (var e : picks.entrySet()) list.add(new RifterNetworking.Pick(BuiltInRegistries.ITEM.getKey(e.getKey()).toString(), e.getValue()));
+        PacketDistributor.sendToServer(new RifterNetworking.ResonanceRequest(menu.pos(), RifterNetworking.RESONANCE_DISCOVER, seedBox.getValue(), list));
+    }
+
+    private void drawPreviewLines(GuiGraphics g, int x, int w) {
+        RifterNetworking.ResonancePreview pv = currentPreview();
+        List<Component> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        List<List<Component>> tipsFor = new ArrayList<>();
+        if (picks.isEmpty() && seedBox.getValue().isBlank()) {
+            lines.add(Component.translatable("rifter.resonance.empty"));
+            colors.add(MUTED);
+            tipsFor.add(List.of(Component.translatable("rifter.resonance.gui.howto")));
+        } else if (pv == null || previewDue >= 0) {
+            lines.add(Component.translatable("rifter.resonance.gui.previewing"));
+            colors.add(VIOLET);
+            tipsFor.add(List.of());
+        } else if (!pv.ok() || pv.odds().isEmpty()) {
+            lines.add(pv.error());
+            colors.add(pv.ok() ? GOLD : BAD_COLOR);
+            tipsFor.add(List.of(pv.error()));
+            lines.add(pv.seed());
+            colors.add(MUTED);
+            tipsFor.add(List.of(pv.seed(), Component.translatable("rifter.resonance.gui.seed.tip").withStyle(ChatFormatting.GRAY)));
+        } else {
+            List<Component> all = new ArrayList<>();
+            all.add(Component.translatable("rifter.resonance.gui.odds"));
+            for (RifterNetworking.Odd o : pv.odds()) all.add(oddLine(o));
+            for (int i = 0; i < Math.min(2, pv.odds().size()); i++) {
+                lines.add(oddLine(pv.odds().get(i)));
+                colors.add(pv.odds().get(i).available() ? OK_COLOR : GOLD);
+                tipsFor.add(all);
+            }
+            List<Component> mods = new ArrayList<>();
+            mods.add(Component.translatable("rifter.resonance.gui.modifiers"));
+            mods.addAll(pv.modifiers());
+            if (!pv.modifiers().isEmpty()) {
+                lines.add(pv.modifiers().get(0));
+                colors.add(VIOLET);
+                tipsFor.add(mods);
+            }
+            lines.add(pv.seed());
+            colors.add(MUTED);
+            tipsFor.add(List.of(pv.seed(), Component.translatable("rifter.resonance.gui.seed.tip").withStyle(ChatFormatting.GRAY)));
+            lines.add(pv.cost());
+            colors.add(GOLD);
+            tipsFor.add(List.of(pv.cost()));
+        }
+        for (int i = 0; i < Math.min(LINES, lines.size()); i++) {
+            Element e = rect("preview_" + i, x, LINE_TOP + i * LINE_H, w, LINE_H, "left");
+            boolean cut = RifterDraw.text(g, font, e, lines.get(i), colors.get(i));
+            List<Component> tl = new ArrayList<>(tipsFor.get(i));
+            if (cut && (tl.isEmpty() || !tl.contains(lines.get(i)))) tl.add(0, lines.get(i));
+            if (!tl.isEmpty()) tips.add(new Tip(e.x(), e.y(), e.w(), e.h(), tl));
+        }
+    }
+
+    private static Component oddLine(RifterNetworking.Odd o) {
+        Component pct = Component.literal(String.format(Locale.ROOT, "%.1f", o.permille() / 10.0));
+        return Component.translatable("rifter.resonance.gui.odd", o.name(), pct).append(" ")
+                .append(Component.translatable(o.available() ? "rifter.resonance.gui.native" : "rifter.resonance.gui.profile_only")
+                        .withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private void drawMaterialRow(GuiGraphics g, MaterialRow r, int x, int y, int w, int lx, int ly, boolean interactive) {
+        int sel = picks.getOrDefault(r.item(), 0);
+        boolean carried = r.have() > 0;
+        Element row = rect("material_row", x, y, w, ROW - 1, "left");
+        boolean hover = interactive && row.contains(lx, ly);
+        if (sel > 0 || hover) RifterDraw.element(g, row, sel > 0 ? "panels/card_selected" : "panels/card_hovered");
+        String slot = sel > 0 ? "slots/active" : carried ? "slots/standard" : "slots/empty_standard";
+        if (!RifterDraw.sprite(g, slot, x + 1, y, 18, 18)) RifterDraw.sprite(g, "slots/standard", x + 1, y, 18, 18);
+        ItemStack st = new ItemStack(r.item());
+        g.renderItem(st, x + 2, y + 1);
+        int btn = 11;
+        int bx = x + w - 2 * btn - 3;
+        Component name = r.item().getDescription();
+        RifterDraw.text(g, font, rect("material_name", x + 22, y + 1, bx - x - 26 - 34, 8, "left"), name, carried ? 0xFFF4E6CF : MUTED);
+        Component counts = sel > 0 ? Component.translatable("rifter.resonance.gui.selected", sel) : Component.empty();
+        RifterDraw.text(g, font, rect("material_sel", bx - 36, y + 1, 34, 8, "right"), counts, OK_COLOR);
+        RifterDraw.text(g, font, rect("material_have", x + 22, y + 9, bx - x - 26, 8, "left"),
+                Component.translatable("rifter.resonance.gui.have", r.have()).withStyle(ChatFormatting.ITALIC), carried ? MUTED : 0xFF6E6478);
+        List<Component> tl = new ArrayList<>();
+        tl.add(name);
+        for (Component c : r.material().lines()) tl.add(c.copy().withStyle(ChatFormatting.GRAY));
+        if (interactive) {
+            Element minus = rect("material_minus", bx, y + 3, btn, btn, "center");
+            Element plus = rect("material_plus", bx + btn + 2, y + 3, btn, btn, "center");
+            boolean canMinus = sel > 0, canPlus = carried && sel < Math.min(r.have(), r.material().max());
+            smallButton(g, minus, "-", canMinus, lx, ly, Component.translatable("rifter.resonance.gui.remove.tip"), () -> adjust(r, -1));
+            smallButton(g, plus, "+", canPlus, lx, ly, Component.translatable("rifter.resonance.gui.add.tip"), () -> adjust(r, 1));
+            tips.add(new Tip(x, y, bx - x - 2, ROW - 1, tl));
+        }
+    }
+
+    private void smallButton(GuiGraphics g, Element e, String glyph, boolean enabled, int lx, int ly, Component tip, Runnable action) {
+        int index = controls.size();
+        boolean hover = e.contains(lx, ly);
+        String variant = !enabled ? "disabled" : hover || focus == index ? "hovered" : "normal";
+        RifterDraw.element(g, e, "buttons/toggle_" + variant);
+        RifterDraw.text(g, font, rect(e.key() + "_glyph", e.x(), e.y() + 1, e.w(), e.h(), "center"), Component.literal(glyph), enabled ? GOLD : 0xFF6E6478);
+        controls.add(new Control(e, action, enabled, tip, null));
+        tips.add(new Tip(e.x(), e.y(), e.w(), e.h(), List.of(tip)));
     }
 
     // ---- Journal ----------------------------------------------------------------------------------------------------
@@ -728,6 +1108,15 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         text(g, "environment", masked ? Component.translatable("rifter.unknown") : orUnknown(v.summary()));
         text(g, "notes", v.description().getString().isEmpty() ? (masked ? v.reason() : Component.translatable("rifter.ui.no_notes")) : v.description());
         if (!v.description().getString().isEmpty()) tip("notes", v.name(), v.description().copy().withStyle(ChatFormatting.GRAY));
+        if (!v.details().isEmpty()) {
+            // Generation profile (Phase 2): every value with its honest use (shapes the world / recorded only / reserved).
+            List<Component> dl = new ArrayList<>();
+            dl.add(v.name());
+            dl.add(Component.translatable("rifter.ui.code_line", v.code().isEmpty() ? "-" : DestinationCodes.display(v.code())).withStyle(ChatFormatting.AQUA));
+            for (Component c : v.details()) dl.add(c.copy().withStyle(ChatFormatting.GRAY));
+            tip("environment", dl.toArray(Component[]::new));
+            tip("notes", dl.toArray(Component[]::new));
+        }
         String id = v.id();
         boolean canPlot = !masked;
         button(g, "plot", "buttons/primary", canPlot, false, lx, ly, Component.translatable("rifter.ui.plot"),
@@ -1048,6 +1437,12 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
             Element panel = el("list_panel");
             if (panel != null && panel.contains(lx, ly)) {
                 scroll = Mth.clamp(scroll - scrollY * 16, 0, maxScroll(journalList(s).size()));
+                return true;
+            }
+        } else if (section == Section.DISCOVERY && resonanceMode) {
+            Element vp = el("viewport");
+            if (vp != null && vp.contains(lx, ly)) {
+                materialScroll = Mth.clamp(materialScroll - scrollY * ROW, 0, materialMaxScroll(materialRows().size()));
                 return true;
             }
         } else if (section == Section.NAVIGATION) {

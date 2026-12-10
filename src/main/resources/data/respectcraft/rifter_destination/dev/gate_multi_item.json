@@ -1,0 +1,40 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_multi_item",
+    "description": "destination.respectcraft.dev.gate_multi_item.desc",
+    "art": "destinations/volcanic",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "item",
+      "item": "minecraft:blaze_rod",
+      "count": 2,
+      "consume": "on_travel"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:ghast_tear",
+      "count": 1,
+      "consume": "on_unlock"
+    },
+    {
+      "type": "item",
+      "item": "minecraft:clock",
+      "count": 1,
+      "consume": "never"
+    }
+  ],
+  "dev_only": true,
+  "order": 914
+}

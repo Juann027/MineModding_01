@@ -1,0 +1,28 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_item_only",
+    "description": "destination.respectcraft.dev.gate_item_only.desc",
+    "art": "destinations/crystalline",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "item",
+      "item": "minecraft:compass",
+      "count": 1,
+      "consume": "never"
+    }
+  ],
+  "dev_only": true,
+  "order": 911
+}

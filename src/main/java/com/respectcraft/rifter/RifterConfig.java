@@ -17,6 +17,13 @@ public final class RifterConfig {
     static final ModConfigSpec.BooleanValue CONSUME_ITEMS;
     static final ModConfigSpec.BooleanValue DEV_DESTINATIONS;
     static final ModConfigSpec.IntValue SCAN_FIND_PERCENT;
+    static final ModConfigSpec.ConfigValue<String> PROCEDURAL_TRAVEL;
+    static final ModConfigSpec.ConfigValue<String> PREPARATION_ITEM;
+    static final ModConfigSpec.IntValue PREPARATION_COUNT;
+    static final ModConfigSpec.ConfigValue<String> VISIT_ITEM;
+    static final ModConfigSpec.IntValue VISIT_COUNT;
+    static final ModConfigSpec.BooleanValue CONSUME_RESONANCE;
+    static final ModConfigSpec.IntValue MAX_REGIONS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -40,6 +47,20 @@ public final class RifterConfig {
         SCAN_FIND_PERCENT = b.comment("Chance (%) that a scan reveals an undiscovered scannable destination instead of a procedural signature.")
                 .defineInRange("scanFindPercent", 40, 0, 100);
         b.pop();
+        b.push("resonance");
+        PROCEDURAL_TRAVEL = b.comment("Travel to procedural destinations (native experimental provider, level respectcraft:rift_experimental):",
+                        "everyone, operators (permission 2) or disabled. Discovery and profiles work in every mode.")
+                .define("proceduralTravel", "everyone", v -> v instanceof String s && (s.equals("everyone") || s.equals("operators") || s.equals("disabled")));
+        PREPARATION_ITEM = b.comment("Item paid once per player and procedural destination, on the first successful travel (empty = free).")
+                .define("preparationItem", "minecraft:ender_pearl");
+        PREPARATION_COUNT = b.defineInRange("preparationCount", 1, 1, 64);
+        VISIT_ITEM = b.comment("Item paid on every travel to a procedural destination (empty = free).").define("visitItem", "");
+        VISIT_COUNT = b.defineInRange("visitCount", 1, 1, 64);
+        CONSUME_RESONANCE = b.comment("Whether a successful material discovery consumes the inserted materials (failed or cancelled ones never do).")
+                .define("consumeResonanceMaterials", true);
+        MAX_REGIONS = b.comment("Physical regions the experimental rift level may allocate (one per travelled procedural destination).")
+                .defineInRange("maxRegions", 256, 1, 1024);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -57,4 +78,41 @@ public final class RifterConfig {
     public static boolean consumeItems() { return get(CONSUME_ITEMS, true); }
     public static boolean devDestinationsForEveryone() { return get(DEV_DESTINATIONS, false); }
     public static int scanFindPercent() { return get(SCAN_FIND_PERCENT, 40); }
+    public static String proceduralTravel() { return get(PROCEDURAL_TRAVEL, "everyone"); }
+    public static boolean consumeResonance() { return get(CONSUME_RESONANCE, true); }
+    public static int maxRegions() { return get(MAX_REGIONS, 256); }
+
+    private static volatile java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> cachedReqs;
+    private static volatile String cachedKey = "";
+
+    /**
+     * Requirements of every procedural destination, from this config: the preparation item (ON_UNLOCK: once per player and
+     * destination, taken only when the first travel lands) and the visit item (ON_TRAVEL). Unknown item ids are ignored
+     * with a log line (the destination is then free rather than impossible).
+     */
+    public static java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> proceduralRequirements() {
+        String prep = get(PREPARATION_ITEM, "minecraft:ender_pearl"), visit = get(VISIT_ITEM, "");
+        int pc = get(PREPARATION_COUNT, 1), vc = get(VISIT_COUNT, 1);
+        String key = prep + "|" + pc + "|" + visit + "|" + vc;
+        java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> c = cachedReqs;
+        if (c != null && key.equals(cachedKey)) return c;
+        java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> out = new java.util.ArrayList<>();
+        addItem(out, prep, pc, com.respectcraft.rifter.requirement.RifterRequirement.Consume.ON_UNLOCK);
+        addItem(out, visit, vc, com.respectcraft.rifter.requirement.RifterRequirement.Consume.ON_TRAVEL);
+        cachedReqs = java.util.List.copyOf(out);
+        cachedKey = key;
+        return cachedReqs;
+    }
+
+    private static void addItem(java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> out, String id, int count,
+                                com.respectcraft.rifter.requirement.RifterRequirement.Consume consume) {
+        if (id == null || id.isBlank()) return;
+        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        var item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
+            com.respectcraft.RespectCraft.LOGGER.warn("Rifter config: unknown item '{}' ignored", id);
+            return;
+        }
+        out.add(new com.respectcraft.rifter.requirement.RifterRequirements.ItemReq(item, count, consume));
+    }
 }

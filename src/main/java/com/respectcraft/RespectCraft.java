@@ -137,6 +137,12 @@ public final class RespectCraft {
         modBus.addListener(com.respectcraft.network.RifterNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onServerStopped);
+        // Dimension Rifter (Phase 2): Material Resonance catalog (datapack) and the experimental rift level.
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onTagsUpdated);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onServerStopped);
+        com.respectcraft.rifter.worldgen.RiftWorldgen.register(modBus);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.worldgen.RiftWorldgen::onLevelLoad);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onLogout);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onDeath);

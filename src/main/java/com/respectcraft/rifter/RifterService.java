@@ -96,6 +96,7 @@ public final class RifterService {
         player.openMenu(new SimpleMenuProvider((id, inv, p) -> new DimensionRifterMenu(id, inv, pos),
                 Component.translatable("container.respectcraft.dimension_rifter")), buf -> buf.writeBlockPos(pos));
         sendSnapshot(player, be);
+        ResonanceFlow.sendCatalog(player);
     }
 
     /** Workstation watchdog: whether {@code operator} is online and its session drives the workstation at {@code pos}. */
@@ -135,6 +136,22 @@ public final class RifterService {
             }
             default -> { }
         }
+    }
+
+    /** Material Resonance intents (Phase 2): same menu/workstation/range validation as {@link #handle}. */
+    public static void handleResonance(ServerPlayer player, RifterNetworking.ResonanceRequest req) {
+        if (!(player.containerMenu instanceof DimensionRifterMenu menu) || !menu.matches(req.pos()) || !menu.stillValid(player)) return;
+        ServerLevel level = player.serverLevel();
+        if (!(level.getBlockEntity(req.pos()) instanceof DimensionRifterBlockEntity be)) return;
+        RiftSession s = session(player);
+        long now = level.getGameTime();
+        boolean preview = req.action() == RifterNetworking.RESONANCE_PREVIEW;
+        if (!(preview ? s.previewLimiter : s.limiter).allow(now)) {
+            if (!preview) info(player, Component.translatable("rifter.error.too_fast"));
+            return;
+        }
+        if (preview) ResonanceFlow.preview(player, be, req);
+        else if (req.action() == RifterNetworking.RESONANCE_DISCOVER) ResonanceFlow.discover(player, be, req);
     }
 
     /** Common gate for actions that drive the workstation. Returns an error or null. */
@@ -183,7 +200,19 @@ public final class RifterService {
             return;
         }
         ServerLevel target = targetLevel(player.getServer(), d);
-        Vec3 xz = targetXZ(player, target, d);
+        Vec3 xz;
+        if (d.target() instanceof RifterDestination.ProfileTarget) {
+            // Procedural (Phase 2): freeze the profile, give it a region (bookkeeping, nothing generated), pick a landing
+            // column from the pure terrain shape. Chunks then load asynchronously like any other destination.
+            xz = proceduralLanding(player, d);
+            if (xz == null) {
+                denyAnimation(be);
+                result(player, RifterNetworking.RESULT_TRAVEL, false, Component.translatable(lastLandingError), rawId);
+                return;
+            }
+        } else {
+            xz = targetXZ(player, target, d);
+        }
         begin(player, be, s, RiftSession.Kind.TRAVEL);
         s.destination = d.id();
         startPreparation(player, s, target, xz);
@@ -268,6 +297,30 @@ public final class RifterService {
         return new Vec3(x, 0, z);
     }
 
+    private static String lastLandingError = "rifter.error.no_safe_arrival";
+
+    /** Region + landing of a procedural destination, or null (reason in {@link #lastLandingError}; server thread only). */
+    @Nullable
+    static Vec3 proceduralLanding(ServerPlayer player, RifterDestination d) {
+        if (!ResonanceFlow.freeze(player, d)) {
+            lastLandingError = "rifter.resonance.error.store_full";
+            return null;
+        }
+        com.respectcraft.rifter.worldgen.RiftProfileStore store = com.respectcraft.rifter.worldgen.RiftProfileStore.get(player.getServer());
+        int region = store.allocate(d.id().toString(), RifterConfig.maxRegions());
+        if (region < 0) {
+            lastLandingError = "rifter.error.no_region";
+            return null;
+        }
+        com.respectcraft.rifter.worldgen.RiftTerrain terrain = store.table().terrain(region);
+        int[] land = terrain == null ? null : terrain.landing();
+        if (land == null) {
+            lastLandingError = "rifter.error.no_safe_arrival";
+            return null;
+        }
+        return new Vec3(land[0] + 0.5, land[2], land[1] + 0.5);
+    }
+
     static RifterDestination.Arrival arrival(RifterDestination d) {
         if (d.target() instanceof RifterDestination.DimensionTarget dt) return dt.arrival();
         if (d.target() instanceof RifterDestination.WorldForgeTarget wf) return wf.arrival();
@@ -304,7 +357,9 @@ public final class RifterService {
         if (!candidates.isEmpty() && r.nextInt(100) < RifterConfig.scanFindPercent()) {
             found = candidates.get(r.nextInt(candidates.size()));
         } else {
-            found = com.respectcraft.rifter.destination.ProceduralSignatures.describe(r.nextLong());
+            long sig = r.nextLong() & DestinationCodes.SEED_MASK;
+            found = DestinationRegistry.byCode(DestinationCodes.proceduralCode(sig)).orElseGet(
+                    () -> com.respectcraft.rifter.destination.ProceduralSignatures.describe(sig));
         }
         boolean procedural = found.kind() == RifterDestination.Kind.PROCEDURAL;
         if (!j.canAdd(found.id(), procedural)) {
@@ -312,6 +367,10 @@ public final class RifterService {
             return;
         }
         boolean known = j.entry(found.id()).discovered();
+        if (!ResonanceFlow.freeze(player, found)) {
+            end(player, s, RifterPhase.ACCESS_DENIED, RifterNetworking.RESULT_SCAN, false, Component.translatable("rifter.resonance.error.store_full"), "");
+            return;
+        }
         setJournal(player, j.scanned().discover(found.id(), System.currentTimeMillis()));
         Component msg = known ? Component.translatable("rifter.result.scan_known", displayName(found))
                 : Component.translatable("rifter.result.scan_found", displayName(found));
@@ -350,7 +409,11 @@ public final class RifterService {
             end(player, s, RifterPhase.ACCESS_DENIED, RifterNetworking.RESULT_AUTHORIZE, false, Component.translatable("rifter.error.journal_full"), "");
             return;
         }
-        j = j.discover(d.id(), millis);
+        if (!ResonanceFlow.freeze(player, d)) {
+            end(player, s, RifterPhase.ACCESS_DENIED, RifterNetworking.RESULT_AUTHORIZE, false, Component.translatable("rifter.resonance.error.store_full"), "");
+            return;
+        }
+        j = j.coded(d.id(), millis);
         setJournal(player, j);
         String id = d.id().toString();
         if (!d.travelCapable()) {
@@ -361,7 +424,7 @@ public final class RifterService {
             return;
         }
         boolean unlocked = j.entry(d.id()).unlocked();
-        RifterRequirement.Check check = RifterRequirement.all(d.requirements(), new RifterRequirement.Context(player, unlocked));
+        RifterRequirement.Check check = RifterRequirement.all(d.requirements(), new RifterRequirement.Context(player, unlocked, j.entry(d.id()).coded()));
         if (!check.available()) {
             end(player, s, RifterPhase.ACCESS_DENIED, RifterNetworking.RESULT_AUTHORIZE, false,
                     Component.translatable("rifter.result.denied_unavailable", displayName(d)), id);
@@ -433,6 +496,7 @@ public final class RifterService {
         switch (s.kind) {
             case SCAN -> { if (elapsed >= RifterConfig.scanTicks()) finishScan(player, s); }
             case AUTHORIZE -> { if (elapsed >= AUTHORIZE_TICKS) finishAuthorize(player, s); }
+            case RESONANCE -> { if (elapsed >= RifterConfig.scanTicks()) ResonanceFlow.finish(player, s); }
             case TRAVEL, RETURN, TETHER -> tickTravel(player, s, be, now, elapsed);
             default -> s.reset();
         }
@@ -494,6 +558,10 @@ public final class RifterService {
         int x = (int) Math.floor(s.targetXZ.x), z = (int) Math.floor(s.targetXZ.z);
         if (s.kind == RiftSession.Kind.TRAVEL) {
             RifterDestination d = s.destination == null ? null : DestinationRegistry.byId(s.destination).orElse(null);
+            if (d != null && d.target() instanceof RifterDestination.ProfileTarget) {
+                return RifterArrival.find(target, x, z, new RifterDestination.Arrival(RifterDestination.Arrival.Mode.CAVERN,
+                        Math.min(target.getMaxBuildHeight() - 2, (int) s.targetXZ.y + 4), 12));
+            }
             return d == null ? null : RifterArrival.find(target, x, z, arrival(d));
         }
         // Return/tether: the exact point the player left from, else the nearest safe spot around it.
@@ -637,6 +705,7 @@ public final class RifterService {
         int resultKind = switch (kind) {
             case SCAN -> RifterNetworking.RESULT_SCAN;
             case AUTHORIZE -> RifterNetworking.RESULT_AUTHORIZE;
+            case RESONANCE -> RifterNetworking.RESULT_RESONANCE;
             case RETURN, TETHER -> RifterNetworking.RESULT_RETURN;
             default -> RifterNetworking.RESULT_TRAVEL;
         };
@@ -690,6 +759,7 @@ public final class RifterService {
     static ServerLevel targetLevel(MinecraftServer server, RifterDestination d) {
         if (d.target() instanceof RifterDestination.DimensionTarget dt) return server.getLevel(dt.dimension());
         if (d.target() instanceof RifterDestination.WorldForgeTarget wf) return server.getLevel(wf.dimension());
+        if (d.target() instanceof RifterDestination.ProfileTarget) return server.getLevel(com.respectcraft.rifter.worldgen.RiftWorldgen.LEVEL);
         return null;
     }
 
@@ -700,8 +770,19 @@ public final class RifterService {
     static Evaluation evaluate(ServerPlayer player, RifterDestination d, RifterJournal j) {
         RifterRequirement.Check empty = new RifterRequirement.Check(true, true, List.of(), List.of());
         if (!discovered(d, j)) return new Evaluation(Availability.UNDISCOVERED, Component.translatable("rifter.availability.undiscovered"), empty);
-        if (d.target() instanceof RifterDestination.ProceduralTarget) {
-            return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.availability.procedural"), empty);
+        if (d.target() instanceof RifterDestination.ProfileTarget pt) {
+            com.respectcraft.rifter.resonance.GenerationProfile prof = pt.profile();
+            String travel = RifterConfig.proceduralTravel();
+            if (prof.provider().isEmpty()) {
+                return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.availability.profile_only"), empty);
+            }
+            if (!com.respectcraft.rifter.resonance.ResonanceResolver.NATIVE_PROVIDER.equals(prof.provider())
+                    || prof.version() > com.respectcraft.rifter.resonance.GenerationProfile.VERSION) {
+                return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.availability.provider_missing", prof.provider()), empty);
+            }
+            if (travel.equals("disabled") || (travel.equals("operators") && !player.hasPermissions(2))) {
+                return new Evaluation(Availability.PROCEDURAL_PENDING, Component.translatable("rifter.availability.procedural_disabled"), empty);
+            }
         }
         if (d.target() instanceof RifterDestination.SealedTarget sealed) {
             return new Evaluation(Availability.SEALED, Component.translatable(sealed.reason()), empty);
@@ -712,9 +793,16 @@ public final class RifterService {
                     : "rifter.availability.not_installed";
             return new Evaluation(Availability.NOT_INSTALLED, Component.translatable(key), empty);
         }
-        RifterRequirement.Check check = RifterRequirement.all(d.requirements(), new RifterRequirement.Context(player, j.entry(d.id()).unlocked()));
-        // Same dimension: a scaled arrival would land where the player stands; only spawn-mode routes make sense.
-        if (player.level().dimension().equals(level.dimension()) && arrival(d).mode() != RifterDestination.Arrival.Mode.SPAWN) {
+        RifterJournal.Entry entry = j.entry(d.id());
+        RifterRequirement.Check check = RifterRequirement.all(d.requirements(), new RifterRequirement.Context(player, entry.unlocked(), entry.coded()));
+        if (d.target() instanceof RifterDestination.ProfileTarget pt) {
+            // Regions share one level: "here" only inside this destination's own region.
+            if (player.level().dimension().equals(level.dimension()) && pt.region() >= 0
+                    && com.respectcraft.rifter.worldgen.RiftRegions.indexOf(player.getBlockX(), player.getBlockZ()) == pt.region()) {
+                return new Evaluation(Availability.HERE, Component.translatable("rifter.availability.here"), check);
+            }
+        } else if (player.level().dimension().equals(level.dimension()) && arrival(d).mode() != RifterDestination.Arrival.Mode.SPAWN) {
+            // Same dimension: a scaled arrival would land where the player stands; only spawn-mode routes make sense.
             return new Evaluation(Availability.HERE, Component.translatable("rifter.availability.here"), check);
         }
         if (!check.available()) return new Evaluation(Availability.REQUIREMENT_UNAVAILABLE, Component.translatable("rifter.availability.requirement_unavailable"), check);
@@ -751,7 +839,7 @@ public final class RifterService {
                         "destinations/unknown", "backgrounds/observatory", "", Availability.UNDISCOVERED.ordinal(),
                         Component.translatable(d.discovery() == RifterDestination.Discovery.SCAN ? "rifter.availability.undiscovered_scan"
                                 : "rifter.availability.undiscovered"), List.of(), Component.empty(), Component.empty(),
-                        Component.empty(), Component.empty(), -1, -1, 0, 0, ""));
+                        Component.empty(), Component.empty(), -1, -1, 0, 0, "", List.of()));
                 continue;
             }
             views.add(view(player, d, j, dev));
@@ -760,7 +848,13 @@ public final class RifterService {
             if (seen.contains(key)) continue;
             ResourceLocation id = ResourceLocation.tryParse(key);
             if (id == null) continue;
-            resolveId(player, id).ifPresent(d -> views.add(view(player, d, j, dev)));
+            Optional<RifterDestination> d = resolveId(player, id);
+            // Phase 1 journal signatures were never saved anywhere: freeze them into the world registry the first time
+            // their owner opens a Rifter (bounded by the journal), so they can no longer drift with datapack changes.
+            if (d.isPresent() && d.get().target() instanceof RifterDestination.ProfileTarget pt && !pt.stored() && ResonanceFlow.freeze(player, d.get())) {
+                d = resolveId(player, id);
+            }
+            d.ifPresent(x -> views.add(view(player, x, j, dev)));
         }
         Optional<RifterJournal.ReturnPoint> ret = j.returnPoint();
         Component returnLabel = ret.map(p -> dimensionName(p.dimension())).orElse(Component.empty());
@@ -773,7 +867,7 @@ public final class RifterService {
 
     static int stageTicks(RiftSession s) {
         return switch (s.kind) {
-            case SCAN -> RifterConfig.scanTicks();
+            case SCAN, RESONANCE -> RifterConfig.scanTicks();
             case AUTHORIZE -> AUTHORIZE_TICKS;
             case TRAVEL, RETURN -> switch (s.stage) {
                 case GRANTED -> RifterPhase.ACCESS_GRANTED.ticks();
@@ -810,7 +904,8 @@ public final class RifterService {
                 d.display().description().isEmpty() ? Component.empty() : Component.translatable(d.display().description()),
                 d.display().art(), d.display().sky(), code, ev.availability.ordinal(), ev.reason, List.copyOf(reqs),
                 opt(env.temperature()), opt(env.gravity()), opt(env.atmosphere()), opt(env.summary()),
-                env.stability().orElse(-1), env.danger().orElse(-1), e.visits(), e.discoveredAt(), keyItem);
+                env.stability().orElse(-1), env.danger().orElse(-1), e.visits(), e.discoveredAt(), keyItem,
+                d.target() instanceof RifterDestination.ProfileTarget pt ? ResonanceFlow.details(d, pt) : List.of());
     }
 
     public static void sendSnapshot(ServerPlayer player, DimensionRifterBlockEntity be) {

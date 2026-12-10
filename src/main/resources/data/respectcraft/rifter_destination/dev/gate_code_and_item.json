@@ -1,0 +1,34 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_code_and_item",
+    "description": "destination.respectcraft.dev.gate_code_and_item.desc",
+    "art": "destinations/storm",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "code",
+  "codes": [
+    "GATE-AND7"
+  ],
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "code"
+    },
+    {
+      "type": "item_tag",
+      "tag": "c:ingots/gold",
+      "count": 2,
+      "consume": "on_unlock"
+    }
+  ],
+  "dev_only": true,
+  "order": 912
+}

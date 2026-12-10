@@ -1,0 +1,26 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_quest",
+    "description": "destination.respectcraft.dev.gate_quest.desc",
+    "art": "destinations/ancient_ruined",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "quest",
+      "id": "respectcraft:journey/a_journey_begins"
+    }
+  ],
+  "dev_only": true,
+  "order": 916
+}
