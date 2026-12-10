@@ -1,0 +1,23 @@
+Inventory: {'animations': 15, 'backgrounds': 3, 'buttons': 35, 'celestial': 16, 'destinations': 20, 'effects': 8, 'frames': 7, 'frames_in_sequences': 168, 'icons': 48, 'indicators': 16, 'inputs': 20, 'layouts': 8, 'panels': 9, 'scrollbars': 6, 'slots': 13, 'tabs': 5}
+Atlas pages: {'atlases/interface.png': (512, 512), 'atlases/destinations.png': (512, 512), 'atlases/celestial.png': (512, 1024)}
+Resolution checks (framebuffer, effective integer scale, logical viewport, layout)
+854×480 | 1 | 854×480 | standard
+854×480 | 2 | 427×240 | standard
+1024×768 | 2 | 512×384 | standard
+1024×768 | 3 | 342×256 | compact
+1280×720 | 2 | 640×360 | standard
+1280×720 | 3 | 427×240 | standard
+1280×720 | 3 | 427×240 | standard
+1366×768 | 2 | 683×384 | standard
+1366×768 | 3 | 456×256 | standard
+1920×1080 | 2 | 960×540 | standard
+1920×1080 | 3 | 640×360 | standard
+1920×1080 | 4 | 480×270 | standard
+1920×1080 | 4 | 480×270 | standard
+2560×1440 | 3 | 854×480 | standard
+2560×1440 | 4 | 640×360 | standard
+2560×1440 | 6 | 427×240 | standard
+3840×2160 | 4 | 960×540 | standard
+3840×2160 | 6 | 640×360 | standard
+3840×2160 | 9 | 427×240 | standard
+All checks passed.

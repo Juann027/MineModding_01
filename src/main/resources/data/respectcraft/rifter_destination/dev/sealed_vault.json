@@ -1,0 +1,17 @@
+{
+  "kind": "authored",
+  "display": {
+    "name": "destination.respectcraft.dev.sealed_vault",
+    "description": "destination.respectcraft.dev.sealed_vault.desc",
+    "art": "destinations/ancient_ruined",
+    "sky": "backgrounds/violet_nebula"
+  },
+  "discovery": "code",
+  "codes": ["DENY-TEST"],
+  "target": { "type": "dimension", "dimension": "minecraft:overworld", "arrival": { "mode": "spawn", "radius": 12 } },
+  "requirements": [
+    { "type": "item", "item": "minecraft:barrier", "count": 1, "consume": "on_travel" }
+  ],
+  "dev_only": true,
+  "order": 910
+}

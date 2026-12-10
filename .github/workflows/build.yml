@@ -57,6 +57,9 @@ jobs:
       - name: Conteudo Anomalous do Time Warp (dados gerados em dia com o vanilla 1.21.1)
         run: python3 tools/anomalous/make_content.py --check
 
+      - name: Dimension Rifter (modelo, animacoes e kit de GUI copiados das fontes, contratos conferidos)
+        run: python3 tools/rifter/import_assets.py --check
+
       - name: Shaders fx (glslangValidator)
         run: |
           sudo apt-get install -y -q glslang-tools >/dev/null

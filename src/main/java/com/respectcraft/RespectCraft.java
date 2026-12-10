@@ -52,12 +52,15 @@ public final class RespectCraft {
                 com.respectcraft.relic.RelicConfig.SPEC, "respectcraft-relics-server.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.STARTUP,
                 com.respectcraft.relic.RelicPackConfig.SPEC, "respectcraft-relics-startup.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
+                com.respectcraft.rifter.RifterConfig.SPEC, "respectcraft-rifter-server.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
         TwistedWood.register(modBus);
         // Etapa 4.15.6: expansao Anomalous do Time Warp (blocos/itens/agua/armaduras; texturas geradas no cliente).
         com.respectcraft.anomalous.Anomalous.register(modBus);
+        com.respectcraft.rifter.DimensionRifter.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -129,6 +132,16 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.respectcraft.finisher.FinisherExecution::onDeathConfirmed);
         // Etapa 3: ficha do personagem (roleta, atributos, habilidades) e necessidades.
         modBus.addListener(GameplayNetworking::register);
+        // Dimension Rifter (Phase 1): requirements, destinations (datapack), packets and session lifecycle.
+        com.respectcraft.rifter.RifterService.bootstrap();
+        modBus.addListener(com.respectcraft.network.RifterNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onDeath);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onServerStopping);
         modBus.addListener(ProfileService::onConfigReload);
         NeoForge.EVENT_BUS.addListener(RespectCraftCommands::register);
         NeoForge.EVENT_BUS.addListener(ProfileService::onLogin);

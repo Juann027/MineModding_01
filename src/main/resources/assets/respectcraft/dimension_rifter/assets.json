@@ -1,0 +1,6091 @@
+{
+  "schema_version": 1,
+  "alpha": "straight",
+  "filter": "nearest",
+  "atlases": {
+    "interface": {
+      "file": "atlases/interface.png",
+      "size": [
+        512,
+        512
+      ],
+      "gutter": 2
+    },
+    "destinations": {
+      "file": "atlases/destinations.png",
+      "size": [
+        512,
+        512
+      ],
+      "gutter": 2
+    },
+    "celestial": {
+      "file": "atlases/celestial.png",
+      "size": [
+        512,
+        1024
+      ],
+      "gutter": 2
+    }
+  },
+  "assets": {
+    "frames/window": {
+      "file": "assets/frames/window.png",
+      "size": [
+        36,
+        36
+      ],
+      "source_rect": [
+        0,
+        0,
+        36,
+        36
+      ],
+      "nine_slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          42,
+          2,
+          36,
+          36
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/header": {
+      "file": "assets/frames/header.png",
+      "size": [
+        32,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        26
+      ],
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          42,
+          32,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/footer": {
+      "file": "assets/frames/footer.png",
+      "size": [
+        32,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        20
+      ],
+      "nine_slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          172,
+          32,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/modal": {
+      "file": "assets/frames/modal.png",
+      "size": [
+        36,
+        36
+      ],
+      "source_rect": [
+        0,
+        0,
+        36,
+        36
+      ],
+      "nine_slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          2,
+          36,
+          36
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/arcane_border": {
+      "file": "assets/frames/arcane_border.png",
+      "size": [
+        30,
+        30
+      ],
+      "source_rect": [
+        0,
+        0,
+        30,
+        30
+      ],
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          448,
+          2,
+          30,
+          30
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/inner": {
+      "file": "assets/panels/inner.png",
+      "size": [
+        26,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        26,
+        26
+      ],
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          298,
+          42,
+          26,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/tooltip": {
+      "file": "assets/panels/tooltip.png",
+      "size": [
+        28,
+        24
+      ],
+      "source_rect": [
+        0,
+        0,
+        28,
+        24
+      ],
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          450,
+          42,
+          28,
+          24
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/tab_container": {
+      "file": "assets/panels/tab_container.png",
+      "size": [
+        28,
+        24
+      ],
+      "source_rect": [
+        0,
+        0,
+        28,
+        24
+      ],
+      "nine_slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          418,
+          42,
+          28,
+          24
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/viewport_bezel": {
+      "file": "assets/panels/viewport_bezel.png",
+      "size": [
+        36,
+        36
+      ],
+      "source_rect": [
+        0,
+        0,
+        36,
+        36
+      ],
+      "nine_slice": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          82,
+          2,
+          36,
+          36
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/corner": {
+      "file": "assets/frames/corner.png",
+      "size": [
+        22,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        22,
+        22
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          218,
+          98,
+          22,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "frames/separator": {
+      "file": "assets/frames/separator.png",
+      "size": [
+        32,
+        5
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          293,
+          284,
+          32,
+          5
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/primary_normal": {
+      "file": "assets/buttons/primary_normal.png",
+      "size": [
+        62,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        62,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          254,
+          124,
+          62,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/primary_hovered": {
+      "file": "assets/buttons/primary_hovered.png",
+      "size": [
+        62,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        62,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          188,
+          124,
+          62,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/primary_pressed": {
+      "file": "assets/buttons/primary_pressed.png",
+      "size": [
+        62,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        62,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          320,
+          124,
+          62,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/primary_selected": {
+      "file": "assets/buttons/primary_selected.png",
+      "size": [
+        62,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        62,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          386,
+          124,
+          62,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/primary_disabled": {
+      "file": "assets/buttons/primary_disabled.png",
+      "size": [
+        62,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        62,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          122,
+          124,
+          62,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/secondary_normal": {
+      "file": "assets/buttons/secondary_normal.png",
+      "size": [
+        54,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          318,
+          148,
+          54,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/secondary_hovered": {
+      "file": "assets/buttons/secondary_hovered.png",
+      "size": [
+        54,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          260,
+          148,
+          54,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/secondary_pressed": {
+      "file": "assets/buttons/secondary_pressed.png",
+      "size": [
+        54,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          376,
+          148,
+          54,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/secondary_selected": {
+      "file": "assets/buttons/secondary_selected.png",
+      "size": [
+        54,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          434,
+          148,
+          54,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/secondary_disabled": {
+      "file": "assets/buttons/secondary_disabled.png",
+      "size": [
+        54,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          202,
+          148,
+          54,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/travel_normal": {
+      "file": "assets/buttons/travel_normal.png",
+      "size": [
+        68,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        68,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          98,
+          68,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/travel_hovered": {
+      "file": "assets/buttons/travel_hovered.png",
+      "size": [
+        68,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        68,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          414,
+          72,
+          68,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/travel_pressed": {
+      "file": "assets/buttons/travel_pressed.png",
+      "size": [
+        68,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        68,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          74,
+          98,
+          68,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/travel_selected": {
+      "file": "assets/buttons/travel_selected.png",
+      "size": [
+        68,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        68,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          146,
+          98,
+          68,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/travel_disabled": {
+      "file": "assets/buttons/travel_disabled.png",
+      "size": [
+        68,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        68,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          342,
+          72,
+          68,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/discovery_normal": {
+      "file": "assets/buttons/discovery_normal.png",
+      "size": [
+        64,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          138,
+          72,
+          64,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/discovery_hovered": {
+      "file": "assets/buttons/discovery_hovered.png",
+      "size": [
+        64,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          70,
+          72,
+          64,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/discovery_pressed": {
+      "file": "assets/buttons/discovery_pressed.png",
+      "size": [
+        64,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          206,
+          72,
+          64,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/discovery_selected": {
+      "file": "assets/buttons/discovery_selected.png",
+      "size": [
+        64,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          274,
+          72,
+          64,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/discovery_disabled": {
+      "file": "assets/buttons/discovery_disabled.png",
+      "size": [
+        64,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        22
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          72,
+          64,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/confirmation_normal": {
+      "file": "assets/buttons/confirmation_normal.png",
+      "size": [
+        56,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        56,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          442,
+          98,
+          56,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/confirmation_hovered": {
+      "file": "assets/buttons/confirmation_hovered.png",
+      "size": [
+        56,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        56,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          382,
+          98,
+          56,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/confirmation_pressed": {
+      "file": "assets/buttons/confirmation_pressed.png",
+      "size": [
+        56,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        56,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          124,
+          56,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/confirmation_selected": {
+      "file": "assets/buttons/confirmation_selected.png",
+      "size": [
+        56,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        56,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          62,
+          124,
+          56,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/confirmation_disabled": {
+      "file": "assets/buttons/confirmation_disabled.png",
+      "size": [
+        56,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        56,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          322,
+          98,
+          56,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/return_normal": {
+      "file": "assets/buttons/return_normal.png",
+      "size": [
+        46,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        46,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          52,
+          148,
+          46,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/return_hovered": {
+      "file": "assets/buttons/return_hovered.png",
+      "size": [
+        46,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        46,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          148,
+          46,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/return_pressed": {
+      "file": "assets/buttons/return_pressed.png",
+      "size": [
+        46,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        46,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          102,
+          148,
+          46,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/return_selected": {
+      "file": "assets/buttons/return_selected.png",
+      "size": [
+        46,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        46,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          152,
+          148,
+          46,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/return_disabled": {
+      "file": "assets/buttons/return_disabled.png",
+      "size": [
+        46,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        46,
+        20
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          452,
+          124,
+          46,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "tabs/navigation_normal": {
+      "file": "assets/tabs/navigation_normal.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          118,
+          219,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "tabs/navigation_hovered": {
+      "file": "assets/tabs/navigation_hovered.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          60,
+          219,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "tabs/navigation_pressed": {
+      "file": "assets/tabs/navigation_pressed.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          176,
+          219,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "tabs/navigation_selected": {
+      "file": "assets/tabs/navigation_selected.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          234,
+          219,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "tabs/navigation_disabled": {
+      "file": "assets/tabs/navigation_disabled.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          219,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/toggle_normal": {
+      "file": "assets/buttons/toggle_normal.png",
+      "size": [
+        32,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        18
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          364,
+          219,
+          32,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/toggle_hovered": {
+      "file": "assets/buttons/toggle_hovered.png",
+      "size": [
+        32,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        18
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          328,
+          219,
+          32,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/toggle_pressed": {
+      "file": "assets/buttons/toggle_pressed.png",
+      "size": [
+        32,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        18
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          400,
+          219,
+          32,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/toggle_selected": {
+      "file": "assets/buttons/toggle_selected.png",
+      "size": [
+        32,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        18
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          436,
+          219,
+          32,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "buttons/toggle_disabled": {
+      "file": "assets/buttons/toggle_disabled.png",
+      "size": [
+        32,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        18
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          292,
+          219,
+          32,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/text_normal": {
+      "file": "assets/inputs/text_normal.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          312,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/text_hovered": {
+      "file": "assets/inputs/text_hovered.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          250,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/text_pressed": {
+      "file": "assets/inputs/text_pressed.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          374,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/text_selected": {
+      "file": "assets/inputs/text_selected.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          436,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/text_disabled": {
+      "file": "assets/inputs/text_disabled.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          188,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/search_normal": {
+      "file": "assets/inputs/search_normal.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/search_hovered": {
+      "file": "assets/inputs/search_hovered.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          403,
+          172,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/search_pressed": {
+      "file": "assets/inputs/search_pressed.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          64,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/search_selected": {
+      "file": "assets/inputs/search_selected.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          126,
+          196,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/search_disabled": {
+      "file": "assets/inputs/search_disabled.png",
+      "size": [
+        58,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        58,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          341,
+          172,
+          58,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/dropdown_normal": {
+      "file": "assets/inputs/dropdown_normal.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        14,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          167,
+          172,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/dropdown_hovered": {
+      "file": "assets/inputs/dropdown_hovered.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        14,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          109,
+          172,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/dropdown_pressed": {
+      "file": "assets/inputs/dropdown_pressed.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        14,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          225,
+          172,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/dropdown_selected": {
+      "file": "assets/inputs/dropdown_selected.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        14,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          283,
+          172,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/dropdown_disabled": {
+      "file": "assets/inputs/dropdown_disabled.png",
+      "size": [
+        54,
+        19
+      ],
+      "source_rect": [
+        0,
+        0,
+        54,
+        19
+      ],
+      "nine_slice": [
+        6,
+        5,
+        14,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          51,
+          172,
+          54,
+          19
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/checkbox_normal": {
+      "file": "assets/inputs/checkbox_normal.png",
+      "size": [
+        14,
+        14
+      ],
+      "source_rect": [
+        0,
+        0,
+        14,
+        14
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          163,
+          284,
+          14,
+          14
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/checkbox_hovered": {
+      "file": "assets/inputs/checkbox_hovered.png",
+      "size": [
+        14,
+        14
+      ],
+      "source_rect": [
+        0,
+        0,
+        14,
+        14
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          145,
+          284,
+          14,
+          14
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/checkbox_pressed": {
+      "file": "assets/inputs/checkbox_pressed.png",
+      "size": [
+        14,
+        14
+      ],
+      "source_rect": [
+        0,
+        0,
+        14,
+        14
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          181,
+          284,
+          14,
+          14
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/checkbox_selected": {
+      "file": "assets/inputs/checkbox_selected.png",
+      "size": [
+        14,
+        14
+      ],
+      "source_rect": [
+        0,
+        0,
+        14,
+        14
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          199,
+          284,
+          14,
+          14
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "inputs/checkbox_disabled": {
+      "file": "assets/inputs/checkbox_disabled.png",
+      "size": [
+        14,
+        14
+      ],
+      "source_rect": [
+        0,
+        0,
+        14,
+        14
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          127,
+          284,
+          14,
+          14
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/thumb_normal": {
+      "file": "assets/scrollbars/thumb_normal.png",
+      "size": [
+        9,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        18
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          498,
+          219,
+          9,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/thumb_hovered": {
+      "file": "assets/scrollbars/thumb_hovered.png",
+      "size": [
+        9,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        18
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          485,
+          219,
+          9,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/thumb_pressed": {
+      "file": "assets/scrollbars/thumb_pressed.png",
+      "size": [
+        9,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        18
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          242,
+          9,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/thumb_selected": {
+      "file": "assets/scrollbars/thumb_selected.png",
+      "size": [
+        9,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        18
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          15,
+          242,
+          9,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/thumb_disabled": {
+      "file": "assets/scrollbars/thumb_disabled.png",
+      "size": [
+        9,
+        18
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        18
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          472,
+          219,
+          9,
+          18
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_handle_normal": {
+      "file": "assets/indicators/slider_handle_normal.png",
+      "size": [
+        13,
+        15
+      ],
+      "source_rect": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          76,
+          284,
+          13,
+          15
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_handle_hovered": {
+      "file": "assets/indicators/slider_handle_hovered.png",
+      "size": [
+        13,
+        15
+      ],
+      "source_rect": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          59,
+          284,
+          13,
+          15
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_handle_pressed": {
+      "file": "assets/indicators/slider_handle_pressed.png",
+      "size": [
+        13,
+        15
+      ],
+      "source_rect": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          93,
+          284,
+          13,
+          15
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_handle_selected": {
+      "file": "assets/indicators/slider_handle_selected.png",
+      "size": [
+        13,
+        15
+      ],
+      "source_rect": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          110,
+          284,
+          13,
+          15
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_handle_disabled": {
+      "file": "assets/indicators/slider_handle_disabled.png",
+      "size": [
+        13,
+        15
+      ],
+      "source_rect": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          42,
+          284,
+          13,
+          15
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/card_normal": {
+      "file": "assets/panels/card_normal.png",
+      "size": [
+        48,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        48,
+        26
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          142,
+          42,
+          48,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/card_hovered": {
+      "file": "assets/panels/card_hovered.png",
+      "size": [
+        48,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        48,
+        26
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          90,
+          42,
+          48,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/card_pressed": {
+      "file": "assets/panels/card_pressed.png",
+      "size": [
+        48,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        48,
+        26
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          194,
+          42,
+          48,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/card_selected": {
+      "file": "assets/panels/card_selected.png",
+      "size": [
+        48,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        48,
+        26
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          246,
+          42,
+          48,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "panels/card_disabled": {
+      "file": "assets/panels/card_disabled.png",
+      "size": [
+        48,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        48,
+        26
+      ],
+      "nine_slice": [
+        6,
+        5,
+        6,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          38,
+          42,
+          48,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "scrollbars/track": {
+      "file": "assets/scrollbars/track.png",
+      "size": [
+        9,
+        20
+      ],
+      "source_rect": [
+        0,
+        0,
+        9,
+        20
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          38,
+          172,
+          9,
+          20
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/slider_track": {
+      "file": "assets/indicators/slider_track.png",
+      "size": [
+        32,
+        9
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        9
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          257,
+          284,
+          32,
+          9
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/progress_track": {
+      "file": "assets/indicators/progress_track.png",
+      "size": [
+        36,
+        10
+      ],
+      "source_rect": [
+        0,
+        0,
+        36,
+        10
+      ],
+      "nine_slice": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          217,
+          284,
+          36,
+          10
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/fill_stability": {
+      "file": "assets/indicators/fill_stability.png",
+      "size": [
+        4,
+        4
+      ],
+      "source_rect": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "tile": true,
+      "opaque_intent": "progress_fill_tile",
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          353,
+          284,
+          4,
+          4
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/fill_danger": {
+      "file": "assets/indicators/fill_danger.png",
+      "size": [
+        4,
+        4
+      ],
+      "source_rect": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "tile": true,
+      "opaque_intent": "progress_fill_tile",
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          337,
+          284,
+          4,
+          4
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/fill_scan": {
+      "file": "assets/indicators/fill_scan.png",
+      "size": [
+        4,
+        4
+      ],
+      "source_rect": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "tile": true,
+      "opaque_intent": "progress_fill_tile",
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          345,
+          284,
+          4,
+          4
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/fill_authorization": {
+      "file": "assets/indicators/fill_authorization.png",
+      "size": [
+        4,
+        4
+      ],
+      "source_rect": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "tile": true,
+      "opaque_intent": "progress_fill_tile",
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          329,
+          284,
+          4,
+          4
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/rare": {
+      "file": "assets/indicators/rare.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          402,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/epic": {
+      "file": "assets/indicators/epic.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          362,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/secret": {
+      "file": "assets/indicators/secret.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          422,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/granted": {
+      "file": "assets/indicators/granted.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          382,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "indicators/denied": {
+      "file": "assets/indicators/denied.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          342,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/standard": {
+      "file": "assets/slots/standard.png",
+      "size": [
+        22,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        22,
+        22
+      ],
+      "item_anchor": [
+        3,
+        3
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          296,
+          98,
+          22,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/dimensional_key": {
+      "file": "assets/slots/dimensional_key.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "item_anchor": [
+        8,
+        8
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          412,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/catalyst": {
+      "file": "assets/slots/catalyst.png",
+      "size": [
+        26,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        26,
+        26
+      ],
+      "item_anchor": [
+        5,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          358,
+          42,
+          26,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/locked": {
+      "file": "assets/slots/locked.png",
+      "size": [
+        26,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        26,
+        26
+      ],
+      "item_anchor": [
+        5,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          388,
+          42,
+          26,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/active": {
+      "file": "assets/slots/active.png",
+      "size": [
+        26,
+        26
+      ],
+      "source_rect": [
+        0,
+        0,
+        26,
+        26
+      ],
+      "item_anchor": [
+        5,
+        5
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          328,
+          42,
+          26,
+          26
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/rare_artifact": {
+      "file": "assets/slots/rare_artifact.png",
+      "size": [
+        34,
+        34
+      ],
+      "source_rect": [
+        0,
+        0,
+        34,
+        34
+      ],
+      "item_anchor": [
+        9,
+        9
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          122,
+          2,
+          34,
+          34
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/highlight_valid": {
+      "file": "assets/slots/highlight_valid.png",
+      "size": [
+        22,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        22,
+        22
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          270,
+          98,
+          22,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/highlight_invalid": {
+      "file": "assets/slots/highlight_invalid.png",
+      "size": [
+        22,
+        22
+      ],
+      "source_rect": [
+        0,
+        0,
+        22,
+        22
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          244,
+          98,
+          22,
+          22
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/empty_standard": {
+      "file": "assets/slots/empty_standard.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          22,
+          284,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/empty_dimensional_key": {
+      "file": "assets/slots/empty_dimensional_key.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          462,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/empty_catalyst": {
+      "file": "assets/slots/empty_catalyst.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          442,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/empty_locked": {
+      "file": "assets/slots/empty_locked.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          482,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "slots/empty_rare_artifact": {
+      "file": "assets/slots/empty_rare_artifact.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          284,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/temperature_16": {
+      "file": "assets/icons/temperature_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          142,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/gravity_16": {
+      "file": "assets/icons/gravity_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          308,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/atmosphere_16": {
+      "file": "assets/icons/atmosphere_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          28,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/radiation_16": {
+      "file": "assets/icons/radiation_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          468,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/weather_16": {
+      "file": "assets/icons/weather_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          322,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/water_16": {
+      "file": "assets/icons/water_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          302,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/lava_16": {
+      "file": "assets/icons/lava_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          368,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/vegetation_16": {
+      "file": "assets/icons/vegetation_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          262,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/hostile_creatures_16": {
+      "file": "assets/icons/hostile_creatures_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          328,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/boss_presence_16": {
+      "file": "assets/icons/boss_presence_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          68,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/boss_presence_32": {
+      "file": "assets/icons/boss_presence_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          160,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/rare_resources_16": {
+      "file": "assets/icons/rare_resources_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          488,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/rare_resources_32": {
+      "file": "assets/icons/rare_resources_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          268,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/structures_16": {
+      "file": "assets/icons/structures_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          102,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/dimensional_stability_16": {
+      "file": "assets/icons/dimensional_stability_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          208,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/dimensional_corruption_16": {
+      "file": "assets/icons/dimensional_corruption_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          168,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/unknown_properties_16": {
+      "file": "assets/icons/unknown_properties_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          222,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/safe_destination_16": {
+      "file": "assets/icons/safe_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          22,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/dangerous_destination_16": {
+      "file": "assets/icons/dangerous_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          128,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/extreme_danger_16": {
+      "file": "assets/icons/extreme_danger_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          248,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/discovered_16": {
+      "file": "assets/icons/discovered_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          228,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/undiscovered_16": {
+      "file": "assets/icons/undiscovered_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          202,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/unlocked_16": {
+      "file": "assets/icons/unlocked_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          242,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/locked_16": {
+      "file": "assets/icons/locked_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          388,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/visited_16": {
+      "file": "assets/icons/visited_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          282,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/favorite_16": {
+      "file": "assets/icons/favorite_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          268,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/secret_16": {
+      "file": "assets/icons/secret_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          82,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/secret_32": {
+      "file": "assets/icons/secret_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          340,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/procedural_destination_16": {
+      "file": "assets/icons/procedural_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          448,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/authored_destination_16": {
+      "file": "assets/icons/authored_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          48,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/temporary_destination_16": {
+      "file": "assets/icons/temporary_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          162,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/return_destination_16": {
+      "file": "assets/icons/return_destination_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          2,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/dimensional_key_16": {
+      "file": "assets/icons/dimensional_key_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          188,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/dimensional_key_32": {
+      "file": "assets/icons/dimensional_key_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          196,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/destination_code_16": {
+      "file": "assets/icons/destination_code_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          148,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/scan_16": {
+      "file": "assets/icons/scan_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          42,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/scan_32": {
+      "file": "assets/icons/scan_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          304,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/travel_16": {
+      "file": "assets/icons/travel_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          182,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/teleportation_16": {
+      "file": "assets/icons/teleportation_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          122,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/teleportation_32": {
+      "file": "assets/icons/teleportation_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          376,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/connection_lost_16": {
+      "file": "assets/icons/connection_lost_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          108,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/paste_16": {
+      "file": "assets/icons/paste_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          428,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/search_16": {
+      "file": "assets/icons/search_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          62,
+          264,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/filter_16": {
+      "file": "assets/icons/filter_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          288,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/journal_16": {
+      "file": "assets/icons/journal_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          348,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/navigation_16": {
+      "file": "assets/icons/navigation_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          408,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/navigation_32": {
+      "file": "assets/icons/navigation_32.png",
+      "size": [
+        32,
+        32
+      ],
+      "source_rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          232,
+          2,
+          32,
+          32
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "icons/close_16": {
+      "file": "assets/icons/close_16.png",
+      "size": [
+        16,
+        16
+      ],
+      "source_rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "atlas": {
+        "file": "atlases/interface.png",
+        "rect": [
+          88,
+          242,
+          16,
+          16
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/temperate": {
+      "file": "assets/destinations/temperate.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          2,
+          302,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/frozen": {
+      "file": "assets/destinations/frozen.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          402,
+          102,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/volcanic": {
+      "file": "assets/destinations/volcanic.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          402,
+          302,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/oceanic": {
+      "file": "assets/destinations/oceanic.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          102,
+          202,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/desert": {
+      "file": "assets/destinations/desert.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          2,
+          102,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/forest": {
+      "file": "assets/destinations/forest.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          302,
+          102,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/corrupted": {
+      "file": "assets/destinations/corrupted.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          302,
+          2,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/shadow": {
+      "file": "assets/destinations/shadow.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          302,
+          202,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/blood": {
+      "file": "assets/destinations/blood.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          202,
+          2,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/storm": {
+      "file": "assets/destinations/storm.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          402,
+          202,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/crystalline": {
+      "file": "assets/destinations/crystalline.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          402,
+          2,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/void": {
+      "file": "assets/destinations/void.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          302,
+          302,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/astral": {
+      "file": "assets/destinations/astral.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          102,
+          2,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/floating_island": {
+      "file": "assets/destinations/floating_island.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          202,
+          102,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/nether_like": {
+      "file": "assets/destinations/nether_like.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          2,
+          202,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/end_like": {
+      "file": "assets/destinations/end_like.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          102,
+          102,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/ancient_ruined": {
+      "file": "assets/destinations/ancient_ruined.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          2,
+          2,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/unknown": {
+      "file": "assets/destinations/unknown.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          102,
+          302,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/secret": {
+      "file": "assets/destinations/secret.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          202,
+          202,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "destinations/unstable_rift": {
+      "file": "assets/destinations/unstable_rift.png",
+      "size": [
+        96,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/destinations.png",
+        "rect": [
+          202,
+          302,
+          96,
+          96
+        ],
+        "texture_size": [
+          512,
+          512
+        ]
+      }
+    },
+    "celestial/rings": {
+      "file": "assets/celestial/rings.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          266,
+          574,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/rings_back": {
+      "file": "assets/celestial/rings_back.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          674,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/rings_front": {
+      "file": "assets/celestial/rings_front.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          134,
+          674,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/moons": {
+      "file": "assets/celestial/moons.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          134,
+          474,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/stars": {
+      "file": "assets/celestial/stars.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          266,
+          674,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/asteroids": {
+      "file": "assets/celestial/asteroids.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          362,
+          250,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/orbit": {
+      "file": "assets/celestial/orbit.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          266,
+          474,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/orbit_back": {
+      "file": "assets/celestial/orbit_back.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          574,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/orbit_front": {
+      "file": "assets/celestial/orbit_front.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          134,
+          574,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/fractures": {
+      "file": "assets/celestial/fractures.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          134,
+          374,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/markers": {
+      "file": "assets/celestial/markers.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          474,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/constellations": {
+      "file": "assets/celestial/constellations.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          374,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/grid": {
+      "file": "assets/celestial/grid.png",
+      "size": [
+        128,
+        96
+      ],
+      "source_rect": [
+        0,
+        0,
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        48
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          266,
+          374,
+          128,
+          96
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "backgrounds/observatory": {
+      "file": "assets/backgrounds/observatory.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "opaque_intent": "viewport_base",
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          182,
+          2,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/observatory_mist": {
+      "file": "assets/celestial/observatory_mist.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "anchor": [
+        88,
+        60
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          250,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "backgrounds/violet_nebula": {
+      "file": "assets/backgrounds/violet_nebula.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "opaque_intent": "viewport_base",
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          126,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/violet_nebula_mist": {
+      "file": "assets/celestial/violet_nebula_mist.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "anchor": [
+        88,
+        60
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          182,
+          250,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "backgrounds/cold_nebula": {
+      "file": "assets/backgrounds/cold_nebula.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "opaque_intent": "viewport_base",
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          2,
+          2,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "celestial/cold_nebula_mist": {
+      "file": "assets/celestial/cold_nebula_mist.png",
+      "size": [
+        176,
+        120
+      ],
+      "source_rect": [
+        0,
+        0,
+        176,
+        120
+      ],
+      "anchor": [
+        88,
+        60
+      ],
+      "atlas": {
+        "file": "atlases/celestial.png",
+        "rect": [
+          182,
+          126,
+          176,
+          120
+        ],
+        "texture_size": [
+          512,
+          1024
+        ]
+      }
+    },
+    "animations/rotating_scanner": {
+      "file": "assets/animations/rotating_scanner.png",
+      "size": [
+        256,
+        256
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    "effects/rotating_scanner_still": {
+      "file": "assets/effects/rotating_scanner_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/rotating_sigil": {
+      "file": "assets/animations/rotating_sigil.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/rotating_sigil_still": {
+      "file": "assets/effects/rotating_sigil_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/pulsating_rift": {
+      "file": "assets/animations/pulsating_rift.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/pulsating_rift_still": {
+      "file": "assets/effects/pulsating_rift_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/holographic_activation": {
+      "file": "assets/animations/holographic_activation.png",
+      "size": [
+        256,
+        128
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        128
+      ]
+    },
+    "animations/destination_discovery": {
+      "file": "assets/animations/destination_discovery.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "animations/dimensional_synchronization": {
+      "file": "assets/animations/dimensional_synchronization.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/dimensional_synchronization_still": {
+      "file": "assets/effects/dimensional_synchronization_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/scanning_progress": {
+      "file": "assets/animations/scanning_progress.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/scanning_progress_still": {
+      "file": "assets/effects/scanning_progress_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/authorization_success": {
+      "file": "assets/animations/authorization_success.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "animations/authorization_failure": {
+      "file": "assets/animations/authorization_failure.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "animations/travel_preparation": {
+      "file": "assets/animations/travel_preparation.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/travel_preparation_still": {
+      "file": "assets/effects/travel_preparation_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/active_connection": {
+      "file": "assets/animations/active_connection.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/active_connection_still": {
+      "file": "assets/effects/active_connection_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/connection_interruption": {
+      "file": "assets/animations/connection_interruption.png",
+      "size": [
+        256,
+        128
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        128
+      ]
+    },
+    "animations/unknown_world_reveal": {
+      "file": "assets/animations/unknown_world_reveal.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "animations/dimensional_instability": {
+      "file": "assets/animations/dimensional_instability.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    },
+    "effects/dimensional_instability_still": {
+      "file": "assets/effects/dimensional_instability_still.png",
+      "size": [
+        64,
+        64
+      ],
+      "source_rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "animations/energy_accumulation": {
+      "file": "assets/animations/energy_accumulation.png",
+      "size": [
+        256,
+        192
+      ],
+      "source_rect": [
+        0,
+        0,
+        256,
+        192
+      ]
+    }
+  }
+}

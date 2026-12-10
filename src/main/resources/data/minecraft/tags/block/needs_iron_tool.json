@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "respectcraft:dimension_rifter",
     "respectcraft:anomalous_diamond_block",
     "respectcraft:anomalous_diamond_ore",
     "respectcraft:anomalous_emerald_ore",

@@ -1,0 +1,18 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.overworld",
+    "description": "destination.respectcraft.overworld.desc",
+    "art": "destinations/temperate",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "target": { "type": "dimension", "dimension": "minecraft:overworld", "arrival": { "mode": "surface", "radius": 16 } },
+  "environment": {
+    "temperature": "rifter.env.value.varied",
+    "gravity": "rifter.env.value.normal",
+    "atmosphere": "rifter.env.value.breathable",
+    "summary": "destination.respectcraft.overworld.summary"
+  },
+  "order": 0
+}

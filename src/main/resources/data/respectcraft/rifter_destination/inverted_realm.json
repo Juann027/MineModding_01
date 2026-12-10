@@ -1,0 +1,22 @@
+{
+  "kind": "authored",
+  "display": {
+    "name": "destination.respectcraft.inverted_realm",
+    "description": "destination.respectcraft.inverted_realm.desc",
+    "art": "destinations/shadow",
+    "sky": "backgrounds/violet_nebula"
+  },
+  "discovery": "scan",
+  "codes": ["VRTX-7Q2M"],
+  "target": { "type": "dimension", "dimension": "respectcraft:inverted_realm", "arrival": { "mode": "cavern", "max_y": 140, "radius": 16 } },
+  "environment": {
+    "temperature": "rifter.env.value.temperate",
+    "gravity": "rifter.env.value.normal",
+    "atmosphere": "rifter.env.value.breathable",
+    "summary": "destination.respectcraft.inverted_realm.summary"
+  },
+  "requirements": [
+    { "type": "item", "item": "respectcraft:dimensional_key", "count": 1, "consume": "never" }
+  ],
+  "order": 20
+}

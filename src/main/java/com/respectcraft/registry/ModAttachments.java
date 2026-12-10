@@ -108,5 +108,19 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("quest_requests",
                     () -> AttachmentType.builder(com.respectcraft.quest.QuestService.Limiter::new).build());
 
+    /**
+     * Dimension Rifter Phase 1: Player Dimension Journal (discovered/unlocked/visited/favorite, return point). Saved and
+     * copied on death; independent of workstations. Id and field names are persistent.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.rifter.journal.RifterJournal>> RIFTER_JOURNAL =
+            ATTACHMENT_TYPES.register("rifter_journal",
+                    () -> AttachmentType.builder(() -> com.respectcraft.rifter.journal.RifterJournal.EMPTY)
+                            .serialize(com.respectcraft.rifter.journal.RifterJournal.CODEC).copyOnDeath().build());
+
+    /** Dimension Rifter Phase 1: the player's running rift session and request limiter. No serializer: never saved. */
+    public static final Supplier<AttachmentType<com.respectcraft.rifter.RiftSession>> RIFTER_SESSION =
+            ATTACHMENT_TYPES.register("rifter_session",
+                    () -> AttachmentType.builder(com.respectcraft.rifter.RiftSession::new).build());
+
     private ModAttachments() {}
 }

@@ -8,6 +8,12 @@ pelas dependências técnicas. Cada item, quando virar etapa, ganha handoff pró
 Base de partida: a branch de consolidação (Etapas 4.10.1, 4.10.2, 4.11 finisher/chefes, 4.11 avisos/caça a
 recompensa e Calamidade_Awakening 0.14.0). Estado do código: `CLAUDE.md`.
 
+**Trilhas paralelas** com roadmap próprio (não mudam a numeração destas etapas): evolução das relíquias
+([`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md), 4.18.1–4.18.4) e o **Dimension Rifter**
+([`DIMENSION_RIFTER_ROADMAP.md`](DIMENSION_RIFTER_ROADMAP.md): Phases 1 e 1.1 implementadas na 0.6.0; 2 progressão
+dimensional, 3 ciclo de vida procedural, 4 WorldForge, 5 ambientes, 6 cinemática do Calamidade, 7 exploração/chefes/
+endgame). Os itens de portais, invasões e progressão compartilhada abaixo conversam com as Phases 5–7 do Rifter.
+
 ## Diretrizes de arquitetura
 
 - Reutilizar infraestrutura que já funciona antes de criar sistema novo; estender o dono existente (`CLAUDE.md`,

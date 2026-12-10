@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "respectcraft:dimension_rifter",
     "respectcraft:anomalous_stone",
     "respectcraft:anomalous_cobblestone",
     "respectcraft:anomalous_gold_ore",
