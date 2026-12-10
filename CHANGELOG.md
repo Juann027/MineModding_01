@@ -3,6 +3,36 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Dimension Rifter Phase 2.1 (branch `claude/nice-bell-vohhck`, PR de consolidação)
+
+Endurecimento da base procedural, isolamento entre destinos e consolidação. Sem mudança de `mod_version`; gerador não
+reescrito. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
+
+- **Isolamento de destinos** (`RiftIsolation`): no nível compartilhado `rift_experimental`, cada jogador só pode estar numa
+  região alocada, não em quarentena e desbloqueada no **próprio** diário, até 900 blocos do centro. Verificação O(1) a
+  cada 10 ticks e no login, renascimento e chegada; pérola do Fim/fruta do coro para um lugar proibido são canceladas;
+  portal do Nether não acende no nível. Recuperação nunca mata nem tira itens (última posição segura em terra a 16+
+  blocos da borda → pouso da região → ponto de retorno → spawn do Overworld). Operadores em criativo/espectador isentos.
+- **Alocação atômica:** tabela de regiões com slots atômicos compartilhada entre o servidor e os workers de chunks;
+  nenhum terreno sob perfil errado ou ausente; explorar o vazio nunca reserva uma região livre (só chunks dentro da
+  pegada tocam uma região; a borda de isolamento deixa 372 blocos até o vizinho, seguro até 23 chunks de view distance).
+- **Saves robustos:** entradas lidas uma a uma; entrada ilegível guardada intacta e região em quarentena; duas entradas
+  na mesma região, região fora da grade e algoritmo de terreno desconhecido viram quarentena; regiões com chunks no disco
+  são reservadas ao carregar; arquivo inteiro ilegível é copiado para `.dat.unreadable-<ms>`. Nada é apagado sozinho.
+- **Versão do algoritmo de terreno** gravada por região (`algorithm`, v1) e conferida por impressões digitais fixas no
+  self-test, separada da versão do resolvedor; versão desconhecida = região em quarentena (nunca gera chunks novos ao lado
+  dos antigos com outro algoritmo).
+- **Resolvedor v2 (foco de ressonância):** as chances misturam pesos base e bônus dos materiais por `s = B/(B+1,5)`;
+  64 pedra + 8 obsidiana deu 86% de mundos rochosos em 64 sementes (v1: ~35%). Prévia mostra o foco. Perfis v1
+  guardados não mudam.
+- **Gerador:** cada passada de animais com semente própria (antes as passadas repetiam o mesmo grupo); minérios por
+  veios puros (`RiftTerrain.veins`, mesmo resultado em 729 chunks comparados).
+- **Diagnóstico:** `/respectcraft rifter regions [list]`, `isolation <jogador>`, `resonance survey <n> <materiais>`,
+  `resonance census <raio> <código>`; `visit` desbloqueia no diário.
+- **Corrigido (testes com clientes reais):** recuperação do isolamento devolvia o jogador colado na borda e, no passo
+  seguinte, ao pouso do outro lado da ilha; primeira recuperação não avisava nem registrava (estouro de
+  `Long.MIN_VALUE`); resumo de requisitos do portão OU ficava vermelho com o requisito cumprido.
+
 ## Não lançado — Dimension Rifter Phase 2 (branch `claude/nice-bell-vohhck`)
 
 Base de progressão dimensional e geração procedural experimental. Sem mudança de `mod_version`.

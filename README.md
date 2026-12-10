@@ -219,8 +219,9 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 - `npc` é pasta reservada, ainda sem conteúdo.
 - Dimension Rifter: a geração procedural da Phase 2 é **experimental** (um nível compartilhado em regiões, regiões nunca
   recicladas, sem estruturas; estabilidade/perigo/gravidade só registrados; arquétipos `subterranean`/`chaotic` só perfil;
-  balanço dos materiais provisório; códigos `RFT` só no mesmo mundo; matriz em
-  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`), slot de catalisador decorativo, requisito `boss_defeat` reservado, sem efeitos do Calamidade (Phase 6). Validação com clientes reais e
+  balanço dos materiais provisório; códigos `RFT` só no mesmo mundo; vulcânicos sem monstros pela luz da lava; matrizes em
+  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md` e `HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`; Phase 2.1 isola os destinos
+  no nível compartilhado), slot de catalisador decorativo, requisito `boss_defeat` reservado, sem efeitos do Calamidade (Phase 6). Validação com clientes reais e
   dois jogadores: matriz em `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md` (o que não foi testado está marcado).
 - Relíquias: os três protótipos `respectcraft:dev/*` e as 20 da Experimental Relic Collection (`respectcraft:experimental/*`,
   14 só visuais/placeholder), obtidas por comando/aba criativa de operador; sem drops, baús ou recompensas de

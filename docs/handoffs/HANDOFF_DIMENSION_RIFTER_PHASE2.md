@@ -3,6 +3,9 @@
 Branch `claude/nice-bell-vohhck` (from main `71f35e1`, RespectCraft 0.6.0). **Not merged, not released**; `mod_version`
 unchanged (0.6.0). Guide: `docs/DIMENSION_RIFTER.md` (section *Phase 2*). Roadmap: `docs/DIMENSION_RIFTER_ROADMAP.md`.
 
+> **Continued by Phase 2.1** (`HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`): destination isolation, atomic region allocation,
+> quarantine, terrain algorithm versioning and resolver v2. Where the two disagree, Phase 2.1 is current.
+
 ## What exists now
 
 | System | Where | Notes |

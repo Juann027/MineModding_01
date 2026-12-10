@@ -131,6 +131,13 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   quem a usa (`ResonanceProperty.Use`); não apresente propriedade registrada/reservada como mecânica. Pré-visualização nunca
   consome nem sorteia de novo; materiais só saem depois do commit. Testes em `ResonanceSelfTest`; handoff
   `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`.
+- **Dimension Rifter Phase 2.1:** destinos procedurais são lugares compartilhados; descoberta/autorização/diário são
+  individuais. `rifter.RiftIsolation` mantém cada jogador numa região alocada, fora de quarentena e desbloqueada no **próprio**
+  diário (verificação O(1) a cada 10 ticks + login/renascimento/chegada; nunca mata nem tira itens). Regiões por
+  `RiftRegionTable` (slots atômicos com os workers; terreno nunca sob perfil errado); nada é apagado nem reciclado sozinho
+  (entrada ilegível/conflito/algoritmo desconhecido = quarentena). Versão do resolvedor (`GenerationProfile.VERSION`, 2) ≠
+  versão do algoritmo de terreno (`RiftTerrain.ALGORITHM`, 1, gravada por região e presa por impressões digitais no self-test):
+  mudou chunks = número novo, o antigo fica. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
 - **Arcane UI (Etapa 4.17.1):** kit original intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é o
   único caminho para `textures/gui/arcane/` + `arcane/catalog.json` (`--check` no CI; não edite os gerados). Temas =
   dados (`assets/<ns>/arcane/themes*.json`); núcleo puro em `ui.arcane` (no `ArcaneSelfTest`); desenho só em

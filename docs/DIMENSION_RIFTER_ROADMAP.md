@@ -21,7 +21,8 @@ Every phase keeps the Phase 1 boundaries:
 | 1 | Core Foundation & Arcane GUI | Implemented (0.6.0) |
 | 1.1 | Validation & Consolidation | Done in 0.6.0 (see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`) |
 | 2 | Dimensional Progression, Material Resonance & Procedural Foundation | Foundation implemented on `claude/nice-bell-vohhck` (not merged, not released); progression items listed below remain |
-| 3 | Production Procedural Dimension Lifecycle | Planned — architecture needs an owner decision (Phase 2 ships a reversible experimental choice) |
+| 2.1 | Procedural Foundation Hardening, Destination Isolation & Consolidation | Implemented on `claude/nice-bell-vohhck` (consolidation PR, not merged, not released; see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`) |
+| 3 | Production Procedural Dimension Lifecycle | Planned — direction set by the owner (Phase 2.1); storage/cleanup policy and the level architecture still open |
 | 4 | WorldForge Integration | Planned |
 | 5 | Dimensional Environments | Planned |
 | 6 | Calamidade Cinematic Integration | Planned |
@@ -85,6 +86,29 @@ handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`):**
 - **Final balance** of materials and archetypes; real authored dimensions (owner content).
 - **Dimensional Key redesign** (owner art: GeckoLib artifact); gameplay already decoupled from its look.
 
+## Phase 2.1 — Procedural Foundation Hardening, Destination Isolation & Consolidation
+
+**Owner decisions (adopted):** procedural destinations are shared physical environments with persistent identities;
+discovery, authorization and the journal stay individual; players authorized to the same code explore together;
+constructions persist; destinations never silently change or disappear; no automatic destructive region recycling
+(administrators configure capacity, cleanup policies come later); chunks generate on demand, never at discovery or
+preview; authored destinations stay a separate access mode; `PRC` (seed) and `RFT` (reference) stay distinct;
+cross-server reproducibility when algorithm version and data are identical; WorldForge stays optional; the Dimensional
+Key stays provisional.
+
+**Implemented** (details in `docs/DIMENSION_RIFTER.md#phase-21--hardening-isolation-and-consolidation`):
+
+- Destination isolation in the shared rift level (periodic O(1) check, pearl/chorus cancellation, no Nether portals,
+  recovery that never kills or takes items, operator exemption in creative/spectator).
+- Atomic region slots shared by the server thread and the chunk workers; no terrain under a wrong or missing profile;
+  unallocated regions are never claimed by exploration (only chunks inside a footprint can touch a free region, and the
+  isolation bound keeps view distances up to 23 chunks away from neighbours).
+- Save hardening: entries decoded one by one, unreadable entries kept verbatim, duplicate claims and unsupported
+  algorithms quarantined, regions with chunks on disk reserved at load, an unreadable store copied aside.
+- Terrain algorithm versioned per region (`algorithm`, golden fingerprints in the self-test) separately from the
+  resolver version; resolver v2 (resonance focus) so a committed material recipe normally gets a compatible world.
+- Diagnostics: `rifter regions [list]`, `rifter isolation`, `rifter resonance survey|census`.
+
 ## Phase 3 — Production Procedural Dimension Lifecycle
 
 Goal: production lifecycle for procedural destinations — persistent, deterministic, safe for saves and multiplayer.
@@ -103,10 +127,12 @@ experimental provider; the code system does not change.
 | 3. Installed WorldForge exports | Server installs exports (datapacks) before world creation; destinations point at them (`worldforge` targets, already resolvable) | Full authored control; exact reproducibility of an export; no runtime hacks | Not procedural per player; needs a world restart/creation per change; content fixed at install |
 | 4. Custom runtime level management | Create `ServerLevel`s at runtime (as some mods do via reflection/mixins) | Truly independent per-destination worlds | **Not supported** by NeoForge 21.1; save-integrity and compatibility risk; out of scope unless verified evidence shows a supported path |
 
-Questions to settle with the owner before Phase 3: persistent per-player destinations vs shared ones, multiplayer
-isolation, maximum storage budget, recycling policy (and what happens to a player standing in a recycled destination),
-whether codes must reproduce identical terrain across servers (requires seed-only generation, independent of the world
-seed), and independent sky profiles (option 1 or Phase 5/6 per-region effects).
+Settled by the owner in Phase 2.1: shared destinations with individual authorization, multiplayer isolation between
+destinations, no automatic destructive recycling, cross-server reproducibility when version and data match (the native
+provider already generates from the profile only, independent of the world seed). Still open: the storage budget and
+the administrator cleanup policy (what an explicit cleanup does to builds and to players standing there), whether to
+stay on option 2 or move to option 1 for independent skies (or per-region effects in Phase 5/6), the 256-region default
+and a portable recipe code (long) for sharing a profile across servers without its `PRC` + materials.
 
 ## Phase 4 — WorldForge Integration
 
