@@ -54,14 +54,14 @@ public final class RelicXpSources {
         register(KILL, Kind.EVENT, "kills");
         register(DAMAGE_DEALT, Kind.EVENT, "damage");
         register(DAMAGE_TAKEN, Kind.EVENT, "damage");
-        register(BOSS_KILL, Kind.EVENT, "boss kills");
+        register(BOSS_KILL, Kind.EVENT, "boss_kills");
         register(BOSS_DAMAGE, Kind.EVENT, "damage");
         register(ABILITY_USED, Kind.EVENT, "uses");
         register(ADVANCEMENT, Kind.EVENT, "advancements");
         register(DIMENSION_ENTERED, Kind.EVENT, "arrivals");
         register(QUEST_COMPLETED, Kind.EVENT, "quests");
-        register(HEAL_ALLY, Kind.HANDLER, "health healed");
-        register(DAMAGE_PREVENTED, Kind.HANDLER, "damage prevented");
+        register(HEAL_ALLY, Kind.HANDLER, "health_healed");
+        register(DAMAGE_PREVENTED, Kind.HANDLER, "damage_prevented");
     }
 
     private RelicXpSources() {}

@@ -171,9 +171,11 @@ public final class RelicClient {
                 if (def == null) continue;
                 double max = Math.min(32, def.visual().renderDistance() * RelicClientConfig.distanceScale());
                 if (d2 > max * max) continue;
-                RelicCosmeticDef.Look look = RelicLooks.of(def, entry.cosmeticSeed(), entry.quality());
+                RelicCosmeticDef.Look look = RelicLooks.of(def, entry.cosmeticSeed(), entry.quality(), entry.stage());
+                com.respectcraft.relic.RelicVisualStage stage = com.respectcraft.relic.RelicProgression.stage(def, entry.stage()).orElse(null);
                 for (RelicVisualDef.Element element : def.visual().elements()) {
                     if (element.particles().isEmpty() || element.detail().ordinal() > RelicClientConfig.detail().ordinal()) continue;
+                    if (stage != null && !stage.draws(element.id())) continue;
                     RelicVisualDef.Particles p = element.particles().get();
                     int interval = Math.max(2, Math.round(p.interval() / Math.max(0.25F, look.particleScale())));
                     if ((time + entry.slot() * 7L + player.getId()) % interval != 0) continue;
