@@ -196,11 +196,39 @@ public final class RifterCommands {
             if (!level.getBlockState(lower).isAir() || !level.getBlockState(upper).isAir()) problems.add("orphan half after breaking the " + which);
             if (level.getBlockEntity(lower) != null) problems.add("block entity left after breaking the " + which);
         }
+        // Phase 1.1 regression: player breaks through the real survival flow (tool check, playerWillDestroy, loot).
+        net.neoforged.neoforge.common.util.FakePlayer fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        fake.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (int mode = 0; mode < 4; mode++) {
+            boolean breakUpper = mode < 2, pickaxe = (mode & 1) == 1;
+            BlockPos lower = base, upper = base.above();
+            BlockState state = DimensionRifter.BLOCK.get().defaultBlockState().setValue(DimensionRifterBlock.FACING, Direction.NORTH);
+            level.setBlock(lower, state.setValue(DimensionRifterBlock.HALF, DoubleBlockHalf.LOWER), 3);
+            level.setBlock(upper, state.setValue(DimensionRifterBlock.HALF, DoubleBlockHalf.UPPER), 3);
+            AABB box = new AABB(lower).inflate(2, 3, 2);
+            for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, box)) e.discard();
+            fake.setPos(lower.getX() + 0.5, lower.getY() + 2.0, lower.getZ() - 1.5);
+            fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    pickaxe ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE) : net.minecraft.world.item.ItemStack.EMPTY);
+            fake.gameMode.destroyBlock(breakUpper ? upper : lower);
+            int drops = 0;
+            for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, box)) {
+                if (e.getItem().is(DimensionRifter.ITEM.get())) drops += e.getItem().getCount();
+                e.discard();
+            }
+            String which = (breakUpper ? "upper" : "lower") + (pickaxe ? " with an iron pickaxe" : " by hand");
+            int expected = pickaxe ? 1 : 0;
+            if (drops != expected) problems.add("player breaking the " + which + " dropped " + drops + " items (expected " + expected + ")");
+            if (!level.getBlockState(lower).isAir() || !level.getBlockState(upper).isAir()) problems.add("orphan half after a player broke the " + which);
+            level.setBlock(lower, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(upper, Blocks.AIR.defaultBlockState(), 3);
+        }
+        fake.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         if (!problems.isEmpty()) {
             for (String p : problems) c.getSource().sendFailure(Component.literal("Rifter verify: " + p));
             return 0;
         }
-        c.getSource().sendSuccess(() -> Component.literal("Rifter placement check: OK (both halves, one block entity, one drop each way)"), false);
+        c.getSource().sendSuccess(() -> Component.literal("Rifter placement check: OK (both halves, one block entity, one drop each way, player breaks: hand 0 / iron pickaxe 1)"), false);
         return 1;
     }
 

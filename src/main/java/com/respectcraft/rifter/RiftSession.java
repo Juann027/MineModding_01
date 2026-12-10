@@ -31,6 +31,8 @@ public final class RiftSession {
     @Nullable String code;
     @Nullable ResourceKey<Level> targetLevel;
     @Nullable ChunkPos ticketCenter;
+    /** Value of the chunk ticket (the player): unique per live session, so concurrent sessions never share a ticket. */
+    @Nullable java.util.UUID ticketOwner;
     @Nullable Vec3 targetXZ;
     @Nullable Vec3 arrival;
     float arrivalYaw;
@@ -39,6 +41,7 @@ public final class RiftSession {
     boolean committing;
 
     final RifterRules.Limiter limiter = new RifterRules.Limiter(4, 1200, 40);
+    final RifterRules.Limiter refreshLimiter = new RifterRules.Limiter(10, 1200, 30);
     final RifterRules.Limiter codeLimiter = new RifterRules.Limiter(10, 1200, 8);
     long travelReadyAt;
     long tetherReadyAt;
@@ -60,6 +63,7 @@ public final class RiftSession {
         code = null;
         targetLevel = null;
         ticketCenter = null;
+        ticketOwner = null;
         targetXZ = null;
         arrival = null;
         anchor = null;

@@ -49,6 +49,21 @@ final class RifterSelfTest {
         items(f);
         phases(f);
         assets(f);
+        phaseOneOneRegressions(f);
+    }
+
+    /** Phase 1.1 regressions: chunk tickets of concurrent sessions are distinct; refresh and actions have separate budgets. */
+    private static void phaseOneOneRegressions(List<String> f) {
+        java.util.UUID a = new java.util.UUID(1, 2), b = new java.util.UUID(1, 3);
+        // Vanilla merges tickets whose values compare equal: two players aimed at one chunk must never compare equal.
+        check(f, com.respectcraft.rifter.RifterArrival.TICKET.getComparator().compare(a, b) != 0,
+                "two sessions on the same chunk share one chunk ticket");
+        check(f, com.respectcraft.rifter.RifterArrival.TICKET.getComparator().compare(a, new java.util.UUID(1, 2)) == 0,
+                "the same session's ticket is not recognised on release");
+        // A refresh at tick 0 must not make an action at tick 2 "too fast" (separate limiters).
+        RifterRules.Limiter actions = new RifterRules.Limiter(4, 1200, 40), refresh = new RifterRules.Limiter(10, 1200, 30);
+        check(f, refresh.allow(100) && actions.allow(102), "an automatic refresh blocks the next action");
+        check(f, !refresh.allow(105), "refresh limiter no longer limits");
     }
 
     private static void check(List<String> f, boolean ok, String what) {

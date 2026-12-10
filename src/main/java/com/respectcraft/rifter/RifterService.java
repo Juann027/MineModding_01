@@ -114,8 +114,11 @@ public final class RifterService {
         if (!(level.getBlockEntity(req.pos()) instanceof DimensionRifterBlockEntity be)) return;
         RiftSession s = session(player);
         long now = level.getGameTime();
-        if (!s.limiter.allow(now)) {
-            if (req.action() != RifterNetworking.ACTION_REFRESH) info(player, Component.translatable("rifter.error.too_fast"));
+        // Refreshes (the screen's 5 s poll) have their own budget: sharing the action limiter made a click that followed
+        // an automatic refresh within 4 ticks fail with "too fast" (Phase 1.1 fix).
+        boolean refresh = req.action() == RifterNetworking.ACTION_REFRESH;
+        if (!(refresh ? s.refreshLimiter : s.limiter).allow(now)) {
+            if (!refresh) info(player, Component.translatable("rifter.error.too_fast"));
             return;
         }
         switch (req.action()) {
@@ -183,7 +186,7 @@ public final class RifterService {
         Vec3 xz = targetXZ(player, target, d);
         begin(player, be, s, RiftSession.Kind.TRAVEL);
         s.destination = d.id();
-        startPreparation(s, target, xz);
+        startPreparation(player, s, target, xz);
         result(player, RifterNetworking.RESULT_INFO, true, Component.translatable("rifter.result.preparing", displayName(d)), d.id().toString());
         sendSnapshot(player, be);
     }
@@ -203,7 +206,7 @@ public final class RifterService {
         }
         begin(player, be, s, RiftSession.Kind.RETURN);
         RifterJournal.ReturnPoint p = point.get();
-        startPreparation(s, target, new Vec3(p.x(), p.y(), p.z()));
+        startPreparation(player, s, target, new Vec3(p.x(), p.y(), p.z()));
         s.arrivalYaw = p.yaw();
         result(player, RifterNetworking.RESULT_INFO, true, Component.translatable("rifter.result.preparing_return"), "");
         sendSnapshot(player, be);
@@ -231,17 +234,18 @@ public final class RifterService {
         s.started = now;
         s.anchor = player.position();
         s.arrivalYaw = p.yaw();
-        startPreparation(s, target, new Vec3(p.x(), p.y(), p.z()));
+        startPreparation(player, s, target, new Vec3(p.x(), p.y(), p.z()));
         player.getCooldowns().addCooldown(stack.getItem(), RifterConfig.tetherChargeTicks());
         player.displayClientMessage(Component.translatable("rifter.tether.charging"), true);
         return true;
     }
 
-    static void startPreparation(RiftSession s, ServerLevel target, Vec3 xz) {
+    static void startPreparation(ServerPlayer player, RiftSession s, ServerLevel target, Vec3 xz) {
         s.targetLevel = target.dimension();
         s.targetXZ = xz;
         s.ticketCenter = new ChunkPos(BlockPos.containing(xz));
-        RifterArrival.request(target, s.ticketCenter);
+        s.ticketOwner = player.getUUID();
+        RifterArrival.request(target, s.ticketCenter, s.ticketOwner);
     }
 
     static Vec3 targetXZ(ServerPlayer player, ServerLevel target, RifterDestination d) {
@@ -591,9 +595,9 @@ public final class RifterService {
     // ---- endings -------------------------------------------------------------------------------------------------------
 
     static void releaseTicket(MinecraftServer server, RiftSession s) {
-        if (s.targetLevel != null && s.ticketCenter != null) {
+        if (s.targetLevel != null && s.ticketCenter != null && s.ticketOwner != null) {
             ServerLevel level = server.getLevel(s.targetLevel);
-            if (level != null) RifterArrival.release(level, s.ticketCenter);
+            if (level != null) RifterArrival.release(level, s.ticketCenter, s.ticketOwner);
         }
     }
 
@@ -653,6 +657,14 @@ public final class RifterService {
 
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) cancel(p, "rifter.result.cancelled");
+    }
+
+    /**
+     * {@code /stop} can disconnect players without {@code PlayerLoggedOutEvent} (Stage 4.10.2): end every session here
+     * (tickets released, workstation phases closed before the final save). Nothing is consumed or recorded.
+     */
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        for (ServerPlayer p : List.copyOf(event.getServer().getPlayerList().getPlayers())) cancel(p, "rifter.result.cancelled");
     }
 
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {

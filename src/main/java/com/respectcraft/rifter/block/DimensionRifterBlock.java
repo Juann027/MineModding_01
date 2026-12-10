@@ -46,7 +46,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * vanilla door: placement needs a replaceable block above (and room under the build limit); each half turns into air
  * when its partner is gone ({@link #updateShape}), so an orphan can never stay in the world; breaking the upper half in
  * Creative clears the lower one without drops ({@link #playerWillDestroy}), and breaking either half in Survival drops
- * exactly one item (the lower half's loot, through {@code updateOrDestroy}). Pistons cannot move it. Interaction from
+ * exactly one item with a harvesting tool (iron pickaxe or better) and none by hand (Phase 1.1: the upper half drops the
+ * lower half's loot itself, with the player's tool; a non-player break drops the lower half's loot once). Pistons cannot move it. Interaction from
  * either half goes to the lower half.
  *
  * <p>The model is drawn once, by the lower half's {@code GeoBlockRenderer}; the upper half renders nothing.
@@ -120,11 +121,18 @@ public class DimensionRifterBlock extends HorizontalDirectionalBlock implements 
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative() && !isLower(state)) {
+        if (!level.isClientSide && !isLower(state)) {
             BlockPos below = pos.below();
             BlockState lowerState = level.getBlockState(below);
             if (lowerState.is(this) && isLower(lowerState)) {
-                // 35 = UPDATE_ALL | UPDATE_SUPPRESS_DROPS: no item from the lower half in Creative.
+                // Phase 1.1 fix: the lower half used to be removed by the neighbour update, which drops its loot without a
+                // player or tool, so a bare hand on the upper half harvested a block that requires an iron pickaxe. The
+                // lower half's loot is now dropped here only in Survival with a tool that can harvest it (the same check the
+                // vanilla break of the lower half makes), and the half is removed without drops.
+                if (!player.isCreative() && lowerState.canHarvestBlock(level, below, player)) {
+                    Block.dropResources(lowerState, level, below, level.getBlockEntity(below), player, player.getMainHandItem());
+                }
+                // 35 = UPDATE_ALL | UPDATE_SUPPRESS_DROPS.
                 level.setBlock(below, Blocks.AIR.defaultBlockState(), 35);
                 level.levelEvent(player, 2001, below, Block.getId(lowerState));
             }

@@ -131,7 +131,7 @@ grep -q 'RespectCraft rifter destinations: 6 loaded, 0 invalid' "$log" || fail "
 grep -q 'Rifter destinations: 6 loaded, 0 invalid, 5 travel-capable, 0 missing levels, 4 codes: OK' "$log" || fail "/respectcraft rifter check encontrou problemas"
 grep -q 'VRTX-7Q2M -> respectcraft:inverted_realm' "$log" || fail "codigo do Inverted Realm nao resolveu"
 grep -q 'Code refused: invalid_characters' "$log" || fail "codigo com simbolos nao foi recusado"
-grep -q 'Rifter placement check: OK' "$log" || { grep 'Rifter verify:' "$log"; fail "colocacao/quebra do Dimension Rifter falhou"; }
+grep -q 'Rifter placement check: OK (both halves, one block entity, one drop each way, player breaks: hand 0' "$log" || { grep 'Rifter verify:' "$log"; fail "colocacao/quebra do Dimension Rifter falhou"; }
 grep -q 'previewing rift_opening (animation.dimension_rifter.rift_opening)' "$log" || fail "previa de animacao do Rifter nao respondeu"
 [ -f run/config/respectcraft-rifter-server.toml ] || [ -f run/world/serverconfig/respectcraft-rifter-server.toml ] \
   || fail "config respectcraft-rifter-server.toml nao foi gerada"

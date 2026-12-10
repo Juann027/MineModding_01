@@ -2,6 +2,7 @@ package com.respectcraft.rifter;
 
 import com.respectcraft.rifter.destination.RifterDestination;
 import java.util.Comparator;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,16 +31,20 @@ public final class RifterArrival {
     private RifterArrival() {}
 
     public static final int TICKET_DISTANCE = 2;
-    /** Lifespan in ticks: comfortably above the prepare timeout + opening animation. */
-    public static final TicketType<ChunkPos> TICKET = TicketType.create("respectcraft_rift",
-            Comparator.comparingLong(ChunkPos::toLong), 20 * 180);
+    /**
+     * Lifespan in ticks: comfortably above the prepare timeout + opening animation. The ticket value is the <b>player</b>
+     * that owns the session (Phase 1.1 fix): vanilla merges equal tickets (same type, level, chunk and value), so a value
+     * derived from the chunk made two sessions aimed at the same chunk share one ticket, and the first to end removed it
+     * under the other. A player runs at most one session, so the player id is unique per live ticket.
+     */
+    public static final TicketType<UUID> TICKET = TicketType.create("respectcraft_rift", Comparator.<UUID>naturalOrder(), 20 * 180);
 
-    public static void request(ServerLevel level, ChunkPos center) {
-        level.getChunkSource().addRegionTicket(TICKET, center, TICKET_DISTANCE, center);
+    public static void request(ServerLevel level, ChunkPos center, UUID owner) {
+        level.getChunkSource().addRegionTicket(TICKET, center, TICKET_DISTANCE, owner);
     }
 
-    public static void release(ServerLevel level, ChunkPos center) {
-        level.getChunkSource().removeRegionTicket(TICKET, center, TICKET_DISTANCE, center);
+    public static void release(ServerLevel level, ChunkPos center, UUID owner) {
+        level.getChunkSource().removeRegionTicket(TICKET, center, TICKET_DISTANCE, owner);
     }
 
     public static boolean ready(ServerLevel level, ChunkPos center) {
