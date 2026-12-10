@@ -66,6 +66,7 @@ final class RelicSelfTest {
         migration(f);
         rejects(f);
         packs(f);
+        RelicMasterySelfTest.run(f);
     }
 
     /**

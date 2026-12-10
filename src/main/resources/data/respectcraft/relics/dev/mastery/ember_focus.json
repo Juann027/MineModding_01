@@ -1,0 +1,68 @@
+{
+  "_comment": "Etapa 4.18.1, fixture A (PLACEHOLDER, so desenvolvimento, pacote mastery_dev): reliquia ativa de combate com XP propria, habilidade liberada por nivel, progresso de dano/recarga e escala por atributos fixada na ativacao (timed_buff). Reusa os assets do prototipo resonance_prism. Numeros de validacao, nao balanceamento.",
+  "id": "respectcraft:dev/mastery/ember_focus",
+  "version": 1,
+  "rarity": "rare",
+  "classification": "power",
+  "stats": [
+    { "id": "surge_damage", "min": 2.0, "max": 4.0, "distribution": "standard", "weight": 2.0, "ceiling": 12.0,
+      "attribute_scaling": {
+        "terms": [
+          { "attributes": { "strength": 1.0 }, "mode": "relative", "formula": { "type": "offset", "pivot": 3, "per": 0.06 } },
+          { "attributes": { "intelligence": 1.0 }, "mode": "add", "formula": { "type": "diminishing", "pivot": 3, "max": 1.5, "half": 3 } }
+        ],
+        "relative": [ -0.3, 0.6 ],
+        "add": [ 0.0, 1.5 ]
+      } },
+    { "id": "surge_duration", "min": 6.0, "max": 9.0, "distribution": "steady", "ceiling": 20.0, "unit": "s",
+      "attribute_scaling": {
+        "terms": [ { "attributes": { "strength": 0.5, "vigor": 0.5 }, "mode": "add", "formula": { "type": "per_point_above", "pivot": 3, "per": 0.4 } } ],
+        "add": [ 0.0, 3.0 ]
+      } },
+    { "id": "surge_cooldown", "min": 18.0, "max": 26.0, "better": "lower", "distribution": "standard", "floor": 8.0, "unit": "s",
+      "attribute_scaling": {
+        "terms": [ { "attributes": { "agility": 1.0 }, "mode": "relative", "formula": { "type": "offset", "pivot": 3, "per": 0.04 } } ],
+        "relative": [ -0.25, 0.35 ]
+      } },
+    { "id": "edge_bonus", "min": 0.5, "max": 1.0, "distribution": "standard", "ceiling": 3.0 }
+  ],
+  "abilities": [
+    { "id": "edge", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "params": { "attribute": "minecraft:generic.attack_damage", "stat": "edge_bonus", "operation": "add" } },
+    { "id": "surge", "type": "respectcraft:timed_buff", "activation": "active", "cooldown_stat": "surge_cooldown",
+      "requires": { "level": 3 },
+      "params": { "attribute": "minecraft:generic.attack_damage", "stat": "surge_damage", "duration_stat": "surge_duration", "operation": "add" } }
+  ],
+  "stacking": { "policy": "unique" },
+  "progression": {
+    "max_level": 12, "curve": "geometric", "base_xp": 40, "growth": 1.25,
+    "ranks": [ { "id": "spark", "level": 1, "name": "Spark" }, { "id": "flare", "level": 5, "name": "Flare" }, { "id": "blaze", "level": 12, "name": "Blaze" } ],
+    "sources": {
+      "damage_dealt": { "xp_per_unit": 1.0, "min_amount": 1.0, "cooldown_ticks": 10, "cap_per_minute": 90, "cap_per_hour": 2400, "per_target_cap": 40 },
+      "kill": { "xp_per_unit": 6.0, "cooldown_ticks": 0, "cap_per_minute": 60 },
+      "ability_used": { "xp_per_unit": 4.0, "cooldown_ticks": 100, "cap_per_minute": 12 }
+    },
+    "modifiers": [
+      { "stat": "surge_damage", "mode": "relative", "value": 0.04, "scale": "per_level" },
+      { "stat": "surge_cooldown", "mode": "relative", "value": 0.03, "scale": "per_level", "from_level": 3 },
+      { "stat": "surge_duration", "mode": "add", "value": 2.0, "scale": "once", "from_level": 8 },
+      { "stat": "edge_bonus", "mode": "relative", "value": 0.5, "scale": "once", "rank": "flare" }
+    ]
+  },
+  "acquisition": { "pools": [ { "pool": "respectcraft:dev", "weight": 1 } ], "dev_only": true },
+  "origin": { "mode": "random", "min_digits": 10, "max_digits": 16 },
+  "cosmetic": { "gem": "#FF7A3D", "secondary": "#FFE0B8", "hue_range": 10, "saturation_range": 0.08, "brightness_range": 0.08, "particle_range": 0.2 },
+  "visual": {
+    "icon_texture": "respectcraft:item/relic/experimental/vermilion_oathseed",
+    "icon": 1, "render_distance": 40, "conflict": "shift",
+    "elements": [
+      { "id": "crystal", "anchor": "float",
+        "model": "respectcraft:geo/relic/resonance_prism.geo.json",
+        "texture": "respectcraft:textures/relic/resonance_prism.png",
+        "tint_mask": "respectcraft:textures/relic/resonance_prism_tint.png",
+        "emissive": "respectcraft:textures/relic/resonance_prism_glow.png",
+        "scale": 0.6, "motion": { "bob": 1.0, "spin": 2.0 }, "detail": "low" }
+    ]
+  },
+  "design": { "status": "prototype" }
+}

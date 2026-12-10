@@ -1,0 +1,67 @@
+{
+  "_comment": "Etapa 4.18.1, fixture B (PLACEHOLDER, so desenvolvimento, pacote mastery_dev): passiva com escala DINAMICA pelos atributos (cache canonico), relacao negativa (Sorte), condicao de escala, bonus condicional, patentes e um bonus de progresso liberado por patente. Reusa os assets do kinetic_aegis.",
+  "id": "respectcraft:dev/mastery/still_heart",
+  "version": 1,
+  "rarity": "uncommon",
+  "classification": "defense",
+  "stats": [
+    { "id": "vitality", "min": 2.0, "max": 4.0, "distribution": "standard", "weight": 2.0, "ceiling": 12.0,
+      "attribute_scaling": {
+        "terms": [
+          { "attributes": { "vigor": 1.0 }, "mode": "add", "formula": { "type": "diminishing", "pivot": 3, "max": 4.0, "half": 3 } },
+          { "attributes": { "vigor": 1.0 }, "mode": "relative", "formula": { "type": "constant", "value": 0.25 },
+            "when": { "flag": "respectcraft:self_low_health" } }
+        ],
+        "relative": [ 0.0, 0.25 ],
+        "add": [ 0.0, 4.0 ]
+      } },
+    { "id": "toughness", "numeric": "integer", "rounding": "floor", "min": 1, "max": 3, "distribution": "standard", "ceiling": 8,
+      "attribute_scaling": {
+        "terms": [
+          { "attributes": { "vigor": 1.0 }, "mode": "add", "formula": { "type": "steps", "steps": [ [ 5, 1 ], [ 8, 2 ] ] } },
+          { "attributes": { "luck": 1.0 }, "mode": "add", "formula": { "type": "offset", "pivot": 3, "per": -0.25 } }
+        ],
+        "add": [ -1.5, 2.0 ]
+      } }
+  ],
+  "conditional": [
+    { "stat": "toughness", "bonus": 0.5, "conditions": [ { "type": "health_below", "fraction": 0.5 } ] }
+  ],
+  "abilities": [
+    { "id": "pulse", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "params": { "attribute": "minecraft:generic.max_health", "stat": "vitality", "operation": "add" } },
+    { "id": "shell", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "requires": { "rank": "steady" },
+      "params": { "attribute": "minecraft:generic.armor", "stat": "toughness", "operation": "add" } }
+  ],
+  "stacking": { "policy": "unique" },
+  "progression": {
+    "max_level": 10, "curve": "linear", "base_xp": 30, "step": 15,
+    "ranks": [ { "id": "calm", "level": 1, "name": "Calm" }, { "id": "steady", "level": 4, "name": "Steady" }, { "id": "steadfast", "level": 8, "name": "Steadfast" } ],
+    "sources": {
+      "damage_taken": { "xp_per_unit": 2.0, "min_amount": 1.0, "cooldown_ticks": 10, "cap_per_minute": 60, "per_target_cap": 30 },
+      "dimension_entered": { "xp_per_unit": 10.0, "cooldown_ticks": 600, "cap_per_minute": 10, "cap_per_hour": 60, "allow_idle": true },
+      "advancement": { "xp_per_unit": 15.0, "cooldown_ticks": 0, "cap_per_minute": 45, "allow_idle": true }
+    },
+    "modifiers": [
+      { "stat": "vitality", "mode": "add", "value": 0.25, "scale": "per_level" },
+      { "stat": "vitality", "mode": "relative", "value": 0.25, "scale": "once", "rank": "steadfast" }
+    ]
+  },
+  "acquisition": { "pools": [ { "pool": "respectcraft:dev", "weight": 1 } ], "dev_only": true },
+  "origin": { "mode": "random", "min_digits": 10, "max_digits": 16 },
+  "cosmetic": { "gem": "#E05A7A", "secondary": "#C9A45C", "hue_range": 8, "saturation_range": 0.06, "brightness_range": 0.06, "particle_range": 0.2 },
+  "visual": {
+    "icon_texture": "respectcraft:item/relic/experimental/clockwork_ventricle",
+    "icon": 2, "render_distance": 40, "conflict": "fallback",
+    "elements": [
+      { "id": "pendant", "anchor": "chest", "fallback": "neck",
+        "model": "respectcraft:geo/relic/kinetic_aegis.geo.json",
+        "texture": "respectcraft:textures/relic/kinetic_aegis.png",
+        "tint_mask": "respectcraft:textures/relic/kinetic_aegis_tint.png",
+        "emissive": "respectcraft:textures/relic/kinetic_aegis_glow.png",
+        "scale": 0.9, "detail": "low" }
+    ]
+  },
+  "design": { "status": "prototype" }
+}
