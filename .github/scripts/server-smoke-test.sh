@@ -6,7 +6,18 @@ export LC_ALL=C.UTF-8
 
 mkdir -p run smoke
 echo "eula=true" > run/eula.txt
-cat > run/server.properties <<'PROPS'
+# Mundo proprio e novo a cada execucao (run/smoke_worlds/<data>): nunca reaproveita nem apaga o mundo de
+# desenvolvimento run/world nem execucoes anteriores. O server.properties anterior fica em smoke/server.properties.before.
+WORLD="smoke_worlds/$(date +%Y%m%d-%H%M%S)-$$"
+rm -f smoke/server.properties.before
+[ -f run/server.properties ] && cp run/server.properties smoke/server.properties.before
+# Ao sair, devolve o server.properties anterior (o servidor de desenvolvimento volta a abrir run/world).
+[ -f smoke/server.properties.before ] && trap 'cp smoke/server.properties.before run/server.properties' EXIT
+mkdir -p run/smoke_worlds
+[ -e "run/$WORLD" ] && { echo "::error::mundo do smoke ja existe: run/$WORLD"; exit 1; }
+echo "Mundo do teste de fumaca: run/$WORLD"
+cat > run/server.properties <<PROPS
+level-name=$WORLD
 online-mode=false
 level-type=minecraft\:flat
 generate-structures=false
@@ -92,7 +103,7 @@ for id in resonance_prism kinetic_aegis stride_band; do
     || fail "relatório de RNG de $id fora dos limites"
 done
 [ "$(grep -c ' cosmetic seed ' "$log")" -ge 3 ] || fail "/respectcraft relic variants não respondeu"
-if ls run/config run/world/serverconfig 2>/dev/null | grep -i tupini; then fail "config com o prefixo antigo foi gerada"; fi
+if ls run/config run/$WORLD/serverconfig 2>/dev/null | grep -i tupini; then fail "config com o prefixo antigo foi gerada"; fi
 grep -q 'Unknown or incomplete command' "$log" || fail "a raiz de comando antiga /tupini ainda responde"
 # Etapa 4.8: Rimulib 1.3.0 carregado no servidor dedicado e conectado pela API comum.
 grep -q 'RespectCraft connected to Rimulib 1\.3\.' "$log" || fail "Rimulib não foi carregado/conectado no servidor dedicado"
@@ -145,11 +156,11 @@ grep -qE 'Rift regions: 3/[0-9]+ allocated, [0-9]+ free, OK' "$log" || { grep -A
 grep -qE 'Resonance survey \(64 seeds\): focus [0-9]+%, most common (mountainous|barren|volcanic) ' "$log" \
   || { grep 'Resonance survey' "$log"; fail "pedra + obsidiana nao favoreceu um mundo rochoso"; }
 grep -q 'RespectCraft rift level respectcraft:rift_experimental attached:' "$log" || fail "nivel do Rift nao foi anexado ao registro"
-[ -f run/config/respectcraft-rifter-server.toml ] || [ -f run/world/serverconfig/respectcraft-rifter-server.toml ] \
+[ -f run/config/respectcraft-rifter-server.toml ] || [ -f run/$WORLD/serverconfig/respectcraft-rifter-server.toml ] \
   || fail "config respectcraft-rifter-server.toml nao foi gerada"
 grep -q 'RespectCraft Time Warp watch FX registered on Calamidade_Awakening' "$log" || fail "efeitos do relogio de bolso nao registrados"
 grep -qE 'Time Warp census seed 1, .*time_warp_houses [1-9][0-9]* built' "$log" || fail "Time Warp sem casas no censo"
-[ -f run/config/respectcraft-timewarp-server.toml ] || [ -f run/world/serverconfig/respectcraft-timewarp-server.toml ] \
+[ -f run/config/respectcraft-timewarp-server.toml ] || [ -f run/$WORLD/serverconfig/respectcraft-timewarp-server.toml ] \
   || fail "config respectcraft-timewarp-server.toml nao foi gerada"
 grep -qE 'Summoned new (Baby Jellyfish|entity\.respectcraft\.agua_viva_filhote)' "$log" || fail "Baby Jellyfish não foi invocada"
 grep -qE 'Summoned new (Giant Jellyfish|entity\.respectcraft\.agua_viva\b)' "$log" || fail "Giant Jellyfish não foi invocada"

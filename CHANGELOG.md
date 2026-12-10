@@ -3,7 +3,10 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
-## Não lançado — Dimension Rifter Phase 2.1 (branch `claude/nice-bell-vohhck`, PR de consolidação)
+## Não lançado — Dimension Rifter Phase 2.1 (na `main` pelo PR #70, sem release)
+
+- **Teste de fumaça:** cada execução usa um mundo novo em `run/smoke_worlds/<data>-<pid>`; nunca reaproveita nem apaga o
+  mundo de desenvolvimento `run/world`. Desenvolvimento da Rifter pausado pelo dono; direção provisória da Phase 3 no roadmap.
 
 Endurecimento da base procedural, isolamento entre destinos e consolidação. Sem mudança de `mod_version`; gerador não
 reescrito. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
@@ -33,7 +36,7 @@ reescrito. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
   seguinte, ao pouso do outro lado da ilha; primeira recuperação não avisava nem registrava (estouro de
   `Long.MIN_VALUE`); resumo de requisitos do portão OU ficava vermelho com o requisito cumprido.
 
-## Não lançado — Dimension Rifter Phase 2 (branch `claude/nice-bell-vohhck`)
+## Não lançado — Dimension Rifter Phase 2 (na `main` pelo PR #70, sem release)
 
 Base de progressão dimensional e geração procedural experimental. Sem mudança de `mod_version`.
 

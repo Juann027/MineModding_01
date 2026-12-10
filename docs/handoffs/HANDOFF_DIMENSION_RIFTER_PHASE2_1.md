@@ -1,7 +1,7 @@
 # Handoff — Dimension Rifter Phase 2.1: Procedural Foundation Hardening, Destination Isolation & Consolidation
 
-Branch `claude/nice-bell-vohhck` (Phase 2 at `4f34ba6`, from main `71f35e1`, RespectCraft 0.6.0). Consolidation PR to
-`main`, **not merged and not released**. `mod_version` is unchanged (0.6.0). The generator was not rewritten.
+Branch `claude/nice-bell-vohhck` (Phase 2 at `4f34ba6`, from main `71f35e1`, RespectCraft 0.6.0). **Merged into `main`** by PR #70
+(merge commit `38508d4`), **not released**. `mod_version` is unchanged (0.6.0). The generator was not rewritten.
 
 - Guide: `docs/DIMENSION_RIFTER.md`, section *Phase 2.1*, which holds the policies and every measurement.
 - Roadmap: `docs/DIMENSION_RIFTER_ROADMAP.md`.
@@ -133,3 +133,12 @@ roadmap:
 
 The remaining Phase 2 content work can run in parallel: destination-bound keys, catalysts, journal notes, quest and relic
 hooks, a balance pass and the first authored dimension.
+
+## Status after consolidation
+
+- Phase 2 + 2.1 merged into `main` (PR #70, merge commit `38508d4`, head `a5699f7`, CI green). No release; `mod_version` 0.6.0.
+- Dimension Rifter development is **paused** by the owner. Phase 3 is not started; its provisional direction is in
+  `docs/DIMENSION_RIFTER_ROADMAP.md` (Phase 3).
+- The smoke test now creates a fresh world per run under `run/smoke_worlds/<date>-<pid>` (`level-name`), so it never
+  reuses or deletes the development world `run/world` (the local false failure described in *Tests run*).
+- Pending validation: everything marked ⚠️/❌ in the acceptance matrix above.
