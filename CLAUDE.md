@@ -12,7 +12,7 @@ inventário animado na seção Relics do menu K e o pacote desligável **Experim
 a **Dimension Rifter** (bancada 1×2 com tela própria, destinos em dados, códigos, diário e viagem segura; Dimension Rifter
 Phase 1), (Etapa 4.9, MVP) a dimensão **Inverted Realm**
 (céu roxo, Madeira Retorcida, agua-vivas) e (Etapa 4.15) a dimensão **Time Warp** (oceano antigo sob neblina densa,
-ilhas raras com casas abandonadas, viagem pelo relógio em escala 3,33:1, exposição e atmosfera). Versão atual: `0.5.7` (`gradle.properties`).
+ilhas raras com casas abandonadas, viagem pelo relógio em escala 3,33:1, exposição e atmosfera). Versão atual: `0.6.0` — Dimensional Awakening (`gradle.properties`).
 
 **Core Rebirth (Etapa 4.14):** o RespectCraft é um RPG **sem conteúdo adulto**. Coom, Bexiga, Intestino, penico e os
 consumíveis ligados a eles, as Specialities de fetiche, os traços adultos e os ícones 🍆💦 saíram do Core (código
@@ -266,6 +266,12 @@ sistema em que vai mexer; veja o fim deste arquivo).
   roadmap. Assets só por `tools/rifter/import_assets.py` (`--check` no CI; fontes intocadas em
   `model_sources/block/dimension_rifter/` e `ui_kits/dimension_rifter_v1/source/`). A bancada nunca mexe na câmera.
   Efeitos do Calamidade só pelo `RifterPresentationEvent` (Phase 6). Handoff `HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
+  **Phase 1.1 (0.6.0):** o valor do ticket é o **jogador** da sessão (vanilla funde tickets iguais; nunca use um valor
+  derivado do chunk); o refresh automático da tela tem limitador próprio (não consome o das ações); a metade de cima só
+  derruba o item com ferramenta que colhe a de baixo (`canHarvestBlock`), nunca pela atualização de vizinho;
+  `onServerStopping` encerra as sessões. `/respectcraft rifter verify` confere as quebras por jogador (mão 0 / picareta de
+  ferro 1). Matriz de validação e limitações: `HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`; roadmap das Phases 1–7 em
+  `docs/DIMENSION_RIFTER_ROADMAP.md` (trilha paralela: não invalida a 4.18.x).
 - **Câmera cinematográfica** segue o estado de animação sincronizado e restaura a perspectiva em qualquer saída.
 - **Regra permanente de chefes (Etapa 4.10.1):** chefes podem ser derrotados normalmente (dano comum, armas,
   habilidades; nunca imunes à morte), mas **só a finalização exclusiva designada para aquele chefe pode executá-lo pelo

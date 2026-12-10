@@ -1,9 +1,11 @@
 # RespectCraft
 
-RPG de humor para **Minecraft Java 1.21.1** com **NeoForge 21.1.x**. Versão atual: **0.5.7 — RPG & Animation
-Preview** (pre-release: vários recursos ainda têm arte provisória).
+RPG de humor para **Minecraft Java 1.21.1** com **NeoForge 21.1.x**. Versão atual: **0.6.0 — Dimensional Awakening**
+(pre-release de desenvolvimento: **não** é um RPG completo; vários recursos são experimentais ou têm arte provisória —
+veja [Estado e limitações](#estado-e-limitações)).
 
-> **Etapa 4.7.1 — migração de identidade (quebra compatibilidade).** O mod é RespectCraft também por dentro: mod id e
+> **Etapa 4.7.1 — migração de identidade (quebra compatibilidade).** O projeto se chamava TupiniCraft até a 0.5.x
+> antiga; desde a Etapa 4.7.1 o mod é RespectCraft também por dentro: mod id e
 > namespace `respectcraft`, pacote `com.respectcraft`, jar `respectcraft-<versão>.jar`, comando `/respectcraft` e configs
 > `respectcraft-*-server.toml`. Mundos, fichas e configs criados com o nome antigo **não** são carregados: itens,
 > as entidades e os dados do personagem desses mundos somem. Comece um mundo novo (e faça backup dos antigos).
@@ -30,13 +32,15 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   Ender; Legendary 3% — Shadow, Gravity, Dragon; Mythic 0,5% — Void, Time — a raridade sai primeiro, depois o Element), dos
   6 atributos (Força, Agilidade, Vigor, Inteligência, Carisma, Sorte), com **um** novo giro opcional. Todo Element pode
   sair para qualquer personagem (o corpo escolhido no criador não influencia o sorteio). Continuar confirma o resultado. A roda tem seis fatias iguais (o tamanho
-  não é a chance) e mostra em números as chances reais configuradas no servidor. Elements ainda não têm habilidades nem
-  efeitos (ícones provisórios na cor de cada um); addons podem registrar Elements próprios (`Elements.register`).
+  não é a chance) e mostra em números as chances reais configuradas no servidor. Só **Fire** tem árvore elemental (exemplo
+  funcional e experimental da Etapa 4.16: passivas, ativa e finalização exclusiva); os outros Elements ainda não têm
+  habilidades (ícones provisórios na cor de cada um). Addons registram Elements e árvores próprios
+  ([`docs/ELEMENTAL_SKILLS_GUIDE.md`](docs/ELEMENTAL_SKILLS_GUIDE.md)).
   Personagens criados antes da 4.7 mantêm a origem social antiga (Favela, Sertão etc.) até usarem o novo giro.
-- **Idioma:** todo texto visível do mod está em inglês (`en_us.json` é o único arquivo de idioma; outros idiomas do
-  jogo caem no inglês).
-- **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 16 habilidades compradas com pontos ganhos por nível
-  de XP.
+- **Idioma:** todo texto visível do mod está em inglês (`en_us.json` completo); `pt_br.json` traduz só as chaves novas
+  da Etapa 4.14 (avisos, missões); o resto cai no inglês.
+- **Skill Trees:** abas Combate, Sobrevivência e Malandragem, 15 habilidades convencionais compradas com pontos ganhos
+  por nível de XP, mais a árvore elemental de Fire (experimental) para quem nasceu com Fire.
 - **Body & Status (menu K, Etapa 4.16.1):** painel RPG com os valores efetivos do personagem — Resistances (fogo,
   físico, explosão, queda, outros), Immunities & Absorption, Passive Effects (passivas elementais equipadas nos dois
   espaços, modificadores de atributo das habilidades e da ficha) e Temporary Effects (buffs/debuffs com duração). Só o
@@ -47,8 +51,9 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   e Sorte mudam as próprias propriedades (dano, alvos, recarga, alcance, redução de dano, proteção de aliados…), com
   base, teto, limiares e condições mostrados no menu K e no Body & Status. Exemplos experimentais na árvore de Fire.
   Guia para addons: [`docs/ATTRIBUTE_SCALING_GUIDE.md`](docs/ATTRIBUTE_SCALING_GUIDE.md).
-- **Consumíveis:** Café Extraforte, Chá Calmante e Energético do Tigrinho, com efeitos temporários e atrasados. Os seis
-  consumíveis que só mexiam na Emoção saíram na 4.16.2 (pilhas de mundos antigos viram o item vanilla parecido).
+- **Consumíveis:** só a infraestrutura (`ConsumableEffects`, efeitos temporários e atrasados) continua; o catálogo do
+  Core está **vazio** desde o hotfix 0.5.7 (os seis consumíveis da Emoção saíram na 4.16.2 e os três da Etapa 3.1 no
+  hotfix; pilhas de mundos antigos viram o item vanilla parecido).
 - **Animações do jogador com GeckoLib:** o jogador é desenhado por um rig integrado ao `PlayerRenderer` vanilla
   (skins, armaduras e itens preservados), com biblioteca de combate e sequências sincronizadas pelo servidor.
 - **Finalizações cinematográficas** entre dois personagens, com câmera dinâmica. Desde a Etapa 4.8 o motor aceita
@@ -64,7 +69,6 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   (médio) e cúpula de pressão no Combo (o mais intenso) —, luz e anel no chão a cada golpe, impact frame no golpe de
   força 3, onda de poeira nas quedas e céu escurecido contra chefes. Respeitam as opções de acessibilidade do
   Calamidade (intensidade dos efeitos de tela, ocultar clarões, efeitos de movimento). A câmera continua a do RespectCraft.
-- **Contador de derrotas** acima do nick, com ícones próprios em pixel art (caveira e espadas).
 - **Avisos holográficos automáticos (Etapa 4.11):** cartões no canto da tela com o visual do menu K quando um chefe
   aparece ou é derrotado, um portal do Nether é aceso, você chega ao Inverted Realm ou algo acontece na caça a
   recompensa — com distância e direção até o evento e um farol de luz do Calamidade_Awakening no local. Todos ficam na
@@ -98,10 +102,12 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
   recompensas, Accept/Track/Abandon/Claim) e rastreador compacto na tela. Missões são dados de datapack: formato e
   exemplos em [`docs/QUESTS.md`](docs/QUESTS.md). Três iniciais: *A Journey Begins*, *A Fruitful Encounter* (secreta) e
   *Beyond the Unknown*.
-- **Dimension Rifter (Phase 1):** bancada arcana 1×1×2 (modelo GeckoLib com brilho próprio e nove animações
+- **Dimension Rifter (Phase 1, validada na 0.6.0):** bancada arcana 1×1×2 (modelo GeckoLib com brilho próprio e nove animações
   sincronizadas) com **tela própria** feita do kit Arcane Dimensional UI (Navigation, Discovery, Journal e
   Authorization; fora do menu K). Varra o espaço atrás de sinais, digite códigos de destino, libere rotas com chaves e
-  requisitos e viaje com segurança para o Overworld, o Nether e o Inverted Realm. Itens só são consumidos depois que o
+  requisitos e viaje com segurança para o Overworld, o Nether e o Inverted Realm (código `VRTX-7Q2M` + Dimensional Key).
+  O Time Warp pode ser registrado (`W4RP-ECH5`), mas continua selado: a viagem é só pelo Anomalous Pocket Watch. Sinais
+  procedurais (`PRC-…`) são descobertos e guardados, mas **ainda não** dá para viajar até eles (Phase 3). Itens só são consumidos depois que o
   teleporte é confirmado. Um diário pessoal guarda destinos descobertos, liberados, visitados e favoritos e o ponto de
   retorno; a **Dimensional Key** abre uma fenda de volta em qualquer lugar. Destinos são dados de datapack
   (`data/<ns>/rifter_destination/`). Guia: [`docs/DIMENSION_RIFTER.md`](docs/DIMENSION_RIFTER.md); roadmap (mundos
@@ -121,7 +127,8 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
 - **Inverted Realm (Etapa 4.9, MVP de teste):** dimensão de **céu roxo** em crepúsculo eterno (horizonte magenta,
   estrelas fracas, sem nuvens, luz levemente violeta), bioma Twisted Wilds com grama violeta, árvores retorcidas de copa
   carmesim, penhascos de terracota roxa, brotos de ametista que brilham, lagos violeta e ilhas flutuantes no alto.
-  Entrada e saída por comando de admin: `/respectcraft realm enter` e `/respectcraft realm leave` (ainda sem portal).
+  Entrada pelo **Dimension Rifter** (código `VRTX-7Q2M` ou varredura + Dimensional Key) ou por comando de admin
+  (`/respectcraft realm enter|leave`); ainda sem portal próprio.
 - **Madeira Retorcida:** conjunto completo (tronco, madeira, tábuas, escada, laje, cerca, portão, porta, alçapão, botão,
   placa de pressão, escada de mão, placas, placa pendurada, estante, bancada, barco e barco com baú), na aba do mod.
 - **Agua-vivas:** Giant Jellyfish e Baby Jellyfish flutuam no céu do Inverted Realm (passivas por enquanto), com ovos
@@ -132,9 +139,9 @@ Preview** (pre-release: vários recursos ainda têm arte provisória).
 1. NeoForge **21.1.265 ou mais novo (21.1.x)** para Minecraft 1.21.1, com **Java 21**.
 2. Na pasta `mods`, **cinco jars**: `respectcraft-<versão>.jar`, **GeckoLib 4.9.3** (não a 5), **SmartBrainLib 1.16.11**,
    **Rimulib 1.3.0** para NeoForge ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/rimulib/files/9676532)) e
-   **Calamidade_Awakening 0.14.0** (`calamidade_awakening-0.14.0.jar`, do
-   [release v0.14.0 no GitHub](https://github.com/Juann027/Calamidade_Awakening-Mod-1.21.1/releases/tag/v0.14.0);
-   aceita `[0.16.9,0.17.0)`; versões 0.10–0.13 não carregam mais).
+   **Calamidade_Awakening 0.16.9** (`calamidade_awakening-0.16.9.jar`; a 0.16.9 não tem release próprio: o jar é o do
+   `dist/` da branch dela, fixado por commit e SHA-256 em `gradle.properties`; aceita `[0.16.9,0.17.0)` — a 0.14 do
+   release v0.14.0 e a 0.17.x **não** carregam).
 3. Multiplayer: os mesmos cinco jars no servidor dedicado e em cada cliente, com **a mesma versão do Calamidade** nos
    dois lados (o protocolo de rede dele muda entre versões menores).
 
@@ -197,17 +204,21 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 ## Estado e limitações
 
 - Pre-release: arte provisória em rostos, mãos e ícones; sons usam eventos vanilla.
-- Finalizações contra mobs só animam o jogador; o mob fica parado até ganhar clips no próprio rig (Etapa 4.8). Mob
-  nunca recebe contador de derrota.
-- Rimulib 1.3.0 está conectado, mas ainda não há efeito de tela que o use.
+- Finalizações contra mobs só animam o jogador; o mob fica parado até ganhar clips no próprio rig (Etapa 4.8). O
+  contador de derrotas saiu do Core na Etapa 4.18.0 (vai para um addon).
+- Rimulib 1.3.0 desenha o fundo do menu K no mundo (`FxApi` + shader próprio); os efeitos das finalizações vêm do
+  Calamidade_Awakening.
 - Pernas sem joelho tornam ajoelhar e quatro apoios aproximações.
 - Testado com renderização por software e até dois clientes simultâneos.
-- Inverted Realm é um MVP: sem portal (só o comando de admin), chão com blocos vanilla tingidos até a arte própria
+- Inverted Realm é um MVP: sem portal próprio (Dimension Rifter ou comando de admin), chão com blocos vanilla tingidos até a arte própria
   chegar, tronco retorcido com arte provisória e agua-vivas sem ataque.
 - `npc` é pasta reservada, ainda sem conteúdo.
+- Dimension Rifter (Phase 1): destinos procedurais só como assinaturas (sem viagem até a Phase 3), slot de catalisador
+  decorativo, requisito `boss_defeat` reservado, sem efeitos do Calamidade (Phase 6). Validação com clientes reais e
+  dois jogadores: matriz em `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md` (o que não foi testado está marcado).
 - Relíquias: os três protótipos `respectcraft:dev/*` e as 20 da Experimental Relic Collection (`respectcraft:experimental/*`,
   14 só visuais/placeholder), obtidas por comando/aba criativa de operador; sem drops, baús ou recompensas de
-  sobrevivência ainda. O cofre não tem busca por texto (filtros e ordenação no lugar).
+  sobrevivência ainda. O cofre tem busca por texto, filtros e ordenação (Etapa 4.17.1).
 - Avisos de portal só cobrem o portal do Nether vanilla (o mod ainda não tem portais) e eventos de mundo ainda não
   existem; a caça a recompensa só aceita alvos online na hora de abrir o contrato.
 

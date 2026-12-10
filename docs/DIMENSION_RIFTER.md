@@ -97,8 +97,9 @@ walking away (more than 6 blocks), breaking the Rifter, Abort or a server stop a
 - **Length:** 4–16 characters after normalization, at most 32 characters typed.
 - **Refusals:** anything else is refused, with a reason (`empty`, `too_long`, `too_short`, `invalid_characters`,
   `unknown`).
-- **Rate limits:** 8 code attempts per minute per player; every Rifter request has a 4-tick minimum interval and a cap
-  of 40 per minute.
+- **Rate limits:** 8 code attempts per minute per player; every Rifter action has a 4-tick minimum interval and a cap
+  of 40 per minute. The screen's automatic refresh has its own budget (10-tick interval, 30 per minute), so it can
+  never make the next click fail as "too fast" (Phase 1.1 fix).
 - The client never sends destination data, only intents (`refresh`, `travel <id>`, `return`, `scan`, `authorize
   <code>`, `favorite <id>`, `cancel`). The `<id>`/`<code>` argument is at most 64 characters, and every intent is
   re-validated on the server.
@@ -194,6 +195,10 @@ Journal limits and recovery:
 - A player runs at most one session.
 - A watchdog (every 8 ticks) closes the workstation's animation if its operator vanished.
 - Items never enter the Rifter, so closing, breaking or disconnecting can never lose or duplicate them.
+- The menu has no slots, so while it is open it mirrors the viewer's **own** changed inventory slots to their client
+  (Phase 1.1); key and pearl indicators stay current when items arrive or leave with the screen open.
+- A failure the operator cannot see on the screen (workstation broken by someone else, left the range) is shown on the
+  action bar (Phase 1.1).
 - The journal is personal. Shared discoveries are a later phase.
 
 ## Commands (`/respectcraft rifter`, permission 2)
@@ -258,7 +263,8 @@ reference. CI runs it with `--check`; do not edit the copies by hand.
 ## Performance notes
 
 - **No per-tick disk access, world scans or synchronous generation.** Target chunks use a ticket
-  (`respectcraft_rift`, distance 2) and are polled with `getChunkNow`. A 20 s timeout fails without consuming anything.
+  (`respectcraft_rift`, distance 2, value = the session's player, so two sessions aimed at the same chunk never share
+  one ticket — Phase 1.1 fix) and are polled with `getChunkNow`. A 20 s timeout fails without consuming anything.
 - **The workstation ticks only on the server, only the lower half.** It checks for nearby players every 20 ticks and
   runs the watchdog every 8 ticks.
 - **Rendering:** one GeckoLib model per workstation, an explicit render box, and an 80-block view distance. The

@@ -3,7 +3,49 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
-## Dimension Rifter — Phase 1: Core Foundation & Arcane GUI (sem mudança de versão; recomendada 0.6.0 na release)
+## 0.6.0 — Dimensional Awakening (pre-release de desenvolvimento)
+
+Primeira release desde a v0.5.7 (2026-11-17, ainda `tupinicraft`) e a primeira com o nome RespectCraft. Reúne as Etapas
+4.4 → 4.18.0, o marco Arcane Onboarding & Elemental UI e o Dimension Rifter (Phases 1 e 1.1). Mundos/configs da v0.5.7
+não são compatíveis (mod id novo, Etapa 4.7.1). Notas completas: `.github/release-notes.md`.
+
+### Dimension Rifter — Phase 1.1: validação e consolidação
+- **Corrigido:** tickets de chunk de duas sessões que miravam o mesmo chunk eram o mesmo ticket (vanilla funde tickets
+  iguais) e o primeiro a terminar soltava o do outro; agora o valor do ticket é o jogador da sessão.
+- **Corrigido:** quebrar a metade de **cima** à mão em Sobrevivência derrubava o item (a metade de baixo caía pela
+  atualização de vizinho, sem a checagem de ferramenta); agora só cai com ferramenta que colhe a bancada (picareta de
+  ferro ou melhor). `/respectcraft rifter verify` confere as quatro quebras por jogador.
+- **Corrigido:** o refresh automático da tela (a cada 5 s) usava o mesmo limitador das ações, e um clique logo depois
+  falhava como "too fast"; o refresh tem limitador próprio.
+- **Corrigido:** o servidor parando agora encerra as sessões (tickets soltos, fases da bancada fechadas antes do save),
+  como o guia já dizia.
+- **Corrigido (clientes reais):** com a tela aberta o inventário do cliente não era sincronizado (o menu não tem slots) e
+  os indicadores de chave/pérola ficavam velhos; o menu espelha os slots alterados do próprio jogador.
+- **Corrigido:** sem tela utilizável (bancada quebrada, fora do alcance) o motivo da falha não aparecia; agora vai para a
+  barra de ação.
+- **Corrigido:** código que resolve destino selado/procedural/não instalado mostrava "ROUTE AUTHORIZED"; agora "SIGNAL
+  RECORDED".
+- **Corrigido:** `Ui.wrap` colava as linhas quebradas sem o espaço na última linha com reticências (cartões de aviso:
+  "isupsid…").
+- Regressões no `RifterSelfTest`; validação com clientes reais e dois jogadores (matriz em
+  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`); roadmap refeito em Phases 1–7
+  (`docs/DIMENSION_RIFTER_ROADMAP.md`); README/AGENTS/CLAUDE sem afirmações antigas (consumíveis, contador de derrotas,
+  busca de relíquias, Calamidade, acesso ao Inverted Realm).
+
+## Arcane Onboarding & Elemental UI (marco visual depois da 4.18.0)
+
+Criador **Arcane Mirror**, roleta **Arcane Ritual of Origin** (roda inalterada), seção Element **Elemental Sanctum**,
+perfis visuais dos 18 Elements, selos de raridade e barras por atributo (kit `ui_kits/arcane_onboarding_v1/source/`).
+Só cliente. Handoff `docs/handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md`.
+
+## Etapa 4.18.0 — Relic Equipment Expansion
+
+Oito encaixes (3 primários + 5 secundários), elegibilidade `equip` separada da classificação `kind`, acervo exclusivo
+(o cofre absorve relíquias do inventário; fila `pending` persistida), visibilidade por slot/categoria e modo de
+conflito, cinco teclas de habilidade, migração automática dos saves da 4.17.1; o contador de derrotas saiu do Core.
+Handoff `docs/handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`.
+
+## Dimension Rifter — Phase 1: Core Foundation & Arcane GUI
 
 ### Novo
 - **Dimension Rifter** (`respectcraft:dimension_rifter`): bancada 1×1×2 com o modelo GeckoLib entregue (glowmask
@@ -31,8 +73,8 @@ release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda q
 
 ## Etapa 4.17.1 — Arcane UI (sem mudança de versão)
 
-Camada visual sobre a Etapa 4.17 (desenvolvida como "4.18"; a 4.18.0 mecânica — Relic Equipment Expansion — ainda
-não foi implementada, plano em `docs/RELIC_EVOLUTION_ROADMAP.md`).
+Camada visual sobre a Etapa 4.17 (desenvolvida como "4.18"; a 4.18.0 mecânica — Relic Equipment Expansion — veio
+depois, na seção acima).
 
 ### Novo
 - **Arcane UI Asset Kit V1** integrado ao menu K: o kit original fica em `ui_kits/arcane_v1/source/`;

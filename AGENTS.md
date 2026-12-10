@@ -3,11 +3,11 @@
 As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo. Em caso de dúvida, vale o `CLAUDE.md`.
 
 - **Marca:** **RespectCraft** em tudo (Etapa 4.7.1): mod id e namespace `respectcraft`, pacote `com.respectcraft`,
-  comando único `/respectcraft` (ramos `anim`, `test` e `realm`), configs `respectcraft-*-server.toml`. O nome antigo só fica em
+  comando único `/respectcraft` (ramos `anim`, `test`, `realm`, `warp`, `relic`, `rifter`…), configs `respectcraft-*-server.toml`. O nome antigo só fica em
   handoffs históricos; não o reintroduza nem como alias. Mundos anteriores à 4.7.1 não são compatíveis.
 - **Stack:** Minecraft 1.21.1, NeoForge 21.1.x (só APIs 21.1), Java 21, GeckoLib 4.9.3, SmartBrainLib 1.16.11 (sem uso no código desde a 4.9.1),
-  Rimulib 1.3.0 (Etapa 4.8; CurseMaven, não embutido; `mc1211.client.api` só em `client`), Calamidade_Awakening 0.14.0
-  (Etapa 4.10; aceita `[0.16.9,0.17.0)`; obrigatório, jar do release do GitHub em `libs/` com SHA-256, não embutido; `api.v1.client` só em `client`).
+  Rimulib 1.3.0 (Etapa 4.8; CurseMaven, não embutido; `mc1211.client.api` só em `client`), Calamidade_Awakening 0.16.9
+  (Etapa 4.10; aceita `[0.16.9,0.17.0)`; obrigatório, jar fixado por commit (`calamidade_url`) em `libs/` com SHA-256, não embutido; `api.v1.client` só em `client`).
   Sem UI Lib/Architectury e sem dependências novas sem pedido.
 - **Comece por** `README.md`, `CLAUDE.md` e só os arquivos do pedido. Não faça auditorias gerais. Handoffs em
   `docs/handoffs/` (índice no `README.md` de lá): leia só o do sistema que a tarefa toca.
@@ -112,9 +112,9 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   Etapa 4.17: pacotes de relíquias (`data/<ns>/relics/packs/`, desligáveis em `respectcraft-relics-startup.toml`), a
   Experimental Relic Collection gerada por `tools/relic/import_pack.py relic_packs/experimental` (`--check` no CI; não
   edite os gerados), inventário em grade + vitrine 3D na seção Relics; relíquia nova = dados, nunca código na view.
-  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. Próximas etapas (4.18.x: 3+5 encaixes, acervo
-  exclusivo, maestria, Arcane Forge, fusão cinematográfica, remoção do contador de derrotas): só plano em
-  `docs/RELIC_EVOLUTION_ROADMAP.md`.
+  Handoff: `docs/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`. A 4.18.0 (3+5 encaixes, acervo
+  exclusivo, classificação de material, remoção do contador de derrotas) está implementada; as próximas (4.18.1–4.18.4:
+  maestria, Arcane Forge, fusão cinematográfica…) são só plano em `docs/RELIC_EVOLUTION_ROADMAP.md`.
 - **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
   `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
   `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só
