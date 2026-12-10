@@ -419,7 +419,8 @@ public final class RifterCommands {
             // Trees and plants decorate the surface after the terrain: look through them to the generated column.
             while (actual > level.getMinBuildHeight()) {
                 BlockState st = level.getBlockState(new BlockPos(x, actual, z));
-                if (!(st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.canBeReplaced()) || !st.getFluidState().isEmpty()) break;
+                // Vegetation features (also waterlogged roots) sit on the terrain; any other block or plain fluid is the column.
+                if (!decoration(st) && (!st.canBeReplaced() || !st.getFluidState().isEmpty())) break;
                 actual--;
             }
             var col = terrain.column(x, z);
@@ -459,5 +460,15 @@ public final class RifterCommands {
         c.getSource().sendSuccess(() -> Component.literal("Sent " + p.getGameProfile().getName() + " to " + d.get().id() + " at "
                 + (int) at.x + " " + (int) at.y + " " + (int) at.z), true);
         return 1;
+    }
+
+    /** Blocks placed by vegetation features after the terrain (trees, roots, huge mushrooms, nests, crops on the surface). */
+    static boolean decoration(BlockState st) {
+        return st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES)
+                || st.is(net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS) || st.is(net.minecraft.world.level.block.Blocks.MUDDY_MANGROVE_ROOTS)
+                || st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM) || st.is(net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK)
+                || st.is(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM_BLOCK) || st.is(net.minecraft.world.level.block.Blocks.BEE_NEST)
+                || st.is(net.minecraft.world.level.block.Blocks.PUMPKIN) || st.is(net.minecraft.world.level.block.Blocks.MELON)
+                || st.is(net.minecraft.world.level.block.Blocks.MOSS_CARPET) || st.is(net.minecraft.world.level.block.Blocks.BAMBOO);
     }
 }
