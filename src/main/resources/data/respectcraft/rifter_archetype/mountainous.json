@@ -1,0 +1,39 @@
+{
+  "name": "rifter.archetype.mountainous",
+  "art": "destinations/storm",
+  "weight": 2,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.75,
+    "terrain.mountains": 0.85,
+    "terrain.verticality": 0.8,
+    "terrain.roughness": 0.6,
+    "terrain.water": 0.2,
+    "environment.temperature": 0.3,
+    "environment.stability": 0.6,
+    "environment.danger": 0.4
+  },
+  "biome_families": {
+    "respectcraft:peaks": 3,
+    "respectcraft:frozen": 1,
+    "respectcraft:temperate": 1
+  },
+  "constraints": {
+    "terrain.mountains": [
+      0.5,
+      1.0
+    ]
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive",
+    "hostile"
+  ],
+  "structures": []
+}

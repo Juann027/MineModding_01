@@ -1,0 +1,36 @@
+{
+  "name": "rifter.archetype.oceanic",
+  "art": "destinations/oceanic",
+  "weight": 2,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.2,
+    "terrain.water": 0.85,
+    "terrain.islands": 0.5,
+    "terrain.mountains": 0.05,
+    "biomes.diversity": 0.2,
+    "environment.humidity": 0.8,
+    "environment.stability": 0.7
+  },
+  "biome_families": {
+    "respectcraft:ocean": 4,
+    "respectcraft:temperate": 0.5
+  },
+  "constraints": {
+    "terrain.water": [
+      0.6,
+      1.0
+    ]
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "aquatic"
+  ],
+  "structures": []
+}

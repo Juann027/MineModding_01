@@ -1,0 +1,31 @@
+{
+  "name": "rifter.archetype.subterranean",
+  "art": "destinations/shadow",
+  "weight": 0.6,
+  "generation": "profile_only",
+  "properties": {
+    "terrain.caves": 1.0,
+    "terrain.elevation": 0.7,
+    "environment.daylight": 0.0,
+    "creatures.hostility": 0.7,
+    "environment.danger": 0.6
+  },
+  "biome_families": {
+    "respectcraft:sculk": 2,
+    "respectcraft:crystal": 1
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "hostile",
+    "sculk"
+  ],
+  "structures": [
+    "dungeons"
+  ]
+}

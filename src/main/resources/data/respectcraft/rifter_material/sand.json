@@ -1,0 +1,23 @@
+{
+  "items": [
+    "minecraft:sand",
+    "minecraft:red_sand"
+  ],
+  "category": "arid",
+  "influences": {
+    "environment.temperature": 0.15,
+    "environment.humidity": -0.2,
+    "terrain.water": -0.1
+  },
+  "archetypes": {
+    "respectcraft:desert": 2.5
+  },
+  "biome_families": {
+    "respectcraft:arid": 2,
+    "respectcraft:badlands": 0.5
+  },
+  "incompatible": [
+    "respectcraft:ice",
+    "respectcraft:packed_ice"
+  ]
+}

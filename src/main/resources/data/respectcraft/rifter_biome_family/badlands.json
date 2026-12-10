@@ -1,0 +1,13 @@
+{
+  "biomes": [
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands"
+  ],
+  "temperature": 0.95,
+  "humidity": 0.05,
+  "surface": {
+    "top": "minecraft:red_sand",
+    "filler": "minecraft:terracotta"
+  }
+}

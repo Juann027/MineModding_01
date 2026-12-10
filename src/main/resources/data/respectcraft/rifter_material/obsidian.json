@@ -1,0 +1,25 @@
+{
+  "items": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian"
+  ],
+  "category": "dark",
+  "influences": {
+    "terrain.roughness": 0.2,
+    "creatures.hostility": 0.2,
+    "environment.danger": 0.2,
+    "environment.stability": -0.1
+  },
+  "quantity": {
+    "curve": "diminishing",
+    "reference": 8,
+    "max": 64
+  },
+  "archetypes": {
+    "respectcraft:barren": 1.5,
+    "respectcraft:volcanic": 1
+  },
+  "biome_families": {
+    "respectcraft:barren": 1
+  }
+}

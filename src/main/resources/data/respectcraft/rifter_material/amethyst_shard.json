@@ -1,0 +1,30 @@
+{
+  "items": [
+    "minecraft:amethyst_shard"
+  ],
+  "category": "crystalline",
+  "influences": {
+    "resources.rare": 0.15,
+    "terrain.roughness": 0.15,
+    "terrain.verticality": 0.1
+  },
+  "archetypes": {
+    "respectcraft:crystalline": 3
+  },
+  "biome_families": {
+    "respectcraft:crystal": 2
+  },
+  "synergies": [
+    {
+      "with": [
+        "respectcraft:ender_pearl"
+      ],
+      "influences": {
+        "terrain.floating": 0.1
+      },
+      "archetypes": {
+        "floating_islands": 1.5
+      }
+    }
+  ]
+}

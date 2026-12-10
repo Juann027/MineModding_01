@@ -1,0 +1,27 @@
+{
+  "items": [
+    "minecraft:packed_ice",
+    "minecraft:blue_ice"
+  ],
+  "category": "frozen",
+  "influences": {
+    "environment.temperature": -0.45,
+    "terrain.mountains": 0.05
+  },
+  "archetypes": {
+    "respectcraft:frozen": 4
+  },
+  "biome_families": {
+    "respectcraft:frozen": 3
+  },
+  "incompatible": [
+    "respectcraft:blaze_powder",
+    "respectcraft:magma_block",
+    "respectcraft:sand"
+  ],
+  "strength": 1.0,
+  "guarantee": {
+    "archetype": "respectcraft:frozen",
+    "min_count": 32
+  }
+}

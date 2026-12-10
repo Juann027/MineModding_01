@@ -110,7 +110,7 @@ public record RifterDestination(ResourceLocation id, Kind kind, Display display,
     }
 
     /** How a destination resolves to a world at travel time. */
-    public sealed interface Target permits DimensionTarget, SealedTarget, WorldForgeTarget, ProceduralTarget {
+    public sealed interface Target permits DimensionTarget, SealedTarget, WorldForgeTarget, ProfileTarget {
         String type();
 
         /** Unknown types (there is no command type) are a parse error of that file, never an exception. */
@@ -158,8 +158,13 @@ public record RifterDestination(ResourceLocation id, Kind kind, Display display,
         @Override public String type() { return "worldforge"; }
     }
 
-    /** A procedural signature: seed + archetype. Travel needs a world lifecycle (Phase 3); never created from data. */
-    public record ProceduralTarget(long seed, String archetype) implements Target {
+    /**
+     * A procedural destination backed by a resolved generation profile (Phase 2; Phase 1 had a seed+archetype signature
+     * here). {@code region} = physical region in the experimental rift level, -1 until first travel; {@code stored} = the
+     * profile is frozen in the world registry (otherwise resolved live from a seed code and not yet saved). Never created
+     * from destination data.
+     */
+    public record ProfileTarget(com.respectcraft.rifter.resonance.GenerationProfile profile, int region, boolean stored) implements Target {
         @Override public String type() { return "procedural"; }
     }
 
@@ -183,8 +188,14 @@ public record RifterDestination(ResourceLocation id, Kind kind, Display display,
 
     public boolean secret() { return discovery == Discovery.SECRET || kind == Kind.SECRET; }
 
-    /** Whether the description can ever lead to a world through the Rifter (procedural/sealed cannot in Phase 1). */
-    public boolean travelCapable() { return target instanceof DimensionTarget || target instanceof WorldForgeTarget; }
+    /**
+     * Whether the description can ever lead to a world through the Rifter: registered/WorldForge levels, and procedural
+     * profiles that name a provider (Phase 2: the native experimental provider). Sealed and profile-only cannot.
+     */
+    public boolean travelCapable() {
+        return target instanceof DimensionTarget || target instanceof WorldForgeTarget
+                || (target instanceof ProfileTarget p && !p.profile().provider().isEmpty());
+    }
 
     public static <E extends Enum<E>> Codec<E> lowerEnum(Class<E> type) {
         return Codec.STRING.comapFlatMap(s -> {

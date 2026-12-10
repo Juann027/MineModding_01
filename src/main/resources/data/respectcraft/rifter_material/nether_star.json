@@ -1,0 +1,30 @@
+{
+  "items": [
+    "minecraft:nether_star"
+  ],
+  "category": "rare",
+  "influences": {
+    "environment.stability": -0.4,
+    "terrain.fragmentation": 0.3,
+    "terrain.verticality": 0.3,
+    "environment.danger": 0.3
+  },
+  "quantity": {
+    "curve": "linear",
+    "reference": 1,
+    "min": 1,
+    "max": 1
+  },
+  "archetypes": {
+    "respectcraft:chaotic": 6
+  },
+  "restrict_archetypes": [
+    "respectcraft:chaotic",
+    "respectcraft:alien",
+    "respectcraft:floating_islands"
+  ],
+  "discovers": {
+    "destination": "respectcraft:dev/resonance_vault",
+    "min_count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "rifter.archetype.crystalline",
+  "art": "destinations/crystalline",
+  "weight": 0.8,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.55,
+    "terrain.mountains": 0.5,
+    "terrain.roughness": 0.8,
+    "terrain.verticality": 0.7,
+    "terrain.water": 0.25,
+    "resources.rare": 0.3,
+    "environment.stability": 0.5
+  },
+  "biome_families": {
+    "respectcraft:crystal": 3,
+    "respectcraft:peaks": 1
+  },
+  "blocks": {
+    "top": "minecraft:calcite",
+    "filler": "minecraft:amethyst_block",
+    "stone": "minecraft:calcite",
+    "deep": "minecraft:tuff",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": []
+}

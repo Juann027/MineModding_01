@@ -1,0 +1,24 @@
+{
+  "items": [
+    "minecraft:stone",
+    "minecraft:cobblestone"
+  ],
+  "category": "mineral",
+  "influences": {
+    "terrain.mountains": 0.2,
+    "terrain.roughness": 0.1,
+    "terrain.verticality": 0.1
+  },
+  "quantity": {
+    "curve": "diminishing",
+    "reference": 32,
+    "max": 128
+  },
+  "archetypes": {
+    "respectcraft:mountainous": 1.5,
+    "respectcraft:barren": 0.5
+  },
+  "biome_families": {
+    "respectcraft:peaks": 1
+  }
+}

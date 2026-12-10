@@ -1,0 +1,11 @@
+{
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:birch_forest"
+  ],
+  "temperature": 0.55,
+  "humidity": 0.45
+}

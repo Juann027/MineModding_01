@@ -1,0 +1,13 @@
+{
+  "biomes": [
+    "minecraft:flower_forest",
+    "minecraft:dark_forest",
+    "minecraft:cherry_grove",
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp"
+  ],
+  "temperature": 0.7,
+  "humidity": 0.85
+}

@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:grass_block"
+  ],
+  "category": "organic",
+  "influences": {
+    "biomes.diversity": 0.25,
+    "creatures.density": 0.1
+  },
+  "archetypes": {
+    "respectcraft:terrestrial": 1,
+    "respectcraft:lush": 0.5
+  },
+  "biome_families": {
+    "respectcraft:temperate": 1.5,
+    "respectcraft:lush": 0.5
+  }
+}

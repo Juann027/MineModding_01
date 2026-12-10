@@ -1,0 +1,34 @@
+{
+  "items": [
+    "minecraft:ender_pearl"
+  ],
+  "category": "spatial",
+  "influences": {
+    "terrain.floating": 0.35,
+    "terrain.verticality": 0.15,
+    "environment.stability": -0.1
+  },
+  "quantity": {
+    "curve": "sqrt",
+    "reference": 8,
+    "max": 32
+  },
+  "archetypes": {
+    "respectcraft:floating_islands": 4,
+    "respectcraft:alien": 0.5
+  },
+  "biome_families": {
+    "respectcraft:alien": 0.3
+  },
+  "synergies": [
+    {
+      "with": [
+        "respectcraft:moss_block"
+      ],
+      "influences": {
+        "biomes.diversity": 0.15,
+        "creatures.density": 0.1
+      }
+    }
+  ]
+}

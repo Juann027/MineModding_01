@@ -1,0 +1,23 @@
+{
+  "items": [
+    "minecraft:soul_sand",
+    "minecraft:soul_soil"
+  ],
+  "category": "supernatural",
+  "influences": {
+    "creatures.hostility": 0.3,
+    "creatures.diversity": 0.15,
+    "environment.danger": 0.2,
+    "environment.stability": -0.1
+  },
+  "archetypes": {
+    "respectcraft:barren": 1,
+    "respectcraft:alien": 1
+  },
+  "biome_families": {
+    "respectcraft:barren": 1
+  },
+  "requires": [
+    "respectcraft:obsidian"
+  ]
+}

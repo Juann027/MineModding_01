@@ -14,6 +14,12 @@ import java.util.Locale;
  * <p><b>Procedural codes</b>: {@code PRC} + 7 Crockford Base32 characters (35-bit seed) + 1 check character. The check
  * rejects typos before any lookup, and the seed is the only payload: a code can never carry instructions, ids or
  * commands. The server resolves everything else from its own data.
+ *
+ * <p><b>Reference codes</b> (Phase 2): {@code RFT} + 8 Crockford Base32 characters (40 bits) + 1 check character. They
+ * name a resolved generation profile stored in <i>this world's</i> profile registry ({@code RiftProfileStore}); the bits
+ * are a hash of the profile, so they carry nothing either and resolve only where that profile was saved (same world).
+ * A seed code (PRC) is portable: with the same materials, algorithm version and definitions it resolves the same profile
+ * on any server; a reference code is not.
  */
 public final class DestinationCodes {
     private DestinationCodes() {}
@@ -22,6 +28,9 @@ public final class DestinationCodes {
     public static final int MIN_LENGTH = 4;
     public static final int MAX_LENGTH = 16;
     public static final String PROCEDURAL_PREFIX = "PRC";
+    public static final String REFERENCE_PREFIX = "RFT";
+    static final int REFERENCE_CHARS = 8;
+    public static final long REFERENCE_MASK = (1L << (REFERENCE_CHARS * 5)) - 1;
     static final String ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
     static final int SEED_CHARS = 7;
     public static final long SEED_MASK = (1L << (SEED_CHARS * 5)) - 1;
@@ -58,6 +67,9 @@ public final class DestinationCodes {
         if (isProceduralShape(normalized)) {
             return PROCEDURAL_PREFIX + "-" + normalized.substring(3, 7) + "-" + normalized.substring(7);
         }
+        if (isReferenceShape(normalized)) {
+            return REFERENCE_PREFIX + "-" + normalized.substring(3, 7) + "-" + normalized.substring(7);
+        }
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < normalized.length(); i++) {
             if (i > 0 && i % 4 == 0) b.append('-');
@@ -68,6 +80,40 @@ public final class DestinationCodes {
 
     public static boolean isProceduralShape(String normalized) {
         return normalized.length() == PROCEDURAL_PREFIX.length() + SEED_CHARS + 1 && normalized.startsWith(PROCEDURAL_PREFIX);
+    }
+
+    public static boolean isReferenceShape(String normalized) {
+        return normalized.length() == REFERENCE_PREFIX.length() + REFERENCE_CHARS + 1 && normalized.startsWith(REFERENCE_PREFIX);
+    }
+
+    /** Whether a normalized code uses a prefix reserved for generated codes (never allowed in destination data). */
+    public static boolean reservedPrefix(String normalized) {
+        return normalized.startsWith(PROCEDURAL_PREFIX) || normalized.startsWith(REFERENCE_PREFIX);
+    }
+
+    /** 40-bit payload of a normalized reference code, or -1 (shape, alphabet, check). */
+    public static long referenceBits(String normalized) {
+        if (!isReferenceShape(normalized)) return -1;
+        long bits = 0;
+        for (int i = 0; i < REFERENCE_CHARS; i++) {
+            int v = ALPHABET.indexOf(normalized.charAt(3 + i));
+            if (v < 0) return -1;
+            bits = (bits << 5) | v;
+        }
+        int check = ALPHABET.indexOf(normalized.charAt(3 + REFERENCE_CHARS));
+        return check == checkValue(bits, REFERENCE_CHARS) ? bits : -1;
+    }
+
+    /** Normalized reference code for 40 bits. */
+    public static String referenceCode(long bits) {
+        bits &= REFERENCE_MASK;
+        char[] c = new char[REFERENCE_CHARS];
+        long s = bits;
+        for (int i = REFERENCE_CHARS - 1; i >= 0; i--) {
+            c[i] = ALPHABET.charAt((int) (s & 31));
+            s >>>= 5;
+        }
+        return REFERENCE_PREFIX + new String(c) + ALPHABET.charAt(checkValue(bits, REFERENCE_CHARS));
     }
 
     /** Procedural seed of a normalized code, or -1 when it is not a valid procedural code (shape, alphabet, check). */
@@ -99,10 +145,12 @@ public final class DestinationCodes {
      * Weighted check over the seed digits, mod 31 (prime): catches every single substitution and adjacent transposition
      * except the one pair of digits 31 apart ({@code 0}↔{@code Z}).
      */
-    static int checkValue(long seed) {
+    static int checkValue(long seed) { return checkValue(seed, SEED_CHARS); }
+
+    static int checkValue(long seed, int chars) {
         int sum = 7;
-        for (int i = 0; i < SEED_CHARS; i++) {
-            int digit = (int) ((seed >>> (5 * (SEED_CHARS - 1 - i))) & 31);
+        for (int i = 0; i < chars; i++) {
+            int digit = (int) ((seed >>> (5 * (chars - 1 - i))) & 31);
             sum += digit * (2 * i + 3);
         }
         return Math.floorMod(sum, 31);

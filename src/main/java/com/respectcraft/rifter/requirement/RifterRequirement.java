@@ -33,8 +33,11 @@ public interface RifterRequirement {
         public static final Codec<Consume> CODEC = com.respectcraft.rifter.destination.RifterDestination.lowerEnum(Consume.class);
     }
 
-    /** Evaluation context: {@code unlocked} = ON_UNLOCK costs were already paid for this destination. */
-    record Context(ServerPlayer player, boolean unlocked) {}
+    /**
+     * Evaluation context: {@code unlocked} = ON_UNLOCK costs were already paid for this destination; {@code coded} = the
+     * player entered the destination's code at a Rifter (journal, Phase 2).
+     */
+    record Context(ServerPlayer player, boolean unlocked, boolean coded) {}
 
     /** One line of the requirement list shown to the player. */
     record Line(Component text, boolean met, boolean available) {}

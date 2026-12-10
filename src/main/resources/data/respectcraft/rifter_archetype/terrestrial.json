@@ -1,0 +1,35 @@
+{
+  "name": "rifter.archetype.terrestrial",
+  "art": "destinations/temperate",
+  "weight": 3,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.5,
+    "terrain.water": 0.35,
+    "terrain.mountains": 0.2,
+    "biomes.diversity": 0.4,
+    "environment.temperature": 0.55,
+    "environment.humidity": 0.5,
+    "environment.stability": 0.8,
+    "environment.danger": 0.2
+  },
+  "biome_families": {
+    "respectcraft:temperate": 3,
+    "respectcraft:lush": 1,
+    "respectcraft:peaks": 0.5
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive",
+    "hostile"
+  ],
+  "structures": [
+    "ruins"
+  ]
+}

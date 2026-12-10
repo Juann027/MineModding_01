@@ -1,0 +1,39 @@
+{
+  "name": "rifter.archetype.frozen",
+  "art": "destinations/frozen",
+  "weight": 1.5,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.5,
+    "terrain.water": 0.4,
+    "terrain.mountains": 0.3,
+    "environment.temperature": 0.05,
+    "environment.humidity": 0.5
+  },
+  "biome_families": {
+    "respectcraft:frozen": 4,
+    "respectcraft:peaks": 1
+  },
+  "constraints": {
+    "environment.temperature": [
+      0.0,
+      0.15
+    ]
+  },
+  "excluded_families": [
+    "respectcraft:arid",
+    "respectcraft:badlands",
+    "respectcraft:volcanic"
+  ],
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": []
+}

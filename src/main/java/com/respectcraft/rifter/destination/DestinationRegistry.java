@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -43,7 +44,7 @@ public final class DestinationRegistry extends SimpleJsonResourceReloadListener 
 
     static {
         PROVIDERS.add(new DatapackProvider());
-        PROVIDERS.add(new ProceduralProvider());
+        PROVIDERS.add(new ProfileProvider());
     }
 
     private DestinationRegistry() {
@@ -100,7 +101,7 @@ public final class DestinationRegistry extends SimpleJsonResourceReloadListener 
             for (String raw : d.codes()) {
                 DestinationCodes.Normalized n = DestinationCodes.normalize(raw);
                 if (!n.ok()) codeError = "code '" + raw + "' " + n.failure();
-                else if (n.code().startsWith(DestinationCodes.PROCEDURAL_PREFIX)) codeError = "code '" + raw + "' uses the reserved PRC prefix";
+                else if (DestinationCodes.reservedPrefix(n.code())) codeError = "code '" + raw + "' uses a reserved prefix (PRC/RFT)";
                 else if (byCode.containsKey(n.code()) || normalized.contains(n.code())) codeError = "code '" + raw + "' already used";
                 else normalized.add(n.code());
                 if (codeError != null) break;
@@ -155,20 +156,41 @@ public final class DestinationRegistry extends SimpleJsonResourceReloadListener 
         }
     }
 
-    static final class ProceduralProvider implements DestinationProvider {
+    /**
+     * Procedural destinations (Phase 2): seed signatures ({@code procedural/<PRC>}) and resolved profiles
+     * ({@code rift/<RFT>}). A stored profile (world registry) always wins over a live resolution, so a destination never
+     * changes after it was saved. Reads the server's registry through the lifecycle hook (no static world state); with no
+     * server (self-test) signatures resolve live and references resolve to nothing.
+     */
+    static final class ProfileProvider implements DestinationProvider {
         @Override public ResourceLocation id() { return RespectCraft.id("procedural"); }
         @Override public Collection<RifterDestination> listed() { return List.of(); }
 
+        @Nullable
+        static com.respectcraft.rifter.worldgen.RiftProfileStore store() {
+            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            return server == null || !server.isSameThread() ? null : com.respectcraft.rifter.worldgen.RiftProfileStore.get(server);
+        }
+
         @Override
         public Optional<RifterDestination> byId(ResourceLocation id) {
-            String code = ProceduralSignatures.codeOf(id);
-            return code == null ? Optional.empty() : Optional.of(ProceduralSignatures.describe(DestinationCodes.proceduralSeed(code)));
+            String prc = ProceduralSignatures.codeOf(id);
+            if (prc != null) return byCode(prc);
+            String rft = ProceduralSignatures.referenceOf(id);
+            return rft == null ? Optional.empty() : byCode(rft);
         }
 
         @Override
         public Optional<RifterDestination> byCode(String code) {
+            var catalog = com.respectcraft.rifter.resonance.RifterResonance.catalog();
+            var store = store();
+            String key = ProceduralSignatures.idFor(code).toString();
+            var stored = store == null ? null : store.get(key);
+            var reqs = com.respectcraft.rifter.RifterConfig.proceduralRequirements();
+            if (stored != null) return Optional.of(ProceduralSignatures.describe(code, stored.profile(), stored.region(), true, catalog, reqs));
             long seed = DestinationCodes.proceduralSeed(code);
-            return seed < 0 ? Optional.empty() : Optional.of(ProceduralSignatures.describe(seed));
+            if (seed < 0) return Optional.empty();
+            return Optional.of(ProceduralSignatures.describe(code, ProceduralSignatures.signatureProfile(seed, catalog), -1, false, catalog, reqs));
         }
     }
 }

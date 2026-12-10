@@ -1,0 +1,21 @@
+{
+  "items": [
+    "minecraft:emerald"
+  ],
+  "category": "civilization",
+  "influences": {
+    "structures.frequency": 0.3,
+    "structures.ruins": 0.2,
+    "resources.rare": 0.05
+  },
+  "quantity": {
+    "curve": "sqrt",
+    "reference": 4,
+    "max": 32
+  },
+  "archetypes": {
+    "respectcraft:terrestrial": 0.5,
+    "respectcraft:archipelago": 0.5
+  },
+  "priority": 10
+}

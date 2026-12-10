@@ -1,0 +1,32 @@
+{
+  "name": "rifter.archetype.archipelago",
+  "art": "destinations/ancient_ruined",
+  "weight": 1.5,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.4,
+    "terrain.water": 0.65,
+    "terrain.islands": 0.9,
+    "terrain.fragmentation": 0.8,
+    "biomes.diversity": 0.5,
+    "environment.humidity": 0.7
+  },
+  "biome_families": {
+    "respectcraft:ocean": 2,
+    "respectcraft:temperate": 2,
+    "respectcraft:lush": 1
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": [
+    "ruins"
+  ]
+}

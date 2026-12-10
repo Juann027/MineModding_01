@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:magma_block"
+  ],
+  "category": "heat",
+  "influences": {
+    "environment.temperature": 0.35,
+    "terrain.mountains": 0.1,
+    "creatures.hostility": 0.2,
+    "environment.danger": 0.2
+  },
+  "archetypes": {
+    "respectcraft:volcanic": 3
+  },
+  "biome_families": {
+    "respectcraft:volcanic": 2
+  },
+  "incompatible": [
+    "respectcraft:ice",
+    "respectcraft:packed_ice"
+  ]
+}

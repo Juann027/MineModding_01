@@ -1,0 +1,20 @@
+{
+  "items": [
+    "minecraft:prismarine_shard",
+    "minecraft:prismarine_crystals",
+    "minecraft:prismarine"
+  ],
+  "category": "aquatic",
+  "influences": {
+    "terrain.water": 0.3,
+    "terrain.islands": 0.2,
+    "environment.humidity": 0.2
+  },
+  "archetypes": {
+    "respectcraft:oceanic": 3,
+    "respectcraft:archipelago": 1.5
+  },
+  "biome_families": {
+    "respectcraft:ocean": 2
+  }
+}
