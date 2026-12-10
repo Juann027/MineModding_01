@@ -51,7 +51,7 @@ public final class RifterConfig {
         PROCEDURAL_TRAVEL = b.comment("Travel to procedural destinations (native experimental provider, level respectcraft:rift_experimental):",
                         "everyone, operators (permission 2) or disabled. Discovery and profiles work in every mode.")
                 .define("proceduralTravel", "everyone", v -> v instanceof String s && (s.equals("everyone") || s.equals("operators") || s.equals("disabled")));
-        PREPARATION_ITEM = b.comment("Item paid once per player and procedural destination, on the first successful travel (empty = free).")
+        PREPARATION_ITEM = b.comment("Item paid once per player and procedural destination, when it is unlocked: by code in Authorization or on the first successful travel (empty = free).")
                 .define("preparationItem", "minecraft:ender_pearl");
         PREPARATION_COUNT = b.defineInRange("preparationCount", 1, 1, 64);
         VISIT_ITEM = b.comment("Item paid on every travel to a procedural destination (empty = free).").define("visitItem", "");
@@ -87,7 +87,7 @@ public final class RifterConfig {
 
     /**
      * Requirements of every procedural destination, from this config: the preparation item (ON_UNLOCK: once per player and
-     * destination, taken only when the first travel lands) and the visit item (ON_TRAVEL). Unknown item ids are ignored
+     * destination, taken when it is unlocked: a granted code authorization or the first travel that lands) and the visit item (ON_TRAVEL). Unknown item ids are ignored
      * with a log line (the destination is then free rather than impossible).
      */
     public static java.util.List<com.respectcraft.rifter.requirement.RifterRequirement> proceduralRequirements() {

@@ -106,13 +106,17 @@ veja [Estado e limitações](#estado-e-limitações)).
   sincronizadas) com **tela própria** feita do kit Arcane Dimensional UI (Navigation, Discovery, Journal e
   Authorization; fora do menu K). Varra o espaço atrás de sinais, digite códigos de destino, libere rotas com chaves e
   requisitos e viaje com segurança para o Overworld, o Nether e o Inverted Realm (código `VRTX-7Q2M` + Dimensional Key).
-  O Time Warp pode ser registrado (`W4RP-ECH5`), mas continua selado: a viagem é só pelo Anomalous Pocket Watch. Sinais
-  procedurais (`PRC-…`) são descobertos e guardados, mas **ainda não** dá para viajar até eles (Phase 3). Itens só são consumidos depois que o
+  O Time Warp pode ser registrado (`W4RP-ECH5`), mas continua selado: a viagem é só pelo Anomalous Pocket Watch.
+  **Phase 2 (experimental, em desenvolvimento na branch, ainda sem release):** no modo **Resonance** da seção Discovery
+  o jogador escolhe materiais do próprio inventário (pré-visualização grátis), e o servidor resolve um perfil de geração
+  imutável (arquétipo, terreno, biomas, minérios, criaturas) com um código `RFT-…` (mesmo mundo) ou a partir de uma
+  semente `PRC-…` (reproduzível com os mesmos dados). Viajar leva a uma região própria do nível experimental
+  `respectcraft:rift_experimental`, com terreno gerado de verdade a partir do perfil. Itens só são consumidos depois que o
   teleporte é confirmado. Um diário pessoal guarda destinos descobertos, liberados, visitados e favoritos e o ponto de
   retorno; a **Dimensional Key** abre uma fenda de volta em qualquer lugar. Destinos são dados de datapack
   (`data/<ns>/rifter_destination/`). Guia: [`docs/DIMENSION_RIFTER.md`](docs/DIMENSION_RIFTER.md); roadmap (mundos
   procedurais, WorldForge, efeitos do Calamidade): [`docs/DIMENSION_RIFTER_ROADMAP.md`](docs/DIMENSION_RIFTER_ROADMAP.md).
-  Admin: `/respectcraft rifter` (`anim`, `check`, `codes`, `resolve`, `verify`, `journal`).
+  Admin: `/respectcraft rifter` (`anim`, `check`, `codes`, `resolve`, `verify`, `journal`, `resonance`).
 - **Time Warp (Etapa 4.15):** uma dimensão que parece um mundo antigo do Minecraft esquecido há anos — um oceano quase
   sem fim sob neblina densa, grama de verde forte, ilhas raras e, às vezes, casas de madeira, pedregulho ou terra e até
   um raro "servidor abandonado" com caminhos, plantações e docas. Ninguém mora lá. **Segure o botão de usar com o
@@ -213,8 +217,10 @@ sem `--force`. Guia completo: [`tools/player_anim/README.md`](tools/player_anim/
 - Inverted Realm é um MVP: sem portal próprio (Dimension Rifter ou comando de admin), chão com blocos vanilla tingidos até a arte própria
   chegar, tronco retorcido com arte provisória e agua-vivas sem ataque.
 - `npc` é pasta reservada, ainda sem conteúdo.
-- Dimension Rifter (Phase 1): destinos procedurais só como assinaturas (sem viagem até a Phase 3), slot de catalisador
-  decorativo, requisito `boss_defeat` reservado, sem efeitos do Calamidade (Phase 6). Validação com clientes reais e
+- Dimension Rifter: a geração procedural da Phase 2 é **experimental** (um nível compartilhado em regiões, regiões nunca
+  recicladas, sem estruturas; estabilidade/perigo/gravidade só registrados; arquétipos `subterranean`/`chaotic` só perfil;
+  balanço dos materiais provisório; códigos `RFT` só no mesmo mundo; matriz em
+  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`), slot de catalisador decorativo, requisito `boss_defeat` reservado, sem efeitos do Calamidade (Phase 6). Validação com clientes reais e
   dois jogadores: matriz em `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md` (o que não foi testado está marcado).
 - Relíquias: os três protótipos `respectcraft:dev/*` e as 20 da Experimental Relic Collection (`respectcraft:experimental/*`,
   14 só visuais/placeholder), obtidas por comando/aba criativa de operador; sem drops, baús ou recompensas de

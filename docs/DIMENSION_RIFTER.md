@@ -1,8 +1,10 @@
-# Dimension Rifter — guide (Phase 1)
+# Dimension Rifter — guide (Phases 1–2)
 
 The Dimension Rifter (`respectcraft:dimension_rifter`) is a 1×1×2 arcane workstation that discovers, records, authorizes
 and opens rifts to destinations. Phase 1 covers the workstation, its own GUI, the destination framework, codes, keys
-and requirements, the per-player journal and a safe end-to-end travel flow. The roadmap is in
+and requirements, the per-player journal and a safe end-to-end travel flow. Phase 2 adds **Material Resonance** (materials
+shape a procedural destination), immutable generation profiles, `RFT` reference codes, composite authorization rules and
+a real experimental generator (see [Phase 2](#phase-2--material-resonance-and-the-procedural-foundation)). The roadmap is in
 [`DIMENSION_RIFTER_ROADMAP.md`](DIMENSION_RIFTER_ROADMAP.md).
 
 ## Playing
@@ -211,6 +213,11 @@ Journal limits and recovery:
 | `resolve <code>` | Normalizes and resolves a code. |
 | `verify [pos]` | Places a Rifter, checks both halves and the single block entity, breaks each half and expects exactly one drop. Used by the smoke test. |
 | `journal <player> show\|clear\|discover <id>\|unlock <id>` | Inspects or edits a journal. |
+| `resonance catalog` | Material/archetype/family counts and invalid files (Phase 2). |
+| `resonance profiles` | Stored profiles of this world, with archetype, seed, version and region. |
+| `resonance preview <seed\|random\|PRC-…> [item*count …]` | Resolves a profile without storing or consuming anything; prints code, archetype, odds and a terrain survey. |
+| `resonance probe <seed> [item*count …]` | Dev only: stores the profile, allocates a region, generates six columns **synchronously** and compares them with the predicted shape. Used by the smoke test. |
+| `resonance visit <player> <RFT-…>` | Dev only: sends a player to a stored profile's landing (no costs). |
 
 ## Configuration
 
@@ -228,6 +235,11 @@ Journal limits and recovery:
 | `consumeItems` | true |
 | `devDestinationsForEveryone` | false |
 | `scanFindPercent` | 40 |
+| `resonance.proceduralTravel` | `everyone` (`operators`, `disabled`) |
+| `resonance.preparationItem` / `preparationCount` | `minecraft:ender_pearl` / 1 — paid once per player and procedural destination when it is unlocked (granted code authorization or first successful travel) |
+| `resonance.visitItem` / `visitCount` | empty (free) / 1 — paid on every procedural travel |
+| `resonance.consumeResonanceMaterials` | true — a successful discovery takes the selected materials |
+| `resonance.maxRegions` | 256 (1–1024) |
 
 ## Animations and presentation
 
@@ -271,3 +283,209 @@ reference. CI runs it with `--check`; do not edit the copies by hand.
   emissive glow comes from GeckoLib's glowmask layer.
 - **Snapshots are on demand:** on open, on changes, and every 5 s while the screen is open. The client cache keeps at
   most 8 results and is cleared on logout.
+
+## Phase 2 — Material Resonance and the procedural foundation
+
+### Three access modes
+
+| Mode | How the player uses it | What it resolves to | Where it is stored |
+|---|---|---|---|
+| **A. Authored** | Code in *Authorization* (and/or items, relics, quests…) | A destination file in `data/<ns>/rifter_destination/` (registered dimension, existing RespectCraft dimension, dev gate) | Journal entry (`discovered_at`, `coded_at`, `unlocked_at`) |
+| **B. Random resonance** | *Discovery → Resonance*, materials selected, seed box empty, **Discover** twice | A new `GenerationProfile` from a server seed = hash(world seed, player UUID, journal `resonances` counter) | World registry `respectcraft_rift_profiles` + journal entry `respectcraft:rift/<code>` |
+| **C. Seed resonance** | Same, with a `PRC-…` seed typed in the seed box | A profile from that seed **and** the selected materials | Same as B |
+
+A resolved `RFT-…` code is a **finished destination**: it is entered in *Authorization*, never combined with materials,
+so the same `RFT` code never changes meaning. A `PRC-…` code is a **seed**: in the Resonance seed box it is combined
+with materials (new profile); typed in *Authorization* alone it resolves the Phase 1 procedural signature (its archetype
+comes from the seed, `origin = signature`). The seed box tooltip says this in the game.
+
+Authorization and discovery stay separate: a code records/discovers a destination (`coded_at`), the requirements decide
+whether it may be unlocked and travelled to.
+
+### Material Resonance — `data/<ns>/rifter_material/<id>.json`
+
+| Field | Meaning |
+|---|---|
+| `items` / `tags` | Item ids and/or item tags that count as this material (a direct item id beats a tag match). |
+| `category` | Display group (`terrain`, `frozen`, `spatial`, `volcanic`, …). |
+| `influences` | Property → contribution at the reference quantity (−1…1). |
+| `strength` | Multiplier of all contributions (default 1). |
+| `priority` | Order of application when contributions are clamped (default 0). |
+| `quantity` | `curve` (`linear`, `diminishing`, `sqrt`, `log`), `reference` (count giving factor 1), `min`, `max` (counts outside are refused). |
+| `min_contribution` / `max_contribution` | Clamp of each contribution after the curve. |
+| `archetypes` | Archetype id → extra weight (scaled by the quantity factor). |
+| `biome_families` | Family id → extra weight. |
+| `incompatible` | Materials that may not be combined with this one (the request is refused with the pair named). |
+| `requires` | Materials that must also be present. |
+| `synergies` | `with` (materials) + `influences`: extra contributions when all are present. |
+| `guarantee` | `archetype` + `min_count`: at that quantity the archetype is forced (still subject to restrictions). |
+| `restrict_archetypes` | Only these archetypes may result while this material is present. |
+| `unlocks` | Destination ids this material attunes (the authored destination is offered instead of a random one; example: Nether Star → `respectcraft:dev/resonance_vault`). |
+
+Validation (`ResonanceCatalog.parse`): unknown properties, NaN/infinite numbers, negative weights, empty item lists,
+`min > max`, unknown references are reported as invalid files (`/respectcraft rifter resonance catalog`) and the file is
+skipped; nothing crashes. A request allows at most **8 material kinds**, and each count is capped by its definition.
+
+**Shipped examples (development balance, not final):** grass block, dirt, stone, sand, ice, packed/blue ice, amethyst
+shard, ender pearl, end stone, echo shard, sculk, blaze powder, magma block, prismarine, obsidian, moss block, emerald,
+diamond, nether star, soul sand. Examples of composition: pearls + amethyst + moss raise floating land, crystal biomes
+and diversity (pearl/moss synergy); magma + blaze raise the volcanic weight, temperature and hostility; packed ice is
+incompatible with blaze powder, magma and sand, and guarantees *Frozen* at 32.
+
+### Properties and who uses them
+
+Every property is labelled in the GUI and the journal: no marker = **used by generation**, `*` = **recorded only** (resolved
+and saved, no runtime consumer yet), `°` = **reserved** (accepted and saved for a later phase).
+
+| Use | Properties |
+|---|---|
+| Generation (native provider) | `terrain.elevation`, `verticality`, `mountains`, `islands`, `floating`, `caves`, `water`, `roughness`, `fragmentation`; `biomes.diversity` (biome count), `biomes.scale` (cell size); `resources.ores` (extra veins), `resources.rare` (diamond/emerald share); `creatures.density` (0–3 animal passes at chunk generation), `creatures.hostility` (< 0.25 = no natural monsters); `environment.temperature`, `environment.humidity` (biome family choice; temperature also freezes the sea) |
+| Recorded only `*` | `structures.frequency`, `structures.ruins`, `structures.dungeons`, `creatures.diversity`, `environment.stability`, `environment.danger` |
+| Reserved `°` | `structures.landmarks`, `creatures.rare_encounters`, `environment.gravity`, `environment.daylight` |
+
+No structures are generated yet, and gravity/daylight/stability/danger have no gameplay effect.
+
+### Archetypes — `data/<ns>/rifter_archetype/<id>.json`
+
+`name` (lang key), `art` (GUI picture), `weight` (base weight), `generation` (`native` = the experimental provider can build
+it, `profile_only` = resolved and recorded but **not travel-capable**), `properties` (base values), `biome_families`
+(weights), `constraints` (property → `[min, max]` applied after the materials), `blocks` (`top`, `filler`, `stone`,
+`deep`, `fluid`), `creatures` and `structures` (category tags, recorded only).
+
+Shipped: terrestrial, mountainous, oceanic, archipelago, floating islands, volcanic, crystalline, frozen, desert, lush,
+barren, alien (native); **subterranean** and **chaotic** (profile-only).
+
+### Biome families — `data/<ns>/rifter_biome_family/<id>.json`
+
+`biomes` (vanilla or modded biome ids), `temperature`, `humidity` (0–1, used to rank families against the profile's
+climate) and an optional `surface` override (`top`, `filler`). Twelve shipped: temperate, lush, arid, badlands, frozen,
+ocean, peaks, volcanic, crystal, sculk, barren, alien.
+
+### Resolution
+
+`ResonanceResolver.resolve(catalog, seed, origin, materials)` is a pure function:
+
+1. Validate the selection (counts, kinds, `requires`, `incompatible`).
+2. Start from the property defaults; add each material's contributions (quantity curve × strength, clamped), then synergies.
+3. Archetype weights = base weight + material weights (+ guarantees, minus restrictions); pick one with a `SplittableRandom`
+   seeded by the seed (order of materials never matters).
+4. Merge the archetype's base properties, apply its constraints, clamp every property to its range.
+5. Rank biome families by archetype weight × material weight × climate distance; pick `1 + round(diversity × 7)` biomes
+   (max 8).
+
+The GUI preview calls the same function; it is free, debounced (6 ticks) and has its own rate limit. **Previews never
+consume or reroll**: the random seed only advances when a discovery is committed, so re-previewing an unchanged request
+shows the same result.
+
+### Generation profile (immutable, versioned)
+
+`GenerationProfile` (`version` = 1, `seed`, `origin` (`random`/`seed`/`signature`), `archetype`, `materials`
+(`material`, `count`), `properties`, `biomes`, `blocks` (`top`, `filler`, …), `provider`, `fingerprint`, optional
+`preset`). It is stored once per world in the SavedData `respectcraft_rift_profiles` (Overworld; `format`, `profiles`
+(`profile`, `region`, `created`), `touched`), at most 4096 profiles. Journals store only the destination id
+`respectcraft:rift/<code>`, never the profile.
+
+Raw inputs, material definitions, the resolved profile, the destination identity and the physical region are separate.
+A stored profile is never recomputed: changing or deleting a material/archetype file does not change existing
+destinations (self-tested). `fingerprint` records a hash of the definitions used, for diagnostics only.
+
+### Codes and reproducibility
+
+| Code | Form | Contains | Reproduces |
+|---|---|---|---|
+| Authored | 4–16 characters, not starting with `PRC`/`RFT` | Whatever the destination file lists | Wherever the same datapack is installed |
+| `PRC-XXXX-XXXXC` | 35-bit seed + check character (Phase 1) | Seed only | Seed + same materials + same algorithm version + same material/archetype data ⇒ same profile on **any** world or server (verified: the smoke world and a flat test world both resolved `PRC-0000-01AF` + 32 prismarine to `RFT-G4RH-SCPQX`, Mountainous). Different data or version ⇒ possibly a different profile. |
+| `RFT-XXXX-XXXXC` | 40-bit hash of the canonical profile + check character | A reference into this world's registry | **Same world only.** Another world/server does not have the profile; the code is refused as unknown. Collisions are handled by salting the hash. |
+
+A short code cannot hold a material list or a full profile; portable recipe codes were not added (they would be long).
+Determinism (same inputs ⇒ same profile, same code; order independence; terrain identical after save/load) is checked in
+`ResonanceSelfTest`.
+
+### Generation provider and the experimental level
+
+- Providers: `respectcraft:native_experimental` (this phase), authored dimensions (Phase 1 targets), installed WorldForge
+  exports (`worldforge` targets, resolvable since Phase 1). A future WorldForge generation provider plugs in through the
+  profile's `provider` and `preset` fields; no WorldForge API is assumed (WorldForge Studio 1.2.0 has no runtime
+  generation API or terrain recipes).
+- One **pre-registered** level, `respectcraft:rift_experimental` (data: `dimension_type`, `dimension`, biome
+  `respectcraft:rift_void`), generator `RiftChunkGenerator` + `RiftBiomeSource`. No runtime level registration.
+- The level is cut into 2048-block **regions** on a 32×32 grid (region `n` is centred at `((n % 32)·2048, (n / 32)·2048)`).
+  Land is generated within 640 blocks of the centre; beyond 760 blocks it is void, so regions never touch. A profile gets a
+  region on its **first travel** (never when previewed, discovered or authorized). Unallocated regions generate nothing.
+- Terrain is built from the profile by `RiftTerrain` (own Perlin noise, algorithm v1, independent of the world seed):
+  ground height from elevation/verticality/mountains/roughness, land/sea split at the `terrain.water` quantile, islands
+  and fragmentation, a floating-island layer (y ≈ 150–200) from `terrain.floating`, caves, lava/frozen seas from
+  temperature, biomes in cells sized by `biomes.scale`, ores. Chunk generation is asynchronous like vanilla's; the Rifter
+  waits with a ticket and never loads chunks synchronously.
+- Measured differences (`/respectcraft rifter resonance preview`, seed 42): 32 prismarine → Mountainous, 44.1% land /
+  55.9% water; 16 pearls + 16 amethyst → Floating Islands, 57.2% floating land; 64 stone + 8 obsidian → Lush, 66.4% land
+  (archetype choice is weighted, not guaranteed).
+- Travel: arrival on dry land near the region centre (`RiftTerrain.landing`), on a floating island if the land is under
+  water; return and tether work as in Phase 1 (the return point is the departure point).
+
+### Lifecycle (foundation only)
+
+Profiles are permanent; regions are never recycled in this phase (`maxRegions`, default 256 = 524k×524k blocks of address
+space, of which only visited chunks use disk). A full store or region table refuses the discovery/travel with a message and
+consumes nothing. Several players may visit the same destination (same region). Cleanup, recycling and per-player
+isolation are Phase 3 decisions.
+
+### Authored authorization rules
+
+Requirements now include `{"type": "code"}` (met only if the destination was entered by code, `coded_at`), plus the
+composites `all`/`any` from Phase 1. Development destinations (`dev_only`, `rifter_destination/dev/`) show every case:
+
+| Destination | Rule |
+|---|---|
+| `dev/gate_code_only` | code `GATE-C0DE`, nothing else |
+| `dev/gate_item_only` | public, holds a compass (never consumed) |
+| `dev/gate_code_and_item` | code `GATE-AND7` **and** 2 items from `c:ingots/gold` (taken on unlock) |
+| `dev/gate_code_or_item` | public, code `GATE-0R8X` **or** a recovery compass |
+| `dev/gate_multi_item` | 2 blaze rods (each travel), a ghast tear (on unlock), a clock (never consumed) |
+| `dev/gate_relic` | equipped relic `respectcraft:dev/stride_band` |
+| `dev/gate_quest` | quest `respectcraft:journey/a_journey_begins` completed |
+| `dev/resonance_vault` | secret code `VXT0-R3SN`; also attuned by a Nether Star in Resonance |
+
+All of them open the Overworld spawn: they are test fixtures, not dimensions.
+
+### Costs
+
+| Operation | Default cost |
+|---|---|
+| Preview | Never anything |
+| Resonance discovery | The selected materials, taken only after the profile is stored and the journal written (`consumeResonanceMaterials`) |
+| Authored unlock | The destination's `on_unlock` requirements |
+| Unlocking a procedural destination (its `RFT` code granted in Authorization, or the first travel) | `preparationItem` (1 ender pearl), once per player |
+| Every travel | `on_travel` requirements; `visitItem` for procedural destinations (free by default) |
+
+Creative mode pays nothing. A failure (invalid request, full store, timeout, unsafe arrival, logout, death, cancellation,
+server stopping) consumes nothing and marks nothing visited. A repeated click while a discovery is resolving is refused
+(operator lock + session), so one request cannot be committed twice.
+
+### Dimensional Key
+
+Unchanged in function and id (`respectcraft:dimensional_key`). It is one possible requirement among others, not a
+universal one; no Phase 2 destination needs it. Its sprite is provisional: the item's look is only its model/texture, so a
+future GeckoLib artifact can replace it without touching requirements or saves.
+
+### Guides
+
+- **New material:** add `data/<ns>/rifter_material/<id>.json` (fields above); `/reload`; check `/respectcraft rifter
+  resonance catalog` (0 invalid) and `preview <seed> <item>*<count>`. Add a lang key `rifter.material.<ns>.<id>` only if
+  the item name is not wanted.
+- **New archetype:** add `rifter_archetype/<id>.json` with `generation: profile_only` first; switch to `native` only if the
+  native provider can build it with its parameters (it reads properties and blocks, not custom code). Add the lang key in
+  `name`.
+- **New authored dimension:** register the dimension as data (as `inverted_realm`), then add a `rifter_destination` file
+  with a `dimension` target, its codes and its requirements (`code`, `item`, `item_tag`, `relic`, `quest`,
+  `advancement`, `all`/`any`). No Java change.
+- **Generation preset:** the profile carries an optional `preset`; today no provider reads it. A WorldForge-backed
+  provider (Phase 4) is where presets will be interpreted.
+
+### Persistence and migration (Phase 2)
+
+- Journal `format` 2: per-player `resonances` counter (random seed derivation) and per-entry `coded_at`. Format 1 journals
+  migrate on read (self-tested).
+- New persistent ids: level/dimension type `respectcraft:rift_experimental`, biome `respectcraft:rift_void`, generator
+  and biome source codecs `respectcraft:rift`, SavedData `respectcraft_rift_profiles`, destination ids
+  `respectcraft:rift/<code>`, data folders `rifter_material`, `rifter_archetype`, `rifter_biome_family`.

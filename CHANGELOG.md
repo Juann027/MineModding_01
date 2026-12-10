@@ -3,6 +3,30 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Dimension Rifter Phase 2 (branch `claude/nice-bell-vohhck`)
+
+Base de progressão dimensional e geração procedural experimental. Sem mudança de `mod_version`.
+
+- **Material Resonance:** materiais (20 exemplos), arquétipos (14; `subterranean`/`chaotic` só perfil) e famílias de
+  bioma (12) como dados de datapack; resolvedor puro e determinístico com curvas de quantidade, retornos decrescentes,
+  incompatibilidades, combinações exigidas, sinergias, garantias, restrições e sintonia de destinos autorais.
+- **Perfis de geração** imutáveis e versionados, guardados uma vez por mundo (`respectcraft_rift_profiles`); mudar os
+  dados nunca altera destinos existentes.
+- **Códigos:** `RFT-…` (referência a um perfil guardado, mesmo mundo) e `PRC-…` (semente, combinada com materiais;
+  reproduzível com os mesmos dados e versão). Prefixos reservados para dados autorais.
+- **Tela:** modo Resonance na seção Discovery (seleção virtual do inventário, prévia grátis com chances e modificadores
+  marcados como gera/registrado/reservado, semente opcional, Discover em dois cliques, último resultado), detalhes do
+  perfil no diário.
+- **Gerador experimental:** nível pré-registrado `respectcraft:rift_experimental` dividido em regiões de 2048 blocos;
+  terreno, água, ilhas flutuantes, cavernas, biomas, minérios, densidade de animais e monstros vêm do perfil. Viagem,
+  retorno e âncora funcionam lá.
+- **Autorização:** requisito `code` e portões de desenvolvimento (só código, só item, código E item, código OU item,
+  vários itens, tag, relíquia, missão).
+- Comandos `/respectcraft rifter resonance catalog|profiles|preview|probe|visit`; `ResonanceSelfTest`; teste de fumaça
+  com sondas de terreno.
+- **Corrigido:** comentário da config dizia que a pérola de preparação era paga na primeira viagem (é no desbloqueio);
+  dicas de estabilidade/perigo diziam "medido" (agora "registrado, sem efeito").
+
 ## 0.6.0 — Dimensional Awakening (pre-release de desenvolvimento)
 
 Primeira release desde a v0.5.7 (2026-11-17, ainda `tupinicraft`) e a primeira com o nome RespectCraft. Reúne as Etapas

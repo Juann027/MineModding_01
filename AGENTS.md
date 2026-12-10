@@ -122,6 +122,15 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   `ui_kits/dimension_rifter_v1/source/`; `tools/rifter/import_assets.py` é o único caminho dos assets (`--check` no CI).
   Guia `docs/DIMENSION_RIFTER.md`, roadmap `docs/DIMENSION_RIFTER_ROADMAP.md`, handoff
   `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
+- **Dimension Rifter Phase 2 (Material Resonance):** materiais/arquétipos/famílias de bioma são **dados**
+  (`rifter_material`, `rifter_archetype`, `rifter_biome_family`), resolvidos pela função pura `rifter.resonance.ResonanceResolver`
+  num `GenerationProfile` imutável e versionado, guardado uma vez por mundo (`RiftProfileStore`, SavedData
+  `respectcraft_rift_profiles`; o diário guarda só `respectcraft:rift/<código>`). Perfil guardado nunca é recalculado.
+  Gerador experimental `rifter.worldgen` (nível pré-registrado `respectcraft:rift_experimental`, uma região de 2048 blocos por
+  perfil viajado, alocada só na primeira viagem; nada de registro de dimensão em tempo de execução). Toda propriedade diz
+  quem a usa (`ResonanceProperty.Use`); não apresente propriedade registrada/reservada como mecânica. Pré-visualização nunca
+  consome nem sorteia de novo; materiais só saem depois do commit. Testes em `ResonanceSelfTest`; handoff
+  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`.
 - **Arcane UI (Etapa 4.17.1):** kit original intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é o
   único caminho para `textures/gui/arcane/` + `arcane/catalog.json` (`--check` no CI; não edite os gerados). Temas =
   dados (`assets/<ns>/arcane/themes*.json`); núcleo puro em `ui.arcane` (no `ArcaneSelfTest`); desenho só em
