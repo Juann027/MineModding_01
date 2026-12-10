@@ -834,7 +834,8 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         if (sky != null) {
             scissor(g, sky);
             RifterDraw.element(g, sky, asset("backgrounds/violet_nebula", sky.asset()));
-            RifterDraw.element(g, el("grid"));
+            // Darkened list well (no grid: text stays legible over the nebula).
+            g.fill(sky.x(), sky.y(), sky.x() + sky.w(), sky.y() + sky.h(), 0x8C0C0814);
             g.disableScissor();
         }
         Element label = el("scanner_label");
@@ -931,7 +932,22 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         List<Component> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         List<List<Component>> tipsFor = new ArrayList<>();
-        if (picks.isEmpty() && seedBox.getValue().isBlank()) {
+        Snapshot snap = snap();
+        View last = snap == null || lastResonanceId.isEmpty() ? null : find(snap, lastResonanceId);
+        if (picks.isEmpty() && seedBox.getValue().isBlank() && last != null) {
+            // Last discovery stays readable (name, code, archetype) until a new selection starts.
+            List<Component> dl = new ArrayList<>(last.details());
+            dl.add(0, last.name());
+            lines.add(Component.translatable("rifter.resonance.gui.last", last.name()));
+            colors.add(OK_COLOR);
+            tipsFor.add(dl);
+            lines.add(Component.translatable("rifter.ui.code_line", codeText(last.code())));
+            colors.add(0xFF8CECE5);
+            tipsFor.add(List.of(Component.translatable("rifter.resonance.gui.code.tip")));
+            lines.add(orUnknown(last.summary()));
+            colors.add(GOLD);
+            tipsFor.add(dl);
+        } else if (picks.isEmpty() && seedBox.getValue().isBlank()) {
             lines.add(Component.translatable("rifter.resonance.empty"));
             colors.add(MUTED);
             tipsFor.add(List.of(Component.translatable("rifter.resonance.gui.howto")));
@@ -979,6 +995,12 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         }
     }
 
+    /** Codes arrive normalized or already grouped; never group twice. */
+    private static String codeText(String code) {
+        if (code == null || code.isEmpty()) return "-";
+        return code.indexOf('-') >= 0 ? code : DestinationCodes.display(code);
+    }
+
     private static Component oddLine(RifterNetworking.Odd o) {
         Component pct = Component.literal(String.format(Locale.ROOT, "%.1f", o.permille() / 10.0));
         return Component.translatable("rifter.resonance.gui.odd", o.name(), pct).append(" ")
@@ -991,7 +1013,9 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
         boolean carried = r.have() > 0;
         Element row = rect("material_row", x, y, w, ROW - 1, "left");
         boolean hover = interactive && row.contains(lx, ly);
-        if (sel > 0 || hover) RifterDraw.element(g, row, sel > 0 ? "panels/card_selected" : "panels/card_hovered");
+        if (sel > 0) g.fill(row.x(), row.y(), row.x() + row.w(), row.y() + row.h(), 0x5578C8C0);
+        else if (hover) g.fill(row.x(), row.y(), row.x() + row.w(), row.y() + row.h(), 0x33C4A1F2);
+        if (sel > 0) g.fill(row.x(), row.y(), row.x() + 1, row.y() + row.h(), OK_COLOR);
         String slot = sel > 0 ? "slots/active" : carried ? "slots/standard" : "slots/empty_standard";
         if (!RifterDraw.sprite(g, slot, x + 1, y, 18, 18)) RifterDraw.sprite(g, "slots/standard", x + 1, y, 18, 18);
         ItemStack st = new ItemStack(r.item());
@@ -1112,7 +1136,7 @@ public class DimensionRifterScreen extends RespectScreen implements MenuAccess<D
             // Generation profile (Phase 2): every value with its honest use (shapes the world / recorded only / reserved).
             List<Component> dl = new ArrayList<>();
             dl.add(v.name());
-            dl.add(Component.translatable("rifter.ui.code_line", v.code().isEmpty() ? "-" : DestinationCodes.display(v.code())).withStyle(ChatFormatting.AQUA));
+            dl.add(Component.translatable("rifter.ui.code_line", codeText(v.code())).withStyle(ChatFormatting.AQUA));
             for (Component c : v.details()) dl.add(c.copy().withStyle(ChatFormatting.GRAY));
             tip("environment", dl.toArray(Component[]::new));
             tip("notes", dl.toArray(Component[]::new));

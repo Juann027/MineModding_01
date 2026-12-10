@@ -151,6 +151,7 @@ final class ResonanceFlow {
         List<Component> mods = modifierLines(a.modifiers(), 16);
         if (a.guaranteed().isPresent()) mods.add(0, Component.translatable("rifter.resonance.guaranteed", archetypeName(catalog, a.guaranteed().get())));
         for (String d : a.discovers()) mods.add(Component.translatable("rifter.resonance.attunes"));
+        mods.add(Component.translatable("rifter.profile.legend"));
         Component cost = RifterService.consumes(player) && RifterConfig.consumeResonance()
                 ? Component.translatable("rifter.resonance.cost_consumed") : Component.translatable("rifter.resonance.cost_free");
         RifterNetworking.send(player, new RifterNetworking.ResonancePreview(be.getBlockPos(), true, Component.empty(), List.copyOf(odds),
@@ -301,6 +302,7 @@ final class ResonanceFlow {
             m.guarantee().ifPresent(g -> lines.add(Component.translatable("rifter.resonance.guarantee", g.minCount(), archetypeName(c, g.value()))));
             if (!m.restrict().isEmpty()) lines.add(Component.translatable("rifter.resonance.restricted"));
             if (m.discovers().isPresent()) lines.add(Component.translatable("rifter.resonance.attunes"));
+            lines.add(Component.translatable("rifter.profile.legend"));
             out.add(new RifterNetworking.MaterialView(m.id(), m.category(), m.items(), m.tags(), m.quantity().min(), m.quantity().max(), List.copyOf(lines)));
         }
         RifterNetworking.send(player, new RifterNetworking.ResonanceCatalogSync(List.copyOf(out)));
@@ -343,6 +345,7 @@ final class ResonanceFlow {
         out.add(t.region() >= 0 ? Component.translatable("rifter.profile.region", t.region())
                 : Component.translatable(t.stored() ? "rifter.profile.region_none" : "rifter.profile.provisional"));
         out.add(Component.translatable("rifter.profile.fingerprint", p.fingerprint().isEmpty() ? "-" : p.fingerprint()));
+        out.add(Component.translatable("rifter.profile.legend"));
         return out;
     }
 
