@@ -46,6 +46,13 @@ public final class RelicStatusProvider {
             RelicDefinition def = Relics.get(v.instance().definition());
             if (def == null || !v.known()) continue;
             List<Component> details = new ArrayList<>();
+            // Etapa 4.18.1: progresso da copia (nivel, patente, especializacoes) — os valores abaixo ja o incluem
+            def.progression().ifPresent(p -> {
+                net.minecraft.network.chat.MutableComponent line = Component.translatable("gui.respectcraft.holo.relics.level_of", v.level(), p.maxLevel());
+                RelicProgression.rank(p, v.level()).ifPresent(r -> line.append(" · ").append(RelicProgressText.rank(r)));
+                for (String sp : RelicProgression.specializations(def, v.instance())) line.append(" · ").append(RelicProgressText.spec(def, sp));
+                details.add(line.withStyle(ChatFormatting.GRAY));
+            });
             for (RelicStatDef stat : def.stats()) {
                 RelicNetworking.StatView sv = v.stat(stat.id());
                 if (sv == null) continue;

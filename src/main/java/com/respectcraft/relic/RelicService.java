@@ -108,12 +108,21 @@ public final class RelicService {
 
     // ------------------------------------------------------------------ avaliacao
 
-    /** Avaliacao dos valores efetivos de um jogador num instante (atributos, condicoes, sinergias). */
+    /**
+     * Avaliacao dos valores efetivos de um jogador num instante (atributos, condicoes, sinergias). E o UNICO caminho de
+     * calculo (Etapa 4.18.1): jogo, vista do menu K, Body &amp; Status, comandos e o snapshot de ativacao usam o mesmo
+     * {@link #effective}. Ordem: rolagem intrinseca -> progresso (nivel, patente, especializacao) -> escala canonica pelos
+     * atributos da ficha ({@link RelicScaling}, cache {@code ScalingCache}) -> condicionais -> sinergias -> limites.
+     */
     public static final class Evaluation {
         final ServerPlayer player;
         final List<RelicRules.Equipped> equipped;
         final Map<CharacterAttribute, Integer> attributes = new EnumMap<>(CharacterAttribute.class);
         final boolean moving;
+        final com.respectcraft.scaling.ScalingContext scaling;
+        private final Map<ResourceLocation, com.respectcraft.scaling.ScaledValues> scaled = new java.util.HashMap<>();
+        /** Nivel forcado para previsao ("proximo nivel"); 0 = o da copia. */
+        private int levelOverride;
 
         Evaluation(ServerPlayer player) {
             this.player = player;
@@ -123,16 +132,42 @@ public final class RelicService {
                 attributes.put(a, profile.born() ? profile.attribute(a) : CharacterAttribute.BASE);
             }
             this.moving = runtime(player).moving;
+            this.scaling = RelicScaling.context(attributes, com.respectcraft.scaling.ScalingConditions.flagsFor(player, null));
         }
 
         public RelicContext context(RelicInstance self) { return new PlayerRelicContext(player, equipped, self, moving); }
 
-        public int level(RelicDefinition def, RelicInstance instance) { return RelicProgression.level(def, instance); }
+        public int level(RelicDefinition def, RelicInstance instance) {
+            int level = RelicProgression.level(def, instance);
+            return levelOverride > 0 ? Math.max(level, levelOverride) : level;
+        }
+
+        public com.respectcraft.scaling.ScalingContext scalingContext() { return scaling; }
+
+        public Map<CharacterAttribute, Integer> attributes() { return java.util.Collections.unmodifiableMap(attributes); }
+
+        /** Progresso para os requisitos de desbloqueio (condicoes avaliadas no portador agora). */
+        public RelicUnlock.Progress progress(RelicDefinition def, RelicInstance instance) {
+            RelicContext ctx = context(instance);
+            return new RelicUnlock.Progress(level(def, instance), RelicProgression.specializations(def, instance),
+                    conds -> RelicCondition.all(conds, ctx));
+        }
+
+        public RelicUnlock.Status lock(RelicDefinition def, RelicAbilityDef ability, RelicInstance instance) {
+            return RelicUnlocks.status(def, ability, progress(def, instance));
+        }
 
         boolean isEquipped(RelicInstance instance) {
             for (RelicRules.Equipped e : equipped) if (e.instance().instanceId().equals(instance.instanceId())) return true;
             return false;
         }
+
+        private com.respectcraft.scaling.ScaledValues scaledValues(RelicDefinition def) {
+            return scaled.computeIfAbsent(def.id(), id -> RelicScaling.values(def, scaling));
+        }
+
+        /** Camada de escala de um stat (mesma avaliacao que {@link #effective} usa). */
+        public RelicScaling.Scaled scaling(RelicDefinition def, RelicStatDef stat) { return RelicScaling.of(def.id(), stat, scaledValues(def)); }
 
         public RelicMath.Breakdown effective(RelicDefinition def, RelicInstance instance, RelicStatDef stat) {
             RelicInstance.Roll roll = instance.rolls().get(stat.id());
@@ -149,7 +184,26 @@ public final class RelicService {
                     if (ctx.equippedWith(s.with().orElse(null), s.classification().orElse(null))) synergy += s.bonus();
                 }
             }
-            return RelicMath.effective(stat, intrinsic, level(def, instance), attributes, conditional, synergy);
+            RelicProgression.StatProgress prog = RelicProgression.statProgress(def, stat, level(def, instance),
+                    RelicProgression.specializations(def, instance));
+            return RelicMath.effective(stat, intrinsic, prog, scaling(def, stat), conditional, synergy);
+        }
+
+        /**
+         * Previsao do valor no nivel seguinte (mesmo contexto, mesma formula), ou {@code NaN} no nivel maximo / sem
+         * progresso. A interface mostra isto como "proximo nivel"; nunca e usado no jogo.
+         */
+        public double nextLevel(RelicDefinition def, RelicInstance instance, RelicStatDef stat) {
+            RelicProgressionDef p = def.progression().orElse(null);
+            int level = RelicProgression.level(def, instance);
+            if (p == null || level >= p.maxLevel()) return Double.NaN;
+            int saved = levelOverride;
+            levelOverride = level + 1;
+            try {
+                return effective(def, instance, stat).total();
+            } finally {
+                levelOverride = saved;
+            }
         }
     }
 
@@ -158,7 +212,15 @@ public final class RelicService {
     // ------------------------------------------------------------------ operacoes (intencoes do cliente e comandos)
 
     public static void handle(ServerPlayer player, RelicNetworking.ActionRequest request) {
+        if (request.action() == RelicNetworking.Action.SPECIALIZE) {
+            RelicSpecializationDef.Check check = request.instance().map(id -> specialize(player, id, pathAt(player, id, request.arg())))
+                    .orElse(RelicSpecializationDef.Check.UNKNOWN);
+            if (!check.ok()) player.displayClientMessage(Component.translatable(check.translationKey()), true);
+            syncOwner(player);
+            return;
+        }
         RelicRules.Result result = switch (request.action()) {
+            case SPECIALIZE -> RelicRules.Result.OK;
             case REFRESH -> RelicRules.Result.OK;
             case EQUIP -> request.instance().map(id -> equip(player, id, request.slot())).orElse(RelicRules.Result.NOT_FOUND);
             case UNEQUIP -> unequip(player, request.slot());
@@ -443,7 +505,7 @@ public final class RelicService {
                 if (handler == null) continue;
                 RelicRules.Equipped primary = primary(eval, def, ability, group.getValue());
                 RelicInstance inst = equippedInstance(player, primary.slot());
-                if (inst == null || RelicProgression.level(def, inst) < ability.unlockLevel()) continue;
+                if (inst == null || !RelicUnlocks.unlocked(def, ability, eval.progress(def, inst))) continue;
                 if (ability.activation() == RelicAbilityDef.Activation.TOGGLE && inst.stateOr(ability.toggleKey(), 0) < 0.5) continue;
                 if (!RelicCondition.all(ability.conditions(), eval.context(inst))) continue;
                 if (ability.exclusiveGroup().isPresent() && !exclusive.add(ability.exclusiveGroup().get())) continue;
@@ -462,7 +524,9 @@ public final class RelicService {
             }
         }
         Evaluation eval = evaluate(player);
-        forEachActive(player, eval, a -> a.activation() == RelicAbilityDef.Activation.PASSIVE || a.activation() == RelicAbilityDef.Activation.TOGGLE,
+        // ATIVAS entram para os efeitos com duracao fixados na ativacao (snapshot; ex.: timed_buff): o handler devolve vazio
+        // fora da janela, e os valores vem do snapshot, nunca recalculados
+        forEachActive(player, eval, a -> a.activation() != RelicAbilityDef.Activation.REACTIVE,
                 (ctx, handler) -> {
                     List<RelicAbilityHandler.Modifier> mods = handler.modifiers(ctx);
                     for (int k = 0; k < mods.size(); k++) {
@@ -487,6 +551,10 @@ public final class RelicService {
         RelicRuntime rt = runtime(player);
         double dx = player.getX() - rt.lastX, dz = player.getZ() - rt.lastZ, dy = player.getY() - rt.lastY;
         rt.moving = dx * dx + dy * dy + dz * dz > 0.04;
+        boolean turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(player.getYRot() - rt.lastYaw)) > 2F || Math.abs(player.getXRot() - rt.lastPitch) > 2F;
+        if (rt.moving || turned || rt.lastActive == Long.MIN_VALUE) rt.lastActive = player.level().getGameTime();
+        rt.lastYaw = player.getYRot();
+        rt.lastPitch = player.getXRot();
         rt.lastX = player.getX();
         rt.lastY = player.getY();
         rt.lastZ = player.getZ();
@@ -538,16 +606,30 @@ public final class RelicService {
         RelicTrigger t = new RelicTrigger(RelicAbilityDef.Trigger.DAMAGE_TAKEN, event.getSource(), attacker, event.getAmount());
         trigger(player, t);
         if (t.amount() < event.getAmount()) event.setAmount(t.amount());
+        // so dano com atacante vivo e hostil conta (queda, fogo, cacto e o proprio jogador nao: sem combate falso)
+        if (attacker != null && t.amount() > 0) awardSource(player, RelicXpSources.DAMAGE_TAKEN, Math.min(t.amount(), player.getMaxHealth()), attacker);
     }
 
     public static void onDamageDealt(LivingDamageEvent.Post event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player || event.getNewDamage() <= 0) return;
+        boolean relic = relicDamageDepth > 0;
         trigger(player, new RelicTrigger(RelicAbilityDef.Trigger.DAMAGE_DEALT, event.getSource(), event.getEntity(), event.getNewDamage()));
+        if (relic) return;
+        float dealt = Math.min(event.getNewDamage(), event.getEntity().getMaxHealth());
+        awardSource(player, RelicXpSources.DAMAGE_DEALT, dealt, event.getEntity());
+        if (com.respectcraft.finisher.FinisherParticipants.isBossType(event.getEntity().getType())) {
+            awardSource(player, RelicXpSources.BOSS_DAMAGE, dealt, event.getEntity());
+        }
     }
 
     public static void onDeath(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player) return;
         trigger(player, new RelicTrigger(RelicAbilityDef.Trigger.KILL, event.getSource(), event.getEntity(), 0F));
+        // morte por dano de reliquia nao premia (guarda de recursao em awardSource)
+        awardSource(player, RelicXpSources.KILL, 1.0, event.getEntity());
+        if (com.respectcraft.finisher.FinisherParticipants.isBossType(event.getEntity().getType())) {
+            awardSource(player, RelicXpSources.BOSS_KILL, 1.0, event.getEntity());
+        }
     }
 
     public static void onFall(LivingFallEvent event) {
@@ -575,7 +657,8 @@ public final class RelicService {
      */
     public static RelicRules.Result activate(ServerPlayer player, int slot, boolean alternate) {
         RelicRules.Result result = doActivate(player, slot, alternate);
-        if (!result.ok() && result != RelicRules.Result.NOT_FOUND) {
+        // LOCKED ja mostrou o motivo exato (nivel, patente, especializacao...) em doActivate
+        if (!result.ok() && result != RelicRules.Result.NOT_FOUND && result != RelicRules.Result.LOCKED) {
             player.displayClientMessage(Component.translatable(result.translationKey()), true);
         }
         flush(player);
@@ -589,10 +672,11 @@ public final class RelicService {
         if (!player.isAlive() || player.isSpectator() || player.isSleeping() || FinisherTestMechanic.inScene(player.getUUID())) {
             return RelicRules.Result.BLOCKED;
         }
-        int level = RelicProgression.level(def, inst);
+        Evaluation eval = evaluate(player);
+        RelicUnlock.Progress progress = eval.progress(def, inst);
         if (alternate) {
             for (RelicAbilityDef a : def.abilities()) {
-                if (!a.modes().isEmpty() && level >= a.unlockLevel()) {
+                if (!a.modes().isEmpty() && RelicUnlocks.unlocked(def, a, progress)) {
                     int next = Math.floorMod((int) Math.round(inst.stateOr(a.modeKey(), 0)) + 1, a.modes().size());
                     updateEquipped(player, slot, inst.withState(a.modeKey(), next));
                     player.displayClientMessage(Component.translatable("msg.respectcraft.relic.mode", Component.translatable(def.abilityKey(a.id())),
@@ -601,14 +685,17 @@ public final class RelicService {
                 }
             }
         }
-        List<RelicAbilityDef> keyed = new ArrayList<>();
-        for (RelicAbilityDef a : def.abilities()) if (a.activation().keyed()) keyed.add(a);
-        if (keyed.isEmpty()) return RelicRules.Result.NOT_ACTIVE;
-        RelicAbilityDef ability = alternate && keyed.size() > 1 ? keyed.get(1) : keyed.get(0);
-        if (level < ability.unlockLevel()) return RelicRules.Result.LOCKED;
+        // Etapa 4.18.1: a tecla usa as habilidades de tecla LIBERADAS, na ordem da definicao (normal = a primeira, Shift =
+        // a segunda). Sem nenhuma liberada: LOCKED com o motivo; nada de pacote/tecla usa uma habilidade trancada.
+        RelicAbilityDef ability = RelicUnlocks.keyed(def, progress, alternate);
+        if (ability == null) {
+            RelicAbilityDef locked = RelicUnlocks.firstLockedKeyed(def, progress);
+            if (locked == null) return RelicRules.Result.NOT_ACTIVE;
+            player.displayClientMessage(RelicProgressText.lockReason(def, locked, RelicUnlocks.status(def, locked, progress)), true);
+            return RelicRules.Result.LOCKED;
+        }
         RelicAbilityHandler handler = RelicAbilityTypes.get(ability.type());
         if (handler == null) return RelicRules.Result.NOT_ACTIVE;
-        Evaluation eval = evaluate(player);
         List<RelicRules.Equipped> copies = new ArrayList<>();
         RelicSlotCategory category = RelicSlotCategory.of(slot);
         for (RelicRules.Equipped e : eval.equipped) if (e.def() == def && e.category() == category) copies.add(e);
@@ -640,6 +727,7 @@ public final class RelicService {
         }
         RelicRules.Result result = handler.activate(ctx);
         if (!result.ok()) return result;
+        snapshot(player, eval, def, slot, ability);
         RelicInstance after = ctx.instance();
         if (charges != null) {
             RelicCooldowns.Charges used = RelicCooldowns.use(charges, maxCharges, now, period);
@@ -652,38 +740,276 @@ public final class RelicService {
         }
         ability.playerAnimation().ifPresent(anim -> com.respectcraft.animation.PlayerAnimationService.play(player, anim));
         pulse(player, slot, RelicNetworking.PULSE_ACTIVATE);
+        // so ativa de verdade (nao alternavel) conta para "ability_used"; recarga da habilidade + intervalo da fonte
+        // seguram o spam de tecla e de pacote repetido
+        awardXp(player, slot, RelicXpSources.ABILITY_USED, 1.0, null);
         return RelicRules.Result.OK;
     }
 
-    /** XP de progresso numa copia equipada, com anti-farm e guarda de recursao. Devolve a XP ganha. */
-    public static int awardXp(ServerPlayer player, int slot, String source, double amount) {
-        if (relicDamageDepth > 0) return 0;
+    /** Fixa os valores da ativacao (todas as camadas, mesmo contexto) para inspecao: {@code /respectcraft relic snapshot}. */
+    private static void snapshot(ServerPlayer player, Evaluation eval, RelicDefinition def, int slot, RelicAbilityDef ability) {
         RelicInstance inst = equippedInstance(player, slot);
-        RelicDefinition def = inst == null ? null : Relics.get(inst.definition());
-        if (def == null || def.progression().isEmpty()) return 0;
-        RelicProgressionDef p = def.progression().get();
-        RelicProgression.Award award = RelicProgression.award(p, inst.state(), source, amount, player.level().getGameTime(), inst.xp());
-        if (award.xp() <= 0) return 0;
-        int before = RelicProgression.level(p, inst.xp());
-        RelicInstance next = inst.withState(award.state()).withXp(inst.xp() + award.xp());
-        updateEquipped(player, slot, next);
-        int after = RelicProgression.level(p, next.xp());
-        if (after > before) {
-            player.displayClientMessage(Component.translatable("msg.respectcraft.relic.level_up", Component.translatable(def.translationKey()), after), false);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
-            refreshModifiers(player);
-        }
-        return award.xp();
+        if (inst == null) return;
+        Map<String, Double> stats = new LinkedHashMap<>();
+        for (RelicStatDef s : def.stats()) stats.put(s.id(), eval.effective(def, inst, s).total());
+        runtime(player).snapshots.put(slot, new RelicRuntime.ActivationSnapshot(ability.id(), player.level().getGameTime(),
+                eval.scalingContext().attributes(), Map.copyOf(stats)));
     }
 
-    /** XP direta (comando de desenvolvimento), sem anti-farm. */
+    // ------------------------------------------------------------------ XP de progresso (Etapa 4.18.1)
+
+    /** Tempo parado (sem andar nem girar a camera) a partir do qual o jogador conta como ausente para o anti-AFK. */
+    public static final long IDLE_TICKS = 3 * 60 * 20;
+    /** Tag de tipos de entidade que nunca dao XP de reliquia (fixtures, suportes de armadura...). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> NO_RELIC_XP =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, RespectCraft.id("no_relic_xp"));
+
+    /** XP de progresso numa copia equipada (handlers), com anti-farm e guarda de recursao. Devolve a XP ganha. */
+    public static int awardXp(ServerPlayer player, int slot, String source, double amount) {
+        return awardXp(player, slot, source, amount, null);
+    }
+
+    /** {@link #awardXp(ServerPlayer, int, String, double)} com o alvo do evento (spawner e teto por alvo). */
+    public static int awardXp(ServerPlayer player, int slot, String source, double amount, net.minecraft.world.entity.Entity target) {
+        return tryAward(player, slot, source, amount, target).xp();
+    }
+
+    /**
+     * Premio com o motivo da recusa (o {@code /respectcraft relic xp test} mostra). Ordem: recursao (dano de reliquia),
+     * copia/definicao, fonte declarada, alvo valido ({@link #xpRefusal}), regras puras ({@link RelicProgression#award}:
+     * minimo, intervalo, tetos, spawner, AFK, portoes, nivel maximo). So grava algo quando ha XP.
+     */
+    public static RelicProgression.Award tryAward(ServerPlayer player, int slot, String source, double amount,
+                                                  net.minecraft.world.entity.Entity target) {
+        return award(player, slot, source, amount, target, true);
+    }
+
+    /** Mesmas regras de {@link #tryAward}, sem gravar nada (teste de elegibilidade do comando de desenvolvimento). */
+    public static RelicProgression.Award previewAward(ServerPlayer player, int slot, String source, double amount,
+                                                      net.minecraft.world.entity.Entity target) {
+        return award(player, slot, source, amount, target, false);
+    }
+
+    private static RelicProgression.Award award(ServerPlayer player, int slot, String source, double amount,
+                                                net.minecraft.world.entity.Entity target, boolean apply) {
+        RelicInstance inst = equippedInstance(player, slot);
+        RelicDefinition def = inst == null ? null : Relics.get(inst.definition());
+        Map<String, Double> state = inst == null ? Map.of() : inst.state();
+        if (relicDamageDepth > 0 || def == null || def.progression().isEmpty()) {
+            return new RelicProgression.Award(0, state, RelicProgression.Refusal.INELIGIBLE);
+        }
+        RelicProgressionDef p = def.progression().get();
+        if (!p.sources().containsKey(source)) return new RelicProgression.Award(0, state, RelicProgression.Refusal.UNKNOWN_SOURCE);
+        if (xpRefusal(player, target)) return new RelicProgression.Award(0, state, RelicProgression.Refusal.INELIGIBLE);
+        long now = player.level().getGameTime();
+        RelicRuntime rt = runtime(player);
+        String targetKey = target == null ? null : slot + "|" + source + "|" + target.getUUID();
+        // portoes com condicoes precisam do contexto do portador; sem portoes nada e avaliado (eventos de dano sao frequentes)
+        int ceiling = p.gates().isEmpty() ? RelicProgression.maxXp(p) : gateCeiling(player, def, p, inst);
+        RelicProgression.XpContext ctx = new RelicProgression.XpContext(fromSpawner(target), idle(player, rt, now),
+                targetKey == null ? 0 : rt.targetAwarded(targetKey, now), ceiling);
+        RelicProgression.Award award = RelicProgression.award(p, inst.state(), source, amount, now, inst.xp(), ctx);
+        if (award.xp() <= 0 || !apply) return award;
+        if (targetKey != null) rt.addTargetXp(targetKey, now, award.xp());
+        applyXp(player, slot, def, inst, inst.withState(award.state()).withXp(RelicProgression.addXp(p, inst.xp(), award.xp())));
+        return award;
+    }
+
+    private static int gateCeiling(ServerPlayer player, RelicDefinition def, RelicProgressionDef p, RelicInstance inst) {
+        RelicContext ctx = evaluate(player).context(inst);
+        return RelicProgression.xpCeiling(p, inst.xp(), RelicProgression.specializations(def, inst), g -> RelicCondition.all(g.conditions(), ctx));
+    }
+
+    /**
+     * Despacha uma fonte de XP de EVENTO para as copias equipadas que a declaram (so elas: nunca todas as equipadas).
+     * Cada copia tem os proprios tetos (gravados nela). Devolve a XP total distribuida.
+     */
+    public static int awardSource(ServerPlayer player, String source, double amount, net.minecraft.world.entity.Entity target) {
+        if (relicDamageDepth > 0 || !player.isAlive() || player.isSpectator()) return 0;
+        RelicLoadout l = get(player);
+        if (l.equippedCount() == 0) return 0;
+        int total = 0;
+        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+            RelicInstance r = RelicItems.instance(l.equipped[k]);
+            RelicDefinition def = r == null ? null : Relics.get(r.definition());
+            if (def == null || def.progression().isEmpty() || !def.progression().get().sources().containsKey(source)) continue;
+            total += awardXp(player, k, source, amount, target);
+        }
+        if (total > 0) flush(player);
+        return total;
+    }
+
+    /**
+     * Alvo que nunca da XP: o proprio jogador, aliado/animal domado (mesmo time ou dono), tipo na tag
+     * {@code respectcraft:no_relic_xp} (fixtures, suporte de armadura), entidade invulneravel e jogador em criativo/
+     * espectador. Sem alvo (uso de habilidade, conquista, dimensao) = permitido.
+     */
+    public static boolean xpRefusal(ServerPlayer player, net.minecraft.world.entity.Entity target) {
+        if (target == null) return false;
+        net.minecraft.world.entity.Entity t = com.respectcraft.finisher.FinisherParticipants.owner(target);
+        if (t == player) return true;
+        if (t instanceof LivingEntity living && com.respectcraft.scaling.ScalingConditions.isAlly(player, living)) return true;
+        if (t.getType().is(NO_RELIC_XP) || t.isInvulnerable()) return true;
+        return t instanceof net.minecraft.world.entity.player.Player other && (other.isCreative() || other.isSpectator());
+    }
+
+    /** Criatura nascida de spawner/trial spawner (tipo de nascimento do NeoForge, salvo na entidade). */
+    public static boolean fromSpawner(net.minecraft.world.entity.Entity target) {
+        net.minecraft.world.entity.Entity t = target == null ? null : com.respectcraft.finisher.FinisherParticipants.owner(target);
+        if (!(t instanceof net.minecraft.world.entity.Mob mob)) return false;
+        net.minecraft.world.entity.MobSpawnType type = mob.getSpawnType();
+        return type == net.minecraft.world.entity.MobSpawnType.SPAWNER || type == net.minecraft.world.entity.MobSpawnType.TRIAL_SPAWNER;
+    }
+
+    static boolean idle(ServerPlayer player, RelicRuntime rt, long now) {
+        if (rt.lastActive == Long.MIN_VALUE) rt.lastActive = now;
+        return now - rt.lastActive >= IDLE_TICKS;
+    }
+
+    /** Grava a copia nova e anuncia nivel/patente/desbloqueios/estagio visual que mudaram. */
+    private static void applyXp(ServerPlayer player, int slot, RelicDefinition def, RelicInstance before, RelicInstance after) {
+        RelicProgressionDef p = def.progression().orElseThrow();
+        updateEquipped(player, slot, after);
+        int lb = RelicProgression.level(p, before.xp()), la = RelicProgression.level(p, after.xp());
+        if (la == lb) return;
+        Evaluation eval = evaluate(player);
+        RelicUnlock.Progress pb = eval.progress(def, before);
+        int stageBefore = RelicProgression.visualStage(def, before);
+        if (la < lb) {
+            // so pelo comando de desenvolvimento (xp set menor): sem anuncio, mas efeitos e visual acompanham
+            refreshModifiers(player);
+            if (RelicProgression.visualStage(def, after) != stageBefore) broadcastVisual(player);
+            return;
+        }
+        player.displayClientMessage(Component.translatable("msg.respectcraft.relic.level_up", Component.translatable(def.translationKey()), la), false);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
+        RelicProgressionDef.Rank rb = RelicProgression.rank(p, lb).orElse(null), ra = RelicProgression.rank(p, la).orElse(null);
+        if (ra != null && ra != rb) {
+            player.displayClientMessage(Component.translatable("msg.respectcraft.relic.rank_up", Component.translatable(def.translationKey()),
+                    RelicProgressText.rank(ra)), false);
+        }
+        RelicUnlock.Progress pa = eval.progress(def, after);
+        for (RelicAbilityDef a : def.abilities()) {
+            if (!RelicUnlocks.unlocked(def, a, pb) && RelicUnlocks.unlocked(def, a, pa)) {
+                player.displayClientMessage(Component.translatable("msg.respectcraft.relic.ability_unlocked", Component.translatable(def.translationKey()),
+                        RelicProgressText.ability(def, a.id())), false);
+            }
+        }
+        p.specializations().ifPresent(spec -> {
+            int lvl = spec.unlockLevel();
+            if (lb < lvl && la >= lvl && after.specializations().isEmpty()) {
+                player.displayClientMessage(Component.translatable("msg.respectcraft.relic.spec_available", Component.translatable(def.translationKey())), false);
+            }
+        });
+        refreshModifiers(player);
+        if (RelicProgression.visualStage(def, after) != stageBefore) broadcastVisual(player);
+    }
+
+    /** XP direta (comando de desenvolvimento), sem anti-farm; limitada a {@code [0, XP maxima]}. */
     public static boolean addXp(ServerPlayer player, int slot, int amount) {
+        return setXp(player, slot, (long) currentXp(player, slot) + amount);
+    }
+
+    private static int currentXp(ServerPlayer player, int slot) {
+        RelicInstance inst = equippedInstance(player, slot);
+        return inst == null ? 0 : inst.xp();
+    }
+
+    /** XP total exata (comando de desenvolvimento), limitada; anuncia subidas como o jogo. */
+    public static boolean setXp(ServerPlayer player, int slot, long xp) {
         RelicInstance inst = equippedInstance(player, slot);
         if (inst == null) return false;
-        updateEquipped(player, slot, inst.withXp(inst.xp() + amount));
+        RelicDefinition def = Relics.get(inst.definition());
+        int value = def == null || def.progression().isEmpty() ? (int) Math.max(0, Math.min(Integer.MAX_VALUE, xp))
+                : RelicProgression.addXp(def.progression().get(), 0, xp);
+        RelicInstance next = inst.withXp(value);
+        if (def != null && def.progression().isPresent()) applyXp(player, slot, def, inst, next);
+        else updateEquipped(player, slot, next);
         refreshModifiers(player);
+        broadcastVisual(player);
         flush(player);
         return true;
+    }
+
+    // ------------------------------------------------------------------ especializacao (Etapa 4.18.1)
+
+    /**
+     * Escolhe um caminho de especializacao para uma copia do proprio jogador (equipada ou no acervo; nunca na fila).
+     * Tudo conferido aqui: definicao, caminho, nivel, patente, tier, exclusoes, requisitos. Pedido repetido =
+     * {@code ALREADY_CHOSEN} sem mudar nada. Nao sorteia nada: rolagens, semente e XP ficam iguais.
+     */
+    public static RelicSpecializationDef.Check specialize(ServerPlayer player, UUID id, String path) {
+        RelicLoadout l = get(player);
+        ItemStack stack = stackOf(l, id);
+        RelicInstance r = RelicItems.instance(stack);
+        RelicDefinition def = r == null ? null : Relics.get(r.definition());
+        RelicSpecializationDef spec = def == null ? null : def.progression().flatMap(RelicProgressionDef::specializations).orElse(null);
+        if (spec == null) return RelicSpecializationDef.Check.UNKNOWN;
+        RelicSpecializationDef.Check check = spec.check(def.progression().get(), spec.effective(r.specializations()), path,
+                RelicProgression.level(def, r));
+        if (!check.ok()) return check;
+        List<String> next = new ArrayList<>(r.specializations());
+        next.add(path);
+        int stageBefore = RelicProgression.visualStage(def, r);
+        RelicInstance after = r.withSpecializations(next);
+        stack.set(ModDataComponents.RELIC.get(), after);
+        l.revision++;
+        player.displayClientMessage(Component.translatable("msg.respectcraft.relic.spec_chosen", Component.translatable(def.translationKey()),
+                RelicProgressText.spec(def, path)), false);
+        if (l.equippedSlotOf(id) >= 0) {
+            refreshModifiers(player);
+            if (RelicProgression.visualStage(def, after) != stageBefore) broadcastVisual(player);
+        }
+        syncOwner(player);
+        return check;
+    }
+
+    /** Limpa as especializacoes (so desenvolvimento: comando com permissao 2; sem economia de troca nesta etapa). */
+    public static boolean resetSpecializations(ServerPlayer player, UUID id) {
+        RelicLoadout l = get(player);
+        ItemStack stack = stackOf(l, id);
+        RelicInstance r = RelicItems.instance(stack);
+        if (r == null) return false;
+        stack.set(ModDataComponents.RELIC.get(), r.withSpecializations(List.of()));
+        l.revision++;
+        if (l.equippedSlotOf(id) >= 0) {
+            refreshModifiers(player);
+            broadcastVisual(player);
+        }
+        syncOwner(player);
+        return true;
+    }
+
+    /** Id do caminho pelo indice na definicao da copia ("" = indice invalido; recusado como UNKNOWN). */
+    private static String pathAt(ServerPlayer player, UUID id, int index) {
+        RelicInstance r = RelicItems.instance(stackOf(get(player), id));
+        RelicDefinition def = r == null ? null : Relics.get(r.definition());
+        List<RelicSpecializationDef.Path> paths = def == null ? List.of()
+                : def.progression().flatMap(RelicProgressionDef::specializations).map(RelicSpecializationDef::paths).orElse(List.of());
+        return index >= 0 && index < paths.size() ? paths.get(index).id() : "";
+    }
+
+    /** Pilha de uma copia do jogador pelo id (equipada ou acervo; a fila pendente nao conta). */
+    static ItemStack stackOf(RelicLoadout l, UUID id) {
+        if (id == null) return ItemStack.EMPTY;
+        int slot = l.equippedSlotOf(id);
+        if (slot >= 0) return l.equipped[slot];
+        int index = l.storageIndexOf(id);
+        return index >= 0 ? l.storage.get(index) : ItemStack.EMPTY;
+    }
+
+    // ------------------------------------------------------------------ fontes de XP por evento
+
+    /** Quest concluida ({@code QuestCompletedEvent}). */
+    public static void onQuestCompleted(com.respectcraft.quest.QuestCompletedEvent event) {
+        awardSource(event.player(), RelicXpSources.QUEST_COMPLETED, 1.0, null);
+    }
+
+    public static void onAdvancement(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // so conquistas com display (receitas e as ocultas de sistema nao contam; o NeoForge 21.1 so dispara para essas)
+        if (event.getAdvancement().value().display().isEmpty()) return;
+        awardSource(player, RelicXpSources.ADVANCEMENT, 1.0, null);
     }
 
     /** Sincroniza com o dono se algum estado de copia mudou neste despacho. */
@@ -707,16 +1033,19 @@ public final class RelicService {
         if (def == null) return new RelicView(r, false, 0F, 1, 0, 0, List.of(), List.of());
         float quality = (float) RelicQuality.aggregate(def, r.rolls());
         int level = RelicProgression.level(def, r);
-        int levelXp = def.progression().map(p -> RelicProgression.xpToReach(p, level)).orElse(0);
-        int nextXp = def.progression().map(p -> level >= p.maxLevel() ? levelXp : RelicProgression.xpToReach(p, level + 1)).orElse(0);
+        RelicProgressionDef p = def.progression().orElse(null);
+        int levelXp = p == null ? 0 : RelicProgression.xpToReach(p, level);
+        int nextXp = p == null ? 0 : level >= p.maxLevel() ? levelXp : RelicProgression.xpToReach(p, level + 1);
         List<StatView> stats = new ArrayList<>();
         for (RelicStatDef s : def.stats()) {
             RelicMath.Breakdown b = eval.effective(def, r, s);
             // a vista leva o valor DEPOIS de cada camada (o Breakdown guarda os deltas)
             double v1 = b.intrinsic() + b.progression(), v2 = v1 + b.scaling(), v3 = v2 + b.conditional(), v4 = v3 + b.synergy();
-            stats.add(new StatView(s.id(), (float) b.intrinsic(), (float) v1, (float) v2, (float) v3, (float) v4, (float) b.total(), b.clamped()));
+            stats.add(new StatView(s.id(), (float) b.intrinsic(), (float) v1, (float) v2, (float) v3, (float) v4, (float) b.total(), b.clamped(),
+                    (float) eval.nextLevel(def, r, s)));
         }
         long now = eval.player.level().getGameTime();
+        RelicUnlock.Progress progress = eval.progress(def, r);
         List<AbilityView> abilities = new ArrayList<>();
         for (RelicAbilityDef a : def.abilities()) {
             int max = 0, charges = 0;
@@ -730,10 +1059,26 @@ public final class RelicService {
                 charges = c.current();
                 until = c.nextAt();
             }
-            abilities.add(new AbilityView(a.id(), level >= a.unlockLevel(), RelicCondition.all(a.conditions(), eval.context(r)), until,
-                    charges, max, (int) Math.round(r.stateOr(a.modeKey(), 0)), r.stateOr(a.toggleKey(), 0) > 0.5));
+            RelicUnlock.Status lock = RelicUnlocks.status(def, a, progress);
+            abilities.add(new AbilityView(a.id(), lock.unlocked(), RelicCondition.all(a.conditions(), eval.context(r)), until,
+                    charges, max, (int) Math.round(r.stateOr(a.modeKey(), 0)), r.stateOr(a.toggleKey(), 0) > 0.5, lock.ordinal()));
         }
-        return new RelicView(r, true, quality, level, levelXp, nextXp, stats, abilities);
+        int gate = 0;
+        List<Integer> checks = List.of();
+        if (p != null) {
+            java.util.Set<String> specs = RelicProgression.specializations(def, r);
+            RelicContext ctx = eval.context(r);
+            gate = RelicProgression.closedGate(p, r.xp(), specs, g -> RelicCondition.all(g.conditions(), ctx))
+                    .map(RelicProgressionDef.Gate::level).orElse(0);
+            RelicSpecializationDef spec = p.specializations().orElse(null);
+            if (spec != null) {
+                List<String> chosen = spec.effective(r.specializations());
+                checks = new ArrayList<>(spec.paths().size());
+                for (RelicSpecializationDef.Path path : spec.paths()) checks.add(spec.check(p, chosen, path.id(), level).ordinal());
+            }
+        }
+        return new RelicView(r, true, quality, level, levelXp, nextXp, stats, abilities, p == null ? 0 : p.maxLevel(), gate,
+                RelicProgression.visualStage(def, r), checks);
     }
 
     public static void syncOwner(ServerPlayer player) {
@@ -766,7 +1111,8 @@ public final class RelicService {
             RelicDefinition def = r == null ? null : Relics.get(r.definition());
             // so o que o dono deixou visivel sai do servidor: os outros clientes nem sabem do resto
             if (def == null || !l.drawn(k) || def.visual().elements().isEmpty()) continue;
-            entries.add(new RelicNetworking.VisualEntry(k, def.id(), r.cosmeticSeed(), (float) RelicQuality.aggregate(def, r.rolls())));
+            entries.add(new RelicNetworking.VisualEntry(k, def.id(), r.cosmeticSeed(), (float) RelicQuality.aggregate(def, r.rolls()),
+                    RelicProgression.visualStage(def, r)));
         }
         return new RelicNetworking.VisualSync(player.getId(), entries, l.conflict.ordinal());
     }
@@ -823,6 +1169,8 @@ public final class RelicService {
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             refreshModifiers(player);
+            // fonte "dimension_entered": intervalo/tetos da fonte seguram o vai-e-volta pelo portal
+            awardSource(player, RelicXpSources.DIMENSION_ENTERED, 1.0, null);
             syncOwner(player);
             broadcastVisual(player);
         }

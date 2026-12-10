@@ -31,6 +31,27 @@ public final class RelicUnlocks {
         return status(def, ability, p).unlocked();
     }
 
+    /**
+     * Habilidade de tecla para a copia: as de tecla LIBERADAS, na ordem da definicao; normal = a primeira, alternativa
+     * (Shift) = a segunda (senao a primeira). {@code null} = nenhuma liberada. Para definicoes sem requisitos e o mesmo
+     * comportamento da Etapa 4.14 (a ordem das habilidades nao muda).
+     */
+    public static RelicAbilityDef keyed(RelicDefinition def, RelicUnlock.Progress p, boolean alternate) {
+        RelicAbilityDef first = null, second = null;
+        for (RelicAbilityDef a : def.abilities()) {
+            if (!a.activation().keyed() || !unlocked(def, a, p)) continue;
+            if (first == null) first = a;
+            else if (second == null) second = a;
+        }
+        return alternate && second != null ? second : first;
+    }
+
+    /** Primeira habilidade de tecla trancada (para explicar a recusa), ou {@code null}. */
+    public static RelicAbilityDef firstLockedKeyed(RelicDefinition def, RelicUnlock.Progress p) {
+        for (RelicAbilityDef a : def.abilities()) if (a.activation().keyed() && !unlocked(def, a, p)) return a;
+        return null;
+    }
+
     /** Nivel minimo declarado (o maior entre {@code unlock_level} e {@code requires.level}), para rotulos. */
     public static int minLevel(RelicAbilityDef ability) { return Math.max(ability.unlockLevel(), ability.requires().level()); }
 

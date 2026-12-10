@@ -30,17 +30,24 @@ public final class RelicNetworking {
 
     /** Camadas do valor efetivo de um stat (calculadas no servidor): valor depois de cada camada, e o total limitado. */
     public record StatView(String id, float intrinsic, float progression, float scaling, float conditional, float synergy,
-                           float total, boolean clamped) {
+                           float total, boolean clamped, float next) {
+        /** Etapa 4.18.1: {@code next} = total previsto no nivel seguinte (mesma formula do servidor), NaN = sem previsao. */
+        public StatView(String id, float intrinsic, float progression, float scaling, float conditional, float synergy, float total, boolean clamped) {
+            this(id, intrinsic, progression, scaling, conditional, synergy, total, clamped, Float.NaN);
+        }
+        public boolean hasNext() { return Float.isFinite(next); }
+
         static final StreamCodec<ByteBuf, StatView> CODEC = StreamCodec.of((raw, s) -> {
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
             b.writeUtf(s.id(), 64);
             b.writeFloat(s.intrinsic()); b.writeFloat(s.progression()); b.writeFloat(s.scaling());
             b.writeFloat(s.conditional()); b.writeFloat(s.synergy()); b.writeFloat(s.total());
             b.writeBoolean(s.clamped());
+            b.writeFloat(s.next());
         }, raw -> {
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
             return new StatView(b.readUtf(64), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(),
-                    b.readFloat(), b.readBoolean());
+                    b.readFloat(), b.readBoolean(), b.readFloat());
         });
     }
 
@@ -48,7 +55,13 @@ public final class RelicNetworking {
      * Estado de uma habilidade: liberada, condicoes, recarga (fim em ticks do relogio de jogo), cargas, modo e alternavel.
      */
     public record AbilityView(String id, boolean unlocked, boolean conditionsMet, long cooldownUntil, int charges, int maxCharges,
-                              int mode, boolean toggled) {
+                              int mode, boolean toggled, int lock) {
+        /** Etapa 4.18.1: {@code lock} = ordinal de {@code RelicUnlock.Status} (0 = liberada), avaliado no servidor. */
+        public com.respectcraft.relic.RelicUnlock.Status lockStatus() {
+            var all = com.respectcraft.relic.RelicUnlock.Status.values();
+            return lock >= 0 && lock < all.length ? all[lock] : com.respectcraft.relic.RelicUnlock.Status.LEVEL;
+        }
+
         static final StreamCodec<ByteBuf, AbilityView> CODEC = StreamCodec.of((raw, a) -> {
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
             b.writeUtf(a.id(), 64);
@@ -56,16 +69,35 @@ public final class RelicNetworking {
             b.writeVarLong(Math.max(0, a.cooldownUntil()));
             b.writeVarInt(a.charges()); b.writeVarInt(a.maxCharges()); b.writeVarInt(a.mode());
             b.writeBoolean(a.toggled());
+            b.writeVarInt(a.lock());
         }, raw -> {
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
             return new AbilityView(b.readUtf(64), b.readBoolean(), b.readBoolean(), b.readVarLong(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt(), b.readBoolean());
+                    b.readVarInt(), b.readBoolean(), b.readVarInt());
         });
     }
 
-    /** Uma copia como o dono a ve: dados gravados + qualidade, nivel e valores efetivos do servidor. */
+    /**
+     * Uma copia como o dono a ve: dados gravados + qualidade, nivel e valores efetivos do servidor. {@code levelXp}/
+     * {@code nextLevelXp} = XP TOTAL para chegar ao nivel atual/seguinte (a XP da copia esta em {@code instance.xp()}).
+     * Etapa 4.18.1: {@code maxLevel} (0 = sem progresso), {@code gateLevel} (nivel do portao fechado que segura a barra,
+     * 0 = nenhum), {@code visualStage} (-1 = base) e {@code specChecks} ({@code RelicSpecializationDef.Check} por caminho,
+     * na ordem da definicao).
+     */
     public record RelicView(RelicInstance instance, boolean known, float quality, int level, int levelXp, int nextLevelXp,
-                            List<StatView> stats, List<AbilityView> abilities) {
+                            List<StatView> stats, List<AbilityView> abilities, int maxLevel, int gateLevel, int visualStage,
+                            List<Integer> specChecks) {
+        public RelicView(RelicInstance instance, boolean known, float quality, int level, int levelXp, int nextLevelXp,
+                         List<StatView> stats, List<AbilityView> abilities) {
+            this(instance, known, quality, level, levelXp, nextLevelXp, stats, abilities, 0, 0, -1, List.of());
+        }
+
+        public com.respectcraft.relic.RelicSpecializationDef.Check specCheck(int index) {
+            var all = com.respectcraft.relic.RelicSpecializationDef.Check.values();
+            int o = index >= 0 && index < specChecks.size() ? specChecks.get(index) : 1;
+            return o >= 0 && o < all.length ? all[o] : com.respectcraft.relic.RelicSpecializationDef.Check.UNKNOWN;
+        }
+
         static final StreamCodec<ByteBuf, RelicView> CODEC = StreamCodec.of((raw, v) -> {
             RelicInstance.STREAM_CODEC.encode(raw, v.instance());
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
@@ -75,6 +107,9 @@ public final class RelicNetworking {
             for (StatView s : v.stats()) StatView.CODEC.encode(raw, s);
             b.writeVarInt(v.abilities().size());
             for (AbilityView a : v.abilities()) AbilityView.CODEC.encode(raw, a);
+            b.writeVarInt(v.maxLevel()); b.writeVarInt(v.gateLevel()); b.writeVarInt(v.visualStage() + 1);
+            b.writeVarInt(v.specChecks().size());
+            for (int c : v.specChecks()) b.writeByte(c);
         }, raw -> {
             RelicInstance inst = RelicInstance.STREAM_CODEC.decode(raw);
             FriendlyByteBuf b = new FriendlyByteBuf(raw);
@@ -87,7 +122,11 @@ public final class RelicNetworking {
             int m = Math.min(32, b.readVarInt());
             List<AbilityView> abilities = new ArrayList<>(m);
             for (int k = 0; k < m; k++) abilities.add(AbilityView.CODEC.decode(raw));
-            return new RelicView(inst, known, q, level, lx, nx, stats, abilities);
+            int maxLevel = b.readVarInt(), gate = b.readVarInt(), stage = b.readVarInt() - 1;
+            int c = Math.min(com.respectcraft.relic.RelicSpecializationDef.MAX_PATHS, b.readVarInt());
+            List<Integer> checks = new ArrayList<>(c);
+            for (int k = 0; k < c; k++) checks.add((int) b.readByte());
+            return new RelicView(inst, known, q, level, lx, nx, stats, abilities, maxLevel, gate, stage, checks);
         });
 
         public StatView stat(String id) {
@@ -151,12 +190,15 @@ public final class RelicNetworking {
     static final int MAX_LIST = 2048;
 
     /** Parte publica de uma reliquia equipada e visivel: o necessario para desenhar a copia certa. */
-    public record VisualEntry(int slot, ResourceLocation relic, long cosmeticSeed, float quality) {
+    public record VisualEntry(int slot, ResourceLocation relic, long cosmeticSeed, float quality, int stage) {
+        /** Etapa 4.18.1: {@code stage} = estagio visual de progresso ({@code -1} = aparencia base; so visual). */
+        public VisualEntry(int slot, ResourceLocation relic, long cosmeticSeed, float quality) { this(slot, relic, cosmeticSeed, quality, -1); }
         static final StreamCodec<ByteBuf, VisualEntry> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, VisualEntry::slot,
                 ResourceLocation.STREAM_CODEC, VisualEntry::relic,
                 ByteBufCodecs.VAR_LONG, VisualEntry::cosmeticSeed,
                 ByteBufCodecs.FLOAT, VisualEntry::quality,
+                ByteBufCodecs.VAR_INT.map(i -> i - 1, i -> i + 1), VisualEntry::stage,
                 VisualEntry::new);
     }
 
@@ -190,7 +232,9 @@ public final class RelicNetworking {
      * nao saem para o inventario comum); MOVE (slot -> slot), VISIBILITY (bit de {@code RelicVisibility}) e CONFLICT.
      */
     public enum Action {
-        REFRESH, EQUIP, UNEQUIP, MOVE, TOGGLE_VISUAL, FAVORITE, PROTECT, VISIBILITY, CONFLICT;
+        REFRESH, EQUIP, UNEQUIP, MOVE, TOGGLE_VISUAL, FAVORITE, PROTECT, VISIBILITY, CONFLICT,
+        /** Etapa 4.18.1: escolher caminho de especializacao da copia ({@code arg} = indice do caminho na definicao). */
+        SPECIALIZE;
         static Action byOrdinal(int i) { Action[] a = values(); return i >= 0 && i < a.length ? a[i] : REFRESH; }
     }
 
@@ -222,7 +266,8 @@ public final class RelicNetworking {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         // "2": Etapa 4.18.0 mudou os pacotes (oito encaixes, fila pendente, visibilidade, MOVE)
-        var registrar = event.registrar("2");
+        // "3": Etapa 4.18.1 (progresso: previsao por stat, trava por habilidade, portao, estagio visual, SPECIALIZE)
+        var registrar = event.registrar("3");
         // Lambdas (nunca method reference) para o servidor dedicado nao carregar classes de cliente.
         registrar.playToClient(LoadoutSync.TYPE, LoadoutSync.STREAM_CODEC, (payload, context) -> RelicClientCache.receive(payload));
         registrar.playToClient(VisualSync.TYPE, VisualSync.STREAM_CODEC,
