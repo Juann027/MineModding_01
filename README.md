@@ -107,7 +107,7 @@ veja [Estado e limitações](#estado-e-limitações)).
   Authorization; fora do menu K). Varra o espaço atrás de sinais, digite códigos de destino, libere rotas com chaves e
   requisitos e viaje com segurança para o Overworld, o Nether e o Inverted Realm (código `VRTX-7Q2M` + Dimensional Key).
   O Time Warp pode ser registrado (`W4RP-ECH5`), mas continua selado: a viagem é só pelo Anomalous Pocket Watch.
-  **Phase 2 (experimental, em desenvolvimento na branch, ainda sem release):** no modo **Resonance** da seção Discovery
+  **Phase 2/2.1 (experimental, na `main`, ainda sem release):** no modo **Resonance** da seção Discovery
   o jogador escolhe materiais do próprio inventário (pré-visualização grátis), e o servidor resolve um perfil de geração
   imutável (arquétipo, terreno, biomas, minérios, criaturas) com um código `RFT-…` (mesmo mundo) ou a partir de uma
   semente `PRC-…` (reproduzível com os mesmos dados). Viajar leva a uma região própria do nível experimental

@@ -272,7 +272,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `onServerStopping` encerra as sessões. `/respectcraft rifter verify` confere as quebras por jogador (mão 0 / picareta de
   ferro 1). Matriz de validação e limitações: `HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`; roadmap das Phases 1–7 em
   `docs/DIMENSION_RIFTER_ROADMAP.md` (trilha paralela: não invalida a 4.18.x).
-  **Phase 2 (Material Resonance, branch, sem release):** materiais, arquétipos e famílias de bioma são **dados**
+  **Phase 2 (Material Resonance, na `main` pelo PR #70, sem release):** materiais, arquétipos e famílias de bioma são **dados**
   (`data/<ns>/rifter_material|rifter_archetype|rifter_biome_family/`); o resolvedor é puro e determinístico (mesma semente +
   mesmos materiais + mesmos dados + mesma versão = mesmo perfil); o perfil resolvido é imutável, guardado uma vez por mundo
   (`RiftProfileStore`) e **nunca** recalculado quando os dados mudam. Códigos: `PRC` = semente (combinada com materiais),
@@ -283,7 +283,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
   Toda propriedade declara o uso (gera / registrada `*` / reservada `°`); nunca apresente uma propriedade sem consumidor
   como mecânica. Destinos `dev/gate_*` e `dev/resonance_vault` são fixtures (`dev_only`). Handoff
   `HANDOFF_DIMENSION_RIFTER_PHASE2.md`.
-  **Phase 2.1 (hardening, branch, sem release):** destino procedural = lugar físico compartilhado; descoberta, autorização e
+  **Phase 2.1 (hardening, na `main` pelo PR #70, sem release; Rifter pausada, Phase 3 não iniciada — direção provisória no roadmap):** destino procedural = lugar físico compartilhado; descoberta, autorização e
   diário individuais. Isolamento só por `RiftIsolation` (região alocada, fora de quarentena e desbloqueada no diário do
   jogador, até 900 blocos do centro; O(1) a cada 10 ticks + login/renascimento/chegada; pérola/coro cancelados; sem portal do
   Nether; recuperação nunca mata nem tira itens; operador em criativo/espectador isento). Regiões só por `RiftRegionTable`
@@ -574,7 +574,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 
 ```bash
 ./gradlew build                          # compila e empacota (build/libs/respectcraft-<versão>.jar)
-bash .github/scripts/server-smoke-test.sh # servidor dedicado: zumbis vanilla, /respectcraft selftest, catálogos
+bash .github/scripts/server-smoke-test.sh # servidor dedicado: zumbis vanilla, /respectcraft selftest, catálogos (mundo novo em run/smoke_worlds/, nunca run/world)
 python3 tools/player_anim/bbsync.py      # .bbmodel x .animation.json
 python3 tools/player_anim/test_export.py # proteção do exportador
 python3 tools/fx/check_shaders.py        # shaders fx montados como a Rimulib + glslangValidator (roda no CI)

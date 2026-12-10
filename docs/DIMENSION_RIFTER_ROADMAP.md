@@ -20,9 +20,9 @@ Every phase keeps the Phase 1 boundaries:
 |---|---|---|
 | 1 | Core Foundation & Arcane GUI | Implemented (0.6.0) |
 | 1.1 | Validation & Consolidation | Done in 0.6.0 (see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`) |
-| 2 | Dimensional Progression, Material Resonance & Procedural Foundation | Foundation implemented on `claude/nice-bell-vohhck` (not merged, not released); progression items listed below remain |
-| 2.1 | Procedural Foundation Hardening, Destination Isolation & Consolidation | Implemented on `claude/nice-bell-vohhck` (consolidation PR, not merged, not released; see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`) |
-| 3 | Production Procedural Dimension Lifecycle | Planned — direction set by the owner (Phase 2.1); storage/cleanup policy and the level architecture still open |
+| 2 | Dimensional Progression, Material Resonance & Procedural Foundation | Foundation merged into `main` (PR #70, `38508d4`; not released, `mod_version` 0.6.0); progression items listed below remain |
+| 2.1 | Procedural Foundation Hardening, Destination Isolation & Consolidation | Merged into `main` with Phase 2 (PR #70, `38508d4`; not released; see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`) |
+| 3 | Production Procedural Dimension Lifecycle | Planned, **not started**; provisional direction recorded below. Rifter development is **paused** by the owner after Phase 2.1 |
 | 4 | WorldForge Integration | Planned |
 | 5 | Dimensional Environments | Planned |
 | 6 | Calamidade Cinematic Integration | Planned |
@@ -110,6 +110,24 @@ Key stays provisional.
 - Diagnostics: `rifter regions [list]`, `rifter isolation`, `rifter resonance survey|census`.
 
 ## Phase 3 — Production Procedural Dimension Lifecycle
+
+**Provisional owner direction (recorded after Phase 2.1; not implemented, do not start without a dedicated prompt):**
+
+- Shared persistent procedural destinations; discovery, authorization and journals stay individual.
+- Keep the current region-based architecture (option 2 below, one shared pre-registered level).
+- Default capacity 256 destinations, configurable up to the current maximum of 1024.
+- Proposed configurable storage budget: 25 GiB for the rift level.
+- No automatic deletion or destructive recycling; future cleanup is manual archival with backups.
+- Portable cross-server generation recipes carrying seed, materials and generation compatibility metadata (resolver
+  version, terrain algorithm, data fingerprint), separate from `PRC` seeds and `RFT` references.
+- WorldForge Studio integration stays optional.
+- The Dimensional Key keeps its provisional look until the owner supplies new 3D animated assets.
+
+**Remaining limitations and pending validation carried into Phase 3:** preparation-timeout path not reproduced in game;
+narrator speech, elytra/vehicle isolation, item-tag gate and the completed-quest gate not driven in game; volcanic
+worlds have no monsters (lava light); animal counts follow biomes more than density; no structures; gravity/stability/
+danger/sky recorded only; falling off a region edge kills; `census`/`probe` stall the server 1–4 s. Details in
+`docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
 
 Goal: production lifecycle for procedural destinations — persistent, deterministic, safe for saves and multiplayer.
 Phase 2 already provides profiles, codes and a working experimental provider (option 2, one shared pre-registered level,
