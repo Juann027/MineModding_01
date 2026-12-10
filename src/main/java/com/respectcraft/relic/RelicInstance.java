@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -33,11 +34,21 @@ import net.minecraft.resources.ResourceLocation;
  * @param state        estado persistente das habilidades (recargas, cargas, energia guardada, modo...) e do anti-farm
  * @param acquired     de onde veio
  * @param flags        {@link #FAVORITE}, {@link #PROTECTED}
+ * @param specializations Etapa 4.18.1: caminhos de especializacao escolhidos, na ordem (gravados; um caminho que a
+ *                     definicao nao conhece mais fica gravado, mas nao age — {@link RelicProgression#specializations})
  */
 public record RelicInstance(UUID instanceId, ResourceLocation definition, int defVersion, String origin, long seed,
                             long cosmeticSeed, Map<String, Roll> rolls, int xp, Map<String, Double> state,
-                            Acquisition acquired, int flags) {
+                            Acquisition acquired, int flags, List<String> specializations) {
     public static final int FAVORITE = 1, PROTECTED = 2;
+    /** Limite de especializacoes gravadas numa copia (tiers * folga). */
+    public static final int MAX_SPECIALIZATIONS = 8;
+
+    /** Formato anterior a Etapa 4.18.1 (sem especializacoes). */
+    public RelicInstance(UUID instanceId, ResourceLocation definition, int defVersion, String origin, long seed, long cosmeticSeed,
+                         Map<String, Roll> rolls, int xp, Map<String, Double> state, Acquisition acquired, int flags) {
+        this(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, flags, List.of());
+    }
 
     /** Rolagem de um stat: qualidade (0..1, direcao boa) e o valor intrinseco. */
     public record Roll(double q, double value) {
@@ -66,7 +77,8 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
             Codec.INT.optionalFieldOf("xp", 0).forGetter(RelicInstance::xp),
             Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("state", Map.of()).forGetter(RelicInstance::state),
             Acquisition.CODEC.optionalFieldOf("acquired", Acquisition.UNKNOWN).forGetter(RelicInstance::acquired),
-            Codec.INT.optionalFieldOf("flags", 0).forGetter(RelicInstance::flags)
+            Codec.INT.optionalFieldOf("flags", 0).forGetter(RelicInstance::flags),
+            Codec.STRING.listOf().optionalFieldOf("specializations", List.of()).forGetter(RelicInstance::specializations)
     ).apply(i, RelicInstance::new));
 
     /** Rede: compacto e sem registries (so tipos simples). */
@@ -77,6 +89,9 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
         state = Map.copyOf(state);
         if (origin == null) origin = "";
         if (acquired == null) acquired = Acquisition.UNKNOWN;
+        specializations = specializations == null ? List.of()
+                : List.copyOf(specializations.size() > MAX_SPECIALIZATIONS ? specializations.subList(0, MAX_SPECIALIZATIONS) : specializations);
+        if (xp < 0) xp = 0;
     }
 
     private static void write(ByteBuf raw, RelicInstance r) {
@@ -103,6 +118,8 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
         buf.writeLong(r.acquired().gameTime());
         buf.writeUtf(r.acquired().finder(), 64);
         buf.writeVarInt(r.flags());
+        buf.writeVarInt(r.specializations().size());
+        for (String sp : r.specializations()) buf.writeUtf(sp, 64);
     }
 
     private static RelicInstance read(ByteBuf raw) {
@@ -120,7 +137,11 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
         Map<String, Double> state = new HashMap<>();
         for (int k = 0; k < m; k++) state.put(buf.readUtf(96), buf.readDouble());
         Acquisition acq = new Acquisition(buf.readUtf(128), buf.readLong(), buf.readUtf(64));
-        return new RelicInstance(id, def, version, origin, seed, cosmetic, rolls, xp, state, acq, buf.readVarInt());
+        int flags = buf.readVarInt();
+        int ns = Math.min(buf.readVarInt(), MAX_SPECIALIZATIONS);
+        List<String> specs = new java.util.ArrayList<>(ns);
+        for (int k = 0; k < ns; k++) specs.add(buf.readUtf(64));
+        return new RelicInstance(id, def, version, origin, seed, cosmetic, rolls, xp, state, acq, flags, specs);
     }
 
     public boolean favorite() { return (flags & FAVORITE) != 0; }
@@ -128,7 +149,7 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
     public String shortId() { return instanceId.toString().substring(0, 8); }
 
     public RelicInstance withState(Map<String, Double> next) {
-        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, next, acquired, flags);
+        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, next, acquired, flags, specializations);
     }
 
     public RelicInstance withState(String key, double value) {
@@ -138,15 +159,15 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
     }
 
     public RelicInstance withXp(int newXp) {
-        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, Math.max(0, newXp), state, acquired, flags);
+        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, Math.max(0, newXp), state, acquired, flags, specializations);
     }
 
     public RelicInstance withFlags(int newFlags) {
-        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, newFlags);
+        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, newFlags, specializations);
     }
 
     public RelicInstance withRolls(int version, Map<String, Roll> newRolls) {
-        return new RelicInstance(instanceId, definition, version, origin, seed, cosmeticSeed, newRolls, xp, state, acquired, flags);
+        return new RelicInstance(instanceId, definition, version, origin, seed, cosmeticSeed, newRolls, xp, state, acquired, flags, specializations);
     }
 
     /**
@@ -154,7 +175,12 @@ public record RelicInstance(UUID instanceId, ResourceLocation definition, int de
      * por fora). Rolagens, sementes, origem, XP, estado e marcadores ficam identicos — nada e sorteado de novo.
      */
     public RelicInstance withInstanceId(UUID next) {
-        return new RelicInstance(next, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, flags);
+        return new RelicInstance(next, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, flags, specializations);
+    }
+
+    /** Etapa 4.18.1: mesma copia com estas especializacoes (rolagens, sementes e XP intactas). */
+    public RelicInstance withSpecializations(List<String> next) {
+        return new RelicInstance(instanceId, definition, defVersion, origin, seed, cosmeticSeed, rolls, xp, state, acquired, flags, next);
     }
 
     public double stateOr(String key, double fallback) { return state.getOrDefault(key, fallback); }

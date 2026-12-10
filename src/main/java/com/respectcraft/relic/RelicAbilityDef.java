@@ -27,13 +27,25 @@ import net.minecraft.resources.ResourceLocation;
  * @param exclusiveGroup grupo exclusivo de habilidade: de varias reliquias equipadas, so a primeira do grupo age
  * @param params         parametros do handler (texto; numeros como texto)
  * @param playerAnimation animacao do jogador (Animation Manager) ao ativar, opcional
+ * @param requires       Etapa 4.18.1: requisitos de desbloqueio alem do nivel (patente, especializacao, outras
+ *                       habilidades, condicoes, compostos) — {@link RelicUnlock}; conferidos so no servidor
  * @param icon           Etapa 4.17.1: textura 16x16 do cartao de habilidade no menu K (opcional; sem ela o cartao usa o
  *                       icone do kit pelo tipo de ativacao). So visual.
  */
 public record RelicAbilityDef(String id, ResourceLocation type, Activation activation, Optional<Trigger> trigger,
                               List<RelicCondition> conditions, Optional<String> cooldownStat, Optional<String> chargesStat,
                               int unlockLevel, List<String> modes, Optional<String> exclusiveGroup,
-                              Map<String, String> params, Optional<ResourceLocation> playerAnimation, Optional<ResourceLocation> icon) {
+                              Map<String, String> params, Optional<ResourceLocation> playerAnimation, Optional<ResourceLocation> icon,
+                              RelicUnlock requires) {
+    /** Construtor do formato anterior a Etapa 4.18.1 (sem {@code requires}). */
+    public RelicAbilityDef(String id, ResourceLocation type, Activation activation, Optional<Trigger> trigger,
+                           List<RelicCondition> conditions, Optional<String> cooldownStat, Optional<String> chargesStat,
+                           int unlockLevel, List<String> modes, Optional<String> exclusiveGroup,
+                           Map<String, String> params, Optional<ResourceLocation> playerAnimation, Optional<ResourceLocation> icon) {
+        this(id, type, activation, trigger, conditions, cooldownStat, chargesStat, unlockLevel, modes, exclusiveGroup, params,
+                playerAnimation, icon, RelicUnlock.NONE);
+    }
+
     public enum Activation {
         PASSIVE, ACTIVE, REACTIVE, TOGGLE;
         public static final Codec<Activation> CODEC = Codec.STRING.comapFlatMap(s -> {
@@ -67,13 +79,15 @@ public record RelicAbilityDef(String id, ResourceLocation type, Activation activ
             Codec.STRING.optionalFieldOf("exclusive_group").forGetter(RelicAbilityDef::exclusiveGroup),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("params", Map.of()).forGetter(RelicAbilityDef::params),
             ResourceLocation.CODEC.optionalFieldOf("player_animation").forGetter(RelicAbilityDef::playerAnimation),
-            ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(RelicAbilityDef::icon)
+            ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(RelicAbilityDef::icon),
+            RelicUnlock.CODEC.optionalFieldOf("requires", RelicUnlock.NONE).forGetter(RelicAbilityDef::requires)
     ).apply(i, RelicAbilityDef::new)).validate(a -> a.problem() == null ? DataResult.success(a) : DataResult.error(a::problem));
 
     public RelicAbilityDef {
         conditions = List.copyOf(conditions);
         modes = List.copyOf(modes);
         params = Map.copyOf(params);
+        if (requires == null) requires = RelicUnlock.NONE;
     }
 
     public String problem() {
@@ -81,6 +95,7 @@ public record RelicAbilityDef(String id, ResourceLocation type, Activation activ
         if (activation == Activation.REACTIVE && trigger.isEmpty()) return "ability " + id + ": reactive needs a trigger";
         if (activation != Activation.REACTIVE && trigger.isPresent()) return "ability " + id + ": only reactive abilities take a trigger";
         if (unlockLevel < 1) return "ability " + id + ": unlock_level must be >= 1";
+        if (params.size() > 32) return "ability " + id + ": at most 32 params";
         if (modes.size() > 8) return "ability " + id + ": at most 8 modes";
         return null;
     }

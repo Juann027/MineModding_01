@@ -176,6 +176,24 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
             int max = progression.map(RelicProgressionDef::maxLevel).orElse(1);
             if (a.unlockLevel() > max) return "ability " + a.id() + ": unlock_level above the max level";
         }
+        // Etapa 4.18.1: progressao (modificadores sobre stats que existem), desbloqueios e escala canonica
+        if (progression.isPresent()) {
+            for (RelicProgressModifier m : progression.get().modifiers()) {
+                if (!statIds.contains(m.stat())) return "progression modifier: unknown stat " + m.stat();
+            }
+            Set<String> elementIds0 = new HashSet<>();
+            for (RelicVisualDef.Element e : visual.elements()) elementIds0.add(e.id());
+            for (RelicVisualStage st : progression.get().visualStages()) {
+                for (String e : st.elements()) if (!elementIds0.contains(e)) return "visual stage " + st.id() + ": unknown element " + e;
+            }
+        }
+        String unlock = RelicUnlocks.problem(this);
+        if (unlock != null) return unlock;
+        try {
+            RelicScaling.compile(this);
+        } catch (RuntimeException e) {
+            return "attribute scaling: " + e.getMessage();
+        }
         for (RelicSynergy s : synergies) if (!statIds.contains(s.stat())) return "synergy: unknown stat " + s.stat();
         for (RelicConditionalBonus c : conditionalBonuses) if (!statIds.contains(c.stat())) return "conditional: unknown stat " + c.stat();
         if (qualityBands.isEmpty() || qualityBands.stream().noneMatch(b -> b.min() <= 0)) return "quality_bands must start at 0";

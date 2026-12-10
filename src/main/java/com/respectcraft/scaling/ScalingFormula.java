@@ -29,6 +29,12 @@ public interface ScalingFormula {
     /** {@code per * max(0, x - pivot)}: so pontos acima do pivo contam (nunca penaliza abaixo). */
     static ScalingFormula perPointAbove(double pivot, double per) { return new Linear(pivot, per); }
 
+    /**
+     * {@code per * (x - pivot)} com sinal (Etapa 4.18.1): abaixo do pivo o bonus fica negativo. E a forma das escalas
+     * curtas das reliquias ({@code per_point} relativo ao atributo neutro); use {@code min}/{@code max} da propriedade.
+     */
+    static ScalingFormula offset(double pivot, double per) { return new Offset(pivot, per); }
+
     /** {@code coeff * max(0, x - pivot)^exponent} (exponent menor que 1 = retorno decrescente; maior = acelera). */
     static ScalingFormula power(double pivot, double coeff, double exponent) { return new Power(pivot, coeff, exponent); }
 
@@ -51,6 +57,10 @@ public interface ScalingFormula {
 
     record Linear(double pivot, double per) implements ScalingFormula {
         @Override public double apply(double x) { return per * Math.max(0.0, x - pivot); }
+    }
+
+    record Offset(double pivot, double per) implements ScalingFormula {
+        @Override public double apply(double x) { return per * (x - pivot); }
     }
 
     record Power(double pivot, double coeff, double exponent) implements ScalingFormula {

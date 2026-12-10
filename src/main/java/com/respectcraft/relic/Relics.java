@@ -120,6 +120,7 @@ public final class Relics {
             return def;
         }
         if (REGISTRY.putIfAbsent(def.id(), def) != null) PROBLEMS.add(def.id() + ": duplicate relic id");
+        else RelicScaling.register(def); // Etapa 4.18.1: escala canonica (dono RELIC no ScalingRegistry)
         return def;
     }
 
