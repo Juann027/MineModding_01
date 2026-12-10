@@ -1,0 +1,23 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.resonance_vault",
+    "description": "destination.respectcraft.dev.resonance_vault.desc",
+    "art": "destinations/astral",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "secret",
+  "codes": [
+    "VXT0-R3SN"
+  ],
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "dev_only": true,
+  "order": 917
+}

@@ -20,8 +20,9 @@ Every phase keeps the Phase 1 boundaries:
 |---|---|---|
 | 1 | Core Foundation & Arcane GUI | Implemented (0.6.0) |
 | 1.1 | Validation & Consolidation | Done in 0.6.0 (see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`) |
-| 2 | Dimensional Progression | Planned |
-| 3 | Procedural Dimension Lifecycle | Planned — architecture needs an owner decision |
+| 2 | Dimensional Progression, Material Resonance & Procedural Foundation | Foundation implemented on `claude/nice-bell-vohhck` (not merged, not released); progression items listed below remain |
+| 2.1 | Procedural Foundation Hardening, Destination Isolation & Consolidation | Implemented on `claude/nice-bell-vohhck` (consolidation PR, not merged, not released; see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`) |
+| 3 | Production Procedural Dimension Lifecycle | Planned — direction set by the owner (Phase 2.1); storage/cleanup policy and the level architecture still open |
 | 4 | WorldForge Integration | Planned |
 | 5 | Dimensional Environments | Planned |
 | 6 | Calamidade Cinematic Integration | Planned |
@@ -37,7 +38,8 @@ Every phase keeps the Phase 1 boundaries:
   sha256 per file; the AI Context/Delta manifests list the dimension ids (`ids`). Its own roadmap records that
   **"Terrain Recipes" do not exist** in any branch, tag or commit (checked 2026-12-04): terrain comes from the terrain
   editor, material layers and modular relief. Phase 4 below uses "generation presets" for that reason.
-- **Consequence:** "infinite" procedural worlds cannot be created at runtime in 1.21.1 with supported APIs.
+- **Consequence:** "infinite" procedural worlds cannot be created at runtime in 1.21.1 with supported APIs. Phase 2
+  therefore uses **one pre-registered level** cut into regions (option 2 below) for its experimental provider.
 
 ## Phase 1 — Core Foundation & Arcane GUI (implemented)
 
@@ -52,25 +54,69 @@ Independent audit, defect fixes with regressions, real-client and two-client val
 documentation cleanup, this roadmap and the 0.6.0 release. The acceptance matrix (what was actually tested, what
 passed, what is still unverified) is in `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`.
 
-## Phase 2 — Dimensional Progression
+## Phase 2 — Dimensional Progression, Material Resonance & Procedural Foundation
 
-- **Authored destinations**: more data destinations with real environment values measured in the world.
-- **Destination-bound keys**: a key attuned to one destination (data component on the key), checked by the existing
-  requirement pipeline (new requirement type, never a special case in the service).
-- **Dimensional artifacts and catalysts**: the catalyst slot becomes real (consumable modifiers such as stability or
-  arrival mode) through the same cost/transaction pipeline; rare artifacts as requirement items.
-- **Unlock requirements and progression gates**: `boss_defeat` backed by a per-player record (needs an owner system;
-  the Core counts no defeats since 4.18.0), advancement/quest gates through the existing requirement registry.
-- **Improved journal**: notes edited in the GUI (the field exists, up to 64 characters), timestamps, filters.
-- **Integration with relics and quests**: quest conditions "destination discovered/visited" as a registered
-  `QuestCondition` type; relic hooks only through `RelicService` (never a parallel inventory).
+**Implemented (foundation; details in `docs/DIMENSION_RIFTER.md#phase-2--material-resonance-and-the-procedural-foundation`,
+handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`):**
 
-## Phase 3 — Procedural Dimension Lifecycle
+- Three access modes: authored destinations, random material resonance, seed (`PRC`) + materials.
+- Material Resonance registry as data (`rifter_material`, 20 development examples), archetypes (`rifter_archetype`, 14:
+  12 native, 2 profile-only), biome families (`rifter_biome_family`, 12), pure deterministic resolver.
+- Immutable, versioned `GenerationProfile` stored once per world (`respectcraft_rift_profiles`); `RFT` reference codes
+  (same world), `PRC` seed codes (portable with the same data and algorithm version).
+- Resonance mode in the Discovery section (virtual selection from the inventory, free previews, two-click discovery,
+  materials taken only after the commit), journal profile details, shared codes via Authorization.
+- Native experimental provider: pre-registered level `respectcraft:rift_experimental`, one 2048-block region per
+  travelled profile; terrain, water, floating islands, caves, biomes, ores, animal density and monster gate come from the
+  profile. Travel, return and tether work there.
+- Authorization rules: `code` requirement plus `all`/`any`; dev gates for code-only, item-only, AND, OR, several items,
+  item tags, relic, quest, consumed and never-consumed items.
 
-Goal: persistent procedural destinations reachable from their `PRC` codes, deterministic, safe for saves and
-multiplayer. Keep the 35-bit seed and the check character of `PRC` codes: they are the stable public form of a
-signature. Generation stays asynchronous (tickets, never synchronous chunk loads on the tick thread). When the chosen
-lifecycle exists, `ProceduralTarget` becomes travel-capable in `RifterService.evaluate`; the code system does not change.
+**Remaining Phase 2 work (not started):**
+
+- **Destination-bound keys**: a key attuned to one destination (data component), checked by a new requirement type.
+- **Dimensional artifacts and catalysts**: the catalyst slot becomes real (consumable modifiers) through the same
+  cost pipeline; rare artifacts as requirement items or resonance materials.
+- **Progression gates** beyond quests/advancements: `boss_defeat` needs an owner system (the Core counts no defeats).
+- **Improved journal**: notes edited in the GUI, filters by archetype/provider.
+- **Relic and quest hooks**: quest condition "destination discovered/visited" as a registered `QuestCondition`; relics
+  as resonance modifiers only through `RelicService`.
+- **Structures and creature families** from the recorded `structures.*`/`creatures.diversity` values (needs Phase 3/4
+  decisions about structure sets in a shared level).
+- **Final balance** of materials and archetypes; real authored dimensions (owner content).
+- **Dimensional Key redesign** (owner art: GeckoLib artifact); gameplay already decoupled from its look.
+
+## Phase 2.1 — Procedural Foundation Hardening, Destination Isolation & Consolidation
+
+**Owner decisions (adopted):** procedural destinations are shared physical environments with persistent identities;
+discovery, authorization and the journal stay individual; players authorized to the same code explore together;
+constructions persist; destinations never silently change or disappear; no automatic destructive region recycling
+(administrators configure capacity, cleanup policies come later); chunks generate on demand, never at discovery or
+preview; authored destinations stay a separate access mode; `PRC` (seed) and `RFT` (reference) stay distinct;
+cross-server reproducibility when algorithm version and data are identical; WorldForge stays optional; the Dimensional
+Key stays provisional.
+
+**Implemented** (details in `docs/DIMENSION_RIFTER.md#phase-21--hardening-isolation-and-consolidation`):
+
+- Destination isolation in the shared rift level (periodic O(1) check, pearl/chorus cancellation, no Nether portals,
+  recovery that never kills or takes items, operator exemption in creative/spectator).
+- Atomic region slots shared by the server thread and the chunk workers; no terrain under a wrong or missing profile;
+  unallocated regions are never claimed by exploration (only chunks inside a footprint can touch a free region, and the
+  isolation bound keeps view distances up to 23 chunks away from neighbours).
+- Save hardening: entries decoded one by one, unreadable entries kept verbatim, duplicate claims and unsupported
+  algorithms quarantined, regions with chunks on disk reserved at load, an unreadable store copied aside.
+- Terrain algorithm versioned per region (`algorithm`, golden fingerprints in the self-test) separately from the
+  resolver version; resolver v2 (resonance focus) so a committed material recipe normally gets a compatible world.
+- Diagnostics: `rifter regions [list]`, `rifter isolation`, `rifter resonance survey|census`.
+
+## Phase 3 — Production Procedural Dimension Lifecycle
+
+Goal: production lifecycle for procedural destinations — persistent, deterministic, safe for saves and multiplayer.
+Phase 2 already provides profiles, codes and a working experimental provider (option 2, one shared pre-registered level,
+regions never recycled); Phase 3 decides whether to keep, extend or replace it. Keep the 35-bit seed and the check character of `PRC` codes: they are the stable public form of a
+signature. Generation stays asynchronous (tickets, never synchronous chunk loads on the tick thread). Phase 1 `PRC`
+signatures typed in Authorization resolve to a profile (`origin = signature`) and are travel-capable through the
+experimental provider; the code system does not change.
 
 **Architecture options (owner decision required; nothing is chosen yet):**
 
@@ -81,10 +127,12 @@ lifecycle exists, `ProceduralTarget` becomes travel-capable in `RifterService.ev
 | 3. Installed WorldForge exports | Server installs exports (datapacks) before world creation; destinations point at them (`worldforge` targets, already resolvable) | Full authored control; exact reproducibility of an export; no runtime hacks | Not procedural per player; needs a world restart/creation per change; content fixed at install |
 | 4. Custom runtime level management | Create `ServerLevel`s at runtime (as some mods do via reflection/mixins) | Truly independent per-destination worlds | **Not supported** by NeoForge 21.1; save-integrity and compatibility risk; out of scope unless verified evidence shows a supported path |
 
-Questions to settle with the owner before Phase 3: persistent per-player destinations vs shared ones, multiplayer
-isolation, maximum storage budget, recycling policy (and what happens to a player standing in a recycled destination),
-whether codes must reproduce identical terrain across servers (requires seed-only generation, independent of the world
-seed), and independent sky profiles (option 1 or Phase 5/6 per-region effects).
+Settled by the owner in Phase 2.1: shared destinations with individual authorization, multiplayer isolation between
+destinations, no automatic destructive recycling, cross-server reproducibility when version and data match (the native
+provider already generates from the profile only, independent of the world seed). Still open: the storage budget and
+the administrator cleanup policy (what an explicit cleanup does to builds and to players standing there), whether to
+stay on option 2 or move to option 1 for independent skies (or per-region effects in Phase 5/6), the 256-region default
+and a portable recipe code (long) for sharing a profile across servers without its `PRC` + materials.
 
 ## Phase 4 — WorldForge Integration
 

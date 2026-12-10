@@ -1,0 +1,30 @@
+{
+  "name": "rifter.archetype.barren",
+  "art": "destinations/void",
+  "weight": 1,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.45,
+    "terrain.water": 0.1,
+    "terrain.roughness": 0.5,
+    "creatures.density": 0.05,
+    "creatures.hostility": 0.2,
+    "biomes.diversity": 0.1,
+    "environment.stability": 0.5
+  },
+  "biome_families": {
+    "respectcraft:barren": 3,
+    "respectcraft:peaks": 1
+  },
+  "blocks": {
+    "top": "minecraft:gravel",
+    "filler": "minecraft:stone",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": []
+}

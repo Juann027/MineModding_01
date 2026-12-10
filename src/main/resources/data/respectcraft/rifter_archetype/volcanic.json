@@ -1,0 +1,43 @@
+{
+  "name": "rifter.archetype.volcanic",
+  "art": "destinations/volcanic",
+  "weight": 1,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.55,
+    "terrain.mountains": 0.6,
+    "terrain.verticality": 0.6,
+    "terrain.roughness": 0.7,
+    "terrain.water": 0.3,
+    "environment.temperature": 0.95,
+    "environment.humidity": 0.05,
+    "creatures.hostility": 0.8,
+    "environment.danger": 0.85,
+    "environment.stability": 0.3
+  },
+  "biome_families": {
+    "respectcraft:volcanic": 3,
+    "respectcraft:badlands": 1
+  },
+  "constraints": {
+    "environment.temperature": [
+      0.85,
+      1.0
+    ]
+  },
+  "excluded_families": [
+    "respectcraft:frozen",
+    "respectcraft:ocean"
+  ],
+  "blocks": {
+    "top": "minecraft:blackstone",
+    "filler": "minecraft:basalt",
+    "stone": "minecraft:basalt",
+    "deep": "minecraft:blackstone",
+    "fluid": "minecraft:lava"
+  },
+  "creatures": [
+    "hostile"
+  ],
+  "structures": []
+}

@@ -1,0 +1,23 @@
+{
+  "items": [
+    "minecraft:echo_shard"
+  ],
+  "category": "sculk",
+  "influences": {
+    "terrain.caves": 0.35,
+    "environment.daylight": -0.2,
+    "creatures.hostility": 0.15
+  },
+  "quantity": {
+    "curve": "sqrt",
+    "reference": 2,
+    "min": 1,
+    "max": 8
+  },
+  "archetypes": {
+    "respectcraft:subterranean": 3
+  },
+  "biome_families": {
+    "respectcraft:sculk": 2
+  }
+}

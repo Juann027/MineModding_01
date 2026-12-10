@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:end_stone"
+  ],
+  "category": "alien",
+  "influences": {
+    "creatures.density": -0.15,
+    "environment.humidity": -0.15
+  },
+  "quantity": {
+    "curve": "diminishing",
+    "reference": 24,
+    "max": 128
+  },
+  "archetypes": {
+    "respectcraft:alien": 3,
+    "respectcraft:barren": 1
+  },
+  "biome_families": {
+    "respectcraft:alien": 1.5
+  }
+}

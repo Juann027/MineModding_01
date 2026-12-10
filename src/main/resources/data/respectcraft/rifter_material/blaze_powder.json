@@ -1,0 +1,36 @@
+{
+  "items": [
+    "minecraft:blaze_powder"
+  ],
+  "category": "heat",
+  "influences": {
+    "environment.temperature": 0.3,
+    "environment.danger": 0.1,
+    "creatures.hostility": 0.1
+  },
+  "archetypes": {
+    "respectcraft:volcanic": 2,
+    "respectcraft:desert": 0.5
+  },
+  "biome_families": {
+    "respectcraft:volcanic": 1
+  },
+  "incompatible": [
+    "respectcraft:ice",
+    "respectcraft:packed_ice"
+  ],
+  "synergies": [
+    {
+      "with": [
+        "respectcraft:magma_block"
+      ],
+      "influences": {
+        "terrain.mountains": 0.15,
+        "environment.temperature": 0.15
+      },
+      "archetypes": {
+        "volcanic": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "biomes": [
+    "minecraft:dripstone_caves",
+    "minecraft:lush_caves"
+  ],
+  "temperature": 0.5,
+  "humidity": 0.35,
+  "surface": {
+    "top": "minecraft:calcite",
+    "filler": "minecraft:amethyst_block"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:dirt",
+    "minecraft:coarse_dirt"
+  ],
+  "category": "terrestrial",
+  "influences": {
+    "terrain.elevation": 0.05,
+    "terrain.water": -0.05
+  },
+  "quantity": {
+    "curve": "log",
+    "reference": 32,
+    "max": 128
+  },
+  "archetypes": {
+    "respectcraft:terrestrial": 1.5
+  },
+  "biome_families": {
+    "respectcraft:temperate": 1
+  }
+}

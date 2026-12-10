@@ -1,0 +1,39 @@
+{
+  "name": "rifter.archetype.floating_islands",
+  "art": "destinations/floating_island",
+  "weight": 1,
+  "generation": "native",
+  "properties": {
+    "terrain.floating": 0.9,
+    "terrain.elevation": 0.2,
+    "terrain.water": 0.0,
+    "terrain.verticality": 0.6,
+    "biomes.diversity": 0.4,
+    "environment.stability": 0.4,
+    "environment.danger": 0.3
+  },
+  "biome_families": {
+    "respectcraft:temperate": 2,
+    "respectcraft:lush": 2,
+    "respectcraft:crystal": 0.5
+  },
+  "constraints": {
+    "terrain.floating": [
+      0.75,
+      1.0
+    ]
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": [
+    "landmarks"
+  ]
+}

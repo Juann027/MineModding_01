@@ -1,0 +1,30 @@
+{
+  "name": "rifter.archetype.alien",
+  "art": "destinations/corrupted",
+  "weight": 0.7,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.5,
+    "terrain.water": 0.3,
+    "terrain.roughness": 0.7,
+    "terrain.fragmentation": 0.7,
+    "terrain.floating": 0.35,
+    "environment.stability": 0.3,
+    "environment.danger": 0.5
+  },
+  "biome_families": {
+    "respectcraft:alien": 3,
+    "respectcraft:sculk": 1
+  },
+  "blocks": {
+    "top": "minecraft:end_stone",
+    "filler": "minecraft:end_stone",
+    "stone": "minecraft:end_stone",
+    "deep": "minecraft:obsidian",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "alien"
+  ],
+  "structures": []
+}

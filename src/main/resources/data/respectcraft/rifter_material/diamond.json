@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:diamond"
+  ],
+  "category": "precious",
+  "influences": {
+    "resources.ores": 0.35,
+    "resources.rare": 0.25
+  },
+  "quantity": {
+    "curve": "sqrt",
+    "reference": 2,
+    "max": 16
+  },
+  "archetypes": {
+    "respectcraft:crystalline": 0.5
+  },
+  "contribution": {
+    "min": -1,
+    "max": 0.8
+  }
+}

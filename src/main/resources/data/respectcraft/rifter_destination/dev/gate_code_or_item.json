@@ -1,0 +1,39 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_code_or_item",
+    "description": "destination.respectcraft.dev.gate_code_or_item.desc",
+    "art": "destinations/void",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "codes": [
+    "GATE-0R8X"
+  ],
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "any",
+      "requirements": [
+        {
+          "type": "code"
+        },
+        {
+          "type": "item",
+          "item": "minecraft:recovery_compass",
+          "count": 1,
+          "consume": "never"
+        }
+      ]
+    }
+  ],
+  "dev_only": true,
+  "order": 913
+}

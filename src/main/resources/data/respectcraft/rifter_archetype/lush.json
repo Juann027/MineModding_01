@@ -1,0 +1,30 @@
+{
+  "name": "rifter.archetype.lush",
+  "art": "destinations/forest",
+  "weight": 1.5,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.5,
+    "terrain.water": 0.35,
+    "terrain.roughness": 0.35,
+    "biomes.diversity": 0.6,
+    "environment.temperature": 0.7,
+    "environment.humidity": 0.85,
+    "creatures.density": 0.8
+  },
+  "biome_families": {
+    "respectcraft:lush": 4,
+    "respectcraft:temperate": 1
+  },
+  "blocks": {
+    "top": "minecraft:grass_block",
+    "filler": "minecraft:dirt",
+    "stone": "minecraft:stone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": []
+}

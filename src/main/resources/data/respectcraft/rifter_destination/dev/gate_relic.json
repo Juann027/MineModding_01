@@ -1,0 +1,27 @@
+{
+  "kind": "registered",
+  "display": {
+    "name": "destination.respectcraft.dev.gate_relic",
+    "description": "destination.respectcraft.dev.gate_relic.desc",
+    "art": "destinations/blood",
+    "sky": "backgrounds/observatory"
+  },
+  "discovery": "public",
+  "target": {
+    "type": "dimension",
+    "dimension": "minecraft:overworld",
+    "arrival": {
+      "mode": "spawn",
+      "radius": 12
+    }
+  },
+  "requirements": [
+    {
+      "type": "relic",
+      "id": "respectcraft:dev/stride_band",
+      "equipped": false
+    }
+  ],
+  "dev_only": true,
+  "order": 915
+}

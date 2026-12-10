@@ -1,0 +1,15 @@
+{
+  "biomes": [
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:snowy_slopes",
+    "minecraft:windswept_hills"
+  ],
+  "temperature": 0.25,
+  "humidity": 0.35,
+  "surface": {
+    "top": "minecraft:stone",
+    "filler": "minecraft:stone"
+  }
+}

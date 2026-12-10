@@ -1,0 +1,15 @@
+{
+  "biomes": [
+    "minecraft:ocean",
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:deep_ocean",
+    "minecraft:beach"
+  ],
+  "temperature": 0.55,
+  "humidity": 0.7,
+  "surface": {
+    "top": "minecraft:sand",
+    "filler": "minecraft:sand"
+  }
+}

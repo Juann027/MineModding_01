@@ -1,0 +1,20 @@
+{
+  "items": [
+    "minecraft:ice"
+  ],
+  "category": "frozen",
+  "influences": {
+    "environment.temperature": -0.25
+  },
+  "archetypes": {
+    "respectcraft:frozen": 2
+  },
+  "biome_families": {
+    "respectcraft:frozen": 1.5
+  },
+  "incompatible": [
+    "respectcraft:blaze_powder",
+    "respectcraft:magma_block",
+    "respectcraft:sand"
+  ]
+}

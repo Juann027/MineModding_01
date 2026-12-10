@@ -1,0 +1,11 @@
+{
+  "biomes": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:grove",
+    "minecraft:frozen_ocean"
+  ],
+  "temperature": 0.05,
+  "humidity": 0.5
+}

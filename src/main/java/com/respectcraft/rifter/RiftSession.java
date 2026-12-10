@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * request limiter and cooldowns.
  */
 public final class RiftSession {
-    public enum Kind { NONE, TRAVEL, RETURN, TETHER, SCAN, AUTHORIZE }
+    public enum Kind { NONE, TRAVEL, RETURN, TETHER, SCAN, AUTHORIZE, RESONANCE }
 
     public enum Stage { IDLE, PREPARING, GRANTED, OPENING }
 
@@ -37,14 +37,23 @@ public final class RiftSession {
     @Nullable Vec3 arrival;
     float arrivalYaw;
     @Nullable Vec3 anchor;
+    /** RESONANCE: the selection (item id + count) and the optional explicit seed; re-checked when the scan ends. */
+    java.util.List<com.respectcraft.network.RifterNetworking.Pick> picks = java.util.List.of();
+    @Nullable Long resonanceSeed;
     /** True only inside the commit (teleport): the dimension-change listener must not cancel it. */
     boolean committing;
 
     final RifterRules.Limiter limiter = new RifterRules.Limiter(4, 1200, 40);
     final RifterRules.Limiter refreshLimiter = new RifterRules.Limiter(10, 1200, 30);
     final RifterRules.Limiter codeLimiter = new RifterRules.Limiter(10, 1200, 8);
+    final RifterRules.Limiter previewLimiter = new RifterRules.Limiter(2, 1200, 200);
     long travelReadyAt;
     long tetherReadyAt;
+    /** Isolation (Phase 2.1): last on-ground position inside an authorized rift region (never reset by {@link #reset}). */
+    @Nullable Vec3 safePos;
+    int safeRegion = -1;
+    /** Game time of the last isolation recovery (message throttle). */
+    long lastRecovery = -1_000_000L;
 
     public boolean active() { return kind != Kind.NONE; }
 
@@ -67,5 +76,7 @@ public final class RiftSession {
         targetXZ = null;
         arrival = null;
         anchor = null;
+        picks = java.util.List.of();
+        resonanceSeed = null;
     }
 }

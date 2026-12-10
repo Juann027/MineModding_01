@@ -137,11 +137,23 @@ public final class RespectCraft {
         modBus.addListener(com.respectcraft.network.RifterNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.destination.DestinationRegistry::onServerStopped);
+        // Dimension Rifter (Phase 2): Material Resonance catalog (datapack) and the experimental rift level.
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onTagsUpdated);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.resonance.RifterResonance::onServerStopped);
+        com.respectcraft.rifter.worldgen.RiftWorldgen.register(modBus);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.worldgen.RiftWorldgen::onLevelLoad);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onLogout);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onDeath);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onChangedDimension);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RifterService::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onTeleport);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.rifter.RiftIsolation::onPortalSpawn);
         modBus.addListener(ProfileService::onConfigReload);
         NeoForge.EVENT_BUS.addListener(RespectCraftCommands::register);
         NeoForge.EVENT_BUS.addListener(ProfileService::onLogin);

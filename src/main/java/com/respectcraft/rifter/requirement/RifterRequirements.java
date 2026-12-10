@@ -34,6 +34,7 @@ public final class RifterRequirements {
         RifterRequirement.register("boss_defeat", BossDefeatReq.CODEC);
         RifterRequirement.register("all", AllReq.CODEC);
         RifterRequirement.register("any", AnyReq.CODEC);
+        RifterRequirement.register("code", CodeReq.CODEC);
     }
 
     static int countMatching(Inventory inventory, Predicate<ItemStack> matcher) {
@@ -174,6 +175,23 @@ public final class RifterRequirements {
         @Override
         public Check check(Context ctx) {
             return Check.unavailable(Component.translatable("rifter.requirement.boss_defeat", entity.toString()));
+        }
+    }
+
+    /**
+     * {@code {"type":"code"}} (Phase 2): met once the player has entered this destination's code at a Rifter. Lets data
+     * express "code only", "code AND item" ({@code [code, item]}) and "code OR item" ({@code any[code, item]}) with the same
+     * rules as every other requirement. Discovery stays separate: a destination may be public and still need its code.
+     */
+    public record CodeReq() implements RifterRequirement {
+        public static final MapCodec<CodeReq> CODEC = MapCodec.unit(CodeReq::new);
+
+        @Override public String type() { return "code"; }
+        @Override public MapCodec<? extends RifterRequirement> codec() { return CODEC; }
+
+        @Override
+        public Check check(Context ctx) {
+            return Check.of(ctx.coded(), Component.translatable("rifter.requirement.code"));
         }
     }
 

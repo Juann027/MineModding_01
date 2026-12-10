@@ -1,0 +1,23 @@
+{
+  "items": [
+    "minecraft:moss_block",
+    "minecraft:moss_carpet"
+  ],
+  "category": "organic",
+  "influences": {
+    "biomes.diversity": 0.3,
+    "creatures.density": 0.2,
+    "environment.humidity": 0.15
+  },
+  "quantity": {
+    "curve": "diminishing",
+    "reference": 24,
+    "max": 128
+  },
+  "archetypes": {
+    "respectcraft:lush": 3
+  },
+  "biome_families": {
+    "respectcraft:lush": 2
+  }
+}

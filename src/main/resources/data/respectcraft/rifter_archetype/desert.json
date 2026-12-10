@@ -1,0 +1,39 @@
+{
+  "name": "rifter.archetype.desert",
+  "art": "destinations/desert",
+  "weight": 1.5,
+  "generation": "native",
+  "properties": {
+    "terrain.elevation": 0.45,
+    "terrain.water": 0.1,
+    "terrain.roughness": 0.2,
+    "environment.temperature": 0.9,
+    "environment.humidity": 0.05,
+    "environment.danger": 0.35
+  },
+  "biome_families": {
+    "respectcraft:arid": 4,
+    "respectcraft:badlands": 1.5
+  },
+  "constraints": {
+    "terrain.water": [
+      0.0,
+      0.3
+    ]
+  },
+  "excluded_families": [
+    "respectcraft:frozen",
+    "respectcraft:ocean"
+  ],
+  "blocks": {
+    "top": "minecraft:sand",
+    "filler": "minecraft:sandstone",
+    "stone": "minecraft:sandstone",
+    "deep": "minecraft:deepslate",
+    "fluid": "minecraft:water"
+  },
+  "creatures": [
+    "passive"
+  ],
+  "structures": []
+}

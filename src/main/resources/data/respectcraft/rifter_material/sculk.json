@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:sculk"
+  ],
+  "category": "sculk",
+  "influences": {
+    "terrain.caves": 0.2,
+    "creatures.hostility": 0.15,
+    "environment.danger": 0.1
+  },
+  "archetypes": {
+    "respectcraft:subterranean": 1.5
+  },
+  "biome_families": {
+    "respectcraft:sculk": 2
+  }
+}

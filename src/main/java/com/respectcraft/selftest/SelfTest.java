@@ -74,6 +74,7 @@ public final class SelfTest {
             QuestSelfTest.run(f);
             ArcaneSelfTest.run(f);
             RifterSelfTest.run(f);
+            ResonanceSelfTest.run(f);
             timeWarp(f);
             anomalous(f);
             holoPhenomena(f);

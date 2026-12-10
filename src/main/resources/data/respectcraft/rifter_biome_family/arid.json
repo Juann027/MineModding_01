@@ -1,0 +1,13 @@
+{
+  "biomes": [
+    "minecraft:desert",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau"
+  ],
+  "temperature": 0.9,
+  "humidity": 0.1,
+  "surface": {
+    "top": "minecraft:sand",
+    "filler": "minecraft:sandstone"
+  }
+}
