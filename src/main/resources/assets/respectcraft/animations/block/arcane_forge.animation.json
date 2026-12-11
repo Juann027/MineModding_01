@@ -1,0 +1,425 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.arcane_forge.dormant": {
+      "animation_length": 4.0,
+      "bones": {
+        "core_float": {
+          "position": [
+            0,
+            -2,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "orbit_ring": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "4": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true
+    },
+    "animation.arcane_forge.idle": {
+      "animation_length": 4.0,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              1,
+              0
+            ],
+            "4": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "4": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "orbit_ring": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "4": [
+              0,
+              -360,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true
+    },
+    "animation.arcane_forge.interact": {
+      "animation_length": 1.0,
+      "bones": {
+        "core_float": {
+          "scale": {
+            "0": [
+              1,
+              1,
+              1
+            ],
+            "0.5": [
+              1.3,
+              1.3,
+              1.3
+            ],
+            "1": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.arcane_forge.preparing": {
+      "animation_length": 1.5,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1.5": [
+              0,
+              2,
+              0
+            ]
+          }
+        },
+        "orbit_ring": {
+          "scale": {
+            "0": [
+              1,
+              1,
+              1
+            ],
+            "1.5": [
+              1.3,
+              1,
+              1.3
+            ]
+          },
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "1.5": [
+              0,
+              -270,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.arcane_forge.resonating": {
+      "animation_length": 2.0,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              2,
+              0
+            ],
+            "1": [
+              0,
+              2.6,
+              0
+            ],
+            "2": [
+              0,
+              2,
+              0
+            ]
+          },
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              720,
+              0
+            ]
+          }
+        },
+        "orbit_ring": {
+          "scale": [
+            1.3,
+            1,
+            1.3
+          ],
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              -720,
+              0
+            ]
+          }
+        },
+        "ground_sigil": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true
+    },
+    "animation.arcane_forge.fusing": {
+      "animation_length": 2.0,
+      "bones": {
+        "core_float": {
+          "position": [
+            0,
+            2,
+            0
+          ],
+          "scale": {
+            "0": [
+              1,
+              1,
+              1
+            ],
+            "2": [
+              0.4,
+              0.4,
+              0.4
+            ]
+          },
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              1080,
+              0
+            ]
+          }
+        },
+        "orbit_ring": {
+          "scale": {
+            "0": [
+              1.3,
+              1,
+              1.3
+            ],
+            "2": [
+              0.6,
+              1,
+              0.6
+            ]
+          },
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              -1080,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.arcane_forge.revealing": {
+      "animation_length": 2.0,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              2,
+              0
+            ],
+            "2": [
+              0,
+              4,
+              0
+            ]
+          },
+          "scale": {
+            "0": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "1.2": [
+              1.5,
+              1.5,
+              1.5
+            ],
+            "2": [
+              1.4,
+              1.4,
+              1.4
+            ]
+          }
+        },
+        "orbit_ring": {
+          "scale": {
+            "0": [
+              0.6,
+              1,
+              0.6
+            ],
+            "2": [
+              1.4,
+              1,
+              1.4
+            ]
+          }
+        }
+      }
+    },
+    "animation.arcane_forge.completed": {
+      "animation_length": 1.5,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              4,
+              0
+            ],
+            "1.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "0": [
+              1.4,
+              1.4,
+              1.4
+            ],
+            "1.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "orbit_ring": {
+          "scale": {
+            "0": [
+              1.4,
+              1,
+              1.4
+            ],
+            "1.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.arcane_forge.cancelled": {
+      "animation_length": 1.0,
+      "bones": {
+        "core_float": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              0,
+              -2,
+              0
+            ],
+            "1": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "0": [
+              1,
+              1,
+              1
+            ],
+            "0.3": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "1": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

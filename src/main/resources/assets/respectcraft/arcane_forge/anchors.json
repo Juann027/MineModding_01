@@ -1,0 +1,61 @@
+{
+  "_comment": "Etapa 4.18.2: ancoras de efeito da Arcane Forge para a cinematica da 4.18.3 (PLACEHOLDER, gerado por tools/forge/make_placeholder_assets.py). bone = osso vazio do modelo; offset = ponto de repouso em blocos a partir do centro do chao da metade de baixo, frente para o norte. O modelo final pode mudar bone/offset aqui.",
+  "anchors": {
+    "fx_core": {
+      "bone": "fx_core",
+      "offset": [
+        0.0,
+        1.6875,
+        0.0
+      ]
+    },
+    "fx_ingredient_origin": {
+      "bone": "fx_ingredient_origin",
+      "offset": [
+        0.0,
+        1.4375,
+        -0.3125
+      ]
+    },
+    "fx_orbit_center": {
+      "bone": "fx_orbit_center",
+      "offset": [
+        0.0,
+        1.6875,
+        0.0
+      ]
+    },
+    "fx_convergence": {
+      "bone": "fx_convergence",
+      "offset": [
+        0.0,
+        1.75,
+        0.0
+      ]
+    },
+    "fx_impact": {
+      "bone": "fx_impact",
+      "offset": [
+        0.0,
+        1.375,
+        0.0
+      ]
+    },
+    "fx_result": {
+      "bone": "fx_result",
+      "offset": [
+        0.0,
+        1.9375,
+        0.0
+      ]
+    },
+    "fx_ground_sigil": {
+      "bone": "fx_ground_sigil",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

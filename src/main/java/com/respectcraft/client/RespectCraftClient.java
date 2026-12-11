@@ -57,6 +57,7 @@ public final class RespectCraftClient {
         // Etapa 4.14: reliquias (config de visual, teclas dos slots, cor/icone do item, particulas, limpeza).
         com.respectcraft.client.relic.RelicClient.register(modBus, container);
         com.respectcraft.client.rifter.RifterClient.register(modBus);
+        com.respectcraft.client.forge.ForgeClient.register(modBus);
         modBus.addListener(CharacterCreatorKeybinds::register);
         modBus.addListener(com.respectcraft.client.skill.ActiveSkillKeybinds::register);
         modBus.addListener(PlayerRigController::registerKeys);
