@@ -1,0 +1,254 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.arcane_forge",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "base",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                6,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "column",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                6,
+                -4
+              ],
+              "size": [
+                8,
+                12,
+                8
+              ],
+              "uv": [
+                0,
+                22
+              ]
+            }
+          ]
+        },
+        {
+          "name": "table",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                18,
+                -6
+              ],
+              "size": [
+                14,
+                4,
+                12
+              ],
+              "uv": [
+                0,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "name": "core_float",
+          "parent": "root",
+          "pivot": [
+            0,
+            27,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                25,
+                -2
+              ],
+              "size": [
+                4,
+                4,
+                4
+              ],
+              "uv": [
+                64,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "orbit_ring",
+          "parent": "root",
+          "pivot": [
+            0,
+            27,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                26.5,
+                -5
+              ],
+              "size": [
+                10,
+                1,
+                10
+              ],
+              "uv": [
+                64,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ground_sigil",
+          "parent": "root",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                6.05,
+                -6
+              ],
+              "size": [
+                12,
+                0,
+                12
+              ],
+              "uv": [
+                64,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fx_core",
+          "parent": "root",
+          "pivot": [
+            0,
+            27,
+            0
+          ]
+        },
+        {
+          "name": "fx_ingredient_origin",
+          "parent": "root",
+          "pivot": [
+            0,
+            23,
+            -5
+          ]
+        },
+        {
+          "name": "fx_orbit_center",
+          "parent": "root",
+          "pivot": [
+            0,
+            27,
+            0
+          ]
+        },
+        {
+          "name": "fx_convergence",
+          "parent": "root",
+          "pivot": [
+            0,
+            28,
+            0
+          ]
+        },
+        {
+          "name": "fx_impact",
+          "parent": "root",
+          "pivot": [
+            0,
+            22,
+            0
+          ]
+        },
+        {
+          "name": "fx_result",
+          "parent": "root",
+          "pivot": [
+            0,
+            31,
+            0
+          ]
+        },
+        {
+          "name": "fx_ground_sigil",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

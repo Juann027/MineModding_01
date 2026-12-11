@@ -60,6 +60,9 @@ jobs:
       - name: Dimension Rifter (modelo, animacoes e kit de GUI copiados das fontes, contratos conferidos)
         run: python3 tools/rifter/import_assets.py --check
 
+      - name: Arcane Forge (placeholders gerados em dia, ancoras e clips conferidos)
+        run: python3 tools/forge/make_placeholder_assets.py --check
+
       - name: Shaders fx (glslangValidator)
         run: |
           sudo apt-get install -y -q glslang-tools >/dev/null

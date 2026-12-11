@@ -1,0 +1,8 @@
+{
+  "_comment": "Etapa 4.18.2: receitas da Arcane Forge deste namespace (caminhos relativos a data/respectcraft/arcane_forge/, sem .json). As dev/forge/* sao FIXTURES provisorias (dev_only) sobre as reliquias de desenvolvimento: nenhum codigo as conhece pelo id. Formato em docs/RELIC_DEVELOPMENT_GUIDE.md (Arcane Forge).",
+  "recipes": [
+    "dev/forge/mastery_infusion",
+    "dev/forge/ember_refinement",
+    "dev/forge/starlit_synthesis"
+  ]
+}

@@ -3,6 +3,19 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Etapa 4.18.2: Arcane Forge (bancada física, sem release)
+
+- Bancada `respectcraft:arcane_forge` (1×1×2, GeckoLib, receita de criação: ouro, ametista, bigorna, obsidiana) com tela
+  própria pelo clique direito; o menu K não forja.
+- Receitas em dados (`data/<ns>/arcane_forge/`): evolução/criação, consumo por ingrediente, razão de XP, herança de
+  rolagens (keep/weighted/best/new), stats faltantes, fixos, especializações; protegida nunca consumida, equipada só com
+  `allow_equipped`.
+- Prévia determinística = resultado; transação num tick com diário `respectcraft:arcane_forge` (confirmação duplicada =
+  uma saída); interrupções antes da confirmação não consomem nada.
+- Nove fases de apresentação e sete âncoras `fx_*` para a 4.18.3; modelo/animações/texturas provisórios
+  (`tools/forge/make_placeholder_assets.py`, `--check` no CI). Fixtures `respectcraft:dev/forge/*`.
+- `/respectcraft forge check|recipes|journal|plan|anim`; `ArcaneForgeSelfTest`.
+
 ## Não lançado — Etapa 4.18.1.1: Relic Mastery Final Hardening & Consolidation (sem release)
 
 - Jogador em criativo/espectador não ganha XP de relíquia por jogo (recusa `game_mode`); override de desenvolvimento

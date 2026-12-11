@@ -71,6 +71,7 @@ public final class SelfTest {
             ElementalSelfTest.run(f);
             ScalingSelfTest.run(f);
             RelicSelfTest.run(f);
+            ArcaneForgeSelfTest.run(f);
             QuestSelfTest.run(f);
             ArcaneSelfTest.run(f);
             RifterSelfTest.run(f);

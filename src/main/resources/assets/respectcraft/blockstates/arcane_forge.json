@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=north,half=upper": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=south,half=lower": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=south,half=upper": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=east,half=lower": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=east,half=upper": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=west,half=lower": {
+      "model": "respectcraft:block/arcane_forge"
+    },
+    "facing=west,half=upper": {
+      "model": "respectcraft:block/arcane_forge"
+    }
+  }
+}

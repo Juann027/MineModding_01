@@ -61,6 +61,8 @@ public final class RespectCraft {
         // Etapa 4.15.6: expansao Anomalous do Time Warp (blocos/itens/agua/armaduras; texturas geradas no cliente).
         com.respectcraft.anomalous.Anomalous.register(modBus);
         com.respectcraft.rifter.DimensionRifter.register(modBus);
+        // Etapa 4.18.2: Arcane Forge fisica (bloco 1x2, block entity, item, menu).
+        com.respectcraft.relic.forge.ArcaneForge.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -73,6 +75,7 @@ public final class RespectCraft {
         com.respectcraft.registry.ModLootFunctions.FUNCTIONS.register(modBus);
         com.respectcraft.relic.ability.RelicAbilityTypes.bootstrap();
         com.respectcraft.relic.Relics.bootstrap();
+        com.respectcraft.relic.forge.ForgeRecipes.bootstrap();
         com.respectcraft.status.StatusProviders.register(id("relics"), com.respectcraft.relic.RelicStatusProvider::collect);
         PlayerAnimations.bootstrap();
         Finishers.bootstrap();
@@ -203,6 +206,7 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.bounty.BountyService::onLogout);
         // Etapa 4.14: reliquias (acervo, tres slots, habilidades, visual publico).
         modBus.addListener(com.respectcraft.network.RelicNetworking::register);
+        modBus.addListener(com.respectcraft.network.ForgeNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onLogin);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onRespawn);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onChangedDimension);

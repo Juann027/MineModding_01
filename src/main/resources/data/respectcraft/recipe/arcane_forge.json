@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "N": { "item": "minecraft:anvil" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "pattern": ["GAG", "ANA", "OOO"],
+  "result": { "count": 1, "id": "respectcraft:arcane_forge" }
+}

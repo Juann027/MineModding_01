@@ -132,5 +132,20 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("rifter_session",
                     () -> AttachmentType.builder(com.respectcraft.rifter.RiftSession::new).build());
 
+    /**
+     * Etapa 4.18.2: diario da Arcane Forge (serial da semente das previas + ultimas transacoes, para recusar confirmacao
+     * repetida). Salvo e copiado na morte; nunca guarda reliquias. Id e campos ({@code serial}, {@code recent}: {@code digest},
+     * {@code recipe}, {@code result}, {@code consumed}, {@code time}) sao persistentes.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.relic.forge.ForgeJournal>> ARCANE_FORGE =
+            ATTACHMENT_TYPES.register("arcane_forge",
+                    () -> AttachmentType.builder(com.respectcraft.relic.forge.ForgeJournal::new)
+                            .serialize(com.respectcraft.relic.forge.ForgeJournal.CODEC).copyOnDeath().build());
+
+    /** Etapa 4.18.2: bancada aberta e limitador de pedidos da Arcane Forge. Sem serializador: nunca salvo. */
+    public static final Supplier<AttachmentType<com.respectcraft.relic.forge.ForgeService.Session>> ARCANE_FORGE_SESSION =
+            ATTACHMENT_TYPES.register("arcane_forge_session",
+                    () -> AttachmentType.builder(com.respectcraft.relic.forge.ForgeService.Session::new).build());
+
     private ModAttachments() {}
 }

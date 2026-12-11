@@ -1018,6 +1018,70 @@ public final class RelicService {
         return index >= 0 ? l.storage.get(index) : ItemStack.EMPTY;
     }
 
+    // ------------------------------------------------------------------ Arcane Forge (Etapa 4.18.2)
+
+    /**
+     * Aplica uma transacao da Arcane Forge no acervo, num so passo (o {@code ForgeService} chama depois de recalcular o
+     * plano e conferir a impressao). Confere antes de mudar qualquer coisa: cada copia tem de estar no acervo de QUEM
+     * PEDIU (equipada ou no cofre; nunca na fila), pelo {@link #stackOf}. Depois: consumidas saem (equipada consumida =
+     * desequipada antes), o primario recebe a copia nova (mesma identidade) e a copia criada vai para o cofre ou para a
+     * fila pendente (nunca apagada). Primario equipado cuja definicao mudou volta ao acervo (o jogador equipa de novo).
+     * Tudo no mesmo tick e nos attachments do mesmo jogador: nao ha meio-termo para recuperar.
+     *
+     * @return {@code OK} ou {@code NOT_FOUND} (nada mudou)
+     */
+    public static RelicRules.Result applyForge(ServerPlayer player, UUID primary, RelicInstance primaryAfter, List<UUID> consume,
+                                               RelicInstance created) {
+        RelicLoadout l = get(player);
+        for (UUID id : consume) if (stackOf(l, id).isEmpty()) return RelicRules.Result.NOT_FOUND;
+        if (primary != null && (stackOf(l, primary).isEmpty() || primaryAfter == null || !primaryAfter.instanceId().equals(primary))) {
+            return RelicRules.Result.NOT_FOUND;
+        }
+        if (new HashSet<>(consume).size() != consume.size() || (primary != null && consume.contains(primary))) return RelicRules.Result.NOT_FOUND;
+        boolean visual = false;
+        for (UUID id : consume) {
+            int slot = l.equippedSlotOf(id);
+            if (slot >= 0) {
+                ItemStack stack = l.equipped[slot];
+                l.equipped[slot] = ItemStack.EMPTY;
+                unequipped(player, slot, stack);
+                visual = true;
+            } else {
+                l.storage.remove(l.storageIndexOf(id));
+            }
+        }
+        if (primary != null) {
+            int slot = l.equippedSlotOf(primary);
+            ItemStack stack = stackOf(l, primary);
+            RelicInstance before = RelicItems.instance(stack);
+            boolean redefined = before != null && !before.definition().equals(primaryAfter.definition());
+            if (slot >= 0 && redefined) {
+                l.equipped[slot] = ItemStack.EMPTY;
+                unequipped(player, slot, stack);
+                stack.set(ModDataComponents.RELIC.get(), primaryAfter);
+                putAway(l, stack);
+            } else {
+                stack.set(ModDataComponents.RELIC.get(), primaryAfter);
+            }
+            if (slot >= 0) visual = true;
+        }
+        if (created != null) {
+            ItemStack one = RelicItems.stack(created);
+            if (l.holds(created.instanceId())) {
+                UUID fresh = UUID.randomUUID();
+                RespectCraft.LOGGER.warn("Arcane Forge result #{} of {} collided with a held copy; stored as #{}", created.instanceId(),
+                        player.getGameProfile().getName(), fresh);
+                one.set(ModDataComponents.RELIC.get(), created.withInstanceId(fresh));
+            }
+            putAway(l, one);
+        }
+        changed(player, visual);
+        return RelicRules.Result.OK;
+    }
+
+    /** A copia esta equipada (para o plano da forja; so o acervo de quem pediu). */
+    public static boolean isEquipped(RelicLoadout l, UUID id) { return id != null && l.equippedSlotOf(id) >= 0; }
+
     // ------------------------------------------------------------------ fontes de XP por evento
 
     /** Quest concluida ({@code QuestCompletedEvent}). */

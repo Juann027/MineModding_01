@@ -199,6 +199,10 @@ Curvas, tetos de nível, custo/economia de transferência de XP e de duplicatas.
 
 ## 3. Etapa 4.18.2 — Arcane Forge (criação e fusão)
 
+> **Implementada** (sem release) como **bancada física** 1×1×2 (emenda do dono: não é mais subvista do menu K). Handoff
+> `docs/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`. Receitas em `data/<ns>/arcane_forge/` (não em `relics/recipes/`),
+> diário `respectcraft:arcane_forge`, transação num tick. O texto abaixo é o plano original, mantido como histórico.
+
 Depende de: 4.18.0 (acervo exclusivo, classificações), 4.18.1 (requisitos de progressão/qualidade).
 
 Contratos prontos da 4.18.1 (só leitura, nada consome): `RelicRequirement` (ingrediente por relíquia/tipo/nível/patente/

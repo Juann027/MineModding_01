@@ -1,0 +1,12 @@
+{
+  "_comment": "Fixture (4.18.2): evolucao com heranca da melhor rolagem. Primario e doador (mesma definicao, consumido) contribuem rolagens ('best'); um catalisador e consumido; 25% da XP do doador chega ao primario. Nada e sorteado.",
+  "id": "respectcraft:dev/forge/ember_refinement",
+  "mode": "evolve",
+  "dev_only": true,
+  "inputs": [
+    { "role": "primary", "requirement": { "relic": "respectcraft:dev/mastery/ember_focus", "unprotected": false }, "weight": 1 },
+    { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/ember_focus" }, "consume": true, "xp": true, "weight": 1 },
+    { "role": "catalyst", "requirement": { "relic": "respectcraft:dev/materials/binding_catalyst" }, "consume": true }
+  ],
+  "output": { "xp_ratio": 0.25, "rolls": "best", "specializations": "keep" }
+}

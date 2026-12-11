@@ -50,7 +50,7 @@ public final class RelicRng {
     }
 
     /** Mistura estavel (String.hashCode e especificado; o resto e o finalizador do SplitMix64). */
-    static long mix(long seed, String salt) {
+    public static long mix(long seed, String salt) {
         long z = seed ^ (0x9E3779B97F4A7C15L * (salt.hashCode() + 0x632BE59BD9B4E019L));
         z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
