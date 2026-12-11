@@ -1,7 +1,8 @@
 # Handoff — Etapa 4.18.1: Relic Mastery, Progression, Specialization & Attribute Scaling
 
-Branch: `ccr-0df4ad63-loyta2` (a partir da `main` em `f712f367`). `mod_version` continua `0.6.0` (nenhuma release
-pedida); sem merge na `main`. Sem dependências novas. Plano de origem: seção 2 de
+Branch: `ccr-0df4ad63-loyta2` (a partir da `main` em `f712f367`), aceita provisoriamente pelo dono; endurecida e
+consolidada na `main` pela **Etapa 4.18.1.1** (branch `claude/sweet-allen-txyjcm`, seção 11). `mod_version` continua
+`0.6.0` (nenhuma release pedida). Sem dependências novas. Plano de origem: seção 2 de
 [`docs/RELIC_EVOLUTION_ROADMAP.md`](../RELIC_EVOLUTION_ROADMAP.md). Guias: [`RELIC_DEVELOPMENT_GUIDE.md`](../RELIC_DEVELOPMENT_GUIDE.md)
 (passo 6 reescrito) e [`ATTRIBUTE_SCALING_GUIDE.md`](../ATTRIBUTE_SCALING_GUIDE.md) (dono `RELIC`).
 
@@ -224,21 +225,25 @@ antiga gravada fica intacta.
 |---|---|
 | Dano/abate de si, aliado (time), animal domado/entidade própria | `xpRefusal` (dono de partes, `ScalingConditions.isAlly`) |
 | Fixtures, suportes de armadura | tag `respectcraft:no_relic_xp` |
-| Entidade invulnerável, jogador em criativo/espectador | recusado |
+| Entidade invulnerável, jogador **alvo** em criativo/espectador | recusado |
+| Jogador **portador** em criativo/espectador (4.18.1.1) | recusado (`GAME_MODE`) salvo o override de desenvolvimento `creative_xp` em `respectcraft-relics-server.toml` (padrão `false`; comandos de admin não passam por aqui) |
 | Efeitos de relíquia gerando XP (recursão) | `relicDamageDepth` (dano de relíquia nunca dá XP) |
 | Spawner/trial spawner | `Mob.getSpawnType()` = `SPAWNER`/`TRIAL_SPAWNER` → recusado salvo `allow_spawner` |
 | AFK | sem andar nem girar a câmera por 3 min → recusado salvo `allow_idle` |
 | Pacote repetido / clique repetido | `cooldown_ticks` por fonte (mesmo tick = `COOLDOWN`); ativa ainda passa pela recarga da habilidade |
-| Loop de dano/cura, mesmo alvo | `per_target_cap` (memória por alvo limitada: 64 entradas, 1 h, transitória) |
+| Loop de dano/cura, mesmo alvo | `per_target_cap` (4.18.1.1: memória `RelicTargetMemory` gravada no jogador, attachment `respectcraft:relic_xp_guard`, copiada na morte; chave cópia+fonte+alvo; 64 entradas, 1 h de jogo) |
 | Farm contínuo | `cap_per_minute`, `cap_per_hour` (janelas gravadas na cópia) |
-| Reconectar / trocar de encaixe | tetos ficam na cópia (`state`), não no jogador: relogar ou mover não zera minuto/hora |
+| Reconectar / trocar de encaixe / reiniciar / dimensão / morte | minuto/hora ficam na cópia (`state`); o teto por alvo (4.18.1.1) fica no jogador, chaveado pelo **id da cópia** (não pelo encaixe): nada disso zera nenhum teto (validado com reinício real) |
 | Dano de queda/fogo para `damage_taken` | só com atacante vivo |
 | Dano de chefe absurdo | limitado à vida máxima do alvo |
 
-**Limitações honestas:** AFK com corrente de água/carrinho conta como movimento; girar a câmera num macro não é
-detectado; a memória por alvo zera ao relogar (os tetos por minuto/hora não); atacante em criativo ganha XP; XP de
-dimensão depende só de intervalo/teto (ida e volta repetida é limitada, não proibida). Nenhuma varredura de entidades
-nem histórico sem limite foi criado.
+**Limitações honestas (revisadas na 4.18.1.1):** AFK com corrente de água/carrinho conta como movimento; girar a
+câmera num macro não é detectado (sem detecção invasiva de AFK, por decisão); a memória por alvo guarda só as 64
+entradas mais recentes por jogador — alternar entre mais de 64 alvos distintos dentro de uma hora faz o mais antigo
+sair (os tetos por minuto/hora da cópia continuam valendo, então o ganho total segue limitado); entidade que muda de UUID
+(nova invocação) é alvo novo; XP de dimensão depende só de intervalo/teto (ida e volta repetida é limitada, não
+proibida); o relógio é o tempo de jogo do servidor (o `/time` não o mexe). Nenhuma varredura de entidades nem histórico
+sem limite foi criado.
 
 ## 4. Contratos para a Etapa 4.18.2 (Arcane Forge)
 
@@ -330,7 +335,10 @@ servidor (comandos de diagnóstico como conferência).
 | — | Oito encaixes | depois do reinício, 8/8 (3 primárias + Dawn Lantern, Resonance Prism, Kinetic Aegis, Stride Band, Volt Coil); segunda cópia das fixtures recusada `UNIQUE_EQUIPPED`; um golpe deu XP só a Ember e Prism (fonte `damage_dealt`), não a Still Heart nem Dawn Lantern | `14_eight_slots_after_restart.jpg` |
 | — | WORLD e SCREEN | SCREEN: todas as telas acima. WORLD (config recarregada no cliente da Bia): menu aberto no mundo, Body & Status com a passiva da relíquia ("Ember Focus [dev] · Ember Edge") e dicas | `15_world_mode_body_status_relic.jpg` |
 
-**Não validado com cliente real:** a seção Relics no modo WORLD (o xdotool não entrega clique/roda com o mouse preso
+> **Atualizado na 4.18.1.1 (seção 11):** a seção Relics no WORLD, o tooltip de camadas, o pacote desligado/religado com o
+> mundo real e o desempenho foram validados/medidos. O parágrafo abaixo é o registro da 4.18.1.
+
+**Não validado com cliente real (na 4.18.1):** a seção Relics no modo WORLD (o xdotool não entrega clique/roda com o mouse preso
 pelo jogo nesta máquina, então não deu para girar o arco até ela; o desenho é o mesmo `RelicsView` das duas cascas);
 o tooltip de camadas ao passar o mouse na aba Stats (a linha de camadas e a prévia aparecem, o tooltip não abriu na
 captura); pacote forjado de um jogador para a cópia de outro (garantido por construção: o servidor só procura o id
@@ -338,6 +346,8 @@ no acervo de quem mandou); desligar/religar o pacote `mastery_dev` com o mundo a
 `heal_ally`, `quest_completed`, `dimension_entered` e `boss_participation` em jogo (só pelo self-test e `xptest`).
 
 ### 8.3 Desempenho
+
+> **Medido na 4.18.1.1** (seção 11.3). Registro original da 4.18.1:
 
 **Não medido.** Não houve medição de MSPT/tempo de tick nesta sessão; nenhum número foi inventado. Por construção: XP
 só em eventos (dano, abate, ativação, conquista, missão, dimensão), nada por tick além do que já existia; a avaliação de
@@ -361,12 +371,12 @@ recebem `VisualSync` quando o estágio visual muda. Medir com vários jogadores 
 | Anti-exploit | Implementado · validado em parte (teto por alvo no cliente; o resto no self-test); limitações na seção 3 |
 | Transferência/duplicatas (contratos só leitura) | Implementado (puro) · validado no self-test · economia **planejada** (4.18.2) |
 | Evolução visual opcional respeitando visibilidade | Implementado · validado (cliente) · arte **placeholder** |
-| UI no menu K (Growth, Stats, Skills, caminhos) | Implementado · validado no SCREEN · WORLD **parcial** (Body & Status) |
+| UI no menu K (Growth, Stats, Skills, caminhos) | Implementado · validado no SCREEN e (4.18.1.1) no WORLD |
 | Fixtures A–F | **Experimental** (`mastery_dev`, `dev_only`) |
 | Persistência, migração, pacote desligado | Implementado · validado (reconexão e reinício; pacote desligado no self-test) |
 | Multiplayer (dois jogadores, mesma definição) | Validado (cliente) |
 | Comandos de desenvolvimento (permissão 2) | Implementado · usados na validação |
-| Desempenho | **Não medido** |
+| Desempenho | Medido na 4.18.1.1 (seção 11.3) |
 
 ## 9. Limitações e próximos passos
 
@@ -382,4 +392,140 @@ Campo `specializations` do Codec de `RelicInstance`; campos `curve`, `step`, `ta
 `name` (patente) de `progression`; `requires` das habilidades; `attribute_scaling`, `numeric`, `rounding` dos stats;
 chaves de janela `xp_last:`, `xp_win:`, `xp_sum:`, `xp_hwin:`, `xp_hsum:` + fonte na `state` da cópia; tipo de habilidade
 `respectcraft:timed_buff`; tag `respectcraft:no_relic_xp`; pacote `respectcraft:mastery_dev` e ids
-`respectcraft:dev/mastery/*`.
+`respectcraft:dev/mastery/*`. Etapa 4.18.1.1: attachment `respectcraft:relic_xp_guard` (lista de entradas `k`, `xp`,
+`t`; chave `<id da cópia>|<fonte>|<uuid do alvo>`), opção `creative_xp` de `respectcraft-relics-server.toml`, pacote de
+rede `respectcraft:relic_equipped` (não salvo; protocolo de relíquias `"4"`).
+
+
+## 11. Etapa 4.18.1.1 — Relic Mastery Final Hardening & Consolidation
+
+Branch `claude/sweet-allen-txyjcm`, criada do head aceito `a40cf3bb` da `ccr-0df4ad63-loyta2` (preservada, como todo o
+histórico). Sem feature nova, sem Forge, `mod_version` 0.6.0, sem release. Sessão de 2026-12-11.
+
+### 11.1 Defeitos confirmados e correções
+
+| # | Defeito (confirmado) | Correção |
+|---|---|---|
+| 1 | Jogador em criativo/espectador ganhava XP de jogo (só o **alvo** em criativo era recusado; espectador só no despacho por evento) | `RelicRules.gameModeEarnsXp` (puro, no self-test) em `RelicService.award` e `awardSource`; recusa `GAME_MODE`; override `creative_xp` (padrão desligado). Validado com golpes reais: sobrevivência +4 XP, criativo +0 (`xptest` → `game_mode`) |
+| 2 | Teto por alvo zerava ao relogar, reiniciar, morrer **e ao trocar de encaixe** (chave usava o número do slot; memória transitória) | `RelicTargetMemory` (puro, Codec, limitado a 64, uma hora) no attachment gravado `respectcraft:relic_xp_guard` (copiado na morte), chave pelo id da cópia e pelo dono das partes. Validado: Ember no teto de 40 e Prism no de 30 contra o mesmo zumbi continuaram em 40/130 depois de `stop` + novo servidor |
+| 3 | Cada golpe que dava XP reenviava o **acervo inteiro** (`LoadoutSync`): 3,4 KB com oito equipadas e cofre vazio, **13,9 KB** com 36 guardadas (e ~100 KB no limite configurável de 270) | XP só muda cópias equipadas: `flush` agora manda `RelicNetworking.EquippedSync` (só os oito encaixes, estado atual completo, nunca delta) e o cliente troca só a parte equipada (`RelicClientCache.receiveEquipped`). Mudanças de cofre, atributos e ações continuam no `LoadoutSync`. Protocolo de relíquias `"3"` → `"4"` |
+| 4 | `SPECIALIZE` com sucesso mandava dois `LoadoutSync` | um só (o de `specialize`) |
+| 5 | Teste visual: clique no modo cursor do menu K (Alt esquerdo + clique) nunca chegava ao jogo | **Não era defeito do menu nem da `RelicsView`:** o openbox do ambiente de teste tem o atalho padrão Alt+botão esquerdo = mover janela e engolia o clique (o hover funcionava). `tools/visual-test/openbox-rc.xml` sem esse atalho + `wclick`/`wscroll` em `helpers.sh` |
+
+Ferramenta de diagnóstico nova (permissão 2): `/respectcraft relic netstats [reset|<jogador>]` — contagem/taxa de
+`LoadoutSync`, `EquippedSync`, `VisualSync`, `Pulse` desde o reset (`RelicSyncStats`, contadores do servidor) e, com
+jogador, o tamanho real em bytes dos pacotes dele (codificados pelo `STREAM_CODEC`).
+
+Self-tests novos: regra de modo de jogo; `RelicTargetMemory` (soma, ida e volta do Codec = relogar/reiniciar, expira em
+uma hora, limite de 64, teto aplicado pelo motor); `EquippedSync` em ida e volta (posição dos encaixes, sem sobras);
+copia de outro jogador inalcançável por id (`RelicService.stackOf` só procura no acervo de quem mandou: pacote forjado de
+especialização/favorita/proteção/equipar com id alheio vira `UNKNOWN`/`NOT_FOUND`, nada muda).
+
+### 11.2 WORLD × SCREEN (clientes reais, Xvfb 1280×720, mundo isolado `run/smoke_worlds/hardening4181_1`)
+
+Diagnóstico: limitação do **ambiente de entrada automatizada** (atalho do gerenciador de janelas), não defeito do
+Holographic Menu nem regressão da `RelicsView`. Com o atalho removido, tudo abaixo foi feito **no modo WORLD** com
+cliques/rodas reais do modo cursor. Evidências em `docs/evidencias/stage4_18_1_1/`.
+
+| Verificação | Resultado | Evidência |
+|---|---|---|
+| Clique no modo cursor (criador → roleta → Hub, segundo clique do Continue na mesma janela de Alt) | OK | `01_world_cursor_click_creator_to_roulette.jpg` |
+| Seção Relics pelo chip, 8/8 equipadas, cofre 0/36 e 36/36 | OK | `02_world_relics_section.jpg` |
+| Aba Growth (nível, patente, barra, próxima patente) | OK | `03_world_growth_tab.jpg` |
+| Tooltip de camadas da propriedade (faixa, rolagem %, Rolled, With attributes, Effective, Next level) | OK | `04_world_stat_breakdown_tooltip.jpg` |
+| Habilidade travada (cadeado, título apagado) com rolagem da roda | OK | `05_world_locked_ability.jpg` |
+| Requisitos de especialização (dica com nível/tier e motivo em vermelho) | OK | `06_world_specialization_requirement.jpg` |
+| Escolha de caminho: 1º clique arma ("permanent for this copy"), 2º confirma; servidor grava `drift` | OK | `07_world_specialization_armed_then_chosen.jpg` |
+| Layout compacto e texto de progressão no nível máximo (12/12, fontes de XP encurtadas com reticências) | OK, nada vaza da coluna | `08_world_max_level_text_fit.jpg` |
+| Favorita + protegida pela UI, depois reconexão | mantidas | `09_world_favorite_protected_after_reconnect.jpg` |
+| SCREEN | validado na 4.18.1 (seção 8.2); nada de UI mudou nesta etapa | — |
+
+Observação de uso (não é defeito do mod): em ambientes de trabalho Linux cujo gerenciador de janelas usa Alt+arrastar
+(XFCE, openbox padrão, alguns KDE), o clique do modo cursor também é engolido; a tecla do modo cursor é reconfigurável
+nos controles (categoria RespectCraft).
+
+### 11.3 Desempenho e sincronização (medidos)
+
+Servidor dedicado de desenvolvimento + dois clientes com renderização por software **na mesma máquina** (CPU
+disputada: MSPT tem ruído de ±1 ms entre amostras). MSPT = `/neoforge tps` (média de 100 ticks); memória = heap vivo
+depois de `jcmd GC.run`; frequência/bytes = `/respectcraft relic netstats`. Ana e Bia com oito relíquias equipadas cada,
+cópias independentes (mesmas definições), Ana com 0 e depois 36 guardadas.
+
+| Cenário | MSPT | Pacotes de relíquia | Bytes por pacote | Heap vivo |
+|---|---|---|---|---|
+| Ocioso, menus fechados | 3,07–3,89 ms (20 TPS) | 0 em 46–51 s | — | 254 MB |
+| Combate real, 2 jogadores, ~1,5 golpe/s cada, 60 s (antes da correção 3) | 3,17–3,40 ms | 98 `LoadoutSync` (0,8/s por jogador), 18 `Pulse` | 3 408 (cofre vazio) / 13 870 (36 guardadas) | 254 → 253 MB |
+| Mesmo combate depois da correção 3 (Ana com 36 guardadas) | 4,26–4,59 ms* | **0** `LoadoutSync`, 99 `EquippedSync` | 3 388–3 402 | 233 → 231 MB |
+| Menu K aberto na seção Relics, ocioso, 30 s | 4,82 ms* | 0 | — | — |
+| Mudança de atributos (re-sorteio de admin) | — | 1 `LoadoutSync` (escala recalculada: 4,068 → 4,264; rolagem intrínseca 3,146 igual) | 13 870 | — |
+| `VisualSync` | — | só ao equipar/mudar estágio/rastrear; 0 no combate | 352 | — |
+
+\* Medições depois de reiniciar o servidor com os dois clientes recém-abertos (JIT/carregamento) e mesma CPU que eles; o
+ocioso medido logo antes, na mesma sessão, deu 3,07–3,65 ms. Nenhum custo de relíquia aparece acima do ruído; o
+servidor ficou em 20 TPS o tempo todo. Heap vivo estável (sem crescimento com o combate). Não houve otimização além da
+correção 3 (a única com evidência: tráfego proporcional ao tamanho do cofre a cada golpe).
+
+### 11.4 Persistência e regressão (validado nesta etapa)
+
+| Item | Como | Resultado |
+|---|---|---|
+| Saves antigos | `RelicSelfTest` (4.17.1 → 4.18.0, save adulterado) + Codec sem `specializations` | OK |
+| Identidade independente das cópias | Ana e Bia com as mesmas oito definições, ids diferentes, XP independente | OK |
+| Qualidade intrínseca | `surge_damage` intrínseco 3,146 igual em 3 reinícios, mudança de atributos e pacote desligado/religado | OK |
+| Progresso e especialização existentes | `progress` de 4 encaixes × 2 jogadores idêntico linha a linha antes/depois de desligar e religar `mastery_dev` (2 reinícios) | OK |
+| Pacote desligado | as 4 cópias `dev/mastery/*` ficaram nos encaixes como "definition unknown in this version: relic kept intact"; 27 definições carregadas | OK |
+| Reconexão e reinício | 3 reinícios do servidor, 2 reconexões de cliente | OK |
+| Relíquias sem progressão | `resonance_prism`, `kinetic_aegis`, `stride_band`, `volt_coil` equipadas o tempo todo | OK |
+| Favorita/protegida | ligadas pela UI no WORLD, mantidas depois da reconexão | OK |
+| Dono no servidor | self-test (id alheio inalcançável); pacote forjado de um cliente real **não** foi enviado (exigiria cliente modificado) | por construção + self-test |
+| Dimension Rifter Phases 1–2.1 e o resto do Core | teste de fumaça completo (Rifter `probe`, censos, regiões) | OK |
+
+### 11.5 Contratos reutilizáveis para a Etapa 4.18.2 (exatos)
+
+Todos puros ou só leitura; nenhum consome nada.
+
+- `RelicRequirement` — `record RelicRequirement(Optional<ResourceLocation> relic, Optional<RelicKind> kind, int minLevel,
+  Optional<String> rank, double minQuality, Optional<String> specialization, boolean unprotected)`, `CODEC`;
+  `Result test(RelicDefinition, RelicInstance)` e `static Result testAll(List<RelicRequirement>, List<RelicDefinition>,
+  List<RelicInstance>)`; `Result` = `OK`, `UNKNOWN_DEFINITION`, `WRONG_RELIC`, `WRONG_KIND`, `LEVEL`, `RANK`, `QUALITY`,
+  `SPECIALIZATION`, `PROTECTED` (o primeiro motivo de recusa).
+- `RelicTransfer.plan(RelicDefinition targetDef, RelicInstance target, List<Donor> donors, Policy policy)` →
+  `Plan(Refusal refusal, int gained, int levelBefore, int levelAfter, long overflow, List<UUID> accepted)`;
+  `Donor(RelicDefinition def, RelicInstance instance, boolean equipped)`; `Policy(double ratio /*0..1*/, boolean
+  crossDefinition, boolean allowEquipped)`; `Refusal` = `OK`, `NO_TARGET`, `TARGET_UNKNOWN`, `TARGET_NO_PROGRESSION`,
+  `TARGET_MAX_LEVEL`, `DONOR_UNKNOWN`, `SAME_COPY`, `DUPLICATE_DONOR`, `DIFFERENT_DEFINITION`, `DONOR_PROTECTED`,
+  `DONOR_EQUIPPED`, `NOTHING_TO_TRANSFER`. A **receita** fornece a `Policy` (nenhuma razão universal; ver a direção do
+  dono em `docs/RELIC_EVOLUTION_ROADMAP.md` §3).
+- `RelicProgression.addXp(RelicProgressionDef, int current, long amount)` (saturado), `level(def, instance)`,
+  `xpToReach(progression, level)`, `maxXp(progression)`, `specializations(def, instance)`, `visualStage(def, instance)`.
+- `RelicInstance.withXp(int)`, `withSpecializations(List<String>)`, `withState(Map)`, `withInstanceId(UUID)` — mudam só o
+  campo pedido (id, sementes, rolagens, origem intactos).
+- `RelicUnlocks.status(RelicDefinition, RelicAbilityDef, RelicUnlock.Progress)` → `RelicUnlock.Status`;
+  `RelicSpecializationDef.check(RelicProgressionDef, Collection<String> chosen, String path, int level)` → `Check`
+  (`OK`, `UNKNOWN`, `ALREADY_CHOSEN`, `TIER_TAKEN`, `LEVEL`, `RANK`, `REQUIRES`, `EXCLUDED`).
+- `RelicService.stackOf(RelicLoadout, UUID)` — único caminho de pedido do cliente até uma cópia (só o acervo do
+  remetente). A transação da Forge deve achar ingredientes por ele.
+- `RelicService.syncOwner` (acervo mudou: consumo/saída) × `RelicService.syncEquipped` (só encaixes).
+- `RelicRng` (só `SplittableRandom`) para a semente determinística da prévia: derivar de ids/sementes dos ingredientes +
+  id da receita.
+- Flags `RelicInstance.FAVORITE`/`PROTECTED` (protegida nunca é ingrediente consumido).
+
+### 11.6 Verificações rodadas nesta etapa
+
+`./gradlew build` OK; `bash .github/scripts/server-smoke-test.sh` OK (`RespectCraft self-test: OK`, inclui
+`RelicSelfTest` e `RelicMasterySelfTest` com os testes novos; mundo novo em `run/smoke_worlds/`); `bbsync.py`,
+`test_export.py`, `make_sigils.py --check`, `make_icons.py --check`, `test_rigkit.py`, `validate_rig.py --repo`,
+`strawberry_finishers.py --check`, `test_scenekit.py`, `make_templates.py --check`, `make_relic_assets.py --check`,
+`import_pack.py relic_packs/experimental --check`, `import_kit.py --check`, `rifter/import_assets.py --check`,
+`anomalous/make_content.py --check` OK. `check_shaders.py` e o Blockbench web ficam com o CI (sem `glslangValidator`
+nem Blockbench nesta máquina). CI do GitHub: ver o PR de consolidação.
+
+### 11.7 Limitações que continuam
+
+- Teto por alvo: só as 64 entradas mais recentes por jogador (seção 3); AFK por corrente de água/carrinho/macro de câmera.
+- `heal_ally`, `quest_completed`, `dimension_entered`, `boss_participation` só pelo self-test/`xptest` (sem emissor ou sem
+  cenário real nesta etapa).
+- Pacote forjado de cliente modificado não testado ao vivo (garantia por construção + self-test).
+- MSPT medido em máquina com clientes de software disputando CPU; sem servidor de produção.
+- Números das fixtures continuam de validação; reset de especialização continua só admin (provisório).
+- Sem Forge, transferência, consumo, receitas (4.18.2 não iniciada).

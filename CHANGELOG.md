@@ -3,7 +3,20 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
-## Não lançado — Etapa 4.18.1: Relic Mastery & Progression (branch, sem release)
+## Não lançado — Etapa 4.18.1.1: Relic Mastery Final Hardening & Consolidation (sem release)
+
+- Jogador em criativo/espectador não ganha XP de relíquia por jogo (recusa `game_mode`); override de desenvolvimento
+  `creative_xp` em `respectcraft-relics-server.toml` (padrão desligado).
+- Teto por alvo (`per_target_cap`) gravado no jogador (attachment novo `respectcraft:relic_xp_guard`, limitado a 64
+  entradas/uma hora), chaveado pela cópia: trocar de encaixe, relogar, reiniciar, mudar de dimensão ou morrer não o zera.
+- XP de combate sincroniza só os oito encaixes (`EquippedSync`, ~3,4 KB) em vez do acervo inteiro (13,9 KB com 36
+  guardadas); especialização manda um pacote em vez de dois. Protocolo de rede das relíquias `"4"`.
+- `/respectcraft relic netstats [reset|<jogador>]` (diagnóstico de frequência e tamanho dos pacotes).
+- Teste visual: openbox sem o atalho Alt+clique (o clique do modo cursor do menu K não chegava ao jogo); `wclick`/`wscroll`.
+- Documentação: hardening, medições e contratos da 4.18.2 no handoff 4.18.1 (seção 11); direção provisória do dono para a
+  Arcane Forge e política de placeholders no `RELIC_EVOLUTION_ROADMAP.md`.
+
+## Não lançado — Etapa 4.18.1: Relic Mastery & Progression (consolidada na 4.18.1.1, sem release)
 
 Framework de progressão por cópia de relíquia, só com conteúdo provisório. Sem mudança de `mod_version`; sem dependências.
 Handoff `docs/handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`.

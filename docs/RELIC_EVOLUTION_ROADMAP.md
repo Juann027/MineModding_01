@@ -158,7 +158,7 @@ Capacidade padrão do acervo com materiais; layout de teclas para ativas; limite
 Depende de: 4.18.0 (categorias). Auditar e **estender** `RelicProgression`/`RelicProgressionDef` (já há XP por cópia,
 curva, patentes, fontes com `cooldownTicks`/`capPerMinute` e guarda contra recursão), sem reescrever.
 
-> **Estado (branch `ccr-0df4ad63-loyta2`, sem merge nem release):** implementada como framework, com fixtures
+> **Estado (consolidada na `main` pela Etapa 4.18.1.1, sem release; `mod_version` 0.6.0):** implementada como framework, com fixtures
 > provisórias `respectcraft:dev/mastery/*` (pacote `mastery_dev`). Handoff
 > [`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`](handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md)
 > (esquemas, anti-exploit, contratos da 4.18.2, validação). Tudo do "Planejado" abaixo existe; o "Adiado" continua
@@ -232,6 +232,42 @@ nunca "nenhum"; prévia estável; regras puras no `RelicSelfTest`.
 ### Aguarda aprovação do dono
 
 Economias destrutivas de upgrade, custos de desmontagem, taxas e chances de falha.
+
+### Direção provisória do dono (registrada na Etapa 4.18.1.1)
+
+A Arcane Forge **não** impõe uma razão universal de transferência de XP, uma fórmula universal de herança de qualidade
+nem uma política universal de consumo. Cada **receita** declara:
+
+| Campo da receita (proposta) | O que decide |
+|---|---|
+| razão de transferência de XP | quanto da XP das doadoras vira XP da saída (`RelicTransfer.Policy.ratio`) |
+| transferência entre definições | se doadoras de outra definição valem (`Policy.crossDefinition`) |
+| consumo por ingrediente | cada ingrediente é **consumido** ou **mantido** (ex.: catalisador mantido) |
+| herança das rolagens intrínsecas | direta por propriedade, ponderada, fixa, ou nova rolagem **só se a receita pedir** |
+| herança de XP | nenhuma, da base, soma com razão, maior, ponderada |
+| herança de especialização | mantém, limpa, mapeia caminho → caminho, fixa |
+| requisitos | qualidade e progressão por ingrediente (`RelicRequirement`) |
+| propriedades fixas da saída | stats/caminhos/estágio fixados pela receita |
+| herança ponderada | pesos por ingrediente para cada propriedade |
+| identidade e transformação | mantém o id da cópia (evolução) ou cria cópia nova (fusão/criação) |
+
+Direção de segurança padrão (vale enquanto o dono não decidir outra coisa):
+
+- relíquia **protegida** nunca é consumida;
+- relíquia **equipada** não é consumida por padrão (a receita precisa permitir, e a transação confere de novo);
+- receita de **evolução** que preserva uma relíquia preserva identidade (id da cópia), sementes e rolagens intrínsecas,
+  salvo definição explícita da receita;
+- **prévia** nunca modifica nem consome nada; prévias repetidas com as mesmas entradas dão o mesmo resultado
+  (semente derivada dos ids/sementes dos ingredientes + id da receita);
+- nenhuma economia permanente ou regra destrutiva de upgrade está decidida; sem chance aleatória de falha na criação.
+
+A política atual de reset de especialização (só comando de admin, sem custo) continua **provisória**.
+
+### Política de placeholders (4.18.2, 4.18.3 e 4.18.4)
+
+Só conteúdo experimental existente e fixtures de desenvolvimento removíveis (`dev_only`). Nada de assets finais do dono,
+artefatos de franquias, coleções de produção, modelos ou texturas finais. Os assets visuais continuam substituíveis sem
+mudar dados mecânicos (definição → `visual`/`icon_texture`/`showcase`; rolagens, XP e ids independem da arte).
 
 ---
 
