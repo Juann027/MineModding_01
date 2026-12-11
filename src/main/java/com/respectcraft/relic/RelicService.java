@@ -216,8 +216,11 @@ public final class RelicService {
         if (request.action() == RelicNetworking.Action.SPECIALIZE) {
             RelicSpecializationDef.Check check = request.instance().map(id -> specialize(player, id, pathAt(player, id, request.arg())))
                     .orElse(RelicSpecializationDef.Check.UNKNOWN);
-            if (!check.ok()) player.displayClientMessage(Component.translatable(check.translationKey()), true);
-            syncOwner(player);
+            // sucesso: specialize() ja sincronizou (Etapa 4.18.1.1: um LoadoutSync por pedido, nao dois)
+            if (!check.ok()) {
+                player.displayClientMessage(Component.translatable(check.translationKey()), true);
+                syncOwner(player);
+            }
             return;
         }
         RelicRules.Result result = switch (request.action()) {
@@ -801,17 +804,21 @@ public final class RelicService {
         }
         RelicProgressionDef p = def.progression().get();
         if (!p.sources().containsKey(source)) return new RelicProgression.Award(0, state, RelicProgression.Refusal.UNKNOWN_SOURCE);
+        if (!gameModeEarnsXp(player)) return new RelicProgression.Award(0, state, RelicProgression.Refusal.GAME_MODE);
         if (xpRefusal(player, target)) return new RelicProgression.Award(0, state, RelicProgression.Refusal.INELIGIBLE);
         long now = player.level().getGameTime();
         RelicRuntime rt = runtime(player);
-        String targetKey = target == null ? null : slot + "|" + source + "|" + target.getUUID();
+        RelicTargetMemory memory = player.getData(com.respectcraft.registry.ModAttachments.RELIC_XP_GUARD);
+        // chave pela copia (nunca pelo encaixe) e pelo dono das partes: trocar de slot ou bater em outra parte nao zera
+        net.minecraft.world.entity.Entity owner = target == null ? null : com.respectcraft.finisher.FinisherParticipants.owner(target);
+        String targetKey = owner == null ? null : RelicTargetMemory.key(inst.instanceId(), source, owner.getUUID());
         // portoes com condicoes precisam do contexto do portador; sem portoes nada e avaliado (eventos de dano sao frequentes)
         int ceiling = p.gates().isEmpty() ? RelicProgression.maxXp(p) : gateCeiling(player, def, p, inst);
         RelicProgression.XpContext ctx = new RelicProgression.XpContext(fromSpawner(target), idle(player, rt, now),
-                targetKey == null ? RelicProgression.XpContext.NO_TARGET : rt.targetAwarded(targetKey, now), ceiling);
+                targetKey == null ? RelicProgression.XpContext.NO_TARGET : memory.awarded(targetKey, now), ceiling);
         RelicProgression.Award award = RelicProgression.award(p, inst.state(), source, amount, now, inst.xp(), ctx);
         if (award.xp() <= 0 || !apply) return award;
-        if (targetKey != null) rt.addTargetXp(targetKey, now, award.xp());
+        if (targetKey != null) memory.add(targetKey, now, award.xp());
         applyXp(player, slot, def, inst, inst.withState(award.state()).withXp(RelicProgression.addXp(p, inst.xp(), award.xp())));
         return award;
     }
@@ -826,7 +833,7 @@ public final class RelicService {
      * Cada copia tem os proprios tetos (gravados nela). Devolve a XP total distribuida.
      */
     public static int awardSource(ServerPlayer player, String source, double amount, net.minecraft.world.entity.Entity target) {
-        if (relicDamageDepth > 0 || !player.isAlive() || player.isSpectator()) return 0;
+        if (relicDamageDepth > 0 || !player.isAlive() || !gameModeEarnsXp(player)) return 0;
         RelicLoadout l = get(player);
         if (l.equippedCount() == 0) return 0;
         int total = 0;
@@ -852,6 +859,14 @@ public final class RelicService {
         if (t instanceof LivingEntity living && com.respectcraft.scaling.ScalingConditions.isAlly(player, living)) return true;
         if (t.getType().is(NO_RELIC_XP) || t.isInvulnerable()) return true;
         return t instanceof net.minecraft.world.entity.player.Player other && (other.isCreative() || other.isSpectator());
+    }
+
+    /**
+     * Criativo/espectador nunca ganham XP de jogo (Etapa 4.18.1.1), salvo o override de desenvolvimento
+     * {@code creative_xp} em {@code respectcraft-relics-server.toml}. Comandos de admin nao passam por aqui.
+     */
+    public static boolean gameModeEarnsXp(ServerPlayer player) {
+        return RelicRules.gameModeEarnsXp(player.isCreative(), player.isSpectator(), RelicConfig.creativeXp());
     }
 
     /** Criatura nascida de spawner/trial spawner (tipo de nascimento do NeoForge, salvo na entidade). */
@@ -990,8 +1005,12 @@ public final class RelicService {
         return index >= 0 && index < paths.size() ? paths.get(index).id() : "";
     }
 
-    /** Pilha de uma copia do jogador pelo id (equipada ou acervo; a fila pendente nao conta). */
-    static ItemStack stackOf(RelicLoadout l, UUID id) {
+    /**
+     * Pilha de uma copia do jogador pelo id (equipada ou acervo; a fila pendente nao conta). E o UNICO jeito de um pedido
+     * do cliente achar uma copia: so procura no acervo de quem mandou, entao um id de copia de outro jogador (pacote
+     * forjado) da {@code EMPTY} e a acao e recusada sem tocar em nada (conferido no {@code RelicMasterySelfTest}).
+     */
+    public static ItemStack stackOf(RelicLoadout l, UUID id) {
         if (id == null) return ItemStack.EMPTY;
         int slot = l.equippedSlotOf(id);
         if (slot >= 0) return l.equipped[slot];
@@ -1026,6 +1045,7 @@ public final class RelicService {
     // ------------------------------------------------------------------ rede
 
     public static void pulse(ServerPlayer player, int slot, int kind) {
+        RelicSyncStats.PULSE.incrementAndGet();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new RelicNetworking.Pulse(player.getId(), slot, kind));
     }
 
@@ -1083,6 +1103,12 @@ public final class RelicService {
     }
 
     public static void syncOwner(ServerPlayer player) {
+        RelicSyncStats.LOADOUT.incrementAndGet();
+        PacketDistributor.sendToPlayer(player, loadoutPayload(player));
+    }
+
+    /** O {@code LoadoutSync} completo do dono (tambem medido pelo {@code /respectcraft relic netstats}). */
+    static RelicNetworking.LoadoutSync loadoutPayload(ServerPlayer player) {
         RelicLoadout l = get(player);
         Evaluation eval = evaluate(player);
         List<RelicView> storage = new ArrayList<>(l.storage.size());
@@ -1100,11 +1126,11 @@ public final class RelicService {
             RelicInstance r = RelicItems.instance(s);
             if (r != null) pending.add(view(eval, r));
         }
-        PacketDistributor.sendToPlayer(player, new RelicNetworking.LoadoutSync(storage, equipped, l.hiddenMask, capacity(), pending,
-                l.visibility, l.conflict.ordinal()));
+        return new RelicNetworking.LoadoutSync(storage, equipped, l.hiddenMask, capacity(), pending,
+                l.visibility, l.conflict.ordinal());
     }
 
-    private static RelicNetworking.VisualSync visualOf(ServerPlayer player) {
+    static RelicNetworking.VisualSync visualOf(ServerPlayer player) {
         RelicLoadout l = get(player);
         List<RelicNetworking.VisualEntry> entries = new ArrayList<>();
         for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
@@ -1119,6 +1145,7 @@ public final class RelicService {
     }
 
     public static void broadcastVisual(ServerPlayer player) {
+        RelicSyncStats.VISUAL.incrementAndGet();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, visualOf(player));
     }
 
@@ -1179,6 +1206,7 @@ public final class RelicService {
 
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer target && get(target).equippedCount() > 0) {
+            RelicSyncStats.VISUAL.incrementAndGet();
             PacketDistributor.sendToPlayer(viewer, visualOf(target));
         }
     }

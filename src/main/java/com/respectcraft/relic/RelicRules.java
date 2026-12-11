@@ -95,6 +95,14 @@ public final class RelicRules {
     }
 
     /**
+     * Etapa 4.18.1.1: portador em criativo ou espectador nao ganha XP de progresso por jogo, salvo o override de
+     * desenvolvimento ({@code creative_xp}). Regra pura (no {@code RelicMasterySelfTest}).
+     */
+    public static boolean gameModeEarnsXp(boolean creative, boolean spectator, boolean devOverride) {
+        return devOverride || (!creative && !spectator);
+    }
+
+    /**
      * Encaixe automatico (botao Equip, {@code slot = -1}): o primeiro livre da primeira categoria, na ordem de preferencia
      * da definicao, em que a copia realmente pode entrar (ex.: primarias no limite de copias = tenta as secundarias).
      * {@code -1} = nenhuma.

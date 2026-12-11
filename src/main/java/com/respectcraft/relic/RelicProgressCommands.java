@@ -66,8 +66,39 @@ final class RelicProgressCommands {
                 .then(Commands.literal("snapshot").then(slot().executes(RelicProgressCommands::snapshot)))
                 .then(Commands.literal("xptest").then(slot().then(Commands.argument("source", StringArgumentType.word()).suggests(SOURCES)
                         .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0, 100000)).executes(RelicProgressCommands::xpTest)))))
+                .then(Commands.literal("netstats").executes(c -> netstats(c, null))
+                        .then(Commands.literal("reset").executes(c -> { RelicSyncStats.reset(); c.getSource().sendSuccess(() -> Component.literal("Relic sync counters reset."), false); return 1; }))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> netstats(c, EntityArgument.getPlayer(c, "player")))))
                 .then(Commands.literal("thresholds").then(Commands.argument("relic", ResourceLocationArgument.id()).suggests(RELICS)
                         .executes(RelicProgressCommands::thresholds)));
+    }
+
+    // ------------------------------------------------------------------ diagnostico de rede (Etapa 4.18.1.1)
+
+    /** Contadores de envio desde o reset e, com jogador, o tamanho real (bytes) do LoadoutSync e do VisualSync dele. */
+    private static int netstats(CommandContext<CommandSourceStack> c, ServerPlayer target) {
+        double s = RelicSyncStats.seconds();
+        long lo = RelicSyncStats.LOADOUT.get(), vi = RelicSyncStats.VISUAL.get(), pu = RelicSyncStats.PULSE.get();
+        c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "Relic sync in %.1fs: LoadoutSync %d (%.2f/s) · VisualSync %d (%.2f/s) · Pulse %d (%.2f/s)",
+                s, lo, lo / s, vi, vi / s, pu, pu / s)), false);
+        if (target != null) {
+            var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), target.registryAccess());
+            try {
+                com.respectcraft.network.RelicNetworking.LoadoutSync.STREAM_CODEC.encode(buf, RelicService.loadoutPayload(target));
+                int loadout = buf.writerIndex();
+                buf.clear();
+                com.respectcraft.network.RelicNetworking.VisualSync.STREAM_CODEC.encode(buf, RelicService.visualOf(target));
+                int visual = buf.writerIndex();
+                RelicLoadout l = RelicService.get(target);
+                c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                        "%s: LoadoutSync %d bytes (%d equipped, %d stored, %d pending) · VisualSync %d bytes",
+                        target.getGameProfile().getName(), loadout, l.equippedCount(), l.storage.size(), l.pending.size(), visual)), false);
+            } finally {
+                buf.release();
+            }
+        }
+        return (int) Math.min(Integer.MAX_VALUE, lo);
     }
 
     // ------------------------------------------------------------------ utilidades

@@ -164,7 +164,9 @@ public final class RelicProgression {
 
     /** Por que um premio foi recusado (ou {@code OK}). Mostrado pelo {@code /respectcraft relic xp test}. */
     public enum Refusal {
-        OK, UNKNOWN_SOURCE, BELOW_MINIMUM, COOLDOWN, MINUTE_CAP, HOUR_CAP, TARGET_CAP, SPAWNER, IDLE, MAX_LEVEL, GATE, ZERO, INELIGIBLE;
+        OK, UNKNOWN_SOURCE, BELOW_MINIMUM, COOLDOWN, MINUTE_CAP, HOUR_CAP, TARGET_CAP, SPAWNER, IDLE, MAX_LEVEL, GATE, ZERO, INELIGIBLE,
+        /** Etapa 4.18.1.1: o portador esta em criativo/espectador (sem o override {@code creative_xp}). */
+        GAME_MODE;
         public boolean ok() { return this == OK; }
         public String id() { return name().toLowerCase(Locale.ROOT); }
     }

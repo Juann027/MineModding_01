@@ -11,6 +11,8 @@ import com.respectcraft.relic.RelicMath;
 import com.respectcraft.relic.RelicProgression;
 import com.respectcraft.relic.RelicProgressionDef;
 import com.respectcraft.relic.RelicRequirement;
+import com.respectcraft.relic.RelicRules;
+import com.respectcraft.relic.RelicTargetMemory;
 import com.respectcraft.relic.RelicRng;
 import com.respectcraft.relic.RelicScaling;
 import com.respectcraft.relic.RelicSpecializationDef;
@@ -399,6 +401,28 @@ final class RelicMasterySelfTest {
         check(f, gate.xp() == 1 && RelicProgression.award(p, Map.of(), "open", 5.0, 100, ceilingNo, RelicProgression.XpContext.plain(ceilingNo)).refusal()
                 == RelicProgression.Refusal.GATE, "portao nao segurou a XP");
         check(f, RelicProgression.award(p, Map.of(), "open", 5.0, 100, max, plain).refusal() == RelicProgression.Refusal.MAX_LEVEL, "XP no nivel maximo");
+        // Etapa 4.18.1.1: criativo/espectador nao ganham XP, salvo o override de desenvolvimento
+        check(f, RelicRules.gameModeEarnsXp(false, false, false) && !RelicRules.gameModeEarnsXp(true, false, false)
+                && !RelicRules.gameModeEarnsXp(false, true, false) && RelicRules.gameModeEarnsXp(true, false, true),
+                "modo de jogo e XP de reliquia");
+        // memoria por alvo: chave pela copia (encaixe nao conta), sobrevive a ida e volta do Codec, uma hora, limitada
+        java.util.UUID copy = new java.util.UUID(1, 2), mob = new java.util.UUID(3, 4);
+        RelicTargetMemory mem = new RelicTargetMemory();
+        String key = RelicTargetMemory.key(copy, "s", mob);
+        mem.add(key, 1000, 5);
+        mem.add(key, 1100, 3);
+        check(f, mem.awarded(key, 1200) == 8, "memoria por alvo nao somou");
+        var memJson = RelicTargetMemory.CODEC.encodeStart(JsonOps.INSTANCE, mem).getOrThrow();
+        RelicTargetMemory memBack = RelicTargetMemory.CODEC.parse(JsonOps.INSTANCE, memJson).getOrThrow();
+        check(f, memBack.awarded(key, 1200) == 8, "teto por alvo zerou ao gravar/ler (relogar/reiniciar)");
+        check(f, memBack.awarded(key, 1000 + RelicProgression.HOUR) == 0, "janela por alvo nao expirou em uma hora");
+        RelicTargetMemory full = new RelicTargetMemory();
+        for (int k = 0; k < RelicTargetMemory.CAPACITY * 3; k++) full.add(RelicTargetMemory.key(copy, "s", new java.util.UUID(9, k)), 50, 1);
+        check(f, full.size() == RelicTargetMemory.CAPACITY, "memoria por alvo sem limite: " + full.size());
+        // o teto por alvo segue a memoria no motor puro
+        int seen = mem.awarded(key, 1200);
+        check(f, RelicProgression.award(p, Map.of(), "s", 50.0, 1200, 0, new RelicProgression.XpContext(false, false, seen, max)).refusal()
+                == RelicProgression.Refusal.TARGET_CAP, "teto por alvo da memoria gravada ignorado");
         // fontes de evento conhecidas pelo framework
         check(f, RelicXpSources.isEvent(RelicXpSources.KILL) && RelicXpSources.isEvent(RelicXpSources.QUEST_COMPLETED)
                 && !RelicXpSources.isEvent(RelicXpSources.HEAL_ALLY) && !RelicXpSources.isEvent("dash"), "classificacao das fontes de XP");

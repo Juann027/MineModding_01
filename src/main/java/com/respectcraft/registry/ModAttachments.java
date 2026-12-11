@@ -80,6 +80,16 @@ public final class ModAttachments {
                     () -> AttachmentType.builder(com.respectcraft.relic.RelicLoadout::new)
                             .serialize(com.respectcraft.relic.RelicLoadout.CODEC).copyOnDeath().build());
 
+    /**
+     * Etapa 4.18.1.1: memoria LIMITADA do {@code per_target_cap} das fontes de XP de reliquia (64 entradas, uma hora de
+     * jogo cada, chave pela copia). Gravada e copiada na morte: relogar/reiniciar/dimensao/morte nao zeram o teto por
+     * alvo. Nunca vai ao cliente. Id estavel.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.relic.RelicTargetMemory>> RELIC_XP_GUARD =
+            ATTACHMENT_TYPES.register("relic_xp_guard",
+                    () -> AttachmentType.builder(com.respectcraft.relic.RelicTargetMemory::new)
+                            .serialize(com.respectcraft.relic.RelicTargetMemory.CODEC).copyOnDeath().build());
+
     /** Etapa 4.14: estado transitorio das habilidades de reliquia (combos, protecoes). Sem serializador. */
     public static final Supplier<AttachmentType<com.respectcraft.relic.RelicRuntime>> RELIC_RUNTIME =
             ATTACHMENT_TYPES.register("relic_runtime",
