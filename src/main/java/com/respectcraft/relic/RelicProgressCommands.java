@@ -78,10 +78,10 @@ final class RelicProgressCommands {
     /** Contadores de envio desde o reset e, com jogador, o tamanho real (bytes) do LoadoutSync e do VisualSync dele. */
     private static int netstats(CommandContext<CommandSourceStack> c, ServerPlayer target) {
         double s = RelicSyncStats.seconds();
-        long lo = RelicSyncStats.LOADOUT.get(), vi = RelicSyncStats.VISUAL.get(), pu = RelicSyncStats.PULSE.get();
+        long lo = RelicSyncStats.LOADOUT.get(), eq = RelicSyncStats.EQUIPPED.get(), vi = RelicSyncStats.VISUAL.get(), pu = RelicSyncStats.PULSE.get();
         c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "Relic sync in %.1fs: LoadoutSync %d (%.2f/s) · VisualSync %d (%.2f/s) · Pulse %d (%.2f/s)",
-                s, lo, lo / s, vi, vi / s, pu, pu / s)), false);
+                "Relic sync in %.1fs: LoadoutSync %d (%.2f/s) · EquippedSync %d (%.2f/s) · VisualSync %d (%.2f/s) · Pulse %d (%.2f/s)",
+                s, lo, lo / s, eq, eq / s, vi, vi / s, pu, pu / s)), false);
         if (target != null) {
             var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), target.registryAccess());
             try {
@@ -90,10 +90,14 @@ final class RelicProgressCommands {
                 buf.clear();
                 com.respectcraft.network.RelicNetworking.VisualSync.STREAM_CODEC.encode(buf, RelicService.visualOf(target));
                 int visual = buf.writerIndex();
+                buf.clear();
+                com.respectcraft.network.RelicNetworking.EquippedSync.STREAM_CODEC.encode(buf,
+                        new com.respectcraft.network.RelicNetworking.EquippedSync(RelicService.loadoutPayload(target).equipped()));
+                int equippedBytes = buf.writerIndex();
                 RelicLoadout l = RelicService.get(target);
                 c.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                        "%s: LoadoutSync %d bytes (%d equipped, %d stored, %d pending) · VisualSync %d bytes",
-                        target.getGameProfile().getName(), loadout, l.equippedCount(), l.storage.size(), l.pending.size(), visual)), false);
+                        "%s: LoadoutSync %d bytes (%d equipped, %d stored, %d pending) · EquippedSync %d bytes · VisualSync %d bytes",
+                        target.getGameProfile().getName(), loadout, l.equippedCount(), l.storage.size(), l.pending.size(), equippedBytes, visual)), false);
             } finally {
                 buf.release();
             }

@@ -493,6 +493,15 @@ final class RelicMasterySelfTest {
         RelicNetworking.VisualSync.STREAM_CODEC.encode(rb2, vs);
         var vb = RelicNetworking.VisualSync.STREAM_CODEC.decode(rb2);
         check(f, vb.entries().get(0).stage() == -1 && vb.entries().get(1).stage() == 2, "estagio visual perdido na rede");
+        // Etapa 4.18.1.1: so os encaixes (XP de combate), na posicao certa, sem o cofre
+        List<Optional<RelicNetworking.RelicView>> slots = new java.util.ArrayList<>(java.util.Collections.nCopies(8, Optional.empty()));
+        slots.set(5, Optional.of(view));
+        ByteBuf b3 = Unpooled.buffer();
+        var rb3 = new net.minecraft.network.RegistryFriendlyByteBuf(b3, net.minecraft.core.RegistryAccess.EMPTY);
+        RelicNetworking.EquippedSync.STREAM_CODEC.encode(rb3, new RelicNetworking.EquippedSync(slots));
+        var eb = RelicNetworking.EquippedSync.STREAM_CODEC.decode(rb3);
+        check(f, eb.equipped().size() == 8 && eb.equipped().get(5).isPresent() && eb.equipped().get(4).isEmpty()
+                && eb.equipped().get(5).get().specChecks().equals(List.of(0, 3, 6)) && rb3.readableBytes() == 0, "EquippedSync perdeu encaixes");
     }
 
     // ------------------------------------------------------------------ contratos da Etapa 4.18.2 (so leitura)

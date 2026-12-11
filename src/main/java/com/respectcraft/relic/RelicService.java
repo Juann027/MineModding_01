@@ -1032,14 +1032,33 @@ public final class RelicService {
         awardSource(player, RelicXpSources.ADVANCEMENT, 1.0, null);
     }
 
-    /** Sincroniza com o dono se algum estado de copia mudou neste despacho. */
+    /**
+     * Sincroniza com o dono se algum estado de copia mudou neste despacho. Etapa 4.18.1.1: so XP de copias EQUIPADAS muda
+     * aqui, entao vai so a parte equipada ({@code EquippedSync}, ~3,4 KB com oito) e nao o acervo inteiro (13,9 KB com 36
+     * guardadas; ate ~100 KB no limite de 270) a cada golpe que da XP. Mudancas de cofre continuam no {@code LoadoutSync}.
+     */
     private static void flush(ServerPlayer player) {
         RelicRuntime rt = runtime(player);
         if (rt.get("dirty", 0) > 0) {
             rt.values.remove("dirty");
             get(player).revision++;
-            syncOwner(player);
+            syncEquipped(player);
         }
+    }
+
+    /** So os oito encaixes do dono (estado atual completo deles). */
+    public static void syncEquipped(ServerPlayer player) {
+        RelicSyncStats.EQUIPPED.incrementAndGet();
+        PacketDistributor.sendToPlayer(player, new RelicNetworking.EquippedSync(equippedViews(evaluate(player), get(player))));
+    }
+
+    private static List<Optional<RelicView>> equippedViews(Evaluation eval, RelicLoadout l) {
+        List<Optional<RelicView>> equipped = new ArrayList<>(RelicRules.EQUIP_SLOTS);
+        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+            RelicInstance r = RelicItems.instance(l.equipped[k]);
+            equipped.add(r == null ? Optional.empty() : Optional.of(view(eval, r)));
+        }
+        return equipped;
     }
 
     // ------------------------------------------------------------------ rede
@@ -1116,11 +1135,7 @@ public final class RelicService {
             RelicInstance r = RelicItems.instance(s);
             if (r != null) storage.add(view(eval, r));
         }
-        List<Optional<RelicView>> equipped = new ArrayList<>(RelicRules.EQUIP_SLOTS);
-        for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
-            RelicInstance r = RelicItems.instance(l.equipped[k]);
-            equipped.add(r == null ? Optional.empty() : Optional.of(view(eval, r)));
-        }
+        List<Optional<RelicView>> equipped = equippedViews(eval, l);
         List<RelicView> pending = new ArrayList<>(l.pending.size());
         for (ItemStack s : l.pending) {
             RelicInstance r = RelicItems.instance(s);

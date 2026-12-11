@@ -141,6 +141,28 @@ public final class RelicNetworking {
     }
 
     /**
+     * Servidor -> dono (Etapa 4.18.1.1): so os oito encaixes, sempre o estado ATUAL completo deles (nunca um delta sobre
+     * um estado anterior: chega em ordem depois de qualquer {@link LoadoutSync} e substitui so a parte equipada). Usado
+     * quando so a XP/nivel de copias equipadas mudou (fontes de XP de combate, ativacao): a XP nunca vai para copias
+     * guardadas, entao o cofre (ate 270 copias) nao precisa ir junto a cada golpe.
+     */
+    public record EquippedSync(List<Optional<RelicView>> equipped) implements CustomPacketPayload {
+        public static final Type<EquippedSync> TYPE = new Type<>(RespectCraft.id("relic_equipped"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EquippedSync> STREAM_CODEC = StreamCodec.of((b, p) -> {
+            for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) {
+                Optional<RelicView> v = k < p.equipped().size() ? p.equipped().get(k) : Optional.empty();
+                b.writeBoolean(v.isPresent());
+                v.ifPresent(view -> RelicView.CODEC.encode(b, view));
+            }
+        }, b -> {
+            List<Optional<RelicView>> equipped = new ArrayList<>(RelicRules.EQUIP_SLOTS);
+            for (int k = 0; k < RelicRules.EQUIP_SLOTS; k++) equipped.add(b.readBoolean() ? Optional.of(RelicView.CODEC.decode(b)) : Optional.empty());
+            return new EquippedSync(equipped);
+        });
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /**
      * Servidor -> dono: acervo e equipamento (so quando mudam). Etapa 4.18.0: oito encaixes (0..2 primarios, 3..7
      * secundarios), a fila pendente (acervo cheio), a visibilidade escolhida e o modo de conflito de ancora.
      */
@@ -267,9 +289,11 @@ public final class RelicNetworking {
     public static void register(RegisterPayloadHandlersEvent event) {
         // "2": Etapa 4.18.0 mudou os pacotes (oito encaixes, fila pendente, visibilidade, MOVE)
         // "3": Etapa 4.18.1 (progresso: previsao por stat, trava por habilidade, portao, estagio visual, SPECIALIZE)
-        var registrar = event.registrar("3");
+        // "4": Etapa 4.18.1.1 (EquippedSync: XP de combate sem reenviar o cofre)
+        var registrar = event.registrar("4");
         // Lambdas (nunca method reference) para o servidor dedicado nao carregar classes de cliente.
         registrar.playToClient(LoadoutSync.TYPE, LoadoutSync.STREAM_CODEC, (payload, context) -> RelicClientCache.receive(payload));
+        registrar.playToClient(EquippedSync.TYPE, EquippedSync.STREAM_CODEC, (payload, context) -> RelicClientCache.receiveEquipped(payload.equipped()));
         registrar.playToClient(VisualSync.TYPE, VisualSync.STREAM_CODEC,
                 (payload, context) -> RelicClientCache.receiveVisual(payload.entityId(), payload.entries(), payload.conflict()));
         registrar.playToClient(Pulse.TYPE, Pulse.STREAM_CODEC,
