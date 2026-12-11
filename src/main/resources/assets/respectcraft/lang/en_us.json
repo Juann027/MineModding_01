@@ -1201,6 +1201,7 @@
   "forge.respectcraft.ui.vault": "Relic vault",
   "forge.respectcraft.ui.close": "Close",
   "forge.respectcraft.ui.clear": "Clear",
+  "forge.respectcraft.ui.skip": "Skip",
   "forge.respectcraft.ui.confirm": "Forge",
   "forge.respectcraft.ui.confirm_again": "Click again",
   "forge.respectcraft.ui.no_recipes": "No recipes available",

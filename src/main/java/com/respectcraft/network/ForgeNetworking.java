@@ -29,7 +29,9 @@ public final class ForgeNetworking {
     private ForgeNetworking() {}
 
     /** Intencoes. Numeros na rede: novas acoes so no fim. */
-    public static final int ACTION_REFRESH = 0, ACTION_PREVIEW = 1, ACTION_CONFIRM = 2, ACTION_CANCEL = 3;
+    public static final int ACTION_REFRESH = 0, ACTION_PREVIEW = 1, ACTION_CONFIRM = 2, ACTION_CANCEL = 3,
+            /** Etapa 4.18.3: quem confirmou pula a cinematica (so encurta a apresentacao). */
+            ACTION_SKIP = 4;
 
     private static final StreamCodec<FriendlyByteBuf, List<UUID>> IDS = StreamCodec.of((buf, list) -> {
         buf.writeVarInt(list.size());

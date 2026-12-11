@@ -63,6 +63,8 @@ public final class ForgeService {
     public static void open(ServerPlayer player, ArcaneForgeBlockEntity be) {
         BlockPos pos = be.getBlockPos();
         if (player.isSpectator() || !inRange(player, pos)) return;
+        // Etapa 4.18.3: quem confirmou pula a cinematica clicando na bancada durante a sequencia longa (nada mais muda).
+        if (be.skip(player.getUUID())) return;
         if (be.phase().resting() && be.operator() == null) be.setPhase(ForgePhase.INTERACT);
         player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ArcaneForgeMenu(id, inv, pos),
                 Component.translatable("container.respectcraft.arcane_forge")), buf -> buf.writeBlockPos(pos));
@@ -107,6 +109,10 @@ public final class ForgeService {
             case ForgeNetworking.ACTION_CONFIRM -> confirm(player, be, request);
             case ForgeNetworking.ACTION_CANCEL -> {
                 be.release(player.getUUID(), true);
+                sendStatus(player, be);
+            }
+            case ForgeNetworking.ACTION_SKIP -> {
+                if (be.skip(player.getUUID())) RespectCraft.LOGGER.debug("Arcane Forge cinematic skipped at {}", pos.toShortString());
                 sendStatus(player, be);
             }
             default -> { }
@@ -191,6 +197,8 @@ public final class ForgeService {
                     result.specializations());
         }
         UUID primary = evolve ? request.inputs().get(recipe.primaryIndex()) : null;
+        // Etapa 4.18.3: a cena (so aparencia) sai ANTES do commit, porque as copias consumidas somem dele.
+        ForgeShow show = scene(player, recipe, plan, request.inputs(), result);
         RelicRules.Result applied = RelicService.applyForge(player, primary, evolve ? result : null, plan.consumed(), evolve ? null : result);
         if (!applied.ok()) {
             be.release(player.getUUID(), true);
@@ -199,7 +207,8 @@ public final class ForgeService {
         }
         journal.record(new ForgeJournal.Entry(plan.digest(), recipe.id(), result.instanceId(), plan.consumed(), now));
         be.release(player.getUUID(), false);
-        be.setPhase(ForgePhase.FUSING);
+        // So depois do commit: o efeito Calamidade e a cena da bancada nunca decidem nem mudam o resultado.
+        be.present(show, com.respectcraft.fx.ForgeFusionFx.start(player.serverLevel(), be, show).orElse(null));
         RelicDefinition def = Relics.get(result.definition());
         Component name = def == null ? Component.literal(result.definition().toString()) : Component.translatable(def.translationKey());
         RespectCraft.LOGGER.info("Arcane Forge: {} applied {} at {} -> {} #{} (consumed {}, retained {})", player.getGameProfile().getName(),
@@ -207,6 +216,36 @@ public final class ForgeService {
         reply(player, pos, true, Component.translatable(evolve ? "forge.respectcraft.msg.evolved" : "forge.respectcraft.msg.created", name),
                 result.instanceId());
         sendStatus(player, be);
+    }
+
+    /**
+     * Cena da apresentacao (Etapa 4.18.3): aparencia das pecas, familia e porte. Montada a partir das copias do proprio
+     * jogador ANTES do commit; nao leva stats nem ids de copias e nao decide nada de gameplay.
+     */
+    static ForgeShow scene(ServerPlayer player, ForgeRecipe recipe, ForgePlanner.Plan plan, List<UUID> ids, RelicInstance result) {
+        RelicLoadout l = RelicService.get(player);
+        boolean evolve = recipe.mode() == ForgeRecipe.Mode.EVOLVE;
+        RelicDefinition resultDef = Relics.get(result.definition());
+        List<List<String>> tags = new ArrayList<>();
+        if (resultDef != null) tags.add(resultDef.material().tags());
+        List<ForgeShow.Piece> inputs = new ArrayList<>();
+        for (int k = 0; k < ids.size() && inputs.size() < ForgeRecipe.MAX_INPUTS; k++) {
+            RelicInstance inst = RelicItems.instance(RelicService.stackOf(l, ids.get(k)));
+            if (inst == null) continue;
+            RelicDefinition def = Relics.get(inst.definition());
+            if (def != null) tags.add(def.material().tags());
+            inputs.add(piece(def, inst, plan.consumed().contains(inst.instanceId()), evolve && k == recipe.primaryIndex()));
+        }
+        ForgeFusion.Family family = ForgeFusion.family(recipe.presentation().family().orElse(null), tags);
+        ForgeFusion.Tier tier = ForgeFusion.tier(recipe.presentation().tier().orElse(null),
+                resultDef == null ? null : resultDef.rarity().name());
+        return new ForgeShow(family, tier, evolve, inputs, piece(resultDef, result, false, evolve), player.getUUID());
+    }
+
+    private static ForgeShow.Piece piece(@Nullable RelicDefinition def, RelicInstance inst, boolean consumed, boolean primary) {
+        float quality = def == null ? 0F : (float) Math.max(0, Math.min(1, com.respectcraft.relic.RelicQuality.aggregate(def, inst.rolls())));
+        int stage = def == null ? -1 : com.respectcraft.relic.RelicProgression.visualStage(def, inst);
+        return new ForgeShow.Piece(inst.definition(), inst.cosmeticSeed(), quality, stage, consumed, primary);
     }
 
     // ------------------------------------------------------------------ respostas
