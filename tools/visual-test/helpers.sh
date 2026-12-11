@@ -9,7 +9,9 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 # `start_display :99; start_display :98` permite dois clientes ao mesmo tempo (Etapa 2).
 start_display() {
   local d=${1:-$DISPLAY} size=${2:-854x480}
-  Xvfb "$d" -screen 0 "${size}x24" -nolisten tcp & sleep 2; DISPLAY=$d openbox & sleep 1
+  # openbox sem o atalho padrao Alt+clique (mover janela): ele engolia o clique do modo cursor do menu K no mundo
+  # (Alt esquerdo segurado), e o clique nunca chegava ao jogo (Etapa 4.18.1.1)
+  Xvfb "$d" -screen 0 "${size}x24" -nolisten tcp & sleep 2; DISPLAY=$d openbox --config-file "$REPO/tools/visual-test/openbox-rc.xml" & sleep 1
 }
 on() { local d=$1; shift; DISPLAY=$d "$@"; }   # roda um ajudante em outra tela: on :98 key F9
 
@@ -37,7 +39,10 @@ closeclient() { xdotool search --name "Minecraft NeoForge" | head -1 | xargs -I{
 hold() { xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1"; }   # segura uma tecla: hold w 2 (andar), hold shift 1
 look() { xdotool mousemove_relative -- "$1" "$2"; sleep 0.3; }      # move o olhar (pixels do mouse)
 
-key()  { xdotool key --delay 80 "$@"; sleep 0.4; }          # ex.: key F5; key F8; key F9
+key()  { xdotool key --delay 80 "$@"; sleep 0.4; }
+# Menu K no modo mundo: clique/roda pelo modo cursor (Alt esquerdo segurado). wclick x y [botao]; wscroll x y up|down n
+wclick()  { xdotool keydown Alt_L; sleep 0.5; xdotool mousemove "$1" "$2"; sleep 0.4; xdotool click "${3:-1}"; sleep 0.6; xdotool keyup Alt_L; sleep 1; }
+wscroll() { local b=4; [ "$3" = down ] && b=5; xdotool keydown Alt_L; sleep 0.5; xdotool mousemove "$1" "$2"; sleep 0.4; xdotool click --repeat "${4:-1}" --delay 150 $b; sleep 0.6; xdotool keyup Alt_L; sleep 1; }          # ex.: key F5; key F8; key F9
 shot() { import -window root "$OUT/$1.png"; }                # captura de tela (da tela de $DISPLAY)
 rec()  { ffmpeg -loglevel error -y -f x11grab -framerate 20 -video_size 854x480 -i "$DISPLAY" -t "$2" "$OUT/$1.mp4" & }
 # Folha de quadros: sheet <nome> <fps> <colunas>
