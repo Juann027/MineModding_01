@@ -118,8 +118,9 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   progresso, escala por atributo pelo dono `RELIC` do `scaling`, estágios visuais, aba Growth; fixtures
   `respectcraft:dev/mastery/*`) foi consolidada na `main` pela 4.18.1.1 (criativo sem XP, teto por alvo gravado por cópia,
   `EquippedSync`), sem release: handoff `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md` (seção 11).
-  As próximas (4.18.2–4.18.4: Arcane Forge, fusão cinematográfica, sinergias) são só plano em
-  `docs/RELIC_EVOLUTION_ROADMAP.md`.
+  A 4.18.2 (Arcane Forge: bancada física 1×2, receitas em dados, prévia determinística, transação num tick com diário,
+  placeholders) está implementada: handoff `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`. As próximas (4.18.3 fusão
+  cinematográfica, 4.18.4 sinergias) são só plano em `docs/RELIC_EVOLUTION_ROADMAP.md`.
 - **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
   `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
   `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só

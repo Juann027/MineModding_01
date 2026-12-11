@@ -412,3 +412,12 @@ funcionando e raridade), vitrine 3D persistente (girar arrastando, giro lento de
 (principal + abas Lore/Stats/Skills/Growth/Origin; comparação lado a lado de duplicatas em Stats). Sem campo de texto:
 o menu no mundo não captura o teclado, então a busca é pelos filtros. Placa larga (até 560) quando há espaço;
 estreita = sub-vistas Vault/Inspect.
+
+## Receitas da Arcane Forge (Etapa 4.18.2)
+
+Receita = JSON em `data/<ns>/arcane_forge/<caminho>.json`, listada em `data/<ns>/arcane_forge/index.json` (`recipes`).
+Campos: `mode` (`evolve`|`create`), `inputs` (1–6: `role`, `requirement` = `RelicRequirement`, `consume`, `xp`, `weight`,
+`specializations`), `output` (`relic`, `xp_ratio`, `cross_definition`, `keep_xp`, `rolls` keep/weighted/best/new,
+`missing` minimum/new, `fixed`, `specializations` keep/none/union), `allow_equipped`, `dev_only`, `name`. Nome em
+`forge.<ns>.<caminho com pontos>`. Conferir com `/respectcraft forge recipes` e `/respectcraft forge plan <jogador>
+<receita> <cópias…>` (só leitura). Detalhes e regras: `docs/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`.
