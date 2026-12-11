@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:block_state_property", "block": "respectcraft:arcane_forge", "properties": { "half": "lower" } },
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [ { "type": "minecraft:item", "name": "respectcraft:arcane_forge" } ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "respectcraft:blocks/arcane_forge"
+}

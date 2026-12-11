@@ -1,0 +1,11 @@
+{
+  "_comment": "Fixture (4.18.2): evolucao. O primario mantem identidade, rolagens, XP e especializacoes; a copia doadora da mesma definicao e consumida e metade da XP dela chega ao primario. Primario protegido e aceito (nao e consumido).",
+  "id": "respectcraft:dev/forge/mastery_infusion",
+  "mode": "evolve",
+  "dev_only": true,
+  "inputs": [
+    { "role": "primary", "requirement": { "relic": "respectcraft:dev/mastery/prism_path", "unprotected": false } },
+    { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/prism_path" }, "consume": true, "xp": true }
+  ],
+  "output": { "xp_ratio": 0.5, "rolls": "keep", "specializations": "keep" }
+}

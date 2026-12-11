@@ -1,0 +1,12 @@
+{
+  "_comment": "Fixture (4.18.2): criacao. Dois materiais sao consumidos e o catalisador e RETIDO; sai uma copia nova da Resonance Prism. Os stats dela nao existem nos materiais, entao a receita pede rolagem nova controlada ('missing': 'new', pela semente do plano: a previa mostra exatamente o resultado).",
+  "id": "respectcraft:dev/forge/starlit_synthesis",
+  "mode": "create",
+  "dev_only": true,
+  "inputs": [
+    { "role": "material", "requirement": { "relic": "respectcraft:dev/materials/starlit_shard" }, "consume": true, "weight": 2 },
+    { "role": "material", "requirement": { "relic": "respectcraft:dev/materials/ember_fragment" }, "consume": true, "weight": 1 },
+    { "role": "catalyst", "requirement": { "relic": "respectcraft:dev/materials/binding_catalyst", "unprotected": false } }
+  ],
+  "output": { "relic": "respectcraft:dev/resonance_prism", "rolls": "weighted", "missing": "new", "specializations": "none" }
+}
