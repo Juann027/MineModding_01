@@ -31,14 +31,47 @@ import java.util.Optional;
  * @param scaling     escalas por atributo do personagem
  * @param perLevel    melhoria relativa por nivel acima do 1 (0,05 = +5% por nivel na direcao boa)
  * @param unit        unidade exibida ({@code ""}, {@code "s"}, {@code "blocks"}, {@code "hp"}, {@code "%"})
+ * @param attributeScaling Etapa 4.18.1: escala canonica por dados ({@link RelicScalingDef}); soma-se a {@link #scaling}
+ * @param rounding    Etapa 4.18.1: arredondamento do valor efetivo dos inteiros ({@code round}, {@code floor}, {@code ceil})
  */
 public record RelicStatDef(String id, Numeric numeric, double min, double max, Direction direction,
                            RelicDistribution distribution, double weight, Optional<String> group, double correlation,
-                           double floor, double ceiling, List<Scaling> scaling, double perLevel, String unit) {
+                           double floor, double ceiling, List<Scaling> scaling, double perLevel, String unit,
+                           Optional<RelicScalingDef> attributeScaling, Rounding rounding) {
+    /** Etapa 4.18.1: tipo numerico estrito (tipo desconhecido e recusado, nunca vira decimal em silencio). */
     public enum Numeric {
         INTEGER, DECIMAL;
-        public static final Codec<Numeric> CODEC = Codec.STRING.xmap(s -> s.equalsIgnoreCase("integer") || s.equalsIgnoreCase("int")
-                ? INTEGER : DECIMAL, n -> n.name().toLowerCase(Locale.ROOT));
+        public static final Codec<Numeric> CODEC = Codec.STRING.comapFlatMap(s -> switch (s.toLowerCase(Locale.ROOT)) {
+            case "integer", "int" -> DataResult.success(INTEGER);
+            case "decimal", "float", "double" -> DataResult.success(DECIMAL);
+            default -> DataResult.error(() -> "unsupported stat numeric type '" + s + "' (integer, decimal)");
+        }, n -> n.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Arredondamento dos stats inteiros (Etapa 4.18.1). */
+    public enum Rounding {
+        ROUND, FLOOR, CEIL;
+        public static final Codec<Rounding> CODEC = Codec.STRING.comapFlatMap(s -> switch (s.toLowerCase(Locale.ROOT)) {
+            case "round" -> DataResult.success(ROUND);
+            case "floor" -> DataResult.success(FLOOR);
+            case "ceil" -> DataResult.success(CEIL);
+            default -> DataResult.error(() -> "unknown rounding '" + s + "' (round, floor, ceil)");
+        }, r -> r.name().toLowerCase(Locale.ROOT));
+
+        public double apply(double v) {
+            return switch (this) {
+                case ROUND -> Math.round(v);
+                case FLOOR -> Math.floor(v + 1e-9);
+                case CEIL -> Math.ceil(v - 1e-9);
+            };
+        }
+    }
+
+    public RelicStatDef(String id, Numeric numeric, double min, double max, Direction direction,
+                        RelicDistribution distribution, double weight, Optional<String> group, double correlation,
+                        double floor, double ceiling, List<Scaling> scaling, double perLevel, String unit) {
+        this(id, numeric, min, max, direction, distribution, weight, group, correlation, floor, ceiling, scaling, perLevel, unit,
+                Optional.empty(), Rounding.ROUND);
     }
 
     public enum Direction {
@@ -96,11 +129,15 @@ public record RelicStatDef(String id, Numeric numeric, double min, double max, D
             Codec.DOUBLE.optionalFieldOf("ceiling", Double.NaN).forGetter(RelicStatDef::ceiling),
             Scaling.CODEC.listOf().optionalFieldOf("scaling", List.of()).forGetter(RelicStatDef::scaling),
             Codec.DOUBLE.optionalFieldOf("per_level", 0.0).forGetter(RelicStatDef::perLevel),
-            Codec.STRING.optionalFieldOf("unit", "").forGetter(RelicStatDef::unit)
+            Codec.STRING.optionalFieldOf("unit", "").forGetter(RelicStatDef::unit),
+            RelicScalingDef.CODEC.optionalFieldOf("attribute_scaling").forGetter(RelicStatDef::attributeScaling),
+            Rounding.CODEC.optionalFieldOf("rounding", Rounding.ROUND).forGetter(RelicStatDef::rounding)
     ).apply(i, RelicStatDef::new)).validate(s -> s.problem() == null ? DataResult.success(s) : DataResult.error(s::problem));
 
     public RelicStatDef {
         scaling = List.copyOf(scaling);
+        if (attributeScaling == null) attributeScaling = Optional.empty();
+        if (rounding == null) rounding = Rounding.ROUND;
         // min > max nao e corrigido em silencio: problem() recusa a definicao
         double lo = Math.min(min, max), hi = Math.max(min, max);
         // Limites padrao explicitos: metade do menor e o dobro do maior valor sorteavel (nunca negativos se o
@@ -123,6 +160,9 @@ public record RelicStatDef(String id, Numeric numeric, double min, double max, D
         if (correlation < 0 || correlation > 1) return "stat " + id + ": correlation must be in [0,1]";
         if (floor > min || ceiling < max) return "stat " + id + ": safety limits [floor, ceiling] must contain [min, max]";
         if (perLevel < 0 || perLevel > 0.5) return "stat " + id + ": per_level must be in [0, 0.5]";
+        if (!Double.isFinite(floor) || !Double.isFinite(ceiling)) return "stat " + id + ": floor/ceiling must be finite";
+        for (Scaling sc : scaling) if (!Double.isFinite(sc.perPoint()) || Math.abs(sc.perPoint()) > 10) return "stat " + id + ": scaling per_point must be finite, |p| <= 10";
+        if (numeric == Numeric.DECIMAL && rounding != Rounding.ROUND) return "stat " + id + ": rounding only applies to integer stats";
         String d = distribution.problem();
         return d == null ? null : "stat " + id + ": " + d;
     }

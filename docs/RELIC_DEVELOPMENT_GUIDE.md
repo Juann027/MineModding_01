@@ -206,6 +206,43 @@ Sem `progression` a relíquia fica no nível 1 e o menu não mostra nível/XP.
 XP só vem de `ctx.awardXp(fonte, quantidade)` com uma fonte declarada (anti-farm: mínimo, intervalo e teto por minuto).
 Nada é destrutivo: desmontar, fundir, despertar e re-sortear são pontos de extensão futuros (ver handoff), não existem.
 
+### Etapa 4.18.1 — maestria, especialização, escala (referência completa no handoff 4.18.1)
+
+```json
+"progression": {
+  "max_level": 10, "curve": "table", "table": [40, 60, 90, 120, 160, 200, 250, 300, 360],
+  "ranks": [ { "id": "initiate", "level": 1 }, { "id": "adept", "level": 5, "name": "Adept" } ],
+  "sources": {
+    "damage_dealt": { "xp_per_unit": 1, "cooldown_ticks": 10, "cap_per_minute": 90, "cap_per_hour": 2400, "per_target_cap": 40 },
+    "kill": { "xp_per_unit": 6, "cooldown_ticks": 0 },
+    "quest_completed": { "xp_per_unit": 50, "cooldown_ticks": 0, "allow_idle": true }
+  },
+  "gates": [ { "level": 4, "requires_specialization": true } ],
+  "specializations": { "unlock_level": 3, "paths": [
+    { "id": "edge", "tier": 1 }, { "id": "bulwark", "tier": 1 },
+    { "id": "edge_mastery", "tier": 2, "level": 6, "requires": [ "edge" ] } ] },
+  "modifiers": [
+    { "stat": "force", "mode": "relative", "value": 0.04, "scale": "per_level" },
+    { "stat": "force", "mode": "relative", "value": 0.5, "scale": "once", "specialization": "edge" },
+    { "stat": "force", "mode": "relative", "value": -0.25, "scale": "once", "specialization": "bulwark" },
+    { "stat": "cooldown", "mode": "relative", "value": 0.2, "scale": "once", "rank": "adept" }
+  ],
+  "visual_stages": [ { "id": "awake", "level": 5, "emissive": 1.8, "tint": "#FFC861", "tint_strength": 0.5 } ]
+}
+```
+
+- Habilidade liberada por progresso: `"requires": { "level": 3 }` (ou `rank`, `specialization`, `not_specialization`,
+  `abilities`, `conditions`, `any_of`). O servidor recusa a ativação trancada; a tecla usa as ativas liberadas.
+- Escala por atributo de um stat: `"attribute_scaling": { "terms": [ { "attributes": { "strength": 1 }, "mode":
+  "relative", "formula": { "type": "offset", "pivot": 3, "per": 0.06 } } ], "relative": [ -0.3, 0.6 ] }` (dono `RELIC`
+  do `scaling`; limites obrigatórios). Stat inteiro: `"numeric": "integer", "rounding": "floor"`.
+- Fontes de evento: `damage_dealt`, `damage_taken`, `kill`, `boss_damage`, `boss_kill`, `ability_used`, `advancement`,
+  `dimension_entered`, `quest_completed`; de manipulador: `damage_prevented`, `heal_ally` ou qualquer id via `ctx.awardXp`.
+- Sem `progression`: comportamento de antes (nível 1). Rolagens nunca mudam com nível, caminho, estágio ou encaixe.
+- Ativa com valores fixados na ativação: tipo `respectcraft:timed_buff` (`attribute`, `stat`, `duration_stat`,
+  `operation`, `scale`). Passivas são dinâmicas.
+- Conferir: `/respectcraft relic thresholds <relíquia>`, `progress <slot>`, `calc <slot> [stat]`, `xptest <slot> <fonte> <n>`.
+
 ## Passo 7 — Visual físico
 
 Assets próprios (nunca copie modelos/texturas de outro projeto):
@@ -353,7 +390,9 @@ do GeckoLib). Âncoras do pacote → do RespectCraft: `face`, `neck`, `chest`, `
 (cópias aleatórias, raridades/qualidades misturadas) · `demo [jogador]` (todas + duplicatas de três tipos) ·
 `combo <n> [jogador]` (enche os oito encaixes com relíquias de mecânica real que a categoria de cada um aceita) · `look <slot>` (variante, cores, desvios,
 modo de tinta) · `assets` (arquivos citados pelas definições existem no jar) · `clear confirm [jogador]` (só mundos de
-teste) · e os de antes (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`).
+teste) · e os de antes (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`). Etapa 4.18.1:
+`progress <slot> [jogador]`, `level <slot> <n>`, `setxp <slot> <xp>`, `spec <slot> list|choose <caminho>|reset`,
+`calc <slot> [stat]`, `snapshot <slot>`, `xptest <slot> <fonte> <quantidade>` (não grava), `thresholds <relíquia>`.
 
 ## Menu K (seção Relics)
 

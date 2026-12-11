@@ -259,6 +259,7 @@ public final class QuestService {
                 case COMPLETED -> {
                     if (def != null) noticeCompleted(player, def);
                     RespectCraft.LOGGER.info("Quest {} completed by {}", c.quest(), player.getGameProfile().getName());
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new QuestCompletedEvent(player, c.quest()));
                 }
                 case CLAIMED -> {
                     if (def != null) toReward.add(def);

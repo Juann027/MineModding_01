@@ -73,9 +73,12 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
             double max = def.visual().renderDistance() * RelicClientConfig.distanceScale();
             if (d2 > max * max) continue;
             List<RelicVisualDef.Element> elements = def.visual().elements();
+            // Etapa 4.18.1: o estagio visual de progresso pode limitar os elementos (so visual, ancoras so dos desenhados)
+            com.respectcraft.relic.RelicVisualStage stage = com.respectcraft.relic.RelicProgression.stage(def, entry.stage()).orElse(null);
             for (int k = 0; k < elements.size(); k++) {
                 RelicVisualDef.Element e = elements.get(k);
                 if (e.detail().ordinal() > detail.ordinal()) continue;
+                if (stage != null && !stage.draws(e.id())) continue;
                 requests.add(new RelicVisualLayout.Request(entry.slot(), k, e.anchor(), e.socket().orElse(null), e.fallback().orElse(null),
                         def.visual().conflict()));
                 defs.add(def);
@@ -97,7 +100,10 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
             if (RelicModelPainter.model(def, element) == null) continue;
             RelicAnchors.Point point = RelicAnchors.resolve(placement.anchor(), element.socket().orElse(null));
             if (point == null) continue;
-            RelicCosmeticDef.Look look = RelicLooks.of(def, entry.cosmeticSeed(), entry.quality());
+            RelicCosmeticDef.Look look = RelicLooks.of(def, entry.cosmeticSeed(), entry.quality(), entry.stage());
+            com.respectcraft.relic.RelicVisualStage stage = com.respectcraft.relic.RelicProgression.stage(def, entry.stage()).orElse(null);
+            float stageScale = stage == null ? 1F : stage.scale(), stageSpin = stage == null ? 1F : stage.spin();
+            float stageGlow = stage == null ? 1F : stage.emissive();
             long since = RelicClientCache.sincePulse(player.getId(), entry.slot());
             float pulse = since < PULSE_MS ? 1F - since / (float) PULSE_MS : 0F;
             float glow = own && resting(entry.slot(), player) ? 0.4F : 1F;
@@ -130,11 +136,11 @@ public final class RelicRenderLayer extends RenderLayer<AbstractClientPlayer, Pl
             stack.mulPose(Axis.ZP.rotationDegrees(element.rotation().z()));
             stack.mulPose(Axis.YP.rotationDegrees(element.rotation().y()));
             stack.mulPose(Axis.XP.rotationDegrees(element.rotation().x()));
-            if (element.spin() != 0F) stack.mulPose(Axis.YP.rotationDegrees(t * element.spin() * (1F + 2F * pulse)));
-            float scale = element.scale() * (1F + 0.3F * pulse);
+            if (element.spin() != 0F) stack.mulPose(Axis.YP.rotationDegrees(t * element.spin() * stageSpin * (1F + 2F * pulse)));
+            float scale = element.scale() * stageScale * (1F + 0.3F * pulse);
             stack.scale(scale, scale, scale);
 
-            float emissive = Math.min(1F, glow * (0.75F + 0.25F * pulse));
+            float emissive = Math.min(1F, glow * stageGlow * (0.75F + 0.25F * pulse));
             // fase por copia (semente cosmetica): duas copias iguais nao animam em sincronia; reequipar nao reinicia
             double seconds = ageInTicks / 20.0 + (entry.cosmeticSeed() & 0xFFFF) / 997.0;
             RelicModelPainter.paint(stack, buffers, def, element, look, packedLight, overlay, seconds, emissive);

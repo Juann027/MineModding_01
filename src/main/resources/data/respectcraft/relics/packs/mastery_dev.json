@@ -1,0 +1,12 @@
+{
+  "_comment": "Etapa 4.18.1: fixtures do Relic Mastery & Progression (PLACEHOLDERS, so desenvolvimento, dev_only, fora do loot de sobrevivencia). Escrito a mao (nao e gerado pelo import_pack.py). Desligue com respectcraft-relics-startup.toml (disabledPacks) sem apagar saves: as copias ficam intactas como tipo desconhecido e voltam com o progresso ao religar.",
+  "id": "respectcraft:mastery_dev",
+  "name": "Relic Mastery Fixtures",
+  "description": "Four placeholder relics that exercise progression, mastery ranks, ability unlocks, specialization paths, attribute scaling and visual evolution. Not survival content.",
+  "relics": [
+    "dev/mastery/ember_focus",
+    "dev/mastery/still_heart",
+    "dev/mastery/prism_path",
+    "dev/mastery/dawn_lantern"
+  ]
+}

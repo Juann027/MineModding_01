@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Registro aberto de escalas por dono (Etapa 4.16.2): habilidade ({@code SkillDef}), passiva ({@code PassiveDef}),
- * ativa ({@code ActiveSkillDef}) ou finalizacao ({@code FinisherDef}). Os builders do Core registram por
+ * ativa ({@code ActiveSkillDef}), finalizacao ({@code FinisherDef}) ou reliquia ({@code RelicDefinition}, Etapa 4.18.1). Os builders do Core registram por
  * {@code .scaling(...)}; addons podem chamar {@link #register} direto (no construtor do mod, nos dois lados: o
  * cliente descreve os valores com as mesmas definicoes).
  *
@@ -20,8 +20,11 @@ import net.minecraft.resources.ResourceLocation;
  * duplicado).
  */
 public final class ScalingRegistry {
-    /** Tipo do dono (ids de tipos diferentes podem coincidir). */
-    public enum OwnerKind { SKILL, PASSIVE, ACTIVE, FINISHER }
+    /**
+     * Tipo do dono (ids de tipos diferentes podem coincidir). {@code RELIC} (Etapa 4.18.1): um tipo de reliquia
+     * ({@code RelicDefinition}); as propriedades sao as camadas de escala de cada stat ({@code relic.RelicScaling}).
+     */
+    public enum OwnerKind { SKILL, PASSIVE, ACTIVE, FINISHER, RELIC }
 
     /** Um dono com escala. */
     public record Owner(OwnerKind kind, ResourceLocation id, SkillScaling scaling) {

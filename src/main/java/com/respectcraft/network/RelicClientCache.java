@@ -31,6 +31,14 @@ public final class RelicClientCache {
         version++;
     }
 
+    /** So os encaixes mudaram (XP/nivel): mantem cofre, fila, visibilidade e capacidade do ultimo {@code LoadoutSync}. */
+    public static synchronized void receiveEquipped(List<Optional<RelicView>> equipped) {
+        RelicNetworking.LoadoutSync l = loadout;
+        loadout = new RelicNetworking.LoadoutSync(l.storage(), List.copyOf(equipped), l.hiddenMask(), l.capacity(), l.pending(),
+                l.visibility(), l.conflict());
+        version++;
+    }
+
     public static synchronized void receiveVisual(int entityId, List<VisualEntry> entries, int conflict) {
         if (entries.isEmpty()) VISUALS.remove(entityId);
         else VISUALS.put(entityId, List.copyOf(entries));

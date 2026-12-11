@@ -66,6 +66,7 @@ final class RelicSelfTest {
         migration(f);
         rejects(f);
         packs(f);
+        RelicMasterySelfTest.run(f);
     }
 
     /**
@@ -460,6 +461,14 @@ final class RelicSelfTest {
         tamper.addProperty("visibility", RelicVisibility.HIDE_ALL);
         RelicLoadout t = RelicLoadout.CODEC.parse(JsonOps.INSTANCE, tamper).getOrThrow(IllegalStateException::new);
         check(f, t.copies() == 10 && t.equippedCount() == 8 && t.storage().size() == 2, "entradas alem dos oito slots apagadas");
+        // Etapa 4.18.1.1: dono no servidor. Um pedido so acha copias no acervo de quem mandou: o id de uma copia do acervo
+        // de outro jogador (pacote forjado de especializacao/favorita/protecao/equipar) nao acha nada.
+        java.util.UUID foreign = com.respectcraft.relic.RelicItems.instance(l.equipped(0)).instanceId();
+        check(f, !com.respectcraft.relic.RelicService.stackOf(l, foreign).isEmpty()
+                        && com.respectcraft.relic.RelicService.stackOf(t, copies.get(10).instanceId()).isEmpty()
+                        && com.respectcraft.relic.RelicService.stackOf(new RelicLoadout(), foreign).isEmpty()
+                        && com.respectcraft.relic.RelicService.stackOf(l, null).isEmpty(),
+                "copia de outro jogador alcancavel por id");
         // visibilidade nunca muda a jogabilidade: a lista do motor de efeitos ignora o visual
         check(f, com.respectcraft.relic.RelicService.equipped(t).size() == 8 && !t.drawn(0) && !t.drawn(7), "visibilidade alterou o equipamento");
     }

@@ -17,6 +17,8 @@ public final class RelicAbilityTypes {
     public static final ResourceLocation KINETIC_WARD = RespectCraft.id("kinetic_ward");
     public static final ResourceLocation WARD_RELEASE = RespectCraft.id("ward_release");
     public static final ResourceLocation PHASE_DASH = RespectCraft.id("phase_dash");
+    /** Etapa 4.18.1: efeito com duracao fixado na ativacao (snapshot). */
+    public static final ResourceLocation TIMED_BUFF = RespectCraft.id("timed_buff");
 
     private static final Map<ResourceLocation, RelicAbilityHandler> HANDLERS = new LinkedHashMap<>();
     private static boolean bootstrapped;
@@ -31,6 +33,7 @@ public final class RelicAbilityTypes {
         register(KINETIC_WARD, new KineticWardHandler());
         register(WARD_RELEASE, new KineticWardHandler.Release());
         register(PHASE_DASH, new PhaseDashHandler());
+        register(TIMED_BUFF, new TimedBuffHandler());
     }
 
     public static synchronized void register(ResourceLocation id, RelicAbilityHandler handler) {

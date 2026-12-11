@@ -19,7 +19,13 @@ import com.respectcraft.relic.RelicInstance;
 import com.respectcraft.relic.RelicItem;
 import com.respectcraft.relic.RelicItems;
 import com.respectcraft.relic.RelicKind;
+import com.respectcraft.relic.RelicProgressText;
 import com.respectcraft.relic.RelicProgression;
+import com.respectcraft.relic.RelicProgressionDef;
+import com.respectcraft.relic.RelicSpecializationDef;
+import com.respectcraft.relic.RelicUnlocks;
+import com.respectcraft.relic.RelicVisualStage;
+import com.respectcraft.relic.RelicXpSources;
 import com.respectcraft.relic.RelicQuality;
 import com.respectcraft.relic.RelicRarity;
 import com.respectcraft.relic.RelicRules;
@@ -327,7 +333,7 @@ final class RelicsView extends HoloView {
             xpId = null;
             return;
         }
-        long key = sel.level() * 1_000_000_007L + sel.levelXp();
+        long key = sel.level() * 1_000_000_007L + sel.instance().xp();
         if (sel.instance().instanceId().equals(xpId) && key != xpKey) xpFlowAt = now;
         xpId = sel.instance().instanceId();
         xpKey = key;
@@ -970,7 +976,7 @@ final class RelicsView extends HoloView {
         if (t != null && h >= 56F) ArcaneDraw.ritual(c, t, cx, cy, 0.32F);
         RelicDefinition def = v == null ? null : Relics.get(v.instance().definition());
         RelicVisualDef.Showcase sc = def == null ? RelicVisualDef.Showcase.DEFAULT : def.visual().showcase();
-        RelicCosmeticDef.Look look = def == null ? null : RelicLooks.of(def, v.instance().cosmeticSeed(), v.quality());
+        RelicCosmeticDef.Look look = def == null ? null : RelicLooks.of(def, v.instance().cosmeticSeed(), v.quality(), v.visualStage());
         int tone = def == null ? HoloStyle.IRON : sc.accent() != 0 ? sc.accent() : Ui.lerpColor(look.gem() | 0xFF000000, HoloStyle.AGED_GOLD, 0.45F);
         float enter = def == null ? 1F : HoloAnim.enter(c.time, selectedAt, 0.45F);
         c.sprite(HoloStyle.RUNE_RING, cx, cy, r * 2.1F, HoloAnim.orbit(c.time, -6F, 0F), Ui.alpha(tone, 0.22F + 0.2F * enter), true);
@@ -1048,7 +1054,7 @@ final class RelicsView extends HoloView {
         float ext = Math.max(0.05F, Math.max(b[3] - b[0], Math.max(b[4] - b[1], b[5] - b[2])));
         float enter = HoloAnim.enter(menu.time(), selectedAt, 0.45F);
         float scale = ss * 0.5F / ext * sc.scale() * (0.6F + 0.4F * enter);
-        RelicCosmeticDef.Look look = RelicLooks.of(def, v.instance().cosmeticSeed(), v.quality());
+        RelicCosmeticDef.Look look = RelicLooks.of(def, v.instance().cosmeticSeed(), v.quality(), v.visualStage());
         double seconds = menu.time() + (v.instance().cosmeticSeed() & 0xFFFF) / 997.0;
         float bob = HoloConfig.motion() > 0F ? (float) Math.sin(menu.time() * 1.6F) * ss * 0.012F : 0F;
         r3d.model(panel.modelView, sx, sy + bob, ss * 0.45F, scale, (stack, buffers) -> {
@@ -1420,9 +1426,10 @@ final class RelicsView extends HoloView {
             c.fill(ix, iy, 16F, 16F, Ui.alpha(0xFF000000, 0.55F));
             c.textCentered(Ui.fit(c.font, seconds(st.cooldownTicks()), 38), x + 20F, iy + 4F, HoloStyle.ICE, false);
         }
-        if (a.unlockLevel() > 1) {
+        int minLevel = RelicUnlocks.minLevel(a);
+        if (minLevel > 1) {
             float rx = x + (card.rankAnchor() != null ? card.rankAnchor()[0] : 20), ry = y + (card.rankAnchor() != null ? card.rankAnchor()[1] : 48);
-            c.textCentered(HoloStyle.roman(a.unlockLevel()), rx, ry - 4F, Ui.alpha(t.palette().text(), cardA), false);
+            c.textCentered(HoloStyle.roman(minLevel), rx, ry - 4F, Ui.alpha(t.palette().text(), cardA), false);
         }
         // texto ao lado do cartao
         float tx = x + 44F, tw = w - 44F;
@@ -1435,7 +1442,7 @@ final class RelicsView extends HoloView {
         y += c.wrap(Component.translatable(def.abilityKey(a.id()) + ".desc"), tx, y, tw, 4, t.palette().muted()) + 1F;
         List<String> state = new ArrayList<>();
         switch (st.phase()) {
-            case LOCKED -> state.add(tr("gui.respectcraft.holo.relics.unlocks_at", a.unlockLevel()));
+            case LOCKED -> state.add(lockText(def, a, av));
             case DORMANT -> state.add(tr("gui.respectcraft.holo.relics.conditions_off"));
             case COOLDOWN -> state.add(tr("gui.respectcraft.holo.relics.cooldown", seconds(st.cooldownTicks())));
             case ACTIVE -> state.add(tr("gui.respectcraft.holo.relics.toggled_on"));
@@ -1459,6 +1466,13 @@ final class RelicsView extends HoloView {
         return Math.max(y, top + 54F) + 4F;
     }
 
+    /** Por que a habilidade esta trancada, nas palavras dos requisitos da definicao (mesmo texto da recusa da tecla). */
+    private static String lockText(RelicDefinition def, RelicAbilityDef a, AbilityView av) {
+        String why = av == null ? "" : Component.translatable(av.lockStatus().translationKey()).getString();
+        String req = RelicProgressText.requirements(def, a).getString();
+        return why.isEmpty() ? req : why + ": " + req;
+    }
+
     private static String kitIcon(RelicAbilityDef.Activation act) {
         return switch (act) {
             case ACTIVE -> "bolt";
@@ -1468,32 +1482,198 @@ final class RelicsView extends HoloView {
         };
     }
 
+    /** Caminho armado pelo primeiro clique (escolha de especializacao pede segundo clique: e permanente nesta etapa). */
+    private int specArmed = -1;
+    private float specArmedAt;
+
+    /**
+     * Aba Progress (Etapa 4.18.1): nivel e patente, XP dentro do nivel, proxima patente, portao que segura a barra,
+     * indicadores de maestria, fontes de XP com as regras, especializacao (escolha com segundo clique), desbloqueios
+     * futuros, estagio visual e a previsao do proximo nivel. Tudo vem do servidor ({@link RelicView}); a definicao so da
+     * textos e limiares.
+     */
     private float progress(HoloCanvas c, RelicDefinition def, RelicView v, float x, float y, float w) {
         if (def.progression().isEmpty()) {
             c.wrap(Component.translatable("gui.respectcraft.holo.relics.no_progression"), x, y, w - 4F, 3, c.dim());
             return y + 20F;
         }
-        var prog = def.progression().get();
-        String rank = RelicProgression.rank(prog, v.level()).map(rk -> Component.translatable(rk.translationKey()).getString()).orElse("");
+        RelicProgressionDef prog = def.progression().get();
+        float iw = w - 4F;
+        String rank = RelicProgression.rank(prog, v.level()).map(rk -> RelicProgressText.rank(rk).getString()).orElse("");
         String lv = tr("gui.respectcraft.holo.relics.level", v.level(), prog.maxLevel()) + (rank.isEmpty() ? "" : " · " + rank);
-        c.text(Ui.fit(c.font, lv, (int) w), x, y, HoloStyle.BRIGHT_GOLD, false);
+        c.text(Ui.fit(c.font, lv, (int) iw), x, y, HoloStyle.BRIGHT_GOLD, false);
         y += 11F;
         boolean max = v.level() >= prog.maxLevel();
-        float frac = max ? 1F : v.nextLevelXp() <= 0 ? 0F : Math.min(1F, v.levelXp() / (float) v.nextLevelXp());
+        int into = Math.max(0, v.instance().xp() - v.levelXp()), span = Math.max(1, v.nextLevelXp() - v.levelXp());
+        float frac = max ? 1F : Math.min(1F, into / (float) span);
         ArcaneTheme t = kit();
-        if (ArcaneDraw.progress(c, t, x, y, w - 4F, frac, c.time - xpFlowAt < 1.5F ? xpFlowAt : -1F)) y += ArcaneDraw.progressHeight(t) + 3F;
+        if (ArcaneDraw.progress(c, t, x, y, iw, frac, c.time - xpFlowAt < 1.5F ? xpFlowAt : -1F)) y += ArcaneDraw.progressHeight(t) + 3F;
         else {
-            c.bar(x, y, w - 4F, 4F, frac, HoloStyle.AGED_GOLD, prog.maxLevel() <= 12 ? prog.maxLevel() : 0, false);
+            c.bar(x, y, iw, 4F, frac, HoloStyle.AGED_GOLD, prog.maxLevel() <= 12 ? prog.maxLevel() : 0, false);
             y += 8F;
         }
-        c.text(max ? tr("gui.respectcraft.holo.relics.max_level") : tr("gui.respectcraft.holo.relics.xp", v.levelXp(), v.nextLevelXp()),
-                x, y, c.dim(), false);
-        y += 13F;
-        for (var src : prog.sources().keySet()) {
-            c.text(Ui.fit(c.font, "◇ " + tr("gui.respectcraft.holo.relics.xp_source", src), (int) w), x, y, c.muted(), false);
+        c.text(Ui.fit(c.font, max ? tr("gui.respectcraft.holo.relics.max_level")
+                : tr("gui.respectcraft.holo.relics.xp_progress", into, span, v.instance().xp()), (int) iw), x, y, c.dim(), false);
+        y += 11F;
+        var next = RelicProgression.nextRank(prog, v.level());
+        if (next.isPresent()) {
+            c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.next_rank", RelicProgressText.rank(next.get()).getString(), next.get().level()), (int) iw),
+                    x, y, c.muted(), false);
             y += 10F;
         }
+        if (v.gateLevel() > 0) {
+            y += c.wrap(Component.translatable("gui.respectcraft.holo.relics.gate", v.gateLevel()), x, y, iw, 3, HoloStyle.EMBER) + 2F;
+        }
+        // indicadores de maestria: uma marca por patente, cheia quando alcancada
+        if (!prog.ranks().isEmpty()) {
+            y += 2F;
+            c.caption(tr("gui.respectcraft.holo.relics.mastery"), x, y, c.dim());
+            y += 11F;
+            float px = x;
+            for (RelicProgressionDef.Rank r : prog.ranks()) {
+                boolean reached = v.level() >= r.level();
+                String label = (reached ? "\u25c6 " : "\u25c7 ") + RelicProgressText.rank(r).getString();
+                float lw = c.font.width(label) + 6F;
+                if (px + lw > x + iw && px > x) {
+                    px = x;
+                    y += 10F;
+                }
+                c.text(label, px, y, reached ? HoloStyle.BRIGHT_GOLD : c.dim(), false);
+                if (c.over(px, y - 1F, lw, 10F)) c.tooltip(List.of(RelicProgressText.rank(r),
+                        Component.translatable("gui.respectcraft.holo.relics.rank_at", r.level())));
+                px += lw;
+            }
+            y += 12F;
+        }
+        // especializacao
+        RelicSpecializationDef spec = prog.specializations().orElse(null);
+        if (spec != null) y = specializations(c, def, prog, spec, v, x, y, iw);
+        // fontes de XP (so as declaradas por esta definicao) com as regras
+        c.caption(tr("gui.respectcraft.holo.relics.xp_sources"), x, y, c.dim());
+        y += 11F;
+        for (var e : prog.sources().entrySet()) {
+            var src = e.getValue();
+            String rule = tr("gui.respectcraft.holo.relics.xp_rule", trimNum(src.perUnit() * prog.xpMultiplier()),
+                    tr("gui.respectcraft.holo.relics.unit." + RelicXpSources.info(e.getKey()).unit()), src.capPerMinute());
+            c.text(Ui.fit(c.font, "\u25c7 " + RelicProgressText.source(e.getKey()).getString(), (int) (iw * 0.5F)), x, y, c.muted(), false);
+            c.textRight(Ui.fit(c.font, rule, (int) (iw * 0.5F)), x + iw, y, c.dim(), false);
+            if (c.over(x, y - 1F, iw, 10F)) c.tooltip(sourceTip(e.getKey(), src));
+            y += 10F;
+        }
+        y += 3F;
+        // desbloqueios futuros (habilidades ainda trancadas, pelo nivel minimo)
+        List<RelicAbilityDef> future = new ArrayList<>();
+        for (RelicAbilityDef a : def.abilities()) {
+            AbilityView av = v.ability(a.id());
+            if (av != null && !av.unlocked()) future.add(a);
+        }
+        if (!future.isEmpty()) {
+            c.caption(tr("gui.respectcraft.holo.relics.unlocks"), x, y, c.dim());
+            y += 11F;
+            for (RelicAbilityDef a : future) {
+                String line = RelicProgressText.ability(def, a.id()).getString() + " — " + RelicProgressText.requirements(def, a).getString();
+                y += c.wrap(Component.literal(line), x, y, iw, 2, c.muted()) + 1F;
+            }
+            y += 2F;
+        }
+        // estagio visual (so aparencia)
+        if (!prog.visualStages().isEmpty()) {
+            String now = v.visualStage() < 0 ? tr("gui.respectcraft.holo.relics.appearance.base")
+                    : visualName(def, prog.visualStages().get(Math.min(v.visualStage(), prog.visualStages().size() - 1)));
+            c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.appearance", now), (int) iw), x, y, c.muted(), false);
+            y += 10F;
+            for (int i = v.visualStage() + 1; i < prog.visualStages().size(); i++) {
+                RelicVisualStage st = prog.visualStages().get(i);
+                if (st.level() <= v.level()) continue;
+                c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.appearance_next", visualName(def, st), st.level()), (int) iw), x, y, c.dim(), false);
+                y += 10F;
+                break;
+            }
+            y += 2F;
+        }
+        // previsao do proximo nivel (mesma formula do servidor)
+        if (!max) {
+            List<String> changes = new ArrayList<>();
+            for (RelicStatDef stat : def.stats()) {
+                StatView sv = v.stat(stat.id());
+                if (sv == null || !sv.hasNext() || Math.abs(sv.next() - sv.total()) < 1e-4) continue;
+                changes.add(Component.translatable(stat.translationKey()).getString() + ": " + RelicItem.format(stat, sv.total()) + " \u2192 "
+                        + RelicItem.format(stat, sv.next()));
+            }
+            if (!changes.isEmpty()) {
+                c.caption(tr("gui.respectcraft.holo.relics.next_level"), x, y, c.dim());
+                y += 11F;
+                for (String ch : changes) {
+                    c.text(Ui.fit(c.font, ch, (int) iw), x, y, HoloStyle.ARCANE, false);
+                    y += 10F;
+                }
+            }
+        }
         return y;
+    }
+
+    private float specializations(HoloCanvas c, RelicDefinition def, RelicProgressionDef prog, RelicSpecializationDef spec, RelicView v,
+                                  float x, float y, float w) {
+        c.caption(tr("gui.respectcraft.holo.relics.specialization", spec.unlockLevel()), x, y, c.dim());
+        y += 11F;
+        if (specArmed >= 0 && c.time - specArmedAt > 3F) specArmed = -1;
+        List<String> chosen = spec.effective(v.instance().specializations());
+        UUID id = v.instance().instanceId();
+        for (int i = 0; i < spec.paths().size(); i++) {
+            RelicSpecializationDef.Path path = spec.paths().get(i);
+            boolean taken = chosen.contains(path.id());
+            RelicSpecializationDef.Check check = v.specCheck(i);
+            boolean available = check.ok();
+            String name = RelicProgressText.spec(def, path.id()).getString();
+            String label = (taken ? "\u25c6 " : "") + name + "  " + HoloStyle.roman(path.tier());
+            int index = i;
+            boolean armed = specArmed == index;
+            String text = armed ? tr("gui.respectcraft.holo.relics.spec_confirm", name) : label;
+            int tone = taken ? HoloStyle.BRIGHT_GOLD : available ? HoloStyle.ARCANE : 0xFF4A4A50;
+            c.button("relics.spec." + i, Ui.fit(c.font, text, (int) (w - 10F)), x, y, w, 13F, null, tone, available, taken || armed, "", () -> {
+                if (specArmed == index) {
+                    specArmed = -1;
+                    send(Action.SPECIALIZE, id, -1, index);
+                } else {
+                    specArmed = index;
+                    specArmedAt = menu.time();
+                }
+            });
+            if (c.over(x, y, w, 13F)) {
+                List<Component> tip = new ArrayList<>();
+                tip.add(RelicProgressText.spec(def, path.id()).copy().withStyle(ChatFormatting.BOLD));
+                String desc = RelicProgressText.specKey(def, path.id()) + ".desc";
+                if (net.minecraft.client.resources.language.I18n.exists(desc)) tip.add(Component.translatable(desc).withStyle(ChatFormatting.GRAY));
+                tip.add(Component.translatable("gui.respectcraft.holo.relics.spec_level", spec.levelOf(path), path.tier()).withStyle(ChatFormatting.GRAY));
+                if (!taken && !available) tip.add(Component.translatable(check.translationKey()).withStyle(ChatFormatting.RED));
+                if (available) tip.add(Component.translatable("gui.respectcraft.holo.relics.spec_permanent").withStyle(ChatFormatting.GOLD));
+                c.tooltip(tip);
+            }
+            y += 15F;
+        }
+        return y + 3F;
+    }
+
+    private static String visualName(RelicDefinition def, RelicVisualStage st) {
+        String key = def.translationKey() + ".visual." + st.id();
+        return net.minecraft.client.resources.language.I18n.exists(key) ? tr(key) : st.id();
+    }
+
+    private static List<Component> sourceTip(String id, RelicProgressionDef.Source src) {
+        List<Component> tip = new ArrayList<>();
+        tip.add(RelicProgressText.source(id).copy().withStyle(ChatFormatting.BOLD));
+        tip.add(Component.translatable("gui.respectcraft.holo.relics.source.min", trimNum(src.minAmount())).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("gui.respectcraft.holo.relics.source.cooldown", trimNum(src.cooldownTicks() / 20.0)).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("gui.respectcraft.holo.relics.source.cap_minute", src.capPerMinute()).withStyle(ChatFormatting.GRAY));
+        if (src.capPerHour() > 0) tip.add(Component.translatable("gui.respectcraft.holo.relics.source.cap_hour", src.capPerHour()).withStyle(ChatFormatting.GRAY));
+        if (src.perTargetCap() > 0) tip.add(Component.translatable("gui.respectcraft.holo.relics.source.cap_target", src.perTargetCap()).withStyle(ChatFormatting.GRAY));
+        if (!src.allowSpawner()) tip.add(Component.translatable("gui.respectcraft.holo.relics.source.no_spawner").withStyle(ChatFormatting.DARK_GRAY));
+        if (!src.allowIdle()) tip.add(Component.translatable("gui.respectcraft.holo.relics.source.no_idle").withStyle(ChatFormatting.DARK_GRAY));
+        return tip;
+    }
+
+    private static String trimNum(double v) {
+        return Math.abs(v - Math.rint(v)) < 1e-9 ? String.valueOf((long) Math.rint(v)) : String.format(Locale.ROOT, "%.2f", v);
     }
 
     private float origin(HoloCanvas c, RelicDefinition def, RelicView v, float x, float y, float w) {
@@ -1501,7 +1681,7 @@ final class RelicsView extends HoloView {
         c.caption(tr(def.origin().label()), x, y, c.dim());
         y += 11F;
         y += c.wrap(Component.literal("#" + r.origin()), x, y, w - 4F, 4, HoloStyle.ARCANE) + 4F;
-        RelicCosmeticDef.Look look = RelicLooks.of(def, r.cosmeticSeed(), v.quality());
+        RelicCosmeticDef.Look look = RelicLooks.of(def, r.cosmeticSeed(), v.quality(), v.visualStage());
         c.fill(x, y + 1F, 7F, 7F, look.gem() | 0xFF000000);
         c.frame(x, y + 1F, 7F, 7F, HoloStyle.BRONZE);
         c.fill(x + 9F, y + 1F, 7F, 7F, look.secondary() | 0xFF000000);
@@ -1556,7 +1736,49 @@ final class RelicsView extends HoloView {
         y += 10F;
         if (!stat.fixed() && roll != null) c.bar(x, y, w * 0.5F, 2F, (float) roll.q(), tone(def.rarity()), 0, false);
         if (c.over(x, y - 10F, w, 13F)) c.tooltip(statTip(stat, roll, sv, label));
-        return y + 4F;
+        y += 4F;
+        // Etapa 4.18.1: as camadas do servidor numa linha (so as que mudam algo) e a previsao do proximo nivel
+        String layers = sv == null ? "" : layerLine(stat, sv);
+        if (!layers.isEmpty()) {
+            c.text(Ui.fit(c.font, layers, (int) w), x + 2F, y, c.dim(), false);
+            y += 9F;
+        }
+        if (sv != null && sv.hasNext() && Math.abs(sv.next() - sv.total()) > 1e-4) {
+            c.text(Ui.fit(c.font, tr("gui.respectcraft.holo.relics.next_level_value", RelicItem.format(stat, sv.next())), (int) w), x + 2F, y,
+                    HoloStyle.ARCANE, false);
+            y += 9F;
+        }
+        return y;
+    }
+
+    /** Valor intermediario sem arredondar para inteiro (as camadas sao contas; so o total e arredondado pelo stat). */
+    private static String layerValue(RelicStatDef stat, double v) {
+        if (stat.unit().equals("%")) return String.format(Locale.ROOT, "%.1f%%", v * 100);
+        String n = Math.abs(v - Math.rint(v)) < 1e-6 ? String.valueOf((long) Math.rint(v)) : String.format(Locale.ROOT, Math.abs(v) >= 10 ? "%.1f" : "%.2f", v);
+        return stat.unit().isEmpty() ? n : n + " " + stat.unit();
+    }
+
+    private static String layerDelta(RelicStatDef stat, double from, double to) {
+        double d = to - from;
+        if (Math.abs(d) < 1e-6) return "";
+        String v = layerValue(stat, Math.abs(d));
+        return (d > 0 ? "+" : "-") + v;
+    }
+
+    /** "Rolled 12 · Level +3 · Attributes +2 · Conditions +1.2 = 18": so camadas que mudam o valor. */
+    static String layerLine(RelicStatDef stat, StatView sv) {
+        List<String> parts = new ArrayList<>();
+        String p = layerDelta(stat, sv.intrinsic(), sv.progression());
+        String a = layerDelta(stat, sv.progression(), sv.scaling());
+        String cnd = layerDelta(stat, sv.scaling(), sv.conditional());
+        String syn = layerDelta(stat, sv.conditional(), sv.synergy());
+        if (p.isEmpty() && a.isEmpty() && cnd.isEmpty() && syn.isEmpty() && !sv.clamped()) return "";
+        parts.add(tr("gui.respectcraft.holo.relics.layer_short.intrinsic", layerValue(stat, sv.intrinsic())));
+        if (!p.isEmpty()) parts.add(tr("gui.respectcraft.holo.relics.layer_short.progression", p));
+        if (!a.isEmpty()) parts.add(tr("gui.respectcraft.holo.relics.layer_short.scaling", a));
+        if (!cnd.isEmpty()) parts.add(tr("gui.respectcraft.holo.relics.layer_short.conditional", cnd));
+        if (!syn.isEmpty()) parts.add(tr("gui.respectcraft.holo.relics.layer_short.synergy", syn));
+        return String.join(" \u00b7 ", parts) + " = " + RelicItem.format(stat, sv.total()) + (sv.clamped() ? " " + tr("gui.respectcraft.holo.relics.layer_short.capped") : "");
     }
 
     private static List<Component> statTip(RelicStatDef stat, RelicInstance.Roll roll, StatView sv, String label) {
@@ -1579,6 +1801,8 @@ final class RelicsView extends HoloView {
                 tip.add(Component.translatable("gui.respectcraft.holo.relics.layer.synergy", RelicItem.format(stat, sv.synergy())));
             tip.add(Component.translatable("gui.respectcraft.holo.relics.layer.total", RelicItem.format(stat, sv.total())).withStyle(ChatFormatting.GREEN));
             if (sv.clamped()) tip.add(Component.translatable("gui.respectcraft.holo.relics.layer.clamped").withStyle(ChatFormatting.GOLD));
+            if (sv.hasNext()) tip.add(Component.translatable("gui.respectcraft.holo.relics.next_level_value", RelicItem.format(stat, sv.next()))
+                    .withStyle(ChatFormatting.AQUA));
         }
         return tip;
     }
@@ -1595,7 +1819,7 @@ final class RelicsView extends HoloView {
         y += 11F;
         y += c.wrap(Component.translatable(def.abilityKey(a.id()) + ".desc"), x + 4F, y, w - 4F, 6, c.muted()) + 1F;
         List<String> state = new ArrayList<>();
-        if (!unlocked) state.add(tr("gui.respectcraft.holo.relics.unlocks_at", a.unlockLevel()));
+        if (!unlocked) state.add(lockText(def, a, av));
         if (av != null && unlocked) {
             long now = clientTime();
             if (av.maxCharges() > 0) state.add(tr("gui.respectcraft.holo.relics.charges", av.charges(), av.maxCharges()));

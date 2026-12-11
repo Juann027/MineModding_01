@@ -1,0 +1,71 @@
+{
+  "_comment": "Etapa 4.18.1, fixture C (PLACEHOLDER, so desenvolvimento, pacote mastery_dev): tres caminhos mutuamente exclusivos no tier 1 (edge/bulwark/drift; nomes provisorios, nao sao categorias obrigatorias do framework), um tier 2 que exige edge, habilidades liberadas e restringidas por caminho, modificadores por caminho (inclusive negativos) e um portao que segura a XP antes do nivel 4 ate escolher um caminho. Reusa os assets do stride_band.",
+  "id": "respectcraft:dev/mastery/prism_path",
+  "version": 1,
+  "rarity": "epic",
+  "classification": "utility",
+  "stats": [
+    { "id": "force", "min": 1.0, "max": 2.0, "distribution": "standard", "weight": 1.5, "ceiling": 8.0 },
+    { "id": "guard", "min": 1.0, "max": 2.0, "distribution": "standard", "weight": 1.5, "ceiling": 8.0 },
+    { "id": "stride", "min": 0.04, "max": 0.08, "distribution": "standard", "ceiling": 0.3, "unit": "%" },
+    { "id": "overdrive_duration", "min": 4.0, "max": 6.0, "distribution": "steady", "ceiling": 12.0, "unit": "s" },
+    { "id": "overdrive_cooldown", "min": 30.0, "max": 40.0, "better": "lower", "distribution": "steady", "floor": 12.0, "unit": "s" }
+  ],
+  "abilities": [
+    { "id": "keen", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "requires": { "specialization": [ "edge" ] },
+      "params": { "attribute": "minecraft:generic.attack_damage", "stat": "force", "operation": "add" } },
+    { "id": "bastion", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "requires": { "specialization": [ "bulwark" ] },
+      "params": { "attribute": "minecraft:generic.armor", "stat": "guard", "operation": "add" } },
+    { "id": "glide", "type": "respectcraft:attribute_bonus", "activation": "passive",
+      "requires": { "specialization": [ "drift" ] },
+      "params": { "attribute": "minecraft:generic.movement_speed", "stat": "stride", "operation": "multiply_base" } },
+    { "id": "overdrive", "type": "respectcraft:timed_buff", "activation": "active", "cooldown_stat": "overdrive_cooldown",
+      "requires": { "level": 6, "any_of": [ { "specialization": [ "edge_mastery" ] }, { "specialization": [ "bulwark" ], "level": 8 } ] },
+      "params": { "attribute": "minecraft:generic.attack_damage", "stat": "force", "scale": "2", "duration_stat": "overdrive_duration", "operation": "add" } }
+  ],
+  "stacking": { "policy": "unique" },
+  "progression": {
+    "max_level": 10, "curve": "table", "table": [ 40, 60, 90, 120, 160, 200, 250, 300, 360 ],
+    "ranks": [ { "id": "facet", "level": 1, "name": "Facet" }, { "id": "prism", "level": 5, "name": "Prism" }, { "id": "spectrum", "level": 10, "name": "Spectrum" } ],
+    "sources": {
+      "kill": { "xp_per_unit": 8.0, "cooldown_ticks": 0, "cap_per_minute": 64 },
+      "damage_dealt": { "xp_per_unit": 1.0, "min_amount": 1.0, "cooldown_ticks": 10, "cap_per_minute": 60, "per_target_cap": 30 }
+    },
+    "gates": [ { "level": 4, "requires_specialization": true } ],
+    "modifiers": [
+      { "stat": "force", "mode": "relative", "value": 0.5, "scale": "once", "specialization": "edge" },
+      { "stat": "force", "mode": "relative", "value": 0.06, "scale": "per_level", "specialization": "edge_mastery" },
+      { "stat": "force", "mode": "relative", "value": -0.25, "scale": "once", "specialization": "bulwark" },
+      { "stat": "guard", "mode": "relative", "value": 0.5, "scale": "once", "specialization": "bulwark" },
+      { "stat": "stride", "mode": "add", "value": 0.04, "scale": "once", "specialization": "drift" },
+      { "stat": "overdrive_cooldown", "mode": "relative", "value": 0.04, "scale": "per_level", "from_level": 6 }
+    ],
+    "specializations": {
+      "unlock_level": 3, "reset": "admin",
+      "paths": [
+        { "id": "edge", "tier": 1, "name": "Edge" },
+        { "id": "bulwark", "tier": 1, "name": "Bulwark" },
+        { "id": "drift", "tier": 1, "name": "Drift" },
+        { "id": "edge_mastery", "tier": 2, "level": 6, "requires": [ "edge" ], "name": "Edge Mastery" }
+      ]
+    }
+  },
+  "acquisition": { "pools": [ { "pool": "respectcraft:dev", "weight": 1 } ], "dev_only": true },
+  "origin": { "mode": "random", "min_digits": 10, "max_digits": 16 },
+  "cosmetic": { "gem": "#7FD4FF", "secondary": "#3A3F4A", "hue_range": 12, "saturation_range": 0.1, "brightness_range": 0.08, "particle_range": 0.3 },
+  "visual": {
+    "icon_texture": "respectcraft:item/relic/experimental/threshold_fork",
+    "icon": 3, "render_distance": 32, "conflict": "shift",
+    "elements": [
+      { "id": "wrist_band", "anchor": "left_wrist",
+        "model": "respectcraft:geo/relic/stride_band.geo.json",
+        "texture": "respectcraft:textures/relic/stride_band.png",
+        "tint_mask": "respectcraft:textures/relic/stride_band_tint.png",
+        "emissive": "respectcraft:textures/relic/stride_band_glow.png",
+        "scale": 1.0, "detail": "low" }
+    ]
+  },
+  "design": { "status": "prototype" }
+}

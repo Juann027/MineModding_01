@@ -38,6 +38,12 @@ public final class RelicCommands {
             SharedSuggestionProvider.suggestResource(Relics.packs().stream().map(p -> ResourceLocation.parse(p.id())), b);
 
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
+        LiteralArgumentBuilder<CommandSourceStack> node = base();
+        RelicProgressCommands.attach(node); // Etapa 4.18.1: progresso, especializacao, calculo, snapshot, limiares
+        return node;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> base() {
         return Commands.literal("relic").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("list").executes(RelicCommands::list))
                 .then(Commands.literal("validate").executes(RelicCommands::validate))

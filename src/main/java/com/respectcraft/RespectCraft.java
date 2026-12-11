@@ -213,6 +213,8 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onDeath);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onFall);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onJump);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onQuestCompleted);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicService::onAdvancement);
         // Etapa 4.14.2: Quest Engine (definicoes por datapack, progresso no attachment respectcraft:quests).
         modBus.addListener(com.respectcraft.network.QuestNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestRegistry::onAddReloadListeners);
