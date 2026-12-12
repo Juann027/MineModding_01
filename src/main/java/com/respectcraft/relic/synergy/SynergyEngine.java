@@ -49,6 +49,7 @@ public final class SynergyEngine {
                 if (!Double.isFinite(v)) continue;
                 String group = d.groupOf(i);
                 if (e.kind() == SynergyEffect.Kind.STAT) {
+                    v = Math.max(0, v); // a camada de sinergia so melhora um stat (escala negativa nao vira penalidade)
                     for (SynergyMember m : e.target().select(view.members())) {
                         bucket(buckets, "s|" + slotKey(m.slot()) + "|" + e.key() + "|" + group, e, d.id()).values.add(v);
                     }

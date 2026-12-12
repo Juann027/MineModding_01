@@ -60,6 +60,15 @@ public final class RelicAcquisition {
      * Escolhe um tipo num pool pelo peso. {@code allowDevOnly = false} (padrao das fontes de jogo) ignora reliquias de
      * desenvolvimento. Vazio se o pool nao tiver nenhum tipo elegivel.
      */
+    /** Etapa 4.18.4: o pool tem algum tipo elegivel (validacao de recompensas no carregamento, sem sortear). */
+    public static boolean hasEligible(ResourceLocation pool, boolean allowDevOnly) {
+        for (RelicDefinition def : Relics.all()) {
+            if (def.acquisition().devOnly() && !allowDevOnly) continue;
+            if (def.acquisition().weightIn(pool) > 0) return true;
+        }
+        return false;
+    }
+
     public static Optional<RelicDefinition> pick(ResourceLocation pool, RandomSource random, boolean allowDevOnly) {
         List<RelicDefinition> candidates = new ArrayList<>();
         int total = 0;

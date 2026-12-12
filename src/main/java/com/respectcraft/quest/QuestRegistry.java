@@ -82,6 +82,9 @@ public final class QuestRegistry extends SimpleJsonResourceReloadListener {
                     if (relic == null) problems.add("reward: unknown relic " + r.id().get());
                     else if (relic.acquisition().devOnly()) problems.add("reward: relic " + r.id().get() + " is dev_only and cannot be a quest reward");
                 }
+                if (r.type().equals("relic_pool") && !com.respectcraft.relic.RelicAcquisition.hasEligible(r.id().get(), false)) {
+                    problems.add("reward: relic pool " + r.id().get() + " has no relic a player can receive (dev_only relics never count)");
+                }
             }
             if (!problems.isEmpty()) {
                 errors.add(id + ": " + String.join("; ", problems));

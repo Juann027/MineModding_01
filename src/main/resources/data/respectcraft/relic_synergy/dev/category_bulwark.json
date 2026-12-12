@@ -1,9 +1,13 @@
 {
-  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): categoria: duas ou mais reliquias de defesa equipadas.",
+  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): categoria: duas ou mais reliquias de defesa DO PACOTE de fixtures equipadas (as tags limitam a fixture ao pacote synergy_dev).",
   "dev_only": true,
   "when": {
     "type": "equipped",
     "classification": "defense",
+    "tags": [
+      "synergy_dev.frost",
+      "synergy_dev.wood"
+    ],
     "min": 2
   },
   "effects": [
@@ -16,7 +20,11 @@
     {
       "type": "stat",
       "target": {
-        "classification": "defense"
+        "classification": "defense",
+        "tags": [
+          "synergy_dev.frost",
+          "synergy_dev.wood"
+        ]
       },
       "stat": "guard",
       "amount": 0.05

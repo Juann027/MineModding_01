@@ -48,6 +48,9 @@ public final class RelicSynergyCommands {
     private static final SuggestionProvider<CommandSourceStack> RULES = (c, b) ->
             SharedSuggestionProvider.suggestResource(RelicRewards.catalog().rules().stream().map(RelicRewards.Rule::id), b);
 
+    /** Teto de jogadores x passos do {@code sim} no servidor (~13 us por avaliacao com condicoes de mundo: ~3 s). */
+    private static final long MAX_SIM_WORK = 200_000;
+
     /** Perfil fixo do jogador falso do probe (nunca coincide com um jogador real: nome com colchetes). */
     private static final GameProfile PROBE = new GameProfile(UUID.fromString("5e7e0418-4184-4184-8418-000000004184"), "[RelicSynergyProbe]");
 
@@ -123,6 +126,11 @@ public final class RelicSynergyCommands {
     }
 
     private static int sim(CommandContext<CommandSourceStack> c, long seed, int players, int steps) {
+        // roda na thread do servidor: limita o trabalho total para nunca chegar perto do watchdog (max-tick-time)
+        if ((long) players * steps > MAX_SIM_WORK) {
+            fail(c, "Relic synergy simulation: players x steps must be at most " + MAX_SIM_WORK + " (use tools/relic_synergy/run.sh for bigger runs)");
+            return 0;
+        }
         // mistura realista: catalogo com condicoes de mundo, trocas raras de equipamento, mundo mudando as vezes
         SynergySimulation.Report r = SynergySimulation.run(seed, players, steps, 64, 4, 0.01, 0.2);
         say(c, "Relic synergy simulation: " + r.describe());
@@ -191,6 +199,7 @@ public final class RelicSynergyCommands {
         equip(fake, charm, RelicSlotCategory.SECONDARY.first, problems, checks);
         SynergyResult r = RelicService.evaluate(fake).synergy();
         check(r.isActive("respectcraft:dev/pair_cinder_ember"), "pair synergy active with blade (primary I) + flame charm (secondary i): " + r.active(), problems, checks);
+        if (!r.isActive("respectcraft:dev/pair_cinder_ember")) problems.add("diagnostics: " + diagnose(fake));
         check(!r.isActive("respectcraft:dev/category_bulwark"), "category synergy off with no defense relic", problems, checks);
         check(near(r.statBonus(0, "edge"), 0.10), "stat synergy on the blade's edge = 0.10, got " + r.statBonus(0, "edge"), problems, checks);
         check(near(amount(fake, "minecraft:generic.attack_damage"), 1.0), "one attack_damage synergy modifier of +1", problems, checks);
@@ -254,6 +263,23 @@ public final class RelicSynergyCommands {
     private static void check(boolean ok, String what, List<String> problems, int[] checks) {
         checks[0]++;
         if (!ok) problems.add(what);
+    }
+
+    /** Entrada e saida do motor sem cache, para explicar uma falha do probe no log do CI. */
+    private static String diagnose(ServerPlayer fake) {
+        RelicService.Evaluation eval = RelicService.evaluate(fake);
+        RelicSynergies.Active a = RelicSynergies.active();
+        RelicContext ctx = new PlayerRelicContext(fake, eval.equipped, null, eval.moving, null);
+        com.respectcraft.relic.synergy.SynergySnapshot snap = RelicSynergies.snapshot(eval.equipped, eval.attributes, ctx.element());
+        StringBuilder b = new StringBuilder("catalog=").append(a.catalog().size()).append(" equipped=").append(eval.equipped.size());
+        for (com.respectcraft.relic.synergy.SynergyMember m : snap.members()) {
+            b.append(" [").append(m.slot()).append(' ').append(m.role()).append(' ').append(m.relic()).append(" dev=").append(m.devOnly())
+                    .append(" class=").append(m.classification()).append(" tags=").append(m.tags()).append(']');
+        }
+        SynergyResult raw = com.respectcraft.relic.synergy.SynergyEngine.evaluate(a.catalog(), snap, RelicSynergies.externals(a.externals(), ctx));
+        b.append(" raw=").append(raw.active()).append(" defs=");
+        for (SynergyDefinition d : a.catalog().definitions()) b.append(d.id()).append(d.devOnly() ? "(dev)" : "").append(' ');
+        return b.toString();
     }
 
     private static UUID grant(ServerPlayer fake, String name) {

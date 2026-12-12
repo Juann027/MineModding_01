@@ -158,6 +158,11 @@ public final class SynergyRulesCheck {
         near(eval(attrC, snap(List.of(sword), Map.of("intelligence", 6), "")).statBonus(0, "cooldown"), 0.05, "attribute scale at threshold");
         near(eval(attrC, snap(List.of(sword), Map.of("intelligence", 10), "")).statBonus(0, "cooldown"), 0.13, "attribute scale +0.02 per point above 6");
         check(!eval(attrC, snap(List.of(sword), Map.of(), "")).isActive("test:int"), "attribute: missing attribute never matches");
+        // escala que fica negativa (atributo abaixo do "from") nao vira penalidade num stat: a camada fica em 0
+        SynergyCatalog below = cat(def("test:below", SynergyCondition.TRUE,
+                new SynergyEffect(SynergyEffect.Kind.STAT, MemberSelector.ANY, "cooldown", null, 0.05, List.of(new AttributeScale("intelligence", 0.1, 6)), "", null)));
+        SynergyResult neg = eval(below, snap(List.of(sword), Map.of("intelligence", 1), ""));
+        check(neg.isActive("test:below") && neg.statBonus(0, "cooldown") == 0, "stat layer never negative: " + neg.statBonus(0, "cooldown"));
 
         // nada equipado: nada ativa (nem sinergia incondicional)
         SynergyCatalog always = cat(def("test:always", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 1, "", null)));

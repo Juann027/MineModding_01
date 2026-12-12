@@ -606,11 +606,17 @@ public final class RelicService {
             if (!e.def().conditionalBonuses().isEmpty()) conditional = true;
             for (RelicAbilityDef a : e.def().abilities()) if (!a.conditions().isEmpty() && a.activation() != RelicAbilityDef.Activation.REACTIVE) conditional = true;
         }
-        // Etapa 4.18.4: sinergias so recolocam modificadores e sincronizam quando o resultado MUDA (cache: sem mudanca de
-        // equipamento/ficha e sem condicao externa, nem reavalia)
-        boolean synergyChanged = !eval.synergy().equals(rt.synergyApplied);
+        // Etapa 4.18.4: sinergias so recolocam modificadores quando o resultado MUDA (cache: sem mudanca de equipamento/
+        // ficha e sem condicao externa, nem reavalia). O cliente so precisa saber da camada de STATS (atributos chegam pela
+        // sincronizacao vanilla): manda so os oito encaixes (EquippedSync), no maximo uma vez por segundo.
+        com.respectcraft.relic.synergy.SynergyResult synergy = eval.synergy();
+        boolean synergyChanged = !synergy.equals(rt.synergyApplied);
         if (conditional || synergyChanged) refreshModifiers(player);
-        if (synergyChanged) syncOwner(player);
+        long now = player.level().getGameTime();
+        if (!synergy.statBonus().equals(rt.synergySynced) && (rt.synergySyncTick == Long.MIN_VALUE || now - rt.synergySyncTick >= 20)) {
+            rt.synergySyncTick = now;
+            syncEquipped(player);
+        }
         forEachActive(player, eval, a -> true, (ctx, handler) -> handler.tick(ctx));
         flush(player);
     }
@@ -1153,7 +1159,9 @@ public final class RelicService {
     /** So os oito encaixes do dono (estado atual completo deles). */
     public static void syncEquipped(ServerPlayer player) {
         RelicSyncStats.EQUIPPED.incrementAndGet();
-        PacketDistributor.sendToPlayer(player, new RelicNetworking.EquippedSync(equippedViews(evaluate(player), get(player))));
+        Evaluation eval = evaluate(player);
+        runtime(player).synergySynced = eval.synergy().statBonus();
+        PacketDistributor.sendToPlayer(player, new RelicNetworking.EquippedSync(equippedViews(eval, get(player))));
     }
 
     private static List<Optional<RelicView>> equippedViews(Evaluation eval, RelicLoadout l) {
@@ -1227,6 +1235,7 @@ public final class RelicService {
 
     public static void syncOwner(ServerPlayer player) {
         RelicSyncStats.LOADOUT.incrementAndGet();
+        runtime(player).synergySynced = evaluate(player).synergy().statBonus();
         PacketDistributor.sendToPlayer(player, loadoutPayload(player));
     }
 

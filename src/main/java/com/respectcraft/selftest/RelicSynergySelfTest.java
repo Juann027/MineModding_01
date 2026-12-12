@@ -174,7 +174,12 @@ final class RelicSynergySelfTest {
         String[][] bad = {
                 {"unknown field", "{\"when\":[],\"effects\":[],\"surprise\":1}"},
                 {"unknown relic", "{\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/missing\"},\"effects\":[]}"},
-                {"gameplay synergy naming a dev_only relic", "{\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/syn_d\"},\"effects\":[]}"},
+                {"gameplay synergy naming a dev_only relic", "{\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/syn_d\"},"
+                        + "\"effects\":[{\"type\":\"flag\",\"flag\":\"respectcraft:t/x\"}]}"},
+                {"dev_only relic through equipped_with", "{\"when\":{\"type\":\"not\",\"condition\":{\"type\":\"equipped_with\",\"relic\":\"respectcraft:selftest/syn_d\"}},"
+                        + "\"effects\":[{\"type\":\"flag\",\"flag\":\"respectcraft:t/x\"}]}"},
+                {"unknown relic through equipped_with", "{\"when\":{\"type\":\"equipped_with\",\"relic\":\"respectcraft:selftest/missing\"},"
+                        + "\"effects\":[{\"type\":\"flag\",\"flag\":\"respectcraft:t/x\"}]}"},
                 {"synergy reading a synergy", "{\"when\":{\"type\":\"synergy\",\"flag\":\"respectcraft:x\"},\"effects\":[]}"},
                 {"synergy reading a synergy under not", "{\"when\":{\"type\":\"not\",\"condition\":{\"type\":\"synergy\",\"id\":\"respectcraft:x\"}},\"effects\":[]}"},
                 {"negative stat", "{\"effects\":[{\"type\":\"stat\",\"stat\":\"edge\",\"amount\":-0.1}]}"},
@@ -261,6 +266,8 @@ final class RelicSynergySelfTest {
         check(f, new QuestReward("relic_pool", 1, Optional.of(ResourceLocation.parse("respectcraft:x"))).validate() == null, "relic_pool quest reward refused");
         check(f, new QuestReward("relic", 2, Optional.of(ResourceLocation.parse("respectcraft:x"))).validate() != null, "relic quest reward with amount 2 accepted");
         check(f, new QuestReward("relic", 1, Optional.empty()).validate() != null, "relic quest reward without id accepted");
+        check(f, !com.respectcraft.relic.RelicAcquisition.hasEligible(ResourceLocation.parse("respectcraft:synergy_dev"), false),
+                "the dev_only fixture pool counts as a gameplay reward pool");
     }
 
     /** As fixtures dev_only que vem com o mod carregaram inteiras (se o pacote estiver ligado) e nenhuma e de jogo. */
@@ -271,8 +278,14 @@ final class RelicSynergySelfTest {
         for (var d : RelicSynergies.catalog().definitions()) {
             if (d.id().startsWith("respectcraft:dev/")) check(f, d.devOnly(), d.id() + " is a synergy fixture but not dev_only");
         }
-        check(f, RelicSynergies.catalog().problems().isEmpty(), "shipped synergies refused: " + RelicSynergies.catalog().problems());
-        check(f, RelicRewards.catalog().problems().isEmpty(), "shipped reward rules refused: " + RelicRewards.catalog().problems());
+        // com o pacote synergy_dev desligado (respectcraft-relics-startup.toml), as fixtures que citam as quatro reliquias
+        // pelo id sao recusadas por "unknown relic": isso e esperado e nao e falha
+        boolean packOn = Relics.packs().stream().anyMatch(p -> p.id().equals("respectcraft:synergy_dev") && p.enabled());
+        java.util.function.Predicate<String> expected = p -> !packOn && p.startsWith("respectcraft:dev/");
+        List<String> synergyProblems = RelicSynergies.catalog().problems().stream().filter(expected.negate()).toList();
+        List<String> rewardProblems = RelicRewards.catalog().problems().stream().filter(expected.negate()).toList();
+        check(f, synergyProblems.isEmpty(), "shipped synergies refused: " + synergyProblems);
+        check(f, rewardProblems.isEmpty(), "shipped reward rules refused: " + rewardProblems);
         for (RelicRewards.Rule r : RelicRewards.catalog().rules()) check(f, r.devOnly(), "the mod ships a gameplay reward rule: " + r.id());
     }
 

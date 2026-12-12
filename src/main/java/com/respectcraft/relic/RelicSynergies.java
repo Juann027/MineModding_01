@@ -201,6 +201,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             if (json.isJsonArray()) {
                 List<SynergyCondition> list = new ArrayList<>();
                 JsonArray a = json.getAsJsonArray();
+                if (a.isEmpty()) throw new Bad(at + ": an empty condition list (omit 'when' to always apply)");
                 for (int i = 0; i < a.size(); i++) list.add(condition(a.get(i), at + "[" + i + "]"));
                 return SynergyCondition.all(list);
             }
@@ -249,6 +250,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                     if (parsed.error().isPresent()) throw new Bad(at + ": " + parsed.error().get().message());
                     RelicCondition c = parsed.getOrThrow();
                     if (RelicCondition.readsSynergy(c)) throw new Bad(at + ": a synergy cannot depend on another synergy (condition 'synergy')");
+                    checkRelicRefs(c, at);
                     int index = externals.indexOf(c);
                     if (index < 0) {
                         index = externals.size();
@@ -269,17 +271,25 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             return all;
         }
 
+        /** Mesma regra do seletor para ids de reliquia dentro de uma condicao de reliquia ({@code equipped_with}, {@code not}). */
+        void checkRelicRefs(RelicCondition c, String at) {
+            if (c instanceof RelicCondition.Not n) checkRelicRefs(n.condition(), at);
+            else if (c instanceof RelicCondition.EquippedWith w && w.relic().isPresent()) relicRef(w.relic().get().toString(), at);
+        }
+
+        void relicRef(String r, String at) {
+            ResourceLocation rl = ResourceLocation.tryParse(r);
+            if (rl == null) throw new Bad(at + ": invalid relic id " + r);
+            RelicDefinition def = relics.apply(rl);
+            if (def == null) throw new Bad(at + ": unknown relic " + r);
+            if (def.acquisition().devOnly() && !dev) throw new Bad(at + ": relic " + r + " is dev_only; only a dev_only synergy may name it");
+        }
+
         /** Seletor nos campos de {@code o} (quem chama confere os campos permitidos). */
         MemberSelector selector(JsonObject o, String at) {
             List<String> relicIds = strings(o, "relics");
             if (o.has("relic")) relicIds = concat(relicIds, string(o, "relic", at));
-            for (String r : relicIds) {
-                ResourceLocation rl = ResourceLocation.tryParse(r);
-                if (rl == null) throw new Bad(at + ": invalid relic id " + r);
-                RelicDefinition def = relics.apply(rl);
-                if (def == null) throw new Bad(at + ": unknown relic " + r);
-                if (def.acquisition().devOnly() && !dev) throw new Bad(at + ": relic " + r + " is dev_only; only a dev_only synergy may name it");
-            }
+            for (String r : relicIds) relicRef(r, at);
             List<String> tags = strings(o, "tags");
             if (o.has("tag")) tags = concat(tags, string(o, "tag", at));
             for (String t : tags) if (!RelicDefinition.validTag(t)) throw new Bad(at + ": invalid tag '" + t + "'");

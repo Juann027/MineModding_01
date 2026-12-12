@@ -55,6 +55,7 @@
     "particle_range": 0.1
   },
   "visual": {
+    "icon_texture": "respectcraft:item/relic/experimental/vermilion_oathseed",
     "icon": 1,
     "render_distance": 24,
     "conflict": "fallback",

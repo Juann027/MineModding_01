@@ -54,6 +54,7 @@
     "particle_range": 0.1
   },
   "visual": {
+    "icon_texture": "respectcraft:item/relic/experimental/tideglass_vial",
     "icon": 1,
     "render_distance": 24,
     "conflict": "fallback",

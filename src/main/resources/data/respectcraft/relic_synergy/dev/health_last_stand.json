@@ -6,7 +6,11 @@
     "conditions": [
       {
         "type": "equipped",
-        "classification": "defense"
+        "classification": "defense",
+        "tags": [
+          "synergy_dev.frost",
+          "synergy_dev.wood"
+        ]
       },
       {
         "type": "health_below",
