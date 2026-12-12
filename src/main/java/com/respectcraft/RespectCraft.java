@@ -223,6 +223,15 @@ public final class RespectCraft {
         modBus.addListener(com.respectcraft.network.QuestNetworking::register);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestRegistry::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestRegistry::onServerStopped);
+        // Etapa 4.18.4: sinergias de reliquias (data/<ns>/relic_synergy)
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicSynergies::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicSynergies::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicSynergies::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicSynergies::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicRewards::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicRewards::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicRewards::onBossDefeat);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.relic.RelicRewards::onAdvancement);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onAdvancement);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onAdvancementProgress);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.respectcraft.quest.QuestService::onDeath);

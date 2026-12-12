@@ -60,6 +60,15 @@ public final class RelicAcquisition {
      * Escolhe um tipo num pool pelo peso. {@code allowDevOnly = false} (padrao das fontes de jogo) ignora reliquias de
      * desenvolvimento. Vazio se o pool nao tiver nenhum tipo elegivel.
      */
+    /** Etapa 4.18.4: o pool tem algum tipo elegivel (validacao de recompensas no carregamento, sem sortear). */
+    public static boolean hasEligible(ResourceLocation pool, boolean allowDevOnly) {
+        for (RelicDefinition def : Relics.all()) {
+            if (def.acquisition().devOnly() && !allowDevOnly) continue;
+            if (def.acquisition().weightIn(pool) > 0) return true;
+        }
+        return false;
+    }
+
     public static Optional<RelicDefinition> pick(ResourceLocation pool, RandomSource random, boolean allowDevOnly) {
         List<RelicDefinition> candidates = new ArrayList<>();
         int total = 0;
@@ -77,6 +86,32 @@ public final class RelicAcquisition {
             if (roll < 0) return Optional.of(def);
         }
         return Optional.empty();
+    }
+
+    /**
+     * Etapa 4.18.4: entrega uma copia NOVA (rolagens, sementes e origem proprias) direto no acervo exclusivo do jogador
+     * (cofre, senao fila pendente: nunca apaga, nunca cai no chao). Ponto unico das fontes de recompensa (missoes,
+     * regras {@code relic_reward} de chefe/exploracao, comandos). Duplicata = outra copia independente (as regras de
+     * empilhamento e as sinergias decidem o que ela vale equipada). {@code source} vai para a origem da copia.
+     */
+    public static RelicService.Placement grant(net.minecraft.server.level.ServerPlayer player, RelicDefinition def, String source) {
+        ItemStack stack = create(player.serverLevel(), def, source, player);
+        RelicService.Placement where = RelicService.absorb(player, stack, source);
+        if (where == RelicService.Placement.REJECTED) return where;
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(where == RelicService.Placement.STORED
+                ? "msg.respectcraft.relic.absorbed" : "msg.respectcraft.relic.absorbed_pending",
+                net.minecraft.network.chat.Component.translatable(def.translationKey())), true);
+        RelicService.changed(player, false);
+        RespectCraft.LOGGER.info("Relic {} granted to {} ({}): {}", def.id(), player.getGameProfile().getName(), source, where);
+        return where;
+    }
+
+    /** Etapa 4.18.4: sorteia um tipo no pool ({@link #pick}) e entrega ({@link #grant}); vazio = pool sem tipo elegivel. */
+    public static Optional<RelicDefinition> grantFromPool(net.minecraft.server.level.ServerPlayer player, ResourceLocation pool,
+                                                          boolean allowDevOnly, String source) {
+        Optional<RelicDefinition> def = pick(pool, player.getRandom(), allowDevOnly);
+        def.ifPresent(d -> grant(player, d, source));
+        return def;
     }
 
     /** Gera, no lugar, a copia de uma pilha {@code relic_template}. Devolve se gerou. */

@@ -40,6 +40,7 @@ public final class RelicCommands {
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         LiteralArgumentBuilder<CommandSourceStack> node = base();
         RelicProgressCommands.attach(node); // Etapa 4.18.1: progresso, especializacao, calculo, snapshot, limiares
+        RelicSynergyCommands.attach(node); // Etapa 4.18.4: sinergias e recompensas por dados
         return node;
     }
 

@@ -329,6 +329,17 @@ public final class QuestService {
                     ProfileService.set(player, profile.withSkills(profile.skills(), profile.skillPoints() + r.amount()));
                     got.add(rewardLabel(player, r));
                 }
+                case "relic" -> {
+                    var relic = com.respectcraft.relic.Relics.get(r.id().orElseThrow());
+                    if (relic == null || relic.acquisition().devOnly()) break;
+                    com.respectcraft.relic.RelicAcquisition.grant(player, relic, "quest:" + def.id());
+                    got.add(rewardLabel(player, r));
+                }
+                case "relic_pool" -> {
+                    if (com.respectcraft.relic.RelicAcquisition.grantFromPool(player, r.id().orElseThrow(), false, "quest:" + def.id()).isPresent()) {
+                        got.add(rewardLabel(player, r));
+                    } else RespectCraft.LOGGER.warn("Quest {}: relic pool {} has no eligible relic", def.id(), r.id().get());
+                }
                 case "quest" -> {
                     if (depth >= MAX_REWARD_DEPTH) break;
                     apply(player, QuestEngine.forceDiscover(get(player), catalog(), r.id().orElseThrow(), context(player)), depth + 1);
@@ -488,6 +499,11 @@ public final class QuestService {
                 yield Component.translatable(k + "skill", skill == null ? Component.literal(r.id().get().toString()) : Component.translatable(skill.translationKey()));
             }
             case "skill_points" -> Component.translatable(k + "skill_points", r.amount());
+            case "relic" -> {
+                var relic = com.respectcraft.relic.Relics.get(r.id().orElseThrow());
+                yield Component.translatable(k + "relic", relic == null ? Component.literal(r.id().get().toString()) : Component.translatable(relic.translationKey()));
+            }
+            case "relic_pool" -> Component.translatable(k + "relic_pool");
             case "quest" -> {
                 QuestDef other = catalog().get(r.id().orElseThrow());
                 yield other == null || other.secret() ? Component.translatable(k + "quest_secret") : Component.translatable(k + "quest", other.title());

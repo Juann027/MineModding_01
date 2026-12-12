@@ -85,6 +85,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `relic.forge`, `client.forge` | **Arcane Forge** (Etapa 4.18.2): bancada `ArcaneForge` (bloco 1×2 `block.ArcaneForgeBlock`, BE de apresentação `block.ArcaneForgeBlockEntity`, menu sem slots), receitas `ForgeRecipe`/`ForgeRecipes`, planejador puro `ForgePlanner`, diário `ForgeJournal`, fases `ForgePhase`, âncoras `ForgeAnchors`, `ForgeService` (único dono), `ForgeCommands` (`/respectcraft forge`). Rede `network.ForgeNetworking` + `ForgeClientCache`; cliente `ArcaneForgeRenderer`, `ArcaneForgeScreen`, `ForgeClient`. |
 | `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneForgeSelfTest`, `ArcaneSelfTest`, `RifterSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
+| `relic.synergy`, `relic.RelicSynergies`, `relic.RelicRewards` | **Relic Synergies** (Etapa 4.18.4). Motor **puro** `relic.synergy` (só `java.*`, testado por `tools/relic_synergy/run.sh` no CI): `SynergyDefinition`/`SynergyCondition`/`MemberSelector`/`SynergyEffect`/`StackingRule`/`SynergyLimits`/`SynergyCatalog`/`SynergyCache`/`SynergyEngine`. Dados `data/<ns>/relic_synergy/` lidos por `RelicSynergies` (condições de relíquia viram folhas externas); recompensas `data/<ns>/relic_reward/` por `RelicRewards` + `RelicAcquisition.grant`. Comandos `RelicSynergyCommands`; testes no jogo `selftest.RelicSynergySelfTest` + `relic synergy probe`. Guia `docs/RELIC_SYNERGY_GUIDE.md`. |
 
 ## Regras importantes
 
@@ -263,6 +264,14 @@ sistema em que vai mexer; veja o fim deste arquivo).
   Fixtures `respectcraft:dev/mastery/*` (pacote `mastery_dev`) são provisórias: nenhum código as conhece pelo id. Handoff
   `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md` (seção 11 = hardening 4.18.1.1, medições, contratos da 4.18.2).
   Placeholders só (4.18.2–4.18.4): nada de assets finais, franquias ou coleções.
+- **Relic Synergies (Etapa 4.18.4, framework, PR #75):** só o servidor avalia (`RelicService.evaluate`), por snapshot
+  imutável do equipamento + ficha + Element, cache por (versão do catálogo, snapshot); nunca no cliente. Condições leem o
+  snapshot, nunca o resultado (sem recursão); a condição `synergy` (habilidades por evento) é proibida dentro de sinergias.
+  Modificadores transitórios `respectcraft:relic/synergy/<atributo>/<operação>` (namespace `synergy` reservado para
+  relíquias); camada de stat nunca negativa; limites globais na seção `synergy` da config. Mudança vinda do tick manda só
+  `EquippedSync` (≤ 1 a cada 20 ticks). Fixtures `dev_only` só enxergam membros `dev_only`; sinergia de jogo nunca cita
+  relíquia `dev_only` pelo id; regra `relic_reward` de jogo nunca entrega `dev_only`; nenhum código conhece fixture pelo
+  id. Elenco, balanceamento e fontes de sobrevivência são do Juan. Handoff `HANDOFF_STAGE4_18_4_RELIC_SYNERGIES.md`.
 - **Arcane Forge (Etapa 4.18.2, bancada física):** bloco 1×2 `respectcraft:arcane_forge` (padrão da Rifter, sem
   acoplamento). O block entity é só **apresentação** (fase `ForgePhase`, `serial`, operador transitório): nunca guarda
   relíquias, progresso nem seleção. Receitas = dados `data/<ns>/arcane_forge/` (`index.json`); nada universal (razão de XP,
@@ -560,6 +569,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | bloco/item/block entity/menu `respectcraft:arcane_forge` (NBT `format`, `phase`, `phase_start`, `serial`; ordinal de `ForgePhase`), attachment `respectcraft:arcane_forge` (campos `serial`, `recent` e de cada entrada `digest`, `recipe`, `result`, `consumed`, `time`), ids de receita `respectcraft:dev/forge/*` e campos das receitas | registries, chunks e jogador (Etapa 4.18.2); o attachment `respectcraft:arcane_forge_session` não é salvo |
 | bloco/item/block entity/menu `respectcraft:dimension_rifter` (NBT `format`, `phase`, `phase_start`, `hold`, `serial`, `preview`; ordinal de `RifterPhase`), item `respectcraft:dimensional_key`, attachment `respectcraft:rifter_journal` (campos `format`, `entries`, `return_point`, `scans` e de cada entrada `discovered_at`, `unlocked_at`, `first_visit_at`, `last_visit_at`, `visits`, `favorite`, `note`), ids de destino (`respectcraft:overworld`, `the_nether`, `inverted_realm`, `time_warp`, `dev/*`, `procedural/<código>`) e seus códigos | registries, chunks e jogador (Dimension Rifter Phase 1); o attachment `respectcraft:rifter_session` não é salvo |
 | nível/tipo de dimensão `respectcraft:rift_experimental`, bioma `respectcraft:rift_void`, codecs de gerador/fonte de biomas `respectcraft:rift`, SavedData `respectcraft_rift_profiles` (campos `format`, `profiles` (`profile`, `region`, `created`), `touched` e os do Codec de `GenerationProfile`: `version`, `seed`, `origin`, `archetype`, `materials`, `properties`, `biomes`, `blocks`, `provider`, `fingerprint`, `preset`), ids `respectcraft:rift/<código RFT>`, campos `resonances` e `coded_at` do diário (formato 2), ids de materiais/arquétipos/famílias (`respectcraft:<id>`) gravados nos perfis | pasta do mundo, chunks, SavedData e jogador (Dimension Rifter Phase 2) |
+| diretórios de dados `relic_synergy` e `relic_reward` (campos dos JSON), campo `tags` das relíquias, condição de relíquia `synergy`, recompensas de missão `relic`/`relic_pool`, seção `synergy` da config, prefixo de modificador `respectcraft:relic/synergy/`, pacote `respectcraft:synergy_dev`, pool `respectcraft:synergy_dev`, ids `respectcraft:dev/synergy/*` e `respectcraft:dev/*` de sinergia/recompensa | dados / config (Etapa 4.18.4); nada novo é salvo no jogador |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
 
 - Id de origem aposentado: adicione o alias em `profile.LegacyOriginIds` (lido pelo Codec da ficha e regravado com o

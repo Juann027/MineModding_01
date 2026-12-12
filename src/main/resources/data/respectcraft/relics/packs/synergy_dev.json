@@ -1,0 +1,12 @@
+{
+  "_comment": "Etapa 4.18.4: fixtures de sinergia (PLACEHOLDERS, dev_only, fora do loot de sobrevivencia). Escrito a mao. Desligue com respectcraft-relics-startup.toml (disabledPacks); apagar este pacote, as quatro reliquias e data/respectcraft/relic_synergy/dev/ + relic_reward/dev/ remove tudo sem tocar no codigo.",
+  "id": "respectcraft:synergy_dev",
+  "name": "Relic Synergy Fixtures",
+  "description": "Four placeholder relics that exercise data-driven synergies (primary/secondary pairs, categories, tags, elements, attributes, stacking). Not survival content.",
+  "relics": [
+    "dev/synergy/cinder_blade",
+    "dev/synergy/ember_charm",
+    "dev/synergy/frost_ward",
+    "dev/synergy/oak_buckler"
+  ]
+}

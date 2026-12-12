@@ -9,11 +9,13 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Uma recompensa de missao em JSON (Etapa 4.14.2). Tipos: {@code experience} (amount = pontos de XP),
  * {@code item} (id + amount), {@code skill} (id de uma habilidade existente das Skill Trees, entregue sem custo),
- * {@code skill_points} (amount) e {@code quest} (id de outra missao, revelada). Nada executa comandos.
+ * {@code skill_points} (amount), {@code quest} (id de outra missao, revelada), {@code relic} (id de um tipo de reliquia:
+ * copia nova no acervo; Etapa 4.18.4) e {@code relic_pool} (id de um pool de aquisicao, sorteado com pesos; nunca
+ * sorteia reliquia {@code dev_only}). Nada executa comandos.
  * Concedida so pelo {@code QuestService}, depois de a missao ser marcada como resgatada.
  */
 public record QuestReward(String type, int amount, Optional<ResourceLocation> id) {
-    public static final List<String> TYPES = List.of("experience", "item", "skill", "skill_points", "quest");
+    public static final List<String> TYPES = List.of("experience", "item", "skill", "skill_points", "quest", "relic", "relic_pool");
 
     public static final Codec<QuestReward> CODEC = RecordCodecBuilder.<QuestReward>create(i -> i.group(
             Codec.STRING.fieldOf("type").forGetter(QuestReward::type),
@@ -29,6 +31,7 @@ public record QuestReward(String type, int amount, Optional<ResourceLocation> id
             case "skill_points" -> amount < 1 || amount > 100 ? "skill_points amount must be 1..100" : null;
             case "item" -> id.isEmpty() ? "item reward needs id" : amount < 1 || amount > QuestRules.MAX_ITEM_REWARD ? "item amount must be 1.." + QuestRules.MAX_ITEM_REWARD : null;
             case "skill", "quest" -> id.isEmpty() ? type + " reward needs id" : null;
+            case "relic", "relic_pool" -> id.isEmpty() ? type + " reward needs id" : amount != 1 ? type + " amount must be 1" : null;
             default -> null;
         };
     }

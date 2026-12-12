@@ -1,0 +1,10 @@
+{
+  "_comment": "Etapa 4.18.4: EXEMPLO de regra por pool (dev_only). Pools so entregam dev_only em regras dev_only.",
+  "source": {
+    "type": "advancement",
+    "id": "minecraft:story/mine_diamond"
+  },
+  "pool": "respectcraft:synergy_dev",
+  "chance": 0.5,
+  "dev_only": true
+}
