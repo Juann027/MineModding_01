@@ -10,7 +10,14 @@ import com.respectcraft.relic.RelicDefinition;
 import com.respectcraft.relic.RelicInstance;
 import com.respectcraft.relic.RelicRng;
 import com.respectcraft.relic.Relics;
+import com.respectcraft.fx.ForgeFusionFx;
+import com.respectcraft.fx.ForgeFusionScenes;
 import com.respectcraft.relic.forge.ForgeAnchors;
+import com.respectcraft.relic.forge.ForgeFusion;
+import com.respectcraft.relic.forge.ForgeFusion.Beat;
+import com.respectcraft.relic.forge.ForgeFusion.Family;
+import com.respectcraft.relic.forge.ForgeFusion.Tier;
+import com.respectcraft.relic.forge.ForgeShow;
 import com.respectcraft.relic.forge.ForgeJournal;
 import com.respectcraft.relic.forge.ForgePhase;
 import com.respectcraft.relic.forge.ForgePlanner;
@@ -38,7 +45,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Etapa 4.18.2: Arcane Forge — receitas (Codec e catalogo), plano puro (identidade, rolagens, XP, especializacoes,
  * consumo, recusas de seguranca, determinismo e impressao), diario, pacote de pedido, fases e ancoras do modelo
- * placeholder. Valores esperados calculados a mao.
+ * placeholder. Valores esperados calculados a mao. Etapa 4.18.3: cinematica da fusao (portes, marcas e batidas, perfil
+ * das receitas, cena salva, pulo e os 27 roteiros do Calamidade conferidos pelos validadores do proprio motor).
  */
 final class ArcaneForgeSelfTest {
     private ArcaneForgeSelfTest() {}
@@ -53,6 +61,7 @@ final class ArcaneForgeSelfTest {
         journal(f);
         network(f);
         presentation(f);
+        cinematic(f);
     }
 
     private static void check(List<String> f, boolean ok, String what) {
@@ -365,6 +374,114 @@ final class ArcaneForgeSelfTest {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ Etapa 4.18.3
+
+    private static void cinematic(List<String> f) {
+        // Portes: o curto e exatamente a 4.18.2; as marcas sao calculadas a mao (fusing x 0,35 / x 0,65, revealing x 0,5).
+        for (ForgePhase p : List.of(ForgePhase.FUSING, ForgePhase.REVEALING, ForgePhase.COMPLETED)) {
+            check(f, ForgeFusion.ticks(p, Tier.SHORT) == p.ticks(), "porte curto muda a duracao de " + p);
+        }
+        check(f, ForgeFusion.ticks(ForgePhase.IDLE, Tier.GRAND) == ForgePhase.IDLE.ticks(), "porte muda fase fora da apresentacao");
+        check(f, ForgeFusion.Marks.of(Tier.SHORT).equals(new ForgeFusion.Marks(14, 26, 40, 60, 80, 110)), "marcas do porte curto");
+        check(f, ForgeFusion.Marks.of(Tier.STANDARD).equals(new ForgeFusion.Marks(22, 42, 64, 88, 112, 142)), "marcas do porte padrao");
+        check(f, ForgeFusion.Marks.of(Tier.GRAND).equals(new ForgeFusion.Marks(35, 65, 100, 130, 160, 200)), "marcas do porte grandioso");
+        for (Tier t : Tier.values()) {
+            ForgeFusion.Marks m = ForgeFusion.Marks.of(t);
+            check(f, 0 < m.resonance() && m.resonance() < m.accumulation() && m.accumulation() < m.impact() && m.impact() < m.revelation()
+                    && m.revelation() < m.completion() && m.completion() < m.end() && m.end() == t.total(), "marcas crescentes em " + t);
+            check(f, Tier.byId(t.id()) == t && Tier.byOrdinal(t.ordinal()) == t, "porte " + t + " por id/ordinal");
+        }
+        check(f, Tier.byId("huge") == null && Family.byId("holy") == null && Family.byId(null) == null, "nome desconhecido aceito");
+        // Batidas (os oito conceitos sobre as fases existentes, sem maquina nova).
+        check(f, ForgeFusion.beat(ForgePhase.PREPARING, Tier.SHORT, 0) == Beat.PREPARATION
+                && ForgeFusion.beat(ForgePhase.RESONATING, Tier.SHORT, 99) == Beat.PREPARATION, "batida da previa");
+        check(f, ForgeFusion.beat(ForgePhase.FUSING, Tier.SHORT, 0) == Beat.CONVERGENCE
+                && ForgeFusion.beat(ForgePhase.FUSING, Tier.SHORT, 14) == Beat.RESONANCE
+                && ForgeFusion.beat(ForgePhase.FUSING, Tier.SHORT, 26) == Beat.ACCUMULATION
+                && ForgeFusion.beat(ForgePhase.FUSING, Tier.GRAND, 40) == Beat.RESONANCE, "batidas da fusao");
+        check(f, ForgeFusion.beat(ForgePhase.REVEALING, Tier.SHORT, 0) == Beat.IMPACT
+                && ForgeFusion.beat(ForgePhase.REVEALING, Tier.SHORT, 6) == Beat.MATERIALIZATION
+                && ForgeFusion.beat(ForgePhase.REVEALING, Tier.SHORT, 20) == Beat.REVELATION
+                && ForgeFusion.beat(ForgePhase.COMPLETED, Tier.GRAND, 0) == Beat.COMPLETION
+                && ForgeFusion.beat(ForgePhase.IDLE, Tier.SHORT, 0) == null, "batidas da revelacao");
+        check(f, ForgeFusion.progress(ForgePhase.FUSING, Tier.STANDARD, 32) == 0.5F
+                && ForgeFusion.progress(ForgePhase.FUSING, Tier.STANDARD, 999) == 1F
+                && ForgeFusion.progress(ForgePhase.FUSING, Tier.STANDARD, -5) == 0F, "progresso limitado");
+        // Perfil: declarado vence; senao voto das tags (resultado primeiro); sem tag, arcana; porte pela raridade.
+        check(f, ForgeFusion.family("demonic", List.of(List.of("cosmic_gem"))) == Family.DEMONIC, "familia declarada nao vence");
+        check(f, ForgeFusion.family(null, List.of(List.of("cosmic_gem"), List.of("ember"), List.of("catalyst"))) == Family.COSMIC,
+                "familia pelas tags");
+        check(f, ForgeFusion.family(null, List.of(List.of("natural"), List.of("abyssal_ink", "abyssal")))
+                == Family.ABYSSAL, "mais votos nao vence");
+        check(f, ForgeFusion.family(null, List.of(List.of("divine"), List.of("temporal"))) == Family.DIVINE, "empate nao fica com a primeira");
+        check(f, ForgeFusion.family(null, List.of(List.of("ember"))) == Family.ARCANE
+                && ForgeFusion.family("nope", java.util.Collections.singletonList(null)) == Family.ARCANE, "familia padrao");
+        check(f, ForgeFusion.tier(null, "COMMON") == Tier.SHORT && ForgeFusion.tier(null, "RARE") == Tier.STANDARD
+                && ForgeFusion.tier(null, "MYTHIC") == Tier.GRAND && ForgeFusion.tier("grand", "COMMON") == Tier.GRAND
+                && ForgeFusion.tier(null, null) == Tier.SHORT, "porte pela raridade");
+        // Receita: o campo "presentation" e opcional e so aceita nomes conhecidos.
+        ForgeRecipe plain = recipe("""
+                {"id":"respectcraft:selftest/p","mode":"evolve","inputs":[{"role":"primary"}]}""");
+        check(f, plain.presentation().family().isEmpty() && plain.presentation().tier().isEmpty(), "receita sem perfil ganhou perfil");
+        ForgeRecipe declared = recipe("""
+                {"id":"respectcraft:selftest/p","mode":"evolve","inputs":[{"role":"primary"}],
+                 "presentation":{"family":"temporal","tier":"standard"}}""");
+        check(f, declared.presentation().family().orElse("").equals("temporal")
+                && declared.presentation().tier().orElse("").equals("standard"), "leitura do perfil da receita");
+        check(f, rejected("""
+                {"id":"respectcraft:selftest/p","mode":"evolve","inputs":[{"role":"primary"}],"presentation":{"family":"holy"}}"""),
+                "familia desconhecida aceita");
+        check(f, rejected("""
+                {"id":"respectcraft:selftest/p","mode":"evolve","inputs":[{"role":"primary"}],"presentation":{"tier":"epic"}}"""),
+                "porte desconhecido aceito");
+        ForgeRecipe starlit = ForgeRecipes.get(RespectCraft.id("dev/forge/starlit_synthesis"));
+        ForgeRecipe mastery = ForgeRecipes.get(RespectCraft.id("dev/forge/mastery_infusion"));
+        check(f, starlit != null && "cosmic".equals(starlit.presentation().family().orElse(null))
+                && "grand".equals(starlit.presentation().tier().orElse(null)), "perfil da fixture starlit_synthesis");
+        check(f, mastery != null && "arcane".equals(mastery.presentation().family().orElse(null)), "perfil da fixture mastery_infusion");
+        // Cena salva: ida e volta pelo NBT; leitura tolerante.
+        UUID who = new UUID(7L, 9L);
+        ForgeShow show = new ForgeShow(Family.TEMPORAL, Tier.STANDARD, true, List.of(
+                new ForgeShow.Piece(RespectCraft.id("dev/a"), 5L, 0.75F, 2, false, true),
+                new ForgeShow.Piece(RespectCraft.id("dev/b"), -3L, 0.25F, -1, true, false)),
+                new ForgeShow.Piece(RespectCraft.id("dev/a"), 5L, 0.8F, 3, false, true), who);
+        check(f, show.equals(ForgeShow.load(show.save())), "cena muda na ida e volta pelo NBT");
+        check(f, ForgeShow.load(new net.minecraft.nbt.CompoundTag()) == null, "cena vazia lida como valida");
+        net.minecraft.nbt.CompoundTag bent = show.save();
+        bent.putString("family", "holy");
+        check(f, ForgeShow.load(bent) == null, "cena com familia desconhecida lida como valida");
+        // Pulo: so quem confirmou, so na sequencia longa.
+        check(f, ForgeFusion.canSkip(ForgePhase.FUSING, true) && ForgeFusion.canSkip(ForgePhase.REVEALING, true)
+                && !ForgeFusion.canSkip(ForgePhase.FUSING, false) && !ForgeFusion.canSkip(ForgePhase.COMPLETED, true)
+                && !ForgeFusion.canSkip(ForgePhase.RESONATING, true), "regra do pulo");
+        check(f, ForgeNetworking.ACTION_SKIP == 4 && ForgeNetworking.ACTION_CANCEL == 3, "acao de pular no pacote");
+        // Efeitos: os 27 perfis registrados no Calamidade e cada roteiro aceito pelos validadores do motor 0.16.9.
+        int expected = Family.values().length * Tier.values().length;
+        check(f, ForgeFusionFx.profiles() == expected, "perfis da cinematica registrados: " + ForgeFusionFx.profiles() + "/" + expected);
+        for (Family family : Family.values()) {
+            for (Tier tier : Tier.values()) {
+                try {
+                    ForgeFusionScenes.Scene scene = ForgeFusionScenes.build(family, tier, name -> {
+                        ForgeAnchors.Anchor a = ForgeAnchors.get(name);
+                        return a == null ? null : new double[]{a.x(), a.y(), a.z()};
+                    });
+                    var tl = scene.timeline();
+                    for (var d : scene.decals()) d.validate(tl);
+                    for (var p : scene.primitives()) p.validate(tl);
+                    for (var e : scene.particles()) e.validate(tl);
+                    for (var l : scene.lights()) l.validate(tl);
+                    ForgeFusion.Marks m = ForgeFusion.Marks.of(tier);
+                    check(f, scene.ticks() == tier.total() && tl.hasMarker("impact") && tl.hasMarker("complete")
+                            && scene.particles().length <= 3 && scene.primitives().length <= 6 && scene.lights().length <= 4
+                            && scene.decals().length <= 1 && m.end() == ForgeFusionFx.ticks(family, tier),
+                            "roteiro " + family.id() + "/" + tier.id() + " fora do orcamento");
+                } catch (RuntimeException e) {
+                    f.add("arcane forge: roteiro " + family.id() + "/" + tier.id() + " recusado: " + e.getMessage());
+                }
+            }
         }
     }
 }

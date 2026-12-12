@@ -48,15 +48,29 @@ public final class ForgeCommands {
                                 .then(Commands.argument("phase", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(
                                                 java.util.Arrays.stream(ForgePhase.values()).map(ForgePhase::clip), b))
-                                        .executes(ForgeCommands::anim))));
+                                        .executes(ForgeCommands::anim))))
+                // Etapa 4.18.3: previa da cinematica (familia × porte) sem transacao nenhuma: so a cena e o efeito.
+                .then(Commands.literal("cinematic")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .then(Commands.argument("family", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                                java.util.Arrays.stream(ForgeFusion.Family.values()).map(ForgeFusion.Family::id), b))
+                                        .then(Commands.argument("tier", StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                                        java.util.Arrays.stream(ForgeFusion.Tier.values()).map(ForgeFusion.Tier::id), b))
+                                                .executes(ForgeCommands::cinematic)))));
     }
 
     private static int check(CommandContext<CommandSourceStack> c) {
         List<String> problems = new ArrayList<>(ForgeRecipes.problems());
         for (String a : ForgeAnchors.REQUIRED) if (ForgeAnchors.get(a) == null) problems.add("anchor " + a + " missing");
+        int cinematics = com.respectcraft.fx.ForgeFusionFx.profiles();
+        int expected = ForgeFusion.Family.values().length * ForgeFusion.Tier.values().length;
+        if (cinematics != expected) problems.add("cinematics " + cinematics + "/" + expected + " registered");
         int n = ForgeRecipes.all().size();
         c.getSource().sendSuccess(() -> Component.literal("Arcane Forge: " + n + " recipes, " + ForgeAnchors.all().size() + " anchors, "
-                + ForgePhase.values().length + " phases" + (problems.isEmpty() ? " — OK" : " — problems: " + problems)), false);
+                + ForgePhase.values().length + " phases, " + cinematics + " cinematics"
+                + (problems.isEmpty() ? " — OK" : " — problems: " + problems)), false);
         return problems.isEmpty() ? 1 : 0;
     }
 
@@ -135,6 +149,31 @@ public final class ForgeCommands {
         }
         be.setPhase(phase);
         c.getSource().sendSuccess(() -> Component.literal("Arcane Forge at " + pos.toShortString() + " -> " + phase.animation()), false);
+        return 1;
+    }
+
+    private static int cinematic(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
+        ForgeFusion.Family family = ForgeFusion.Family.byId(StringArgumentType.getString(c, "family"));
+        ForgeFusion.Tier tier = ForgeFusion.Tier.byId(StringArgumentType.getString(c, "tier"));
+        if (family == null || tier == null || !(c.getSource().getLevel().getBlockEntity(pos) instanceof ArcaneForgeBlockEntity be)) {
+            c.getSource().sendFailure(Component.literal("No Arcane Forge (lower half) at " + pos.toShortString() + " or unknown family/tier"));
+            return 0;
+        }
+        if (be.operator() != null) {
+            c.getSource().sendFailure(Component.literal("Arcane Forge at " + pos.toShortString() + " is in use"));
+            return 0;
+        }
+        // Pecas de exemplo (reliquias de desenvolvimento): nenhuma copia de jogador e lida, criada ou consumida.
+        UUID presenter = c.getSource().getEntity() != null ? c.getSource().getEntity().getUUID() : new UUID(0L, 0L);
+        ForgeShow show = new ForgeShow(family, tier, false, List.of(
+                new ForgeShow.Piece(com.respectcraft.relic.Relics.KINETIC_AEGIS, 11L, 0.6F, -1, true, false),
+                new ForgeShow.Piece(com.respectcraft.relic.Relics.STRIDE_BAND, 22L, 0.4F, -1, true, false)),
+                new ForgeShow.Piece(com.respectcraft.relic.Relics.RESONANCE_PRISM, 33L, 0.9F, -1, false, false), presenter);
+        be.present(show, b -> com.respectcraft.fx.ForgeFusionFx.start(c.getSource().getLevel(), b, show).orElse(null));
+        boolean alive = be.fxAlive();
+        c.getSource().sendSuccess(() -> Component.literal("Arcane Forge cinematic " + family.id() + "/" + tier.id() + " at "
+                + pos.toShortString() + " started (" + tier.total() + " ticks, fx alive=" + alive + ")"), false);
         return 1;
     }
 }

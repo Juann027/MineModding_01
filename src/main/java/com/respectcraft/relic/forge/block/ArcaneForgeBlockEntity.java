@@ -1,8 +1,11 @@
 package com.respectcraft.relic.forge.block;
 
 import com.respectcraft.relic.forge.ArcaneForge;
+import com.respectcraft.relic.forge.ForgeFusion;
 import com.respectcraft.relic.forge.ForgePhase;
 import com.respectcraft.relic.forge.ForgeService;
+import com.respectcraft.relic.forge.ForgeShow;
+import dev.calamidade_awakening.api.v1.Effects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -34,6 +37,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * ({@link ForgePhase#next()}); repouso alterna {@code idle}/{@code dormant} pela proximidade (uma vez por segundo, sem
  * varredura do mundo). Vigia: fase que precisa de dono sem dono (logout, morte, fora do alcance, menu fechado, outra
  * dimensao, recarga/reinicio) vira {@code CANCELLED}; a apresentacao de um commit corre sem dono e so termina.
+ *
+ * <p><b>Etapa 4.18.3</b>: a cena da fusao ({@link ForgeShow}: aparencia das pecas, familia, porte, quem confirmou) e
+ * salva e vai na update tag junto da fase; o porte define a duracao de {@code FUSING}/{@code REVEALING}/{@code COMPLETED}
+ * ({@link ForgeFusion#ticks}). O efeito Calamidade da cena e transitorio ({@link #fx}): preso ao block entity
+ * ({@code Placement.boundTo}), some se a bancada quebra ou o chunk descarrega, e NUNCA recomeca depois de recarga (a
+ * recuperacao so leva a fase a {@code COMPLETED}).
  */
 public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntity {
     public static final double AWAKE_RADIUS = 12.0;
@@ -44,6 +53,10 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
 
     @Nullable private UUID operator;
     private boolean checkedAfterLoad;
+    /** Cena da fusao em apresentacao (null fora de {@code FUSING}/{@code REVEALING}/{@code COMPLETED}). */
+    @Nullable private ForgeShow show;
+    /** Efeito Calamidade da cena (so servidor, nunca salvo). */
+    @Nullable private Effects.Handle fx;
 
     private int seenSerial = Integer.MIN_VALUE;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -56,6 +69,12 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
     public long phaseStart() { return phaseStart; }
     public int serial() { return serial; }
     @Nullable public UUID operator() { return operator; }
+    @Nullable public ForgeShow show() { return show; }
+
+    /** Duracao da fase atual: as de apresentacao seguem o porte da cena; as demais, {@link ForgePhase#ticks()}. */
+    public int phaseTicks() {
+        return show != null && phase.presenting() ? ForgeFusion.ticks(phase, show.tier()) : phase.ticks();
+    }
 
     /** Ocupada por outro jogador (operador diferente) ou apresentando um commit. */
     public boolean busyFor(UUID player) {
@@ -77,8 +96,61 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
         if (cancelled && phase.needsOwner()) setPhase(ForgePhase.CANCELLED);
     }
 
+    /**
+     * Comeca a apresentacao de um commit JA aplicado (chamado so por {@code ForgeService.confirm}, depois do acervo e do
+     * diario): grava a cena e vai para {@code FUSING} na mesma atualizacao. {@code starter} comeca o efeito Calamidade
+     * DEPOIS de encerrar o anterior (nunca dois efeitos da mesma bancada vivos ao mesmo tempo); pode devolver {@code null}.
+     */
+    public void present(ForgeShow scene, java.util.function.Function<ArcaneForgeBlockEntity, Effects.Handle> starter) {
+        if (level == null || level.isClientSide) return;
+        stopFx();
+        show = scene;
+        try {
+            fx = starter.apply(this);
+        } catch (RuntimeException e) {
+            fx = null;
+        }
+        setPhase(ForgePhase.FUSING);
+    }
+
+    /** Este jogador pode pular a apresentacao agora (o mesmo teste de {@link #skip}). */
+    public boolean canSkip(UUID player) {
+        return show != null && ForgeFusion.canSkip(phase, show.presenter().equals(player));
+    }
+
+    /** Pula a cinematica (so encurta a apresentacao; o resultado ja esta no acervo). Devolve se pulou. */
+    public boolean skip(UUID player) {
+        if (level == null || level.isClientSide || show == null) return false;
+        if (!ForgeFusion.canSkip(phase, show.presenter().equals(player))) return false;
+        stopFx();
+        setPhase(ForgePhase.COMPLETED);
+        return true;
+    }
+
+    /** O efeito Calamidade da cena ainda vive no servidor (diagnostico e teste de fumaca). */
+    public boolean fxAlive() { return fx != null && fx.alive(); }
+
+    private void stopFx() {
+        if (fx != null) {
+            fx.stop();
+            fx = null;
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        // Quebra, troca do bloco ou descarga do chunk: o efeito ja termina pelo boundTo; aqui so soltamos a referencia.
+        if (level != null && !level.isClientSide) stopFx();
+        super.setRemoved();
+    }
+
     public void setPhase(ForgePhase next) {
         if (level == null || level.isClientSide) return;
+        if (!next.presenting()) {
+            // Fora da apresentacao a cena nao tem mais uso: some do save e da update tag.
+            stopFx();
+            show = null;
+        }
         phase = next;
         phaseStart = level.getGameTime();
         serial++;
@@ -101,7 +173,7 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
             operator = null;
             if (phase.needsOwner()) setPhase(ForgePhase.CANCELLED);
         }
-        int length = phase.ticks();
+        int length = phaseTicks();
         // Previa animada sem operador (so pelo comando de desenvolvimento): um ciclo e fecha.
         if (length < 0 && phase.needsOwner() && operator == null) length = 40;
         if (length >= 0 && now - phaseStart >= length) {
@@ -132,13 +204,15 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
         phase = ForgePhase.byOrdinal(tag.getInt("phase"));
         phaseStart = tag.getLong("phase_start");
         serial = tag.getInt("serial");
+        show = tag.contains("show", net.minecraft.nbt.Tag.TAG_COMPOUND) ? ForgeShow.load(tag.getCompound("show")) : null;
     }
 
     private void writeState(CompoundTag tag) {
-        tag.putInt("format", 1);
+        tag.putInt("format", 2);
         tag.putInt("phase", phase.ordinal());
         tag.putLong("phase_start", phaseStart);
         tag.putInt("serial", serial);
+        if (show != null && phase.presenting()) tag.put("show", show.save());
     }
 
     @Override
@@ -168,14 +242,31 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public static RawAnimation clip(ForgePhase phase) { return CLIPS[phase.ordinal()]; }
 
+    /**
+     * Clip a tocar agora. Etapa 4.18.3: num porte mais longo que o clip {@code fusing}, o comeco de {@code FUSING}
+     * (convergencia, ressonancia) segura o laco {@code resonating} e o clip {@code fusing} fica para o fim (acumulo e
+     * impacto), sem esticar nem trocar os arquivos do modelo.
+     */
+    public ForgePhase clipPhase(long gameTime) {
+        if (phase == ForgePhase.FUSING && show != null) {
+            int buildup = show.tier().fusing() - ForgePhase.FUSING.ticks();
+            if (buildup > 0 && gameTime - phaseStart < buildup) return ForgePhase.RESONATING;
+        }
+        return phase;
+    }
+
+    private ForgePhase seenClip;
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "forge", 4, state -> {
-            if (seenSerial != serial) {
+            ForgePhase clip = level == null ? phase : clipPhase(level.getGameTime());
+            if (seenSerial != serial || seenClip != clip) {
                 seenSerial = serial;
+                seenClip = clip;
                 state.getController().forceAnimationReset();
             }
-            return state.setAndContinue(CLIPS[phase.ordinal()]);
+            return state.setAndContinue(CLIPS[clip.ordinal()]);
         }));
     }
 

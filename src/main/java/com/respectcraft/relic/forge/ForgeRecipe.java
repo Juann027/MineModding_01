@@ -21,7 +21,8 @@ import net.minecraft.resources.ResourceLocation;
  *     { "role": "primary", "requirement": { "relic": "respectcraft:dev/mastery/prism_path", "unprotected": false } },
  *     { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/prism_path" }, "consume": true, "xp": true }
  *   ],
- *   "output": { "xp_ratio": 0.5, "rolls": "keep", "specializations": "keep" } }
+ *   "output": { "xp_ratio": 0.5, "rolls": "keep", "specializations": "keep" },
+ *   "presentation": { "family": "arcane", "tier": "short" } }
  * </pre>
  *
  * <p><b>Modos.</b> {@code evolve}: exatamente um {@code primary}, que nunca e consumido e mantem a identidade (id,
@@ -36,7 +37,7 @@ import net.minecraft.resources.ResourceLocation;
  * {@code allow_equipped}; a mesma copia nao entra duas vezes.
  */
 public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Output output, boolean devOnly, boolean allowEquipped,
-                          String name) {
+                          String name, Presentation presentation) {
     public static final int MAX_INPUTS = 6;
 
     public enum Mode {
@@ -124,7 +125,8 @@ public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Ou
             Output.CODEC.optionalFieldOf("output", Output.DEFAULT).forGetter(ForgeRecipe::output),
             Codec.BOOL.optionalFieldOf("dev_only", false).forGetter(ForgeRecipe::devOnly),
             Codec.BOOL.optionalFieldOf("allow_equipped", false).forGetter(ForgeRecipe::allowEquipped),
-            Codec.STRING.optionalFieldOf("name", "").forGetter(ForgeRecipe::name)
+            Codec.STRING.optionalFieldOf("name", "").forGetter(ForgeRecipe::name),
+            Presentation.CODEC.optionalFieldOf("presentation", Presentation.NONE).forGetter(ForgeRecipe::presentation)
     ).apply(i, ForgeRecipe::new)).validate(r -> {
         String problem = r.problem();
         return problem == null ? DataResult.success(r) : DataResult.error(() -> r.id() + ": " + problem);
@@ -133,6 +135,26 @@ public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Ou
     public ForgeRecipe {
         inputs = List.copyOf(inputs);
         if (name == null) name = "";
+        if (presentation == null) presentation = Presentation.NONE;
+    }
+
+    /**
+     * Apresentacao da fusao (Etapa 4.18.3), opcional: {@code "presentation": {"family": "cosmic", "tier": "grand"}}.
+     * So visual. Campo ausente = derivado ({@link ForgeFusion#family}, {@link ForgeFusion#tier}). Valor desconhecido
+     * recusa a receita (erro de dado aparece no {@code forge check}, nunca vira silencio).
+     */
+    public record Presentation(Optional<String> family, Optional<String> tier) {
+        public static final Presentation NONE = new Presentation(Optional.empty(), Optional.empty());
+        public static final Codec<Presentation> CODEC = RecordCodecBuilder.<Presentation>create(i -> i.group(
+                Codec.STRING.optionalFieldOf("family").forGetter(Presentation::family),
+                Codec.STRING.optionalFieldOf("tier").forGetter(Presentation::tier)
+        ).apply(i, Presentation::new)).validate(p -> {
+            if (p.family().isPresent() && ForgeFusion.Family.byId(p.family().get()) == null)
+                return DataResult.error(() -> "forge presentation family unknown: " + p.family().get());
+            if (p.tier().isPresent() && ForgeFusion.Tier.byId(p.tier().get()) == null)
+                return DataResult.error(() -> "forge presentation tier unknown: " + p.tier().get());
+            return DataResult.success(p);
+        });
     }
 
     /** Primeiro problema estrutural (null = valida). Conferido no Codec e no self-test. */
