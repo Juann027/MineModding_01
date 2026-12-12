@@ -15,7 +15,7 @@ import java.util.Set;
  * @param tags            tags de gameplay da definicao (minusculas)
  * @param rarity          indice da raridade (0 = common, crescente)
  * @param level           nivel de maestria da copia (1 sem progressao)
- * @param stage           estagio visual/evolucao da copia (0 = base)
+ * @param stage           estagio visual/evolucao da copia, base 1 (0 = nenhum estagio atingido ou reliquia sem estagios)
  * @param specializations caminhos escolhidos na copia
  * @param devOnly         definicao de desenvolvimento (so sinergias {@code dev_only} a enxergam como fixture)
  */
@@ -25,5 +25,7 @@ public record SynergyMember(int slot, SlotRole role, String relic, String instan
         tags = Set.copyOf(tags);
         specializations = Set.copyOf(specializations);
         classification = classification == null ? "" : classification;
+        stage = Math.max(0, stage); // -1 (sem estagio) nunca pode esconder o membro de um seletor sem min_stage
+        level = Math.max(0, level);
     }
 }

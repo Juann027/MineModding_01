@@ -129,7 +129,10 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
 
     // ------------------------------------------------------------------ jogador real
 
-    /** O conjunto EQUIPADO (so slots com definicao conhecida), a ficha e o Element como entrada do motor. */
+    /**
+     * O conjunto EQUIPADO (so slots com definicao conhecida), a ficha e o Element como entrada do motor. Estagio do
+     * membro = indice do estagio visual + 1 ({@code visualStage} devolve -1 sem estagio; 0 aqui = nenhum, nunca negativo).
+     */
     static SynergySnapshot snapshot(List<RelicRules.Equipped> equipped, Map<CharacterAttribute, Integer> attributes, String element) {
         List<SynergyMember> members = new ArrayList<>(equipped.size());
         for (RelicRules.Equipped e : equipped) {
@@ -140,7 +143,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             for (String s : RelicProgression.specializations(def, r)) specs.add(s);
             members.add(new SynergyMember(e.slot(), e.category() == RelicSlotCategory.SECONDARY ? SlotRole.SECONDARY : SlotRole.PRIMARY,
                     def.id().toString(), r.instanceId().toString(), def.classification(), Set.copyOf(def.tags()), def.rarity().ordinal(),
-                    RelicProgression.level(def, r), RelicProgression.visualStage(def, r), specs, def.acquisition().devOnly()));
+                    RelicProgression.level(def, r), RelicProgression.visualStage(def, r) + 1, specs, def.acquisition().devOnly()));
         }
         Map<String, Integer> attrs = new TreeMap<>();
         for (Map.Entry<CharacterAttribute, Integer> a : attributes.entrySet()) attrs.put(a.getKey().id(), a.getValue());

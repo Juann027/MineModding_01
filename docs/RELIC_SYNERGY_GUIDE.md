@@ -59,7 +59,7 @@ presentes precisam casar ao mesmo tempo (E). Listas são OU dentro do campo.
 | `role` | `"primary"` / `"secondary"` | tipo do encaixe (primários 0–2, secundários 3–7) |
 | `min_rarity` | `"rare"` | raridade igual ou acima |
 | `min_level` | `5` | nível de maestria da cópia |
-| `min_stage` | `1` | estágio visual (evolução) da cópia |
+| `min_stage` | `1` | estágio visual (evolução) atingido pela cópia, contado de 1 (0 = qualquer, inclusive relíquia sem estágios) |
 | `specialization` | `"mymod:fire/edge_path"` | especialização escolhida na cópia |
 
 Relíquias ganharam o campo opcional `"tags": ["mymod.flame", "mymod.blade"]` (minúsculas, `[a-z0-9_.:/-]`, até 32 por
@@ -81,6 +81,9 @@ relíquia, sem repetição). É o jeito recomendado de agrupar relíquias para s
 As condições de relíquia existentes viram condições "externas": são as únicas que dependem do mundo (vida, bioma,
 movimento, entidades por perto). Sem nenhuma delas, a sinergia é **estática** e o resultado fica em cache até o equipamento ou a ficha mudar.
 
+Uma lista `when` vazia é recusada: para valer sempre, omita `when`. Numa sinergia que não é `dev_only`, toda relíquia
+citada pelo id (no seletor ou em `equipped_with`, inclusive dentro de `not`) precisa existir e não ser `dev_only`.
+
 Limites por definição (recusa se passar): 48 nós de condição, profundidade 6, 16 efeitos, 4 escalas por efeito,
 1024 definições por catálogo.
 
@@ -94,7 +97,8 @@ Limites por definição (recusa se passar): 48 nós de condição, profundidade 
 
 - `operation` de `attribute`: `add`, `multiply_base` ou `multiply_total` (as três operações de `AttributeModifier`).
   O atributo precisa existir no registro; senão o arquivo é recusado com o caminho do campo.
-- `amount` de `stat` é fração do stat (0,10 = +10%) e não pode ser negativo.
+- `amount` de `stat` é fração do stat (0,10 = +10%) e não pode ser negativo. Se o `scaling` o deixar abaixo de zero
+  (ficha baixa), a contribuição vale 0: a camada de sinergia nunca reduz um stat.
 - `scaling` (opcional, lista): soma `per_point × (atributo − from)` ao `amount`; `from` padrão = 3 (valor neutro da
   ficha). Exemplo: `{ "attribute": "intelligence", "per_point": 0.5 }` com Inteligência 7 → +2,0.
 - `group` (opcional): nome do grupo de empilhamento. Efeitos no mesmo alvo e grupo se combinam pela regra `stacking`.
@@ -143,7 +147,10 @@ Duas sinergias no grupo `dev_stride`, cada uma com `movement_speed multiply_base
   reaproveitado. Com condições externas, as externas são reavaliadas a cada verificação (sem cache parcial).
 - Gatilhos: equipar/desequipar, trocar de encaixe, subir de nível/estágio, especialização, ficha, Element, login,
   respawn, troca de dimensão e o tick de relíquias (a cada 10 ticks, só jogadores com algo equipado). Os modificadores
-  só são recolocados e o dono só é sincronizado quando o resultado **muda**.
+  só são recolocados quando o resultado **muda** (ou quando há bônus condicional de relíquia). Mudança vinda do tick
+  sincroniza só os encaixes (`EquippedSync`, ~3,4 KB), no máximo uma vez a cada 20 ticks e só se os bônus de stat
+  mudaram; o acervo inteiro (`LoadoutSync`) só vai nas ações do dono.
+- `sim` recusa jogadores × passos acima de 200 000, para não travar o tick do servidor.
 - Modificadores são transitórios (`respectcraft:relic/synergy/...`): nunca gravados; `refreshModifiers` remove todos os
   `respectcraft:relic/*` e recoloca. Morte, respawn, relog e reinício do servidor reconstroem tudo do loadout salvo.
 - `/reload` reconstrói o catálogo (nova versão → caches velhos são descartados).
@@ -204,7 +211,8 @@ uma habilidade (ex.: um gatilho reativo que só funciona com a sinergia ativa) s
 { "type": "relic_pool", "id": "mymod:explorer" }
 ```
 
-A missão é recusada se a relíquia não existir ou for `dev_only`.
+A missão é recusada se a relíquia não existir ou for `dev_only`, ou se o pool não tiver nenhuma relíquia elegível
+fora de `dev_only` (senão a recompensa sumiria sem aviso).
 
 ### 5.3 Outras fontes
 
@@ -240,6 +248,8 @@ Comandos (operador):
   antes; a camada de dados soma no mesmo slot `synergy` do `RelicMath`, com o mesmo teto.
 - `tags` é opcional; relíquias antigas carregam iguais. Nada novo é gravado no jogador (sem migração de save).
 - Remover uma sinergia ou recarregar só muda modificadores transitórios.
+- Modificadores de sinergia usam `respectcraft:relic/synergy/<atributo>/<operação>`; os de relíquia usam
+  `respectcraft:relic/<namespace>/<caminho>/...`. Por isso o namespace `synergy` fica reservado para relíquias.
 - O motor (`com.respectcraft.relic.synergy`) não importa Minecraft; outros mods podem gerar o mesmo JSON por datapack.
 
 ## 8. Remover as fixtures

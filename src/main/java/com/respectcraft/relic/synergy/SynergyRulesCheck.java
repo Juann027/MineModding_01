@@ -163,6 +163,10 @@ public final class SynergyRulesCheck {
                 new SynergyEffect(SynergyEffect.Kind.STAT, MemberSelector.ANY, "cooldown", null, 0.05, List.of(new AttributeScale("intelligence", 0.1, 6)), "", null)));
         SynergyResult neg = eval(below, snap(List.of(sword), Map.of("intelligence", 1), ""));
         check(neg.isActive("test:below") && neg.statBonus(0, "cooldown") == 0, "stat layer never negative: " + neg.statBonus(0, "cooldown"));
+        // reliquia sem estagio visual (o servidor ja soma 1; -1 cru vira 0) continua visivel para seletores sem min_stage
+        SynergyMember noStage = new SynergyMember(0, SlotRole.PRIMARY, "test:sword", "ns", "offense", Set.of("t"), 0, 1, -1, Set.of(), false);
+        check(noStage.stage() == 0 && MemberSelector.ANY.matches(noStage) && MemberSelector.relic("test:sword").matches(noStage)
+                && !MemberSelector.ANY.atLeast(-1, 0, 1).matches(noStage), "member without visual stage: stage 0, matched unless min_stage >= 1");
 
         // nada equipado: nada ativa (nem sinergia incondicional)
         SynergyCatalog always = cat(def("test:always", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 1, "", null)));
