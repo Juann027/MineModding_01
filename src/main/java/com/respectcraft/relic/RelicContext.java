@@ -26,4 +26,10 @@ public interface RelicContext {
     boolean equippedWith(ResourceLocation relic, String classification);
     /** Etapa 4.17: Element ativo da ficha ({@code respectcraft:fire}), ou "" sem Element. */
     default String element() { return ""; }
+    /**
+     * Etapa 4.18.4: uma sinergia ativa com este id ({@code relic_synergy}) ou uma marca ({@code flag}) ativa no portador.
+     * Usado pelas habilidades (inclusive as reativas, por evento). As proprias sinergias NUNCA consultam isto (recusado
+     * no carregamento): nao ha dependencia entre sinergias.
+     */
+    default boolean synergy(ResourceLocation id, String flag) { return false; }
 }

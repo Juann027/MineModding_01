@@ -1,0 +1,25 @@
+{
+  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): categoria: duas ou mais reliquias de defesa equipadas.",
+  "dev_only": true,
+  "when": {
+    "type": "equipped",
+    "classification": "defense",
+    "min": 2
+  },
+  "effects": [
+    {
+      "type": "attribute",
+      "attribute": "minecraft:generic.armor",
+      "operation": "add",
+      "amount": 2.0
+    },
+    {
+      "type": "stat",
+      "target": {
+        "classification": "defense"
+      },
+      "stat": "guard",
+      "amount": 0.05
+    }
+  ]
+}

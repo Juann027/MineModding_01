@@ -1,0 +1,11 @@
+{
+  "_comment": "Etapa 4.18.4: EXEMPLO de regra de recompensa (dev_only: nunca dispara por evento real, so por /respectcraft relic reward test). Mostra o formato; nao e conteudo de sobrevivencia. Removivel.",
+  "source": {
+    "type": "boss_defeat",
+    "id": "minecraft:wither",
+    "finisher_only": false
+  },
+  "relic": "respectcraft:dev/synergy/oak_buckler",
+  "chance": 1.0,
+  "dev_only": true
+}

@@ -76,6 +76,12 @@ public final class QuestRegistry extends SimpleJsonResourceReloadListener {
                 if (r.id().isEmpty()) continue;
                 if (r.type().equals("item") && !BuiltInRegistries.ITEM.containsKey(r.id().get())) problems.add("reward: unknown item " + r.id().get());
                 if (r.type().equals("skill") && Skills.get(r.id().get()) == null) problems.add("reward: unknown skill " + r.id().get());
+                // Etapa 4.18.4: reliquia de missao precisa existir e nao pode ser de desenvolvimento (placeholder)
+                if (r.type().equals("relic")) {
+                    var relic = com.respectcraft.relic.Relics.get(r.id().get());
+                    if (relic == null) problems.add("reward: unknown relic " + r.id().get());
+                    else if (relic.acquisition().devOnly()) problems.add("reward: relic " + r.id().get() + " is dev_only and cannot be a quest reward");
+                }
             }
             if (!problems.isEmpty()) {
                 errors.add(id + ": " + String.join("; ", problems));

@@ -1,0 +1,77 @@
+{
+  "_comment": "Etapa 4.18.4: fixture de SINERGIA (PLACEHOLDER, so desenvolvimento, pacote synergy_dev, dev_only, fora do loot de sobrevivencia, removivel). Nao e conteudo definitivo: as reliquias definitivas sao do Juan. Reusa assets existentes.",
+  "id": "respectcraft:dev/synergy/oak_buckler",
+  "version": 1,
+  "rarity": "common",
+  "classification": "defense",
+  "tags": [
+    "synergy_dev.wood"
+  ],
+  "stats": [
+    {
+      "id": "guard",
+      "min": 1.0,
+      "max": 2.0,
+      "distribution": "standard",
+      "ceiling": 4.0
+    }
+  ],
+  "abilities": [
+    {
+      "id": "base",
+      "type": "respectcraft:attribute_bonus",
+      "activation": "passive",
+      "params": {
+        "attribute": "minecraft:generic.armor",
+        "stat": "guard",
+        "operation": "add"
+      }
+    }
+  ],
+  "stacking": {
+    "policy": "unique"
+  },
+  "acquisition": {
+    "pools": [
+      {
+        "pool": "respectcraft:synergy_dev",
+        "weight": 1
+      }
+    ],
+    "dev_only": true
+  },
+  "origin": {
+    "mode": "random",
+    "min_digits": 10,
+    "max_digits": 16
+  },
+  "cosmetic": {
+    "gem": "#8B6B3E",
+    "secondary": "#3A3F4A",
+    "hue_range": 6,
+    "saturation_range": 0.05,
+    "brightness_range": 0.05,
+    "particle_range": 0.1
+  },
+  "visual": {
+    "icon": 1,
+    "render_distance": 24,
+    "conflict": "fallback",
+    "elements": [
+      {
+        "id": "charm",
+        "anchor": "chest",
+        "fallback": "neck",
+        "model": "respectcraft:geo/relic/stride_band.geo.json",
+        "texture": "respectcraft:textures/relic/stride_band.png",
+        "tint_mask": "respectcraft:textures/relic/stride_band_tint.png",
+        "emissive": "respectcraft:textures/relic/stride_band_glow.png",
+        "scale": 0.8,
+        "detail": "low"
+      }
+    ]
+  },
+  "design": {
+    "status": "prototype"
+  }
+}

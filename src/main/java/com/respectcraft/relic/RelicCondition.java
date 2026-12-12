@@ -16,7 +16,8 @@ import net.minecraft.resources.ResourceLocation;
  * {@code in_water}, {@code dimension} ({@code id}), {@code biome} ({@code id} ou {@code tag}), {@code time}
  * ({@code day}/{@code night}), {@code nearby_entities} ({@code radius}, {@code min}, {@code hostile_only}),
  * {@code attribute} ({@code attribute}, {@code min}), {@code equipped_with} ({@code relic} ou {@code classification}),
- * {@code not} ({@code condition}). Gatilhos por evento (dano recebido/causado, abate, queda, pulo) nao sao condicoes:
+ * {@code element} ({@code id}), {@code synergy} ({@code id} de uma sinergia ativa ou {@code flag}; Etapa 4.18.4, nunca
+ * dentro de uma sinergia), {@code not} ({@code condition}). Gatilhos por evento (dano recebido/causado, abate, queda, pulo) nao sao condicoes:
  * ficam em {@link RelicAbilityDef#trigger}.
  */
 public sealed interface RelicCondition {
@@ -90,6 +91,23 @@ public sealed interface RelicCondition {
         public String type() { return "element"; }
     }
 
+    /**
+     * Etapa 4.18.4: uma sinergia ativa ({@code id}) ou uma marca de sinergia ({@code flag}) no portador. Ponto de
+     * integracao de efeitos por EVENTO: uma habilidade reativa com esta condicao so dispara enquanto a sinergia vale.
+     */
+    record SynergyIs(Optional<ResourceLocation> id, Optional<String> flag) implements RelicCondition {
+        public boolean test(RelicContext ctx) {
+            if (id.isEmpty() && flag.isEmpty()) return false;
+            return ctx.synergy(id.orElse(null), flag.orElse(null));
+        }
+        public String type() { return "synergy"; }
+    }
+
+    /** Usa a condicao {@code synergy} em algum ponto da arvore? (sinergias nao podem; evita dependencia/ciclo). */
+    static boolean readsSynergy(RelicCondition c) {
+        return c instanceof SynergyIs || (c instanceof Not n && readsSynergy(n.condition()));
+    }
+
     record Not(RelicCondition condition) implements RelicCondition {
         public boolean test(RelicContext ctx) { return !condition.test(ctx); }
         public String type() { return "not"; }
@@ -118,6 +136,11 @@ public sealed interface RelicCondition {
             case "equipped_with" -> RecordCodecBuilder.<EquippedWith>mapCodec(i -> i.group(
                     ResourceLocation.CODEC.optionalFieldOf("relic").forGetter(EquippedWith::relic),
                     Codec.STRING.optionalFieldOf("classification").forGetter(EquippedWith::classification)).apply(i, EquippedWith::new));
+            case "synergy" -> RecordCodecBuilder.<SynergyIs>mapCodec(i -> i.group(
+                    ResourceLocation.CODEC.optionalFieldOf("id").forGetter(SynergyIs::id),
+                    Codec.STRING.optionalFieldOf("flag").forGetter(SynergyIs::flag)).apply(i, SynergyIs::new))
+                    .flatXmap(c -> c.id().isPresent() != c.flag().isPresent() ? DataResult.success(c)
+                            : DataResult.<SynergyIs>error(() -> "synergy condition needs exactly one of 'id' or 'flag'"), DataResult::success);
             case "not" -> RecordCodecBuilder.<Not>mapCodec(i -> i.group(
                     Codec.lazyInitialized(() -> RelicCondition.CODEC).fieldOf("condition").forGetter(Not::condition)).apply(i, Not::new));
             default -> null;

@@ -1,0 +1,21 @@
+{
+  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): varias reliquias: tres reliquias DIFERENTES do pacote de fixtures (copias repetidas nao contam).",
+  "dev_only": true,
+  "when": {
+    "type": "distinct",
+    "tags": [
+      "synergy_dev.flame",
+      "synergy_dev.frost",
+      "synergy_dev.wood"
+    ],
+    "min": 3
+  },
+  "effects": [
+    {
+      "type": "attribute",
+      "attribute": "minecraft:generic.luck",
+      "operation": "add",
+      "amount": 1.0
+    }
+  ]
+}

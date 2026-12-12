@@ -41,7 +41,9 @@ public final class RelicAbilityContext {
         if (stat == null) return Double.NaN;
         List<Double> values = new ArrayList<>(copies.size());
         for (RelicRules.Equipped e : copies) values.add(eval.effective(def, current(e.slot()), stat).total());
-        return def.stacking().aggregate(stat, values);
+        // Etapa 4.18.4 (correcao): as copias de um grupo sao da mesma categoria; vale o empilhamento DELA (override do
+        // equip da 4.18.0), nao o geral
+        return def.stacking(primary.category()).aggregate(stat, values);
     }
 
     public int intStat(String id) { return (int) Math.round(stat(id)); }
