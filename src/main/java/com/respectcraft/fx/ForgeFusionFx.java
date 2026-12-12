@@ -41,6 +41,8 @@ public final class ForgeFusionFx {
 
     private static boolean registered;
     private static int profiles;
+    /** Duracao de cada perfil como foi registrada no motor (self-test compara com as fases da bancada). */
+    private static final java.util.Map<ResourceLocation, Integer> REGISTERED_TICKS = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static ResourceLocation id(Family family, Tier tier) {
         return RespectCraft.id("forge_fusion/" + family.id() + "_" + tier.id());
@@ -74,9 +76,10 @@ public final class ForgeFusionFx {
         ForgeFusionScenes.Scene scene = ForgeFusionScenes.build(family, tier, ForgeFusionFx::anchor);
         Effects.Definition definition = new Effects.Definition(scene.ticks(), 4.0 * tier.scale(), family.primary(),
                 Effects.Shape.NONE, Effects.Material.NONE, null, null).withRange(48);
-        // O porte curto divide o orcamento com o resto do mundo; os maiores sao a cena do momento e nao sao cortados.
-        if (tier != Tier.SHORT) definition = definition.withPriority(Effects.Priority.HERO);
+        // So o porte grande e a cena do momento (HERO, fora do corte por orcamento); os outros dividem o orcamento do mundo.
+        if (tier == Tier.GRAND) definition = definition.withPriority(Effects.Priority.HERO);
         Effects.register(id, definition);
+        REGISTERED_TICKS.put(id, scene.ticks());
         Effects.timeline(id, scene.timeline());
         Effects.decals(id, scene.decals());
         Effects.primitives(id, scene.primitives());
@@ -146,8 +149,8 @@ public final class ForgeFusionFx {
         }
     }
 
-    /** Uso do self-test: o perfil e as marcas da timeline batem com as fases da bancada. */
+    /** Uso do self-test: duracao registrada no motor para o perfil ({@code -1} = nao registrado). */
     public static int ticks(Family family, Tier tier) {
-        return ForgeFusion.Marks.of(tier).end();
+        return REGISTERED_TICKS.getOrDefault(id(family, tier), -1);
     }
 }

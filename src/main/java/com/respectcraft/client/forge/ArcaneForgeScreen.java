@@ -15,6 +15,7 @@ import com.respectcraft.relic.RelicItems;
 import com.respectcraft.relic.RelicQuality;
 import com.respectcraft.relic.RelicRequirement;
 import com.respectcraft.relic.Relics;
+import com.respectcraft.relic.forge.ForgePhase;
 import com.respectcraft.relic.forge.ForgePlanner;
 import com.respectcraft.relic.forge.ForgeRecipe;
 import com.respectcraft.relic.forge.ForgeRecipes;
@@ -90,6 +91,7 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
         skip = addRenderableWidget(new RespectButton(left + 8, by, 72, 18, Component.translatable("forge.respectcraft.ui.skip"),
                 b -> send(ForgeNetworking.ACTION_SKIP, 0L)));
         skip.active = false;
+        skip.visible = false;
         if (recipeIndex < 0 && !recipes.isEmpty()) selectRecipe(0);
         send(ForgeNetworking.ACTION_REFRESH, 0L);
     }
@@ -199,7 +201,11 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
         confirm.setMessage(Component.translatable(armedUntil > System.currentTimeMillis() ? "forge.respectcraft.ui.confirm_again"
                 : "forge.respectcraft.ui.confirm"));
         clear.active = selection.length > 0 && Arrays.stream(selection).anyMatch(id -> id != null);
-        skip.active = status == 3;
+        // So aparece durante a cena e so fica ativo para quem confirmou (o servidor confere de novo).
+        Optional<ForgeNetworking.Status> st = ForgeClientCache.status(menu.pos());
+        int phaseOrdinal = st.map(ForgeNetworking.Status::phase).orElse(-1);
+        skip.visible = status == 3 && (phaseOrdinal == ForgePhase.FUSING.ordinal() || phaseOrdinal == ForgePhase.REVEALING.ordinal());
+        skip.active = skip.visible && st.map(ForgeNetworking.Status::skippable).orElse(false);
     }
 
     private boolean closeAfterTick;
@@ -414,7 +420,8 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
         g.drawString(font, Ui.fit(font, line1.getString(), textW), x + 4, y + 5, color1, false);
         g.drawString(font, Ui.fit(font, line2.getString(), textW), x + 4, y + 17, MUTED, false);
         if (System.currentTimeMillis() < bannerUntil) {
-            g.drawString(font, Ui.fit(font, banner.getString(), left + panelWidth - 8 - 230 - x), x, top + panelHeight - 19,
+            int bx = skip != null && skip.visible ? x + 78 : x;
+            g.drawString(font, Ui.fit(font, banner.getString(), left + panelWidth - 8 - 230 - bx), bx, top + panelHeight - 19,
                     bannerOk ? 0xFF9FE3A8 : 0xFFFF7A7A, false);
         }
         // Dica com os stats do resultado (efetivos, calculados pelo servidor).

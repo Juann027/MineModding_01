@@ -170,8 +170,7 @@ public final class ForgeCommands {
                 new ForgeShow.Piece(com.respectcraft.relic.Relics.KINETIC_AEGIS, 11L, 0.6F, -1, true, false),
                 new ForgeShow.Piece(com.respectcraft.relic.Relics.STRIDE_BAND, 22L, 0.4F, -1, true, false)),
                 new ForgeShow.Piece(com.respectcraft.relic.Relics.RESONANCE_PRISM, 33L, 0.9F, -1, false, false), presenter);
-        var fx = com.respectcraft.fx.ForgeFusionFx.start(c.getSource().getLevel(), be, show);
-        be.present(show, fx.orElse(null));
+        be.present(show, b -> com.respectcraft.fx.ForgeFusionFx.start(c.getSource().getLevel(), b, show).orElse(null));
         boolean alive = be.fxAlive();
         c.getSource().sendSuccess(() -> Component.literal("Arcane Forge cinematic " + family.id() + "/" + tier.id() + " at "
                 + pos.toShortString() + " started (" + tier.total() + " ticks, fx alive=" + alive + ")"), false);

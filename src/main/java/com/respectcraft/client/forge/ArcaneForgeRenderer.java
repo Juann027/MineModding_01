@@ -33,7 +33,8 @@ public final class ArcaneForgeRenderer extends GeoBlockRenderer<ArcaneForgeBlock
     @Override
     public AABB getRenderBoundingBox(ArcaneForgeBlockEntity be) {
         var p = be.getBlockPos();
-        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + TOP, p.getZ() + 1);
+        // 4.18.3: as relíquias da cena orbitam até ~0,9 bloco do centro; a caixa cobre a órbita (sem corte na borda da tela).
+        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + TOP, p.getZ() + 1).inflate(1, 0, 1);
     }
 
     @Override

@@ -279,6 +279,11 @@ mudar dados mecânicos (definição → `visual`/`icon_texture`/`showcase`; rola
 
 Depende de: 4.18.2 (transação concluída antes de qualquer efeito). Qualidade audiovisual é requisito primário do dono.
 
+> **Status:** implementada em PR (#74), sem release; handoff `docs/handoffs/HANDOFF_STAGE4_18_3_CINEMATIC_RELIC_FUSION.md`.
+> A cena roda na bancada (não no menu K), sobre as fases FUSING/REVEALING/COMPLETED da 4.18.2, com o Calamidade_Awakening
+> **0.16.9** (a versão fixada; o texto abaixo cita a 0.15.0 do planejamento). Distorção, impact frame e câmera ficaram de
+> fora por direção de arte (sem obstrução da tela nem tremor). O "Planejado" abaixo é o plano original.
+
 ### Planejado
 
 - **Relic Fusion Visual Framework**: timelines reutilizáveis + perfis de apresentação por receita (apresentação dos

@@ -198,7 +198,15 @@ public final class ForgeService {
         }
         UUID primary = evolve ? request.inputs().get(recipe.primaryIndex()) : null;
         // Etapa 4.18.3: a cena (so aparencia) sai ANTES do commit, porque as copias consumidas somem dele.
-        ForgeShow show = scene(player, recipe, plan, request.inputs(), result);
+        // Codigo de apresentacao nunca pode impedir um commit valido: falhou, a cena cai para o minimo (so o resultado).
+        ForgeShow show;
+        try {
+            show = scene(player, recipe, plan, request.inputs(), result);
+        } catch (RuntimeException e) {
+            RespectCraft.LOGGER.warn("Arcane Forge: presentation for {} fell back to the minimal scene: {}", recipe.id(), e.toString());
+            show = new ForgeShow(ForgeFusion.Family.ARCANE, ForgeFusion.Tier.SHORT, evolve, List.of(),
+                    new ForgeShow.Piece(result.definition(), result.cosmeticSeed(), 0F, -1, false, evolve), player.getUUID());
+        }
         RelicRules.Result applied = RelicService.applyForge(player, primary, evolve ? result : null, plan.consumed(), evolve ? null : result);
         if (!applied.ok()) {
             be.release(player.getUUID(), true);
@@ -208,7 +216,8 @@ public final class ForgeService {
         journal.record(new ForgeJournal.Entry(plan.digest(), recipe.id(), result.instanceId(), plan.consumed(), now));
         be.release(player.getUUID(), false);
         // So depois do commit: o efeito Calamidade e a cena da bancada nunca decidem nem mudam o resultado.
-        be.present(show, com.respectcraft.fx.ForgeFusionFx.start(player.serverLevel(), be, show).orElse(null));
+        final ForgeShow scene = show;
+        be.present(scene, b -> com.respectcraft.fx.ForgeFusionFx.start(player.serverLevel(), b, scene).orElse(null));
         RelicDefinition def = Relics.get(result.definition());
         Component name = def == null ? Component.literal(result.definition().toString()) : Component.translatable(def.translationKey());
         RespectCraft.LOGGER.info("Arcane Forge: {} applied {} at {} -> {} #{} (consumed {}, retained {})", player.getGameProfile().getName(),
@@ -267,6 +276,7 @@ public final class ForgeService {
     public static void sendStatus(ServerPlayer player, ArcaneForgeBlockEntity be) {
         UUID op = be.operator();
         int status = be.phase().presenting() ? 3 : op == null ? 0 : op.equals(player.getUUID()) ? 1 : 2;
-        PacketDistributor.sendToPlayer(player, new ForgeNetworking.Status(be.getBlockPos(), status, be.phase().ordinal()));
+        PacketDistributor.sendToPlayer(player, new ForgeNetworking.Status(be.getBlockPos(), status, be.phase().ordinal(),
+                be.canSkip(player.getUUID())));
     }
 }

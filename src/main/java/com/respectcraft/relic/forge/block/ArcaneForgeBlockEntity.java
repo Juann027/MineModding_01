@@ -98,14 +98,24 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /**
      * Comeca a apresentacao de um commit JA aplicado (chamado so por {@code ForgeService.confirm}, depois do acervo e do
-     * diario): grava a cena e vai para {@code FUSING} na mesma atualizacao. {@code effect} = efeito Calamidade iniciado.
+     * diario): grava a cena e vai para {@code FUSING} na mesma atualizacao. {@code starter} comeca o efeito Calamidade
+     * DEPOIS de encerrar o anterior (nunca dois efeitos da mesma bancada vivos ao mesmo tempo); pode devolver {@code null}.
      */
-    public void present(ForgeShow scene, @Nullable Effects.Handle effect) {
+    public void present(ForgeShow scene, java.util.function.Function<ArcaneForgeBlockEntity, Effects.Handle> starter) {
         if (level == null || level.isClientSide) return;
         stopFx();
         show = scene;
-        fx = effect;
+        try {
+            fx = starter.apply(this);
+        } catch (RuntimeException e) {
+            fx = null;
+        }
         setPhase(ForgePhase.FUSING);
+    }
+
+    /** Este jogador pode pular a apresentacao agora (o mesmo teste de {@link #skip}). */
+    public boolean canSkip(UUID player) {
+        return show != null && ForgeFusion.canSkip(phase, show.presenter().equals(player));
     }
 
     /** Pula a cinematica (so encurta a apresentacao; o resultado ja esta no acervo). Devolve se pulou. */

@@ -134,7 +134,7 @@ contador de derrotas do jogador), maestria e escala por atributos (4.18.1), Arca
 [`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Não implementar sem pedido. A 4.18.1 (maestria, progressão,
 especialização e escala por atributo, só framework com fixtures provisórias) foi consolidada na `main` pela 4.18.1.1
 (`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`, seção 11). A 4.18.2 (Arcane Forge) está implementada como bancada física
-(placeholders, tudo por receita; `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`); a 4.18.3 (fusão cinematográfica) não começou. A 4.18.0 está implementada; o
+(placeholders, tudo por receita; `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`); a 4.18.3 (fusão cinematográfica) está em PR (`HANDOFF_STAGE4_18_3_CINEMATIC_RELIC_FUSION.md`). A 4.18.0 está implementada; o
 marco visual Arcane Onboarding & Elemental UI veio depois dela, fora da numeração (4.18.1–4.18.4 continuam iguais).
 
 ## 6. Active Ability System
