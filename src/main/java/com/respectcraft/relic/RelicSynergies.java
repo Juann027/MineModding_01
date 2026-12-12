@@ -177,6 +177,8 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
     private static final class Reader {
         final java.util.function.Function<ResourceLocation, RelicDefinition> relics;
         final List<RelicCondition> externals;
+        /** O arquivo sendo lido e {@code dev_only}: so ele pode citar relíquias {@code dev_only} pelo id. */
+        boolean dev;
 
         Reader(java.util.function.Function<ResourceLocation, RelicDefinition> relics, List<RelicCondition> externals) {
             this.relics = relics;
@@ -187,6 +189,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             JsonObject o = object(json, "file");
             keys(o, "file", "dev_only", "when", "effects", "description");
             boolean dev = bool(o, "dev_only", false);
+            this.dev = dev;
             SynergyCondition when = o.has("when") ? condition(o.get("when"), "when") : SynergyCondition.TRUE;
             JsonArray arr = array(o, "effects");
             List<SynergyEffect> effects = new ArrayList<>();
@@ -273,7 +276,9 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             for (String r : relicIds) {
                 ResourceLocation rl = ResourceLocation.tryParse(r);
                 if (rl == null) throw new Bad(at + ": invalid relic id " + r);
-                if (relics.apply(rl) == null) throw new Bad(at + ": unknown relic " + r);
+                RelicDefinition def = relics.apply(rl);
+                if (def == null) throw new Bad(at + ": unknown relic " + r);
+                if (def.acquisition().devOnly() && !dev) throw new Bad(at + ": relic " + r + " is dev_only; only a dev_only synergy may name it");
             }
             List<String> tags = strings(o, "tags");
             if (o.has("tag")) tags = concat(tags, string(o, "tag", at));

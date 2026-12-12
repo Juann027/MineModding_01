@@ -65,13 +65,16 @@ final class RelicSynergySelfTest {
         }
     }
 
-    /** Duas reliquias sinteticas para o leitor (a de jogo e a dev_only). */
+    /** Reliquias sinteticas para o leitor: duas de jogo (A, B) e uma dev_only (D). */
     private static final RelicDefinition A = relic("""
-            {"id":"respectcraft:selftest/syn_a","classification":"offense","rarity":"rare","tags":["syn.flame","syn.blade"]}""");
+            {"id":"respectcraft:selftest/syn_a","classification":"offense","rarity":"rare","tags":["syn.flame","syn.blade"],
+             "acquisition":{"dev_only":false}}""");
     private static final RelicDefinition B = relic("""
-            {"id":"respectcraft:selftest/syn_b","classification":"defense","tags":["syn.frost"]}""");
+            {"id":"respectcraft:selftest/syn_b","classification":"defense","tags":["syn.frost"],"acquisition":{"dev_only":false}}""");
+    private static final RelicDefinition D = relic("""
+            {"id":"respectcraft:selftest/syn_d","classification":"defense","acquisition":{"dev_only":true}}""");
     private static final Function<ResourceLocation, RelicDefinition> RELICS = id ->
-            id.equals(A.id()) ? A : id.equals(B.id()) ? B : null;
+            id.equals(A.id()) ? A : id.equals(B.id()) ? B : id.equals(D.id()) ? D : null;
 
     private static Map<ResourceLocation, JsonElement> files(String... pairs) {
         Map<ResourceLocation, JsonElement> m = new HashMap<>();
@@ -171,6 +174,7 @@ final class RelicSynergySelfTest {
         String[][] bad = {
                 {"unknown field", "{\"when\":[],\"effects\":[],\"surprise\":1}"},
                 {"unknown relic", "{\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/missing\"},\"effects\":[]}"},
+                {"gameplay synergy naming a dev_only relic", "{\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/syn_d\"},\"effects\":[]}"},
                 {"synergy reading a synergy", "{\"when\":{\"type\":\"synergy\",\"flag\":\"respectcraft:x\"},\"effects\":[]}"},
                 {"synergy reading a synergy under not", "{\"when\":{\"type\":\"not\",\"condition\":{\"type\":\"synergy\",\"id\":\"respectcraft:x\"}},\"effects\":[]}"},
                 {"negative stat", "{\"effects\":[{\"type\":\"stat\",\"stat\":\"edge\",\"amount\":-0.1}]}"},
@@ -196,6 +200,11 @@ final class RelicSynergySelfTest {
             check(f, r.catalog().problems().size() == 1 && r.catalog().problems().get(0).contains("respectcraft:t/bad"),
                     b[0] + ": expected one refusal naming the file, got " + r.catalog().problems());
         }
+        // a mesma referencia vale numa sinergia dev_only
+        var dv = RelicSynergies.parseForTest(files("respectcraft:t/dev_ref",
+                "{\"dev_only\":true,\"when\":{\"type\":\"equipped\",\"relic\":\"respectcraft:selftest/syn_d\"},\"effects\":[{\"type\":\"flag\",\"flag\":\"respectcraft:t/d\"}]}"),
+                RELICS, true);
+        check(f, dv.catalog().size() == 1 && dv.catalog().problems().isEmpty(), "a dev_only synergy may name a dev_only relic: " + dv.catalog().problems());
         // grupo com regras de empilhamento diferentes: a segunda definicao (por id) e recusada
         String g1 = "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":1,\"group\":\"x\",\"stacking\":{\"policy\":\"highest\"}}]}";
         String g2 = "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":1,\"group\":\"x\",\"stacking\":{\"policy\":\"additive\"}}]}";
