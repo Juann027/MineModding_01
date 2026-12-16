@@ -271,4 +271,27 @@ public final class ForgeFusion {
     public static boolean canSkip(ForgePhase phase, boolean presenter) {
         return presenter && (phase == ForgePhase.FUSING || phase == ForgePhase.REVEALING);
     }
+
+    /**
+     * Pulo pelo clique na bancada (revisao de QA da 4.18.3): so com Shift (agachado; mao vazia, porque o vanilla nao
+     * entrega o clique agachado com item na mao ao bloco). O clique comum de quem confirmou abre o menu, como o de
+     * qualquer um. Decisao reversivel: trocar aqui muda o comportamento inteiro.
+     */
+    public static boolean clickSkips(ForgePhase phase, boolean presenter, boolean sneaking) {
+        return sneaking && canSkip(phase, presenter);
+    }
+
+    // ------------------------------------------------------------------------------------------------ recarga
+
+    /**
+     * Fase depois de recarga do chunk ou reinicio do servidor ({@code null} = mantem): previa sem operador (nunca salvo)
+     * vira {@code CANCELLED}; apresentacao em curso vai direto a {@code COMPLETED} (o commit ja estava no acervo antes da
+     * cena; o efeito nunca recomeca).
+     */
+    public static ForgePhase afterLoad(ForgePhase saved) {
+        if (saved == null) return null;
+        if (saved.needsOwner()) return ForgePhase.CANCELLED;
+        if (saved == ForgePhase.FUSING || saved == ForgePhase.REVEALING) return ForgePhase.COMPLETED;
+        return null;
+    }
 }

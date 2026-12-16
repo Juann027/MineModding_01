@@ -63,8 +63,9 @@ public final class ForgeService {
     public static void open(ServerPlayer player, ArcaneForgeBlockEntity be) {
         BlockPos pos = be.getBlockPos();
         if (player.isSpectator() || !inRange(player, pos)) return;
-        // Etapa 4.18.3: quem confirmou pula a cinematica clicando na bancada durante a sequencia longa (nada mais muda).
-        if (be.skip(player.getUUID())) return;
+        // Etapa 4.18.3 (revisao de QA): quem confirmou pula a cinematica com Shift + clique na bancada durante a
+        // sequencia longa (nada mais muda). O clique comum abre o menu, como para qualquer outro jogador.
+        if (skipByClick(player, be)) return;
         if (be.phase().resting() && be.operator() == null) be.setPhase(ForgePhase.INTERACT);
         player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ArcaneForgeMenu(id, inv, pos),
                 Component.translatable("container.respectcraft.arcane_forge")), buf -> buf.writeBlockPos(pos));
@@ -72,6 +73,12 @@ public final class ForgeService {
         // Acervo atualizado na abertura (uma vez): a tela filtra os candidatos com ele.
         RelicService.syncOwner(player);
         sendStatus(player, be);
+    }
+
+    /** Clique na bancada que pula a cena ({@link ForgeFusion#clickSkips}); devolve se pulou. */
+    public static boolean skipByClick(ServerPlayer player, ArcaneForgeBlockEntity be) {
+        boolean presenter = be.show() != null && be.show().presenter().equals(player.getUUID());
+        return ForgeFusion.clickSkips(be.phase(), presenter, player.isShiftKeyDown()) && be.skip(player.getUUID());
     }
 
     /** Menu fechado (ou trocado): solta o operador e cancela a previa animada desta bancada. */

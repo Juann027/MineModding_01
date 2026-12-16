@@ -58,7 +58,10 @@ public final class ForgeCommands {
                                         .then(Commands.argument("tier", StringArgumentType.word())
                                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(
                                                         java.util.Arrays.stream(ForgeFusion.Tier.values()).map(ForgeFusion.Tier::id), b))
-                                                .executes(ForgeCommands::cinematic)))));
+                                                .executes(ForgeCommands::cinematic)))))
+                // Revisao de QA da 4.18.3: teste do caminho real (pulo, quebra, recarga, transacao) no servidor dedicado.
+                .then(Commands.literal("verify")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ForgeVerify::run)));
     }
 
     private static int check(CommandContext<CommandSourceStack> c) {
@@ -152,6 +155,21 @@ public final class ForgeCommands {
         return 1;
     }
 
+    /**
+     * Cena de exemplo do comando: as tres primeiras definicoes carregadas (ordem do id), sem nenhum id fixo — com o
+     * catalogo vazio sai so o efeito (resultado com id inexistente, que o desenho ignora). Nenhuma copia de jogador e
+     * lida, criada ou consumida.
+     */
+    static ForgeShow sampleShow(ForgeFusion.Family family, ForgeFusion.Tier tier, UUID presenter) {
+        List<ResourceLocation> defs = com.respectcraft.relic.Relics.all().stream().map(com.respectcraft.relic.RelicDefinition::id)
+                .sorted(java.util.Comparator.comparing(ResourceLocation::toString)).limit(3).toList();
+        ResourceLocation none = com.respectcraft.RespectCraft.id("forge_preview/none");
+        List<ForgeShow.Piece> inputs = new ArrayList<>();
+        for (int k = 1; k < defs.size(); k++) inputs.add(new ForgeShow.Piece(defs.get(k), 11L * k, 0.5F, -1, true, false));
+        return new ForgeShow(family, tier, false, inputs,
+                new ForgeShow.Piece(defs.isEmpty() ? none : defs.get(0), 33L, 0.9F, -1, false, false), presenter);
+    }
+
     private static int cinematic(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
         ForgeFusion.Family family = ForgeFusion.Family.byId(StringArgumentType.getString(c, "family"));
@@ -160,16 +178,14 @@ public final class ForgeCommands {
             c.getSource().sendFailure(Component.literal("No Arcane Forge (lower half) at " + pos.toShortString() + " or unknown family/tier"));
             return 0;
         }
-        if (be.operator() != null) {
-            c.getSource().sendFailure(Component.literal("Arcane Forge at " + pos.toShortString() + " is in use"));
+        // Revisao de QA: nunca por cima de uma previa com operador nem de uma apresentacao (real ou deste comando).
+        if (be.operator() != null || be.phase().presenting()) {
+            c.getSource().sendFailure(Component.literal("Arcane Forge at " + pos.toShortString() + " is in use ("
+                    + be.phase().clip() + ")"));
             return 0;
         }
-        // Pecas de exemplo (reliquias de desenvolvimento): nenhuma copia de jogador e lida, criada ou consumida.
         UUID presenter = c.getSource().getEntity() != null ? c.getSource().getEntity().getUUID() : new UUID(0L, 0L);
-        ForgeShow show = new ForgeShow(family, tier, false, List.of(
-                new ForgeShow.Piece(com.respectcraft.relic.Relics.KINETIC_AEGIS, 11L, 0.6F, -1, true, false),
-                new ForgeShow.Piece(com.respectcraft.relic.Relics.STRIDE_BAND, 22L, 0.4F, -1, true, false)),
-                new ForgeShow.Piece(com.respectcraft.relic.Relics.RESONANCE_PRISM, 33L, 0.9F, -1, false, false), presenter);
+        ForgeShow show = sampleShow(family, tier, presenter);
         be.present(show, b -> com.respectcraft.fx.ForgeFusionFx.start(c.getSource().getLevel(), b, show).orElse(null));
         boolean alive = be.fxAlive();
         c.getSource().sendSuccess(() -> Component.literal("Arcane Forge cinematic " + family.id() + "/" + tier.id() + " at "

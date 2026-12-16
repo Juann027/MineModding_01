@@ -9,7 +9,7 @@ Confirmar uma fusão na Arcane Forge agora toca uma cinematica escolhida pela **
 receita. A bancada acende um selo no chão, os modelos dos ingredientes saem da bancada, convergem, orbitam e são
 absorvidos no núcleo (cada família com sua coreografia), há um impacto curto e o resultado se materializa sobre a
 bancada, assenta e some. O resultado **já está no acervo** antes de qualquer efeito começar. Quem confirmou pode pular
-(botão **Skip** na tela ou clique direito na bancada); os outros jogadores só assistem.
+(botão **Skip** na tela ou **Shift + clique direito** na bancada); os outros jogadores só assistem.
 
 ## 2. Arquitetura
 
@@ -19,13 +19,13 @@ bancada, assenta e some. O resultado **já está no acervo** antes de qualquer e
 | Cena | `relic.forge.ForgeShow` | só aparência: família, porte, evolve, peças (definição, semente cosmética, qualidade, estágio visual, consumida, primária), quem confirmou. NBT `show` do BE |
 | Roteiros | `fx.ForgeFusionScenes` | timeline + decal + primitivas + partículas + luzes de uma família × porte (só `api.v1`, sem tipos do Minecraft) |
 | Ponte Calamidade | `fx.ForgeFusionFx` | registra os 27 efeitos `respectcraft:forge_fusion/<família>_<porte>` no construtor do mod (lado comum) e os começa no commit |
-| Serviço | `relic.forge.ForgeService` | monta a cena **antes** do `applyForge` (as cópias consumidas somem dele) e começa o efeito **depois** do acervo e do diário; `ACTION_SKIP`; clique direito pula |
+| Serviço | `relic.forge.ForgeService` | monta a cena **antes** do `applyForge` (as cópias consumidas somem dele) e começa o efeito **depois** do acervo e do diário; `ACTION_SKIP`; Shift + clique direito pula (`skipByClick`) |
 | Block entity | `relic.forge.block.ArcaneForgeBlockEntity` | `present(show, handle)`, `skip(uuid)`, `phaseTicks()` pelo porte, `clipPhase` (porte longo segura o laço `resonating` antes do clip `fusing`), handle transiente, `stopFx` ao sair da apresentação e em `setRemoved` |
 | Receita | `relic.forge.ForgeRecipe.Presentation` | campo opcional `"presentation": { "family": "...", "tier": "..." }`, nomes conferidos no Codec |
 | Cliente | `client.forge.ForgeFusionRenderer` (chamado por `ArcaneForgeRenderer.render`) | modelos das relíquias da cena; sem estado, tudo calculado da fase, do instante e da cena |
 | Tela | `client.forge.ArcaneForgeScreen` | botão Skip (visível só em FUSING/REVEALING, ativo só para quem confirmou pelo campo `skippable` do `Status`), fecha sozinha e/ou pula sozinha conforme as opções |
 | Opções | `client.relic.RelicClientConfig` (`respectcraft-relics-client.toml`, seção `forge`) | `cinematic` (true), `closeOnFusion` (true), `autoSkip` (false) |
-| Comando | `ForgeCommands` | `/respectcraft forge cinematic <pos> <família> <porte>` (prévia sem transação); `forge check` agora conta as cinematicas |
+| Comando | `ForgeCommands`, `ForgeVerify` | `/respectcraft forge cinematic <pos> <família> <porte>` (prévia sem transação; recusada com a bancada em uso; peças = as três primeiras definições carregadas, sem ids fixos); `forge check` conta as cinematicas; `forge verify <pos>` testa o caminho real no servidor (seção 11) |
 | Testes | `selftest.ArcaneForgeSelfTest.cinematic` + `server-smoke-test.sh` | ver seção 8 |
 
 ## 3. As oito batidas sobre as fases existentes
@@ -92,7 +92,7 @@ Só `dev.calamidade_awakening.api.v1`, conferida com `javap` no jar fixado e no 
   commit: cai para uma cena mínima (Arcane, curta, só o resultado) com aviso no log.
 - `present` encerra o efeito anterior antes de começar o novo (nunca dois efeitos da mesma bancada vivos juntos).
 - Pular só muda a fase para `COMPLETED` e para o efeito; resultado idêntico com ou sem pulo. Só quem confirmou, só em
-  `FUSING`/`REVEALING`; o pedido exige o menu aberto (o clique direito vale sem menu).
+  `FUSING`/`REVEALING`; o pedido exige o menu aberto (Shift + clique direito vale sem menu; clique comum só abre a tela).
 - Destruição da bancada, troca do bloco e descarga do chunk: `boundTo` encerra o efeito; `setRemoved` solta a referência.
 - Recarga/reinício: o handle não é salvo; `PREPARING/RESONATING` → `CANCELLED`, `FUSING/REVEALING` → `COMPLETED`; o
   efeito **nunca** recomeça.
@@ -128,7 +128,9 @@ Só `dev.calamidade_awakening.api.v1`, conferida com `javap` no jar fixado e no 
 | Teste de fumaça: `forge check` com "27 cinematics", `forge cinematic … comedic short` e `cosmic grand` com `fx alive=true`, log de registro | executado no CI (PR #74), passou (log `... (27 profiles)` e as duas cenas com `fx alive=true`) |
 | Compilação NeoForge | executada no CI, passou (a rede do Duet bloqueia os mavens aqui) |
 | Revisão independente (subagente) | feita; sem bloqueios; 3 correções e os detalhes aplicáveis corrigidos no segundo commit |
-| Visual, som, dois jogadores, pulo, reinício no meio | **precisa de validação manual** (seção 9) |
+| Revisão de QA: regras puras do pulo por clique (`clickSkips`) e da recarga (`afterLoad`, todas as fases) | no `ArcaneForgeSelfTest.cinematic`; resultado do CI na seção 11 |
+| Revisão de QA: `forge verify` (pulo, quebra, recarga, transação real) e recusa do `forge cinematic` em uso | no teste de fumaça; resultado do CI na seção 11 |
+| Visual, som, dois jogadores reais, reinício real no meio | **precisa de validação manual** (seção 9); a lógica correspondente é testada pelo `forge verify` |
 
 ## 9. Procedimento manual de validação visual
 
@@ -142,9 +144,10 @@ Pré-requisito: jar do artifact do CI do PR #74 (ou `./gradlew runServer` + `run
 4. Fusão real: `/respectcraft relic give` das fixtures (`starlit_shard`, `ember_fragment`, `binding_catalyst`), abra a
    bancada, `starlit_synthesis`, confirme duas vezes. A tela fecha; os modelos convergem e a Resonance Prism aparece.
    Abra o menu K: a cópia está lá mesmo antes do fim.
-5. Repita e aperte **Skip** antes de fechar (`closeOnFusion = false`) e depois com clique direito na bancada: a cena
+5. Repita e aperte **Skip** antes de fechar (`closeOnFusion = false`) e depois com Shift + clique direito na bancada: a cena
    para na hora, a cópia é a mesma.
-6. Segundo jogador perto: vê a cena; o Skip e o clique direito dele não fazem nada.
+6. Segundo jogador perto: vê a cena; o Skip e o Shift + clique direito dele não fazem nada. Clique direito comum de
+   quem confirmou abre a tela sem pular.
 7. Quebre a bancada no meio da cena: efeito e modelos somem, nada dropa além da bancada, a cópia continua no acervo.
 8. Saia do mundo no meio de `FUSING` e volte: a bancada termina em `completed` e não toca de novo.
 9. `holo.reducedMotion = true`: modelos sem giro/quique. `relics.show = false` ou `forge.cinematic = false`: sem modelos.
@@ -164,6 +167,38 @@ Registre capturas em `docs/evidencias/stage4_18_3/` (capturas reais do jogo, nun
   porte (ou segurando o laço como no `fusing`).
 - Os helpers `Family.byOrdinal`/`Tier.byOrdinal`, a fase `afterglow` da timeline e o campo `primary` das peças ainda não
   têm uso visual (reservados para a direção de arte final).
-- Pular com o menu fechado é só pelo clique direito; sem tecla própria.
+- Pular com o menu fechado é só por Shift + clique direito; sem tecla própria.
 - Visual e desempenho sem validação em cliente real (seção 9).
 - A 4.18.4 não começou e espera aprovação do dono.
+
+## 11. Revisão de QA (2026-12-16)
+
+Achados da revisão de QA do PR #74 e o que mudou (commits novos na mesma branch; nada de arte, efeito ou balanceamento):
+
+1. **Cobertura (médio).** Novo `/respectcraft forge verify <pos>` (`relic.forge.ForgeVerify`, permissão 2), rodado no
+   teste de fumaça com dois jogadores falsos (`FakePlayer`) e uma bancada colocada e removida pelo próprio comando:
+   - **pulo:** o outro jogador não pula (`canSkip`/`skip`), quem confirmou pula, o efeito Calamidade para, pular de novo não faz nada;
+   - **quebra:** remover a bancada no meio da cena encerra o efeito na hora e não deixa block entity;
+   - **recarga:** o NBT salvo em `FUSING` volta igual e, no primeiro tick (`recoverAfterLoad`), vira `COMPLETED` com a
+     mesma cena e sem efeito; uma prévia salva volta `CANCELLED` sem cena (regra pura `ForgeFusion.afterLoad`);
+   - **transação:** prévia e duas confirmações pelo `ForgeService.handle` (o mesmo caminho dos pacotes), com cópias novas
+     no acervo do jogador falso. Confere acervo (consumidas saem, retidas ficam, resultado igual à prévia), diário,
+     a cena montada a partir das cópias (definição, semente cosmética e flag de consumida de cada peça, resultado e quem
+     confirmou), confirmação repetida sem efeito, pulo recusado ao outro jogador (pacote e Shift + clique), clique comum
+     de quem confirmou sem pulo e acervo igual depois do pulo. A receita é a primeira carregada que planeja com cópias
+     novas (criação antes de evolução, depois pelo id): o código não conhece nenhum id de relíquia ou de receita.
+   Não substitui o teste com clientes reais (seção 9): o caminho do cliente (tela, botão, renderer) não roda aqui.
+2. **`forge cinematic` durante uma cena real (baixo).** Recusa com a bancada em uso (operador de prévia ou fase de
+   apresentação): `Arcane Forge at <pos> is in use (<clip>)`. Conferido no teste de fumaça.
+3. **Clique direito comum pulava a cena (baixo).** Agora pula só com **Shift + clique direito** de quem confirmou
+   (`ForgeService.skipByClick` → `ForgeFusion.clickSkips`); clique comum abre a tela como sempre. **Decisão reversível
+   do dono:** para voltar ao clique comum basta trocar `clickSkips` por `canSkip` (uma linha). Detalhe do vanilla: com
+   item na mão e Shift o jogo não chama o uso do bloco, então o Shift + clique pula com a mão vazia (ou pelo Skip).
+4. **Ids fixos no comando de dev (baixo).** `forge cinematic` monta as peças com as três primeiras definições do catálogo
+   carregado (ordem pelo id; `ForgeCommands.sampleShow`); sem definições, a cena fica só com o selo e as partículas.
+   O teste de fumaça não depende de nenhuma relíquia específica.
+5. **Informativo, aceito e documentado (sem mudança):** a qualidade agregada de cada peça (0–1, só aparência) vai na
+   update tag para os jogadores por perto, junto com os ids de definição; não leva stats nem ids de cópias. Com
+   `forge.closeOnFusion = true` (padrão) a tela fecha antes do botão Skip aparecer; o pulo fica pelo Shift + clique
+   direito ou por `forge.autoSkip`.
+

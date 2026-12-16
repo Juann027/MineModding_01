@@ -103,6 +103,8 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
      */
     public void present(ForgeShow scene, java.util.function.Function<ArcaneForgeBlockEntity, Effects.Handle> starter) {
         if (level == null || level.isClientSide) return;
+        // Cena comecada ao vivo: a recuperacao de recarga nao vale para ela (bancada recem-colocada ainda sem tick).
+        checkedAfterLoad = true;
         stopFx();
         show = scene;
         try {
@@ -160,15 +162,22 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
         if (level instanceof ServerLevel server) ForgeService.phaseChanged(server, this);
     }
 
+    /**
+     * Recuperacao depois de recarga/reinicio, uma vez por block entity ({@link ForgeFusion#afterLoad}): o operador nao e
+     * salvo, entao previa nao volta; apresentacao so termina e o efeito nunca recomeca. Publico para o
+     * {@code /respectcraft forge verify} (teste de fumaca), que simula a recarga com o NBT salvo.
+     */
+    public void recoverAfterLoad() {
+        if (checkedAfterLoad || level == null || level.isClientSide) return;
+        checkedAfterLoad = true;
+        ForgePhase to = ForgeFusion.afterLoad(phase);
+        if (to != null) setPhase(to);
+    }
+
     void serverTick() {
         if (!(level instanceof ServerLevel server)) return;
         long now = server.getGameTime();
-        if (!checkedAfterLoad) {
-            checkedAfterLoad = true;
-            // O operador nao e salvo: previa nao volta depois de recarga; apresentacao so termina.
-            if (phase.needsOwner()) setPhase(ForgePhase.CANCELLED);
-            else if (phase == ForgePhase.FUSING || phase == ForgePhase.REVEALING) setPhase(ForgePhase.COMPLETED);
-        }
+        recoverAfterLoad();
         if (operator != null && (now & 7) == 0 && !ForgeService.ownsWorkstation(server, operator, worldPosition)) {
             operator = null;
             if (phase.needsOwner()) setPhase(ForgePhase.CANCELLED);

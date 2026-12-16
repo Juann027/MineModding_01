@@ -285,9 +285,11 @@ sistema em que vai mexer; veja o fim deste arquivo).
   <família>_<tamanho>`, registro no construtor, HERO só no porte grande, `Placement.boundTo` a bancada: quebrar/descarregar encerra; sem chunk ou no
   limite = cena sem efeito do Calamidade, sem erro). **Nunca** distorção, impact frame, `film`, tremor nem câmera. Modelos
   das relíquias só no cliente (`ForgeFusionRenderer`, mesmo `RelicModelPainter`; até 48 blocos; movimento reduzido = sem
-  giro/balanço). Pular (botão Skip só para quem forjou, pelo `Status.skippable`; clique direito de quem forjou; `autoSkip`) só adianta a apresentação para COMPLETED e
+  giro/balanço). Pular (botão Skip só para quem forjou, pelo `Status.skippable`; Shift + clique direito de quem forjou, `ForgeFusion.clickSkips`; `autoSkip`) só adianta a apresentação para COMPLETED e
   nunca muda o resultado; preferências `forge` (`cinematic`, `closeOnFusion`, `autoSkip`) em `RelicClientConfig`.
-  Recuperação da 4.18.2 continua (FUSING/REVEALING carregados = COMPLETED). Handoff
+  Recuperação da 4.18.2 continua (FUSING/REVEALING carregados = COMPLETED, `ForgeFusion.afterLoad`). `forge cinematic`
+  recusa bancada em uso e não conhece ids de relíquia; `forge verify <pos>` (teste de fumaça) cobre pulo, quebra, recarga e a
+  transação real com jogadores falsos. Handoff
   `HANDOFF_STAGE4_18_3_CINEMATIC_RELIC_FUSION.md`.
 - **Política de seleção de finalizações (Etapa 4.13.3, permanente):** `finisher.FinisherSelection` (regra pura, usada
   por `Finishers.pickFor`), separada da compatibilidade técnica (`FinisherTargeting`/`FinisherEligibility`). **PLAYER:** só

@@ -457,6 +457,17 @@ final class ArcaneForgeSelfTest {
         check(f, ForgeFusion.canSkip(ForgePhase.FUSING, true) && ForgeFusion.canSkip(ForgePhase.REVEALING, true)
                 && !ForgeFusion.canSkip(ForgePhase.FUSING, false) && !ForgeFusion.canSkip(ForgePhase.COMPLETED, true)
                 && !ForgeFusion.canSkip(ForgePhase.RESONATING, true), "regra do pulo");
+        // Revisao de QA: clique comum de quem confirmou nao pula; so Shift + clique (mesma regra do botao Skip).
+        check(f, ForgeFusion.clickSkips(ForgePhase.FUSING, true, true) && !ForgeFusion.clickSkips(ForgePhase.FUSING, true, false)
+                && !ForgeFusion.clickSkips(ForgePhase.FUSING, false, true) && !ForgeFusion.clickSkips(ForgePhase.IDLE, true, true),
+                "regra do pulo por clique");
+        // Recarga: previa vira cancelada, cena no meio vira concluida, o resto fica como esta.
+        for (ForgePhase p : ForgePhase.values()) {
+            ForgePhase want = p.needsOwner() ? ForgePhase.CANCELLED
+                    : p == ForgePhase.FUSING || p == ForgePhase.REVEALING ? ForgePhase.COMPLETED : null;
+            check(f, ForgeFusion.afterLoad(p) == want, "fase depois da recarga para " + p);
+        }
+        check(f, ForgeFusion.afterLoad(null) == null, "recarga sem fase");
         check(f, ForgeNetworking.ACTION_SKIP == 4 && ForgeNetworking.ACTION_CANCEL == 3, "acao de pular no pacote");
         // Efeitos: os 27 perfis registrados no Calamidade e cada roteiro aceito pelos validadores do motor 0.16.9.
         int expected = Family.values().length * Tier.values().length;
