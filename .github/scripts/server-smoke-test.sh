@@ -156,7 +156,9 @@ grep -q 'Arcane Forge cinematic comedic/short at .* started (110 ticks, fx alive
 grep -q 'Arcane Forge cinematic cosmic/grand at .* started (200 ticks, fx alive=true)' "$log" || fail "cinematica grandiosa da Arcane Forge nao comecou no Calamidade"
 # Revisao de QA da 4.18.3: a cinematica de teste e recusada com uma cena na bancada; o caminho real (pulo so de quem
 # confirmou, quebra, recarga, transacao pelo ForgeService) passa no servidor dedicado com jogadores falsos.
-grep -qE 'Arcane Forge at .* is in use \(animation\.arcane_forge\.(fusing|revealing|completed)\)' "$log" || fail "/respectcraft forge cinematic nao recusou a bancada em uso"
+grep -E 'Arcane Forge (verify|cinematic|at .* is in use)' "$log" || true
+grep -qE 'Arcane Forge at .* is in use \((fusing|revealing|completed)\)' "$log" \
+  || { grep 'Arcane Forge' "$log"; fail "/respectcraft forge cinematic nao recusou a bancada em uso"; }
 grep -qE 'Arcane Forge verify: skip, break, reload, transaction respectcraft:dev/forge/[a-z_]+ \(consumed [0-9]+, retained [0-9]+\) — OK' "$log" \
   || { grep 'Arcane Forge verify' "$log"; fail "/respectcraft forge verify encontrou problemas"; }
 grep -q 'RespectCraft forge fusion FX registered on Calamidade_Awakening (27 profiles)' "$log" || fail "perfis da cinematica da Arcane Forge nao registrados"
