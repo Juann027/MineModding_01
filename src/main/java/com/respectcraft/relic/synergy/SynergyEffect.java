@@ -78,7 +78,8 @@ public record SynergyEffect(Kind kind, MemberSelector target, String key, Operat
         if (kind != Kind.FLAG && (!Double.isFinite(amount))) return "effect: amount must be finite";
         if (kind == Kind.STAT && Math.abs(amount) > limits.maxStatBonus()) return "effect stat: |amount| above " + limits.maxStatBonus();
         if (kind == Kind.ATTRIBUTE) {
-            double cap = operation == Operation.ADD ? limits.maxAttributeAdd() : limits.maxAttributeMultiply();
+            if (operation == null) return "effect attribute: missing operation";
+            double cap = limits.maxEffect(key, operation);
             if (Math.abs(amount) > cap) return "effect attribute: |amount| above " + cap + " for " + operation.id();
         }
         if (scaling.size() > limits.maxScalingTerms()) return "effect: more than " + limits.maxScalingTerms() + " scaling terms";

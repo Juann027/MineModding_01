@@ -96,8 +96,9 @@ public final class SynergyFuzz {
                     (rng.nextDouble() * 2 - 0.5) * limits.maxStatBonus(), scaling, group, stacking());
             case ATTRIBUTE -> {
                 SynergyEffect.Operation op = SynergyEffect.Operation.values()[rng.nextInt(3)];
-                double cap = op == SynergyEffect.Operation.ADD ? limits.maxAttributeAdd() : limits.maxAttributeMultiply();
-                yield new SynergyEffect(kind, null, PLAYER_ATTRIBUTES.get(rng.nextInt(PLAYER_ATTRIBUTES.size())), op,
+                String attr = PLAYER_ATTRIBUTES.get(rng.nextInt(PLAYER_ATTRIBUTES.size()));
+                double cap = limits.maxEffect(attr, op);
+                yield new SynergyEffect(kind, null, attr, op,
                         (rng.nextDouble() * 2 - 1) * cap, scaling, group, stacking());
             }
             case FLAG -> new SynergyEffect(kind, null, "fuzz:flag_" + rng.nextInt(4), null, 0, List.of(), "", null);

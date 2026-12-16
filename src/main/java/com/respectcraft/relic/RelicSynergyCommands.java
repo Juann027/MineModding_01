@@ -220,33 +220,43 @@ public final class RelicSynergyCommands {
         check(!r.isActive("respectcraft:dev/attribute_focus"), "attribute synergy off at base intelligence (3)", problems, checks);
         check(!r.isActive("respectcraft:dev/health_last_stand"), "health synergy off at full health", problems, checks);
 
-        // 2b) condicao de mundo (vida abaixo de 50%): resultado dinamico, sem cache, recalculado e desligado de novo
+        // 2b) condicao de mundo (vida abaixo de 50%): resultado dinamico, sem cache. A troca passa pelo handler REAL do tick
+        // do jogador (RelicService.onPlayerTick, o mesmo que o barramento chama a cada 10 ticks), nao por refreshModifiers.
         float health = fake.getHealth();
         fake.setHealth(fake.getMaxHealth() * 0.25F);
-        RelicService.refreshModifiers(fake);
+        playerTick(fake);
         SynergyResult low = RelicService.evaluate(fake).synergy();
         check(low.isActive("respectcraft:dev/health_last_stand") && low.dynamic(), "health synergy active below 50% health (dynamic result)", problems, checks);
-        check(near(amount(fake, "minecraft:generic.armor_toughness"), 2.0), "armor_toughness synergy modifier of +2 at low health", problems, checks);
+        check(near(amount(fake, "minecraft:generic.armor_toughness"), 2.0), "player tick handler applied armor_toughness +2 at low health", problems, checks);
         fake.setHealth(health);
-        RelicService.refreshModifiers(fake);
-        check(near(amount(fake, "minecraft:generic.armor_toughness"), 0.0), "armor_toughness synergy modifier removed at full health", problems, checks);
+        playerTick(fake);
+        check(near(amount(fake, "minecraft:generic.armor_toughness"), 0.0), "player tick handler removed armor_toughness at full health", problems, checks);
 
-        // 3) recalculo repetido nao duplica nada
+        // 3) ticks e recalculos repetidos nao duplicam nada
         int before = modifiers(fake, "").size();
+        playerTick(fake);
+        playerTick(fake);
         RelicService.refreshModifiers(fake);
-        RelicService.refreshModifiers(fake);
-        check(modifiers(fake, "").size() == before, "refreshing twice keeps " + before + " synergy modifiers (no duplicates)", problems, checks);
+        check(modifiers(fake, "").size() == before, "two player ticks and a refresh keep " + before + " synergy modifiers (no duplicates)", problems, checks);
         check(before == r.attributes().size(), "one modifier per (attribute, operation): " + before + " vs " + r.attributes().size(), problems, checks);
 
         // 4) reload do catalogo (versao nova = cache invalido) e "reconexao" (estado transitorio zerado) dao o mesmo resultado
         RelicSynergies.rebuild();
         SynergyResult reloaded = RelicService.evaluate(fake).synergy();
         check(reloaded.equals(r), "same result after the catalog is rebuilt", problems, checks);
+        // reconexao: estado transitorio zerado e modificadores de sinergia tirados, depois os handlers REAIS de login e
+        // respawn (chamados direto, sem postar no barramento, para nao acionar ouvintes de outros mods com um jogador falso)
         RelicRuntime rt = RelicService.runtime(fake);
         rt.synergy.invalidate();
         rt.synergyApplied = SynergyResult.NONE;
-        RelicService.refreshModifiers(fake); // o que o login/respawn fazem
-        check(modifiers(fake, "").size() == before, "transient state reset + refresh restores the same modifiers", problems, checks);
+        stripSynergyModifiers(fake);
+        check(modifiers(fake, "").isEmpty(), "synergy modifiers stripped before the login handler", problems, checks);
+        RelicService.onLogin(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(fake));
+        check(modifiers(fake, "").size() == before, "login handler restores the same " + before + " synergy modifiers", problems, checks);
+        stripSynergyModifiers(fake);
+        RelicService.onRespawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(fake, false));
+        check(modifiers(fake, "").size() == before, "respawn handler restores the same " + before + " synergy modifiers", problems, checks);
+        check(RelicService.evaluate(fake).synergy().equals(r), "same synergy result after login/respawn", problems, checks);
 
         // 5) desequipar remove: categoria some com uma defesa a menos; tudo some sem reliquias
         RelicService.unequip(fake, 1);
@@ -259,6 +269,23 @@ public final class RelicSynergyCommands {
     }
 
     private static boolean near(double a, double b) { return Math.abs(a - b) < 1e-6; }
+
+    /** Um tick de reavaliacao pelo handler real (so roda quando tickCount e multiplo de 10, como no jogo). */
+    private static void playerTick(ServerPlayer fake) {
+        fake.tickCount = (fake.tickCount / 10 + 1) * 10;
+        RelicService.onPlayerTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(fake));
+    }
+
+    /** Tira os modificadores de sinergia do jogador, como numa sessao nova (atributos nao persistem os transitorios). */
+    private static void stripSynergyModifiers(ServerPlayer fake) {
+        for (Holder<Attribute> h : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
+            AttributeInstance inst = fake.getAttribute(h);
+            if (inst == null) continue;
+            for (AttributeModifier m : List.copyOf(inst.getModifiers())) {
+                if (m.id().getNamespace().equals(RespectCraft.MOD_ID) && m.id().getPath().startsWith(RelicSynergies.MODIFIER_PREFIX)) inst.removeModifier(m.id());
+            }
+        }
+    }
 
     private static void check(boolean ok, String what, List<String> problems, int[] checks) {
         checks[0]++;

@@ -196,6 +196,11 @@ final class RelicSynergySelfTest {
                 {"bad stacking policy", "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":1,\"stacking\":{\"policy\":\"chaos\"}}]}"},
                 {"soft cap outside bounds", "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":1,"
                         + "\"stacking\":{\"soft_cap\":{\"at\":5},\"max\":2}}]}"},
+                {"max_health gated by health_below (feeds itself)", "{\"when\":{\"type\":\"health_below\",\"fraction\":0.5},"
+                        + "\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.max_health\",\"amount\":4}]}"},
+                {"max_health gated by health_above under not", "{\"when\":[{\"type\":\"sneaking\"},{\"type\":\"not\",\"condition\":{\"type\":\"health_above\",\"fraction\":0.8}}],"
+                        + "\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.max_health\",\"operation\":\"multiply_total\",\"amount\":0.1}]}"},
+                {"attribute above its own cap", "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.movement_speed\",\"amount\":0.5}]}"},
                 {"not a list", "{\"effects\":{}}"},
                 {"not an object", "[1,2]"},
         };
@@ -215,6 +220,15 @@ final class RelicSynergySelfTest {
         String g2 = "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":1,\"group\":\"x\",\"stacking\":{\"policy\":\"additive\"}}]}";
         var g = RelicSynergies.parseForTest(files("respectcraft:t/g1", g1, "respectcraft:t/g2", g2), RELICS, true);
         check(f, g.catalog().size() == 1 && g.catalog().get("respectcraft:t/g1") != null, "conflicting group rules: the first id must win");
+        // vida maxima sem condicao de vida, ou outro atributo com condicao de vida, continuam valendo
+        var hp = RelicSynergies.parseForTest(files("respectcraft:t/hp", "{\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.max_health\",\"amount\":2}]}",
+                "respectcraft:t/low_armor", "{\"when\":{\"type\":\"health_below\",\"fraction\":0.4},\"effects\":[{\"type\":\"attribute\",\"attribute\":\"minecraft:generic.armor\",\"amount\":2}]}"),
+                RELICS, true);
+        check(f, hp.catalog().size() == 2 && hp.catalog().problems().isEmpty(), "max_health without a health condition and armor under health_below load: " + hp.catalog().problems());
+        // a mensagem de erro aponta o campo (revisao: caminho do campo nas mensagens)
+        var path = RelicSynergies.parseForTest(files("respectcraft:t/path", "{\"when\":{\"type\":\"all\",\"conditions\":[{\"type\":\"equipped\",\"min\":\"two\"}]},\"effects\":[]}"), RELICS, true);
+        check(f, path.catalog().problems().size() == 1 && path.catalog().problems().get(0).contains("when.conditions[0]"),
+                "refusal names the field path: " + path.catalog().problems());
         // uma recusa nao deixa lixo na tabela de condicoes externas
         var e = RelicSynergies.parseForTest(files("respectcraft:t/a", "{\"when\":[{\"type\":\"sneaking\"},{\"type\":\"teleport\"}],\"effects\":[]}"), RELICS, true);
         check(f, e.externals().isEmpty(), "refused synergy left a world condition behind");

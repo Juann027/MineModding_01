@@ -11,8 +11,40 @@ echo "eula=true" > run/eula.txt
 WORLD="smoke_worlds/$(date +%Y%m%d-%H%M%S)-$$"
 rm -f smoke/server.properties.before
 [ -f run/server.properties ] && cp run/server.properties smoke/server.properties.before
-# Ao sair, devolve o server.properties anterior (o servidor de desenvolvimento volta a abrir run/world).
-[ -f smoke/server.properties.before ] && trap 'cp smoke/server.properties.before run/server.properties' EXIT
+# Etapa 4.18.4 (revisao de QA): as fixtures dev_only de sinergia vem DESLIGADAS por padrao (dev_fixtures = false). O
+# smoke liga explicitamente na config do servidor quando as fixtures existem no repositorio, e devolve a config anterior
+# ao sair. Sem as fixtures (o Juan pode remove-las), as conferencias delas sao puladas e o probe precisa dizer "skipped".
+SYN_FIX=0; [ -d src/main/resources/data/respectcraft/relic_synergy/dev ] && SYN_FIX=1
+SYN_RELICS=0; [ -d src/main/resources/data/respectcraft/relics/dev/synergy ] && SYN_RELICS=1
+RELIC_CFG=run/config/respectcraft-relics-server.toml
+RELIC_CFG_SET=0
+rm -f smoke/relics-server.toml.before
+# Ao sair, devolve o server.properties e a config de reliquias anteriores (o servidor de desenvolvimento volta ao normal).
+restore() {
+  [ -f smoke/server.properties.before ] && cp smoke/server.properties.before run/server.properties
+  if [ "$RELIC_CFG_SET" = 1 ]; then
+    if [ -f smoke/relics-server.toml.before ]; then cp smoke/relics-server.toml.before "$RELIC_CFG"; else rm -f "$RELIC_CFG"; fi
+  fi
+  return 0
+}
+trap restore EXIT
+if [ "$SYN_FIX" = 1 ]; then
+  mkdir -p run/config
+  RELIC_CFG_SET=1
+  if [ -f "$RELIC_CFG" ]; then
+    cp "$RELIC_CFG" smoke/relics-server.toml.before
+    if grep -qE '^[[:space:]]*dev_fixtures[[:space:]]*=' "$RELIC_CFG"; then
+      sed -i -E 's/^([[:space:]]*dev_fixtures[[:space:]]*=[[:space:]]*).*/\1true/' "$RELIC_CFG"
+    elif grep -qE '^[[:space:]]*\[synergy\]' "$RELIC_CFG"; then
+      sed -i -E 's/^([[:space:]]*\[synergy\].*)$/\1\n\tdev_fixtures = true/' "$RELIC_CFG"
+    else
+      printf '\n[synergy]\n\tdev_fixtures = true\n' >> "$RELIC_CFG"
+    fi
+  else
+    printf '[synergy]\n\tdev_fixtures = true\n' > "$RELIC_CFG"
+  fi
+  echo "Fixtures de sinergia ligadas para o smoke em $RELIC_CFG"
+fi
 mkdir -p run/smoke_worlds
 [ -e "run/$WORLD" ] && { echo "::error::mundo do smoke ja existe: run/$WORLD"; exit 1; }
 echo "Mundo do teste de fumaca: run/$WORLD"
@@ -101,26 +133,37 @@ grep -q 'Cinematic notice secret_discovered (500 ms) sent to 0 players' "$log" |
 [ -f run/config/respectcraft-element-server.toml ] || fail "config respectcraft-element-server.toml não foi gerada"
 # Etapa 4.14: reliquias (definicoes de dados, tipos de habilidade, relatorio de RNG com semente fixa, config).
 [ -f run/config/respectcraft-relics-server.toml ] || fail "config respectcraft-relics-server.toml não foi gerada"
-grep -q 'Relics: 35 definitions loaded, 3 packs' "$log" || fail "definições de relíquia não carregaram"
-grep -q 'Relics (35): respectcraft:dev/resonance_prism \[epic, power\], respectcraft:dev/kinetic_aegis' "$log" \
+# sem o pacote synergy_dev (4 reliquias de fixture), o catalogo tem 31 definicoes em 2 pacotes
+RELICS=35; PACKS=3
+[ "$SYN_RELICS" = 1 ] || RELICS=31
+[ -f src/main/resources/data/respectcraft/relics/packs/synergy_dev.json ] || PACKS=2
+grep -q "Relics: $RELICS definitions loaded, $PACKS packs" "$log" || fail "definições de relíquia não carregaram"
+grep -q "Relics ($RELICS): respectcraft:dev/resonance_prism \[epic, power\], respectcraft:dev/kinetic_aegis" "$log" \
   || fail "/respectcraft relic list não respondeu"
-grep -q 'Relic definitions: OK (35)' "$log" || fail "/respectcraft relic validate encontrou problemas (esperado: 3 de dev + 4 materiais de dev + 20 do pacote experimental + 4 do pacote mastery_dev + 4 do pacote synergy_dev)"
+grep -q "Relic definitions: OK ($RELICS)" "$log" || fail "/respectcraft relic validate encontrou problemas (esperado: 3 de dev + 4 materiais de dev + 20 do pacote experimental + 4 do pacote mastery_dev + 4 do pacote synergy_dev)"
 grep -q 'respectcraft:experimental — Experimental Relic Collection: enabled, 20/20 loaded' "$log" || fail "pacote experimental de reliquias não carregou inteiro"
 grep -q 'Relic assets: OK' "$log" || fail "/respectcraft relic assets encontrou arquivos faltando"
 # Etapa 4.18.1: Relic Mastery (pacote mastery_dev: curva em tabela, caminhos em dois tiers, estagios visuais).
 grep -q 'respectcraft:mastery_dev — Relic Mastery Fixtures: enabled, 4/4 loaded' "$log" || fail "pacote mastery_dev de reliquias não carregou inteiro"
 grep -q 'respectcraft:dev/mastery/prism_path max level 10, curve table' "$log" || fail "/respectcraft relic thresholds não respondeu"
 # Etapa 4.18.4: Relic Synergies (motor puro + leitor JSON + probe com jogador falso) e regras de recompensa por dados.
-grep -q 'respectcraft:synergy_dev — Relic Synergy Fixtures: enabled, 4/4 loaded' "$log" || fail "pacote synergy_dev de reliquias não carregou inteiro"
-grep -q 'RespectCraft relic synergies: 9 loaded (9 dev_only), 0 refused' "$log" || { grep 'relic synergy refused' "$log"; fail "sinergias de reliquia não carregaram"; }
-grep -q 'RespectCraft relic rewards: 2 loaded, 0 refused' "$log" || { grep 'relic reward refused' "$log"; fail "regras de recompensa de reliquia não carregaram"; }
-grep -q 'Relic synergies: 9 loaded (9 dev_only), 0 refused' "$log" || fail "/respectcraft relic synergy list não respondeu"
-grep -q 'Relic synergies: OK (9)' "$log" || fail "/respectcraft relic synergy validate encontrou problemas"
-grep -q 'Relic rewards: OK (2)' "$log" || fail "/respectcraft relic synergy validate não conferiu as recompensas"
+# Motor puro (regras e simulacao) roda sempre; o que depende das fixtures dev_only so quando elas existem (ligadas acima).
 grep -qE 'Relic synergy rules: OK \([0-9]+ checks\)' "$log" || { grep 'Relic synergy rule failed' "$log" | head; fail "regras do motor de sinergias falharam no servidor"; }
 grep -qE 'Relic synergy simulation: seed=4184 players=50 steps=200 .* failures=0' "$log" || { grep 'Relic synergy simulation' "$log" | head; fail "simulacao de sinergias falhou no servidor"; }
-grep -qE 'Relic synergy probe: OK \([0-9]+ checks\)' "$log" || { grep 'Relic synergy probe' "$log" | head -20; fail "probe de sinergias (equipar, modificadores, desequipar, recarregar) falhou"; }
-grep -q 'Relic rewards: 2 loaded, 0 refused' "$log" || fail "/respectcraft relic reward list não respondeu"
+grep -qE 'Relic synergies: [0-9]+ loaded \([0-9]+ dev_only\), 0 refused' "$log" || { grep 'relic synergy refused' "$log"; fail "/respectcraft relic synergy list não respondeu ou recusou definições"; }
+if [ "$SYN_FIX" = 1 ]; then
+  grep -q 'respectcraft:synergy_dev — Relic Synergy Fixtures: enabled, 4/4 loaded' "$log" || fail "pacote synergy_dev de reliquias não carregou inteiro"
+  grep -q 'RespectCraft relic synergies: 9 loaded (9 dev_only), 0 refused' "$log" || { grep 'relic synergy refused' "$log"; fail "sinergias de reliquia não carregaram (dev_fixtures ligado pelo smoke?)"; }
+  grep -q 'RespectCraft relic rewards: 2 loaded, 0 refused' "$log" || { grep 'relic reward refused' "$log"; fail "regras de recompensa de reliquia não carregaram"; }
+  grep -q 'Relic synergies: 9 loaded (9 dev_only), 0 refused' "$log" || fail "/respectcraft relic synergy list não respondeu"
+  grep -q 'Relic synergies: OK (9)' "$log" || fail "/respectcraft relic synergy validate encontrou problemas"
+  grep -q 'Relic rewards: OK (2)' "$log" || fail "/respectcraft relic synergy validate não conferiu as recompensas"
+  grep -qE 'Relic synergy probe: OK \([0-9]+ checks\)' "$log" || { grep 'Relic synergy probe' "$log" | head -20; fail "probe de sinergias (equipar, handlers de tick/login/respawn, desequipar, recarregar) falhou"; }
+  grep -q 'Relic rewards: 2 loaded, 0 refused' "$log" || fail "/respectcraft relic reward list não respondeu"
+else
+  echo "Fixtures de sinergia ausentes no repositorio: conferencias das fixtures puladas"
+  grep -q 'Relic synergy probe: skipped' "$log" || fail "probe de sinergias deveria ser pulado sem as fixtures"
+fi
 grep -q 'XP to reach: 2=40, 3=100, 4=190, 5=310, 6=470, 7=670, 8=920, 9=1220, 10=1580' "$log" || fail "curva em tabela da prism_path fora do esperado"
 grep -q 'path edge_mastery tier 2 from level 6' "$log" || fail "caminho de segundo tier da prism_path ausente"
 grep -q 'visual radiant at level 6' "$log" || fail "estágio visual da dawn_lantern ausente"

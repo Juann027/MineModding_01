@@ -82,11 +82,26 @@ public final class SynergyEngine {
             }
             if (!per.isEmpty()) statOut.put(e.getKey(), java.util.Collections.unmodifiableMap(per));
         }
+        // tetos por ATRIBUTO (revisao de QA): add no teto do atributo; multiply_base e multiply_total presos juntos, para
+        // que o fator combinado (1+b)*(1+t) fique entre 10% e 1+teto do atributo (antes cada operacao tinha o proprio teto)
+        Map<String, Double> clamped = new TreeMap<>();
+        Set<String> attributes = new TreeSet<>();
+        for (String key : attrTotals.keySet()) attributes.add(key.substring(0, key.lastIndexOf('|')));
+        for (String attr : attributes) {
+            double[] add = attrTotals.get(attr + "|" + SynergyEffect.Operation.ADD.id());
+            if (add != null) clamped.put(attr + "|" + SynergyEffect.Operation.ADD.id(), limits.clampAdd(attr, add[0]));
+            double[] mb = attrTotals.get(attr + "|" + SynergyEffect.Operation.MULTIPLY_BASE.id());
+            double[] mt = attrTotals.get(attr + "|" + SynergyEffect.Operation.MULTIPLY_TOTAL.id());
+            if (mb == null && mt == null) continue;
+            double[] bt = limits.clampMultipliers(attr, mb == null ? 0 : mb[0], mt == null ? 0 : mt[0]);
+            if (mb != null) clamped.put(attr + "|" + SynergyEffect.Operation.MULTIPLY_BASE.id(), bt[0]);
+            if (mt != null) clamped.put(attr + "|" + SynergyEffect.Operation.MULTIPLY_TOTAL.id(), bt[1]);
+        }
         List<SynergyResult.AttributeChange> attrs = new ArrayList<>();
-        for (Map.Entry<String, double[]> e : attrTotals.entrySet()) {
+        for (Map.Entry<String, Double> e : clamped.entrySet()) {
             int bar = e.getKey().lastIndexOf('|');
             SynergyEffect.Operation op = SynergyEffect.Operation.byId(e.getKey().substring(bar + 1));
-            double v = limits.clampAttribute(op, e.getValue()[0]);
+            double v = e.getValue();
             if (v != 0) attrs.add(new SynergyResult.AttributeChange(e.getKey().substring(0, bar), op, v, new ArrayList<>(attrSources.get(e.getKey()))));
         }
         return new SynergyResult(active, java.util.Collections.unmodifiableMap(statOut), attrs, flags, memo.consulted);

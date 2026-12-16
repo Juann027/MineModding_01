@@ -106,8 +106,9 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
     /** Monta o catalogo ativo a partir da ultima leitura com a config atual (fixtures de desenvolvimento, limites). */
     public static void rebuild() {
         Loaded l = loaded;
-        SynergyCatalog c = SynergyCatalog.build(l.definitions, RelicConfig.synergyLimits(), RelicConfig.synergyDevFixtures(),
-                attributeIds(), l.problems);
+        List<String> problems = new ArrayList<>(l.problems);
+        SynergyCatalog c = SynergyCatalog.build(l.definitions, RelicConfig.synergyLimits(problems), RelicConfig.synergyDevFixtures(),
+                attributeIds(), problems);
         active = new Active(c, l.externals);
         long dev = c.definitions().stream().filter(SynergyDefinition::devOnly).count();
         RespectCraft.LOGGER.info("RespectCraft relic synergies: {} loaded ({} dev_only), {} refused", c.size(), dev, c.problems().size());
@@ -182,6 +183,8 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
         final List<RelicCondition> externals;
         /** O arquivo sendo lido e {@code dev_only}: so ele pode citar relíquias {@code dev_only} pelo id. */
         boolean dev;
+        /** Caminho da primeira condicao de vida (health_below/health_above) no {@code when} lido agora, ou null. */
+        String healthAt;
 
         Reader(java.util.function.Function<ResourceLocation, RelicDefinition> relics, List<RelicCondition> externals) {
             this.relics = relics;
@@ -191,10 +194,11 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
         SynergyDefinition definition(ResourceLocation id, JsonElement json) {
             JsonObject o = object(json, "file");
             keys(o, "file", "dev_only", "when", "effects", "description");
-            boolean dev = bool(o, "dev_only", false);
+            boolean dev = bool(o, "dev_only", false, "file");
             this.dev = dev;
+            this.healthAt = null;
             SynergyCondition when = o.has("when") ? condition(o.get("when"), "when") : SynergyCondition.TRUE;
-            JsonArray arr = array(o, "effects");
+            JsonArray arr = array(o, "effects", "file");
             List<SynergyEffect> effects = new ArrayList<>();
             for (int i = 0; i < arr.size(); i++) effects.add(effect(arr.get(i), "effects[" + i + "]"));
             return new SynergyDefinition(id.toString(), dev, when, effects);
@@ -213,7 +217,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             switch (type) {
                 case "all", "any" -> {
                     keys(o, at, "type", "conditions");
-                    JsonArray a = array(o, "conditions");
+                    JsonArray a = array(o, "conditions", at);
                     List<SynergyCondition> list = new ArrayList<>();
                     for (int i = 0; i < a.size(); i++) list.add(condition(a.get(i), at + ".conditions[" + i + "]"));
                     return type.equals("all") ? new SynergyCondition.All(list) : new SynergyCondition.Any(list);
@@ -225,11 +229,11 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                 }
                 case "equipped" -> {
                     keys(o, at, withSelector("type", "min", "max"));
-                    return new SynergyCondition.Count(selector(o, at), integer(o, "min", 1), integer(o, "max", -1));
+                    return new SynergyCondition.Count(selector(o, at), integer(o, "min", 1, at), integer(o, "max", -1, at));
                 }
                 case "distinct" -> {
                     keys(o, at, withSelector("type", "min"));
-                    return new SynergyCondition.Distinct(selector(o, at), integer(o, "min", 2));
+                    return new SynergyCondition.Distinct(selector(o, at), integer(o, "min", 2, at));
                 }
                 case "pair" -> {
                     keys(o, at, "type", "primary", "secondary");
@@ -238,11 +242,11 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                 case "character_attribute" -> {
                     keys(o, at, "type", "attribute", "min", "max");
                     String attr = characterAttribute(string(o, "attribute", at), at);
-                    return new SynergyCondition.Attribute(attr, integer(o, "min", CharacterAttribute.MIN), integer(o, "max", CharacterAttribute.MAX));
+                    return new SynergyCondition.Attribute(attr, integer(o, "min", CharacterAttribute.MIN, at), integer(o, "max", CharacterAttribute.MAX, at));
                 }
                 case "element_is" -> {
                     keys(o, at, "type", "id", "ids");
-                    List<String> ids = strings(o, "ids");
+                    List<String> ids = strings(o, "ids", at);
                     if (o.has("id")) ids = concat(ids, string(o, "id", at));
                     for (String e : ids) ResourceLocation.parse(e);
                     return new SynergyCondition.Element(ids);
@@ -254,6 +258,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                     RelicCondition c = parsed.getOrThrow();
                     if (RelicCondition.readsSynergy(c)) throw new Bad(at + ": a synergy cannot depend on another synergy (condition 'synergy')");
                     checkRelicRefs(c, at);
+                    if (healthAt == null && readsHealth(c)) healthAt = at;
                     int index = externals.indexOf(c);
                     if (index < 0) {
                         index = externals.size();
@@ -274,6 +279,14 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             return all;
         }
 
+        static final ResourceLocation MAX_HEALTH = ResourceLocation.withDefaultNamespace("generic.max_health");
+
+        /** A condicao le a fracao de vida (direto ou dentro de {@code not})? */
+        static boolean readsHealth(RelicCondition c) {
+            return c instanceof RelicCondition.HealthBelow || c instanceof RelicCondition.HealthAbove
+                    || (c instanceof RelicCondition.Not n && readsHealth(n.condition()));
+        }
+
         /** Mesma regra do seletor para ids de reliquia dentro de uma condicao de reliquia ({@code equipped_with}, {@code not}). */
         void checkRelicRefs(RelicCondition c, String at) {
             if (c instanceof RelicCondition.Not n) checkRelicRefs(n.condition(), at);
@@ -290,13 +303,13 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
 
         /** Seletor nos campos de {@code o} (quem chama confere os campos permitidos). */
         MemberSelector selector(JsonObject o, String at) {
-            List<String> relicIds = strings(o, "relics");
+            List<String> relicIds = strings(o, "relics", at);
             if (o.has("relic")) relicIds = concat(relicIds, string(o, "relic", at));
             for (String r : relicIds) relicRef(r, at);
-            List<String> tags = strings(o, "tags");
+            List<String> tags = strings(o, "tags", at);
             if (o.has("tag")) tags = concat(tags, string(o, "tag", at));
             for (String t : tags) if (!RelicDefinition.validTag(t)) throw new Bad(at + ": invalid tag '" + t + "'");
-            List<String> classes = strings(o, "classifications");
+            List<String> classes = strings(o, "classifications", at);
             if (o.has("classification")) classes = concat(classes, string(o, "classification", at));
             Optional<SlotRole> role = Optional.empty();
             if (o.has("role")) {
@@ -313,7 +326,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                 rarity = r.ordinal();
             }
             Optional<String> spec = o.has("specialization") ? Optional.of(string(o, "specialization", at)) : Optional.empty();
-            return new MemberSelector(relicIds, classes, tags, role, rarity, integer(o, "min_level", 0), integer(o, "min_stage", 0), spec);
+            return new MemberSelector(relicIds, classes, tags, role, rarity, integer(o, "min_level", 0, at), integer(o, "min_stage", 0, at), spec);
         }
 
         MemberSelector nested(JsonElement json, String at) {
@@ -333,17 +346,23 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
                     MemberSelector target = o.has("target") ? nested(o.get("target"), at + ".target") : MemberSelector.ANY;
                     double amount = number(o, "amount", at);
                     if (amount < 0) throw new Bad(at + ": stat amount must be >= 0 (the synergy layer only improves a stat; cooldown/cost improve by dividing)");
-                    yield new SynergyEffect(kind, target, string(o, "stat", at), null, amount, scaling(o, at), str(o, "group", ""), stacking(o, at));
+                    yield new SynergyEffect(kind, target, string(o, "stat", at), null, amount, scaling(o, at), str(o, "group", "", at), stacking(o, at));
                 }
                 case ATTRIBUTE -> {
                     keys(o, at, "type", "attribute", "operation", "amount", "scaling", "group", "stacking");
                     String attr = string(o, "attribute", at);
                     ResourceLocation rl = ResourceLocation.tryParse(attr);
                     if (rl == null || !BuiltInRegistries.ATTRIBUTE.containsKey(rl)) throw new Bad(at + ": unknown attribute " + attr);
-                    String opId = str(o, "operation", "add");
+                    // revisao de QA: mexer na vida maxima muda a fracao de vida; com uma condicao de vida a sinergia
+                    // ligaria e desligaria a si mesma a cada reavaliacao (10 ticks)
+                    if (healthAt != null && rl.equals(MAX_HEALTH)) {
+                        throw new Bad(at + ": an attribute effect on " + MAX_HEALTH + " cannot be gated by a health condition ("
+                                + healthAt + "): changing max health moves the health fraction, so the synergy would switch itself on and off");
+                    }
+                    String opId = str(o, "operation", "add", at);
                     SynergyEffect.Operation op = SynergyEffect.Operation.byId(opId);
                     if (op == null) throw new Bad(at + ": operation must be add, multiply_base or multiply_total");
-                    yield new SynergyEffect(kind, null, rl.toString(), op, number(o, "amount", at), scaling(o, at), str(o, "group", ""), stacking(o, at));
+                    yield new SynergyEffect(kind, null, rl.toString(), op, number(o, "amount", at), scaling(o, at), str(o, "group", "", at), stacking(o, at));
                 }
                 case FLAG -> {
                     keys(o, at, "type", "flag");
@@ -356,13 +375,13 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
 
         List<AttributeScale> scaling(JsonObject o, String at) {
             if (!o.has("scaling")) return List.of();
-            JsonArray a = array(o, "scaling");
+            JsonArray a = array(o, "scaling", at);
             List<AttributeScale> out = new ArrayList<>();
             for (int i = 0; i < a.size(); i++) {
                 String p = at + ".scaling[" + i + "]";
                 JsonObject s = object(a.get(i), p);
                 keys(s, p, "attribute", "per_point", "from");
-                out.add(new AttributeScale(characterAttribute(string(s, "attribute", p), p), number(s, "per_point", p), integer(s, "from", CharacterAttribute.BASE)));
+                out.add(new AttributeScale(characterAttribute(string(s, "attribute", p), p), number(s, "per_point", p), integer(s, "from", CharacterAttribute.BASE, p)));
             }
             return out;
         }
@@ -372,7 +391,7 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             String p = at + ".stacking";
             JsonObject s = object(o.get("stacking"), p);
             keys(s, p, "policy", "falloff", "soft_cap", "min", "max");
-            String policyId = str(s, "policy", "additive");
+            String policyId = str(s, "policy", "additive", p);
             StackingRule.Policy policy = StackingRule.Policy.byId(policyId);
             if (policy == null) throw new Bad(p + ": unknown policy '" + policyId + "' (additive, multiplicative, highest, diminishing)");
             double softAt = Double.NaN, softFactor = 0.5;
@@ -405,9 +424,9 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             return o.get(key);
         }
 
-        static JsonArray array(JsonObject o, String key) {
+        static JsonArray array(JsonObject o, String key, String at) {
             JsonElement e = o.get(key);
-            if (e == null || !e.isJsonArray()) throw new Bad("'" + key + "' must be a list");
+            if (e == null || !e.isJsonArray()) throw new Bad(at + ": '" + key + "' must be a list");
             return e.getAsJsonArray();
         }
 
@@ -424,12 +443,12 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             return e.getAsString();
         }
 
-        static String str(JsonObject o, String key, String fallback) { return o.has(key) ? string(o, key, key) : fallback; }
+        static String str(JsonObject o, String key, String fallback, String at) { return o.has(key) ? string(o, key, at) : fallback; }
 
-        static boolean bool(JsonObject o, String key, boolean fallback) {
+        static boolean bool(JsonObject o, String key, boolean fallback, String at) {
             JsonElement e = o.get(key);
             if (e == null) return fallback;
-            if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) throw new Bad("'" + key + "' must be true or false");
+            if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) throw new Bad(at + ": '" + key + "' must be true or false");
             return e.getAsBoolean();
         }
 
@@ -441,21 +460,21 @@ public final class RelicSynergies extends SimpleJsonResourceReloadListener {
             return v;
         }
 
-        static int integer(JsonObject o, String key, int fallback) {
+        static int integer(JsonObject o, String key, int fallback, String at) {
             JsonElement e = o.get(key);
             if (e == null) return fallback;
-            if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) throw new Bad("'" + key + "' must be an integer");
+            if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) throw new Bad(at + ": '" + key + "' must be an integer");
             double v = e.getAsDouble();
-            if (v != Math.rint(v) || Math.abs(v) > 1_000_000) throw new Bad("'" + key + "' must be an integer");
+            if (v != Math.rint(v) || Math.abs(v) > 1_000_000) throw new Bad(at + ": '" + key + "' must be an integer");
             return (int) v;
         }
 
-        static List<String> strings(JsonObject o, String key) {
+        static List<String> strings(JsonObject o, String key, String at) {
             if (!o.has(key)) return List.of();
-            JsonArray a = array(o, key);
+            JsonArray a = array(o, key, at);
             List<String> out = new ArrayList<>();
             for (JsonElement e : a) {
-                if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) throw new Bad("'" + key + "' must be a list of strings");
+                if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) throw new Bad(at + ": '" + key + "' must be a list of strings");
                 out.add(e.getAsString());
             }
             return out;

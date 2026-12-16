@@ -25,7 +25,7 @@ public record SynergyDefinition(String id, boolean devOnly, SynergyCondition whe
         if (when.size() > limits.maxConditionNodes()) return "condition too complex (" + when.size() + " nodes, max " + limits.maxConditionNodes() + ")";
         if (when.depth() > limits.maxConditionDepth()) return "condition nested too deep (" + when.depth() + ", max " + limits.maxConditionDepth() + ")";
         String c = when.problem();
-        if (c != null) return c;
+        if (c != null) return "when: " + c;
         for (int i = 0; i < effects.size(); i++) {
             String p = effects.get(i).problem(limits);
             if (p != null) return "effects[" + i + "]: " + p;

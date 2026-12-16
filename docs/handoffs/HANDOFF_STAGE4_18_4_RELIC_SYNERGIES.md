@@ -23,7 +23,7 @@ valores provisórios. Nenhum código conhece uma fixture pelo id; nenhuma fixtur
 | Eventos | condição `synergy` em `RelicCondition` | habilidades reativas/condicionais podem exigir uma sinergia ativa (`id`) ou uma marca (`flag`); proibida dentro de sinergias |
 | Recompensas | `relic.RelicRewards` + `RelicAcquisition.grant/grantFromPool/hasEligible` | regras `data/<ns>/relic_reward/` (fonte → relíquia ou pool, chance) |
 | Missões | `QuestReward` `relic` / `relic_pool` | entrega direta no acervo |
-| Config | `respectcraft-relics-server.toml` seção `synergy` | `dev_fixtures`, `max_stat_bonus`, `max_attribute_add`, `max_attribute_multiply` |
+| Config | `respectcraft-relics-server.toml` seção `synergy` | `dev_fixtures` (padrão `false`), `max_stat_bonus`, `attribute_caps` (teto por atributo), `max_attribute_add`, `max_attribute_multiply` |
 | Comandos | `RelicSynergyCommands` | `relic synergy list|validate|inspect|rules|sim|probe`, `relic reward list|test` (permissão 2) |
 | Testes | `SynergyRulesCheck`, `SynergyFuzz`, `SynergySimulation`, `selftest.RelicSynergySelfTest`, probe | ver seção 6 |
 
@@ -38,7 +38,8 @@ valores provisórios. Nenhum código conhece uma fixture pelo id; nenhuma fixtur
 - Efeitos: `stat` (fração num stat das relíquias que casam com `target`), `attribute` (`add`, `multiply_base`,
   `multiply_total`), `flag`.
 - Empilhamento por (alvo, grupo): `additive`, `highest`, `multiplicative`, `diminishing`; depois `soft_cap`, depois
-  `min`/`max` do grupo, depois os limites globais da config. A camada de stat nunca é negativa.
+  `min`/`max` do grupo, depois os tetos da config **por atributo**; `multiply_base` e `multiply_total` são presos
+  juntos, para o fator combinado ficar entre 0,1 e 1 + teto. A camada de stat nunca é negativa.
 - Fixtures `dev_only` só enxergam membros `dev_only` (`SynergySnapshot.devView`): nunca afetam relíquias reais.
   Sinergia de jogo não pode citar relíquia `dev_only` pelo id (seletor e `equipped_with`).
 
@@ -85,20 +86,39 @@ valores provisórios. Nenhum código conhece uma fixture pelo id; nenhuma fixtur
 - Defeito achado pelo probe no servidor e corrigido: `RelicProgression.visualStage` devolve -1 para relíquia sem
   estágios, o que deixava todo seletor falso; o estágio do membro agora é base 1 e nunca negativo.
 
+### 6.1 Revisão de QA (2026-12-16, pedido do Juan: "Corrigir os dois PRs")
+
+| Achado | Correção |
+|---|---|
+| Médio: teto multiplicativo por operação (`+1,0` base com `+1,0` total chegava a 4×; −0,9 com −0,9 caía a 1%) | `SynergyLimits.clampMultipliers`: fator combinado `(1+b)(1+t)` preso em [0,1, 1 + teto do atributo]; testes dos dois casos no `SynergyRulesCheck`, e o invariante da simulação confere o fator combinado |
+| Médio: teto de `add` igual (20) para todo atributo | `attribute_caps` na config, com 20 tetos conservadores por atributo (tabela no guia, seção 2.4); fallback geral caiu para `add` 5 e `multiply` 0,5; cada efeito também é recusado na leitura acima do teto do atributo |
+| Baixo: `max_health` sob `health_below` se alimenta | recusado na leitura, com o caminho do campo, também via `not`/lista/`all`/`any`; casos no self-test |
+| Baixo: `dev_fixtures` ligado por padrão | padrão `false`; o smoke liga explicitamente na config do servidor (e devolve a anterior ao sair) só quando as fixtures existem no repositório |
+| Baixo: probe chamava `refreshModifiers` direto; CI exigia o conjunto inteiro | o probe passa pelos handlers reais `RelicService.onPlayerTick` (vida baixa/alta), `onLogin` e `onRespawn` (modificadores tirados antes, devolvidos iguais), chamados direto, sem postar no barramento, para não acionar ouvintes de outros mods com um jogador falso; sem as fixtures o smoke pula as conferências delas e exige `probe: skipped` |
+| Info: reavaliação a cada 10 ticks não medida com muitos jogadores | continua não medida num servidor real; estimativa do motor puro no guia (seção 3) |
+| PM: sinergia que muda o próprio gatilho; mensagens sem caminho do campo | o caso de vida máxima é recusado (acima); todas as mensagens do leitor começam pelo caminho do campo (`file`, `when...`, `effects[i]...`), inclusive as de tipo errado |
+
+Local: `bash tools/relic_synergy/run.sh` com 2123 verificações e 4 simulações, 0 falhas.
+
+**Decisão pendente do Juan:** os tetos por atributo (`attribute_caps`) e os fallbacks (`add` 5, `multiply` 0,5) são
+padrões conservadores de desenvolvimento, configuráveis e documentados, não balanceamento.
+
 ## 7. Limitações
 
-- Sinergia que muda o próprio gatilho (ex.: `health_above` + `max_health`) pode alternar e recolocar modificadores a cada
-  10 ticks; os limites seguram o valor, não a alternância.
-- Erros sem caminho de campo em alguns casos do leitor (melhoria de mensagem, sem efeito no jogo).
-- Medições são do motor puro; o custo no servidor real não foi perfilado.
+- Só o caso `max_health` sob condição de vida é recusado. Outra sinergia que mexa no próprio gatilho (ex.: velocidade
+  com `moving`) ainda pode alternar a cada 10 ticks; os tetos seguram o valor, não a alternância.
+- Os tetos valem para a camada de sinergia, não para a soma com modificadores de outras fontes.
+- O probe chama os handlers direto (não pelo barramento de eventos) e usa um jogador falso só.
+- Medições são do motor puro; o custo no servidor real com muitos jogadores não foi medido.
 - Nenhuma interface: o cliente só vê o resultado nos stats e atributos já sincronizados.
 
 ## 8. Adiado (decisão do Juan)
 
-- Elenco definitivo, valores de balanceamento, fontes de sobrevivência reais (chefes, loot, economia).
+- Elenco definitivo, valores de balanceamento (inclusive os tetos por atributo da revisão de QA), fontes de
+  sobrevivência reais (chefes, loot, economia).
 - Visual de sinergia ativa (UI/VFX), que estava despriorizado nesta etapa.
 
 ## 9. Remover as fixtures
 
-Ver a seção 8 do `RELIC_SYNERGY_GUIDE.md` (arquivos, chaves de idioma, contagens do smoke, caso `fixtures` do self-test;
-o probe se desliga sozinho sem a sinergia de par).
+Ver a seção 8 do `RELIC_SYNERGY_GUIDE.md` (arquivos e chaves de idioma). O smoke percebe a ausência das pastas e pula
+as conferências das fixtures; o caso `fixtures` do self-test e o probe toleram a ausência.

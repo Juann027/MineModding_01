@@ -28,6 +28,10 @@ release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda q
 - Fixtures `dev_only` removíveis (pacote `synergy_dev`, 9 sinergias, 2 regras de exemplo) e comandos
   `relic synergy list|validate|inspect|rules|sim|probe`, `relic reward list|test`.
 - Correção: relíquia sem estágio visual deixava os seletores de sinergia falsos no servidor (achado pelo probe).
+- Revisão de QA (2026-12-16): tetos por atributo na config (`attribute_caps`, padrões conservadores, decisão pendente
+  do Juan) e fator multiplicativo combinado preso entre 0,1 e 1 + teto (antes chegava a 4× ou caía a 1%);
+  `max_health` sob condição de vida recusado na leitura; `dev_fixtures` desligado por padrão (o smoke liga e pula as
+  conferências sem as fixtures); probe pelos handlers reais de tick, login e respawn; mensagens com caminho do campo.
 - Guia `docs/RELIC_SYNERGY_GUIDE.md`; handoff `HANDOFF_STAGE4_18_4_RELIC_SYNERGIES.md`.
 
 ## Não lançado — Etapa 4.18.1.1: Relic Mastery Final Hardening & Consolidation (sem release)

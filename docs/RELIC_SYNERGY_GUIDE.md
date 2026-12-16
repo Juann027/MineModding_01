@@ -41,7 +41,7 @@ Uma sinergia **nunca** depende de outra sinergia (sem recursão, sem ciclos): a 
 - O id da sinergia é o caminho do arquivo: `data/mymod/relic_synergy/flame/pair.json` → `mymod:flame/pair`.
 - Chaves desconhecidas são erro (o leitor é estrito para pegar erros de digitação).
 - `when` pode ser um objeto ou uma lista (lista = `all`). Sem `when`, a sinergia vale sempre que algo está equipado.
-- `dev_only: true` só carrega com `synergy.dev_fixtures = true` (padrão em desenvolvimento) e só **enxerga** cópias de
+- `dev_only: true` só carrega com `synergy.dev_fixtures = true` (**desligado por padrão**; o CI liga explicitamente) e só **enxerga** cópias de
   relíquias `dev_only` (as outras não contam para as condições nem recebem efeito de stat). Uma sinergia normal que cita
   pelo id uma relíquia `dev_only` é recusada. Atenção: relíquia sem bloco `acquisition` é `dev_only` por padrão (regra da
   4.14); conteúdo de jogo declara `"acquisition": { "dev_only": false, ... }`.
@@ -124,13 +124,45 @@ Por fim os **limites globais** (`respectcraft-relics-server.toml`, seção `syne
 
 | Chave | Padrão | Efeito |
 |---|---|---|
-| `dev_fixtures` | `true` | carrega sinergias `dev_only` |
+| `dev_fixtures` | `false` | carrega sinergias `dev_only` (o smoke do CI liga; um mundo normal nunca carrega) |
 | `max_stat_bonus` | 0,5 | total da camada de sinergia num stat (o `RelicMath` ainda corta em 0,5) |
-| `max_attribute_add` | 20 | \|soma\| dos `add` num atributo |
-| `max_attribute_multiply` | 1,0 | soma dos multiplicativos num atributo; o piso é sempre −0,9 (nunca zera nem inverte) |
+| `attribute_caps` | lista abaixo | teto **por atributo**: `"<id>=<add>[,<multiply>]"` |
+| `max_attribute_add` | 5 | \|soma\| dos `add` num atributo **sem** entrada em `attribute_caps` |
+| `max_attribute_multiply` | 0,5 | fator multiplicativo combinado (menos 1) num atributo sem entrada em `attribute_caps` |
 
-Esses padrões são de desenvolvimento, não balanceamento. Resultado: nenhuma combinação produz NaN/infinito,
-multiplicador sem limite, recarga negativa, velocidade inválida ou modificador duplicado.
+**Fator multiplicativo combinado.** O teto multiplicativo vale para os dois modos juntos, não para cada operação:
+`(1 + multiply_base) · (1 + multiply_total)` fica sempre entre **0,1** (nunca abaixo de 10% do valor sem sinergia) e
+**1 + teto**. Primeiro `multiply_base` é preso em [−0,9, teto]; depois `multiply_total` é preso para que o produto caia
+nessa faixa (e, sozinho, também em [−0,9, teto]). Antes da revisão de QA cada operação tinha o próprio teto, e
+`+1,0` base com `+1,0` total chegava a 4×, ou −0,9 com −0,9 caía a 1%. Cada efeito isolado também é recusado na
+leitura se passar do teto do seu atributo.
+
+Tetos padrão por atributo (`add`, `multiply`), ids `minecraft:`:
+
+| Atributo | add | multiply | Atributo | add | multiply |
+|---|---|---|---|---|---|
+| `generic.movement_speed` | 0,03 | 0,3 | `generic.luck` | 2 | 0,5 |
+| `generic.flying_speed` | 0,02 | 0,3 | `generic.jump_strength` | 0,1 | 0,2 |
+| `generic.attack_speed` | 1 | 0,5 | `generic.step_height` | 0,5 | 0,5 |
+| `generic.attack_damage` | 4 | 0,5 | `generic.scale` | 0,25 | 0,25 |
+| `generic.armor` | 8 | 0,5 | `generic.gravity` | 0,02 | 0,25 |
+| `generic.armor_toughness` | 4 | 0,5 | `generic.safe_fall_distance` | 3 | 0,5 |
+| `generic.max_health` | 10 | 0,5 | `generic.fall_damage_multiplier` | 0,5 | 0,5 |
+| `generic.knockback_resistance` | 0,3 | 0,3 | `generic.oxygen_bonus` | 2 | 0,5 |
+| `generic.attack_knockback` | 1 | 0,5 | `player.block_interaction_range` | 1 | 0,25 |
+| `player.block_break_speed` | 0,5 | 0,5 | `player.entity_interaction_range` | 1 | 0,25 |
+
+Esses padrões são **conservadores e de desenvolvimento**, não balanceamento: os valores finais são decisão do Juan.
+Entrada inválida em `attribute_caps` é ignorada e aparece como recusa no log das sinergias. Os tetos valem só para a
+camada de sinergia (modificadores de outras fontes, inclusive das próprias relíquias, ficam de fora). Resultado:
+nenhuma combinação produz NaN/infinito, multiplicador sem limite, recarga negativa, velocidade inválida ou modificador
+duplicado.
+
+**Vida máxima com condição de vida é recusada.** Um efeito `attribute` em `minecraft:generic.max_health` numa sinergia
+cujo `when` lê `health_below`/`health_above` (direto, em lista, `all`/`any` ou `not`) é recusado na leitura: mudar a
+vida máxima muda a fração de vida, e a sinergia se ligaria e desligaria sozinha a cada reavaliação. Limite conhecido:
+o leitor só pega esse caso direto. Outras sinergias que mexem no próprio gatilho (ex.: velocidade com a condição
+`moving`) não são detectadas; quem escreve a sinergia evita esse desenho.
 
 ### 2.5 Exemplo de diminishing com teto suave (fixture)
 
@@ -157,8 +189,10 @@ Duas sinergias no grupo `dev_stride`, cada uma com `movement_speed multiply_base
 
 Medições (container de desenvolvimento, motor puro, sem servidor; ruidosas, são ordem de grandeza): catálogo de 47
 sinergias estáticas, 99% de acertos no cache, ~0,9 µs por avaliação com cache e ~27 µs sem; com 4 condições externas,
-~10% de acertos e ~12–13 µs por avaliação. No tick (a cada 10 ticks por jogador com relíquia), isso é desprezível. O
-custo no servidor real não foi medido com profiler.
+~10% de acertos e ~12–13 µs por avaliação. No tick (a cada 10 ticks por jogador com relíquia), isso é desprezível. A
+simulação de 100 jogadores × 2000 janelas com condições externas fica na faixa de ~15 µs por avaliação: estimativa
+de ~1,5 ms a cada 10 ticks para 100 jogadores no pior caso. **Ainda não medido** num servidor real com muitos jogadores
+conectados (o probe usa um jogador falso só); isso fica pendente para quando houver um teste de carga.
 
 ## 4. Condição `synergy` em habilidades (efeitos por evento)
 
@@ -228,7 +262,13 @@ mymod:bad/x: when.conditions[1]: unknown field 'mni'
 mymod:bad/y: effects[0]: unknown attribute minecraft:generic.nope
 mymod:bad/z: when: relic respectcraft:dev/synergy/cinder_blade is dev_only; only a dev_only synergy may name it
 mymod:bad/w: when.condition: a synergy cannot depend on another synergy (condition 'synergy')
+mymod:bad/v: when.conditions[0]: 'min' must be an integer
+mymod:bad/u: effects[0]: an attribute effect on minecraft:generic.max_health cannot be gated by a health condition (when) ...
+mymod:bad/t: effects[0]: effect attribute: |amount| above 0.03 for add
 ```
+
+Toda mensagem começa pelo caminho do campo (`file`, `when...`, `effects[i]...`), inclusive as de tipo errado
+(lista, inteiro, texto, verdadeiro/falso).
 
 Comandos (operador):
 
@@ -239,7 +279,7 @@ Comandos (operador):
 | `/respectcraft relic synergy inspect [jogador]` | sinergias ativas, flags, bônus de stat e atributos de um jogador |
 | `/respectcraft relic synergy rules [rodadas]` | teste das regras do motor (empilhamento, limites, fuzz) |
 | `/respectcraft relic synergy sim [semente [jogadores passos]]` | simulação determinística sem cliente |
-| `/respectcraft relic synergy probe` | equipa as fixtures num jogador falso e confere modificadores reais |
+| `/respectcraft relic synergy probe` | equipa as fixtures num jogador falso e confere modificadores reais, passando pelos handlers reais de tick, login e respawn (`skipped` sem as fixtures) |
 | `/respectcraft relic reward list` / `reward test <regra> [jogador]` | regras de recompensa |
 
 ## 7. Compatibilidade e migração
@@ -257,5 +297,6 @@ Comandos (operador):
 Apagar `data/respectcraft/relic_synergy/dev/`, `data/respectcraft/relic_reward/dev/`,
 `data/respectcraft/relics/dev/synergy/`, `data/respectcraft/relics/packs/synergy_dev.json`, a entrada
 `synergy_dev` do `relics/index.json` e as chaves de idioma `relic.respectcraft.dev.synergy.*`,
-`relic.respectcraft.stat.edge`/`warmth`. Depois ajustar as contagens esperadas no `server-smoke-test.sh`, o caso
-`fixtures` do `RelicSynergySelfTest` e o `relic synergy probe` (que se desliga sozinho se a sinergia de par não existir).
+`relic.respectcraft.stat.edge`/`warmth`. O `server-smoke-test.sh` percebe sozinho que as pastas sumiram: pula as
+conferências das fixtures, espera 31 relíquias em 2 pacotes e exige que o `relic synergy probe` responda `skipped`. O
+caso `fixtures` do `RelicSynergySelfTest` também tolera a ausência.

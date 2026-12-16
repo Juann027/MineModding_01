@@ -287,18 +287,20 @@ public final class SynergyRulesCheck {
         List<SynergyDefinition> many = new ArrayList<>();
         for (int i = 0; i < 40; i++) {
             many.add(def("test:big_" + i, SynergyCondition.TRUE, stat(MemberSelector.ANY, "cooldown", 0.5),
-                    attr(ARMOR, SynergyEffect.Operation.ADD, 20, "", null),
-                    attr("minecraft:generic.movement_speed", SynergyEffect.Operation.MULTIPLY_TOTAL, -1.0, "", null),
-                    attr("minecraft:generic.attack_damage", SynergyEffect.Operation.MULTIPLY_BASE, 1.0, "", null)));
+                    attr(ARMOR, SynergyEffect.Operation.ADD, 8, "", null),
+                    attr("minecraft:generic.movement_speed", SynergyEffect.Operation.MULTIPLY_TOTAL, -0.3, "", null),
+                    attr("minecraft:generic.attack_damage", SynergyEffect.Operation.MULTIPLY_BASE, 0.5, "", null)));
         }
         SynergyCatalog c = SynergyCatalog.build(many, SynergyLimits.DEFAULT, true, Set.of(), List.of());
+        check(c.size() == 40, "40 in-cap definitions load: " + c.problems());
         SynergyResult r = eval(c, snap(List.of(a)));
         near(r.statBonus(0, "cooldown"), 0.5, "40 stacked stat bonuses capped at max_stat_bonus");
         for (SynergyResult.AttributeChange ch : r.attributes()) {
-            if (ch.attribute().equals(ARMOR)) near(ch.amount(), 20, "armor add capped at max_attribute_add");
+            if (ch.attribute().equals(ARMOR)) near(ch.amount(), 8, "armor add capped at the armor cap (8)");
             if (ch.attribute().endsWith("movement_speed")) near(ch.amount(), SynergyLimits.MIN_MULTIPLY, "speed multiplier floored at -0.9 (never zero or negative speed)");
-            if (ch.attribute().endsWith("attack_damage")) near(ch.amount(), 1.0, "multiplier capped at max_attribute_multiply");
+            if (ch.attribute().endsWith("attack_damage")) near(ch.amount(), 0.5, "multiplier capped at the attack_damage cap (0.5)");
         }
+        attributeCaps(a);
         // escala enorme vira o teto, infinito vira descarte
         SynergyCatalog huge = cat(def("test:huge", SynergyCondition.TRUE, new SynergyEffect(SynergyEffect.Kind.STAT, MemberSelector.ANY, "damage", null, 0.1,
                 List.of(new AttributeScale("strength", 1e308, 0), new AttributeScale("strength", 1e308, 0)), "", null)));
@@ -311,6 +313,66 @@ public final class SynergyRulesCheck {
         for (double x : new double[]{Double.NaN, Double.NEGATIVE_INFINITY, Double.MAX_VALUE}) {
             near(SynergyLimits.DEFAULT.clampStat(x), Double.isNaN(x) || Double.isInfinite(x) ? 0 : 0.5, "clampStat(" + x + ")");
         }
+    }
+
+    /** Revisao de QA: tetos por atributo e fator multiplicativo combinado (multiply_base x multiply_total). */
+    private void attributeCaps(SynergyMember a) {
+        String dmg = "minecraft:generic.attack_damage";
+        String spd = "minecraft:generic.movement_speed";
+        // +1,0 base e +1,0 total chegavam a 4x; agora o fator combinado para em 1 + teto (1,5x no padrao)
+        List<SynergyDefinition> up = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            up.add(def("test:up_" + i, SynergyCondition.TRUE,
+                    attr(dmg, SynergyEffect.Operation.MULTIPLY_BASE, 0.5, "", null),
+                    attr(dmg, SynergyEffect.Operation.MULTIPLY_TOTAL, 0.5, "", null)));
+        }
+        SynergyResult ru = eval(SynergyCatalog.build(up, SynergyLimits.DEFAULT, true, Set.of(), List.of()), snap(List.of(a)));
+        near(factor(ru, dmg), 1.5, "multiply_base + multiply_total together capped at 1 + cap (was up to 4x)");
+        // -0,9 base e -0,9 total chegavam a 1%; agora o fator combinado nunca cai abaixo de 10%
+        List<SynergyDefinition> down = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            down.add(def("test:down_" + i, SynergyCondition.TRUE,
+                    attr(spd, SynergyEffect.Operation.MULTIPLY_BASE, -0.3, "", null),
+                    attr(spd, SynergyEffect.Operation.MULTIPLY_TOTAL, -0.3, "", null)));
+        }
+        SynergyResult rd = eval(SynergyCatalog.build(down, SynergyLimits.DEFAULT, true, Set.of(), List.of()), snap(List.of(a)));
+        near(factor(rd, spd), 1 + SynergyLimits.MIN_MULTIPLY, "combined multiplier floored at 10% (was down to 1%)");
+        // base dentro do teto e total oposto: nada e cortado sem necessidade
+        SynergyResult mix = eval(cat(def("test:mix", SynergyCondition.TRUE,
+                attr(dmg, SynergyEffect.Operation.MULTIPLY_BASE, 0.4, "", null),
+                attr(dmg, SynergyEffect.Operation.MULTIPLY_TOTAL, -0.2, "", null))), snap(List.of(a)));
+        near(factor(mix, dmg), 1.4 * 0.8, "combined multiplier inside the cap is untouched");
+        // cada atributo tem o proprio teto de add; atributo sem entrada usa o teto geral
+        SynergyLimits lim = SynergyLimits.DEFAULT;
+        near(lim.maxAdd(ARMOR), 8, "armor add cap");
+        near(lim.maxAdd(spd), 0.03, "movement_speed add cap is small (a +20 speed add was possible before)");
+        near(lim.maxAdd("minecraft:unknown_attribute"), lim.maxAttributeAdd(), "attribute without its own cap uses max_attribute_add");
+        rejects(def("test:fastadd", SynergyCondition.TRUE, attr(spd, SynergyEffect.Operation.ADD, 0.5, "", null)), "above 0.03");
+        // configuracao: id=add[,multiply]; entradas invalidas sao relatadas e ignoradas
+        List<String> problems = new ArrayList<>();
+        Map<String, SynergyLimits.AttributeCap> caps = SynergyLimits.parseCaps(List.of("minecraft:generic.armor=4,0.25",
+                "minecraft:generic.luck=1", "bad", "minecraft:generic.scale=-1,0.2", "minecraft:x=1,2,3"), 0.5, problems);
+        check(caps.size() == 2 && caps.get(ARMOR).add() == 4 && caps.get(ARMOR).multiply() == 0.25
+                && caps.get("minecraft:generic.luck").multiply() == 0.5, "attribute_caps parsed: " + caps);
+        check(problems.size() == 3, "attribute_caps problems reported: " + problems);
+        check(SynergyLimits.parseCaps(SynergyLimits.formatCaps(SynergyLimits.DEFAULT_CAPS), 0.5, new ArrayList<>()).equals(SynergyLimits.DEFAULT_CAPS),
+                "default caps survive the config round trip");
+        SynergyCatalog strict = SynergyCatalog.build(List.of(def("test:a4", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 3, "", null))),
+                SynergyLimits.DEFAULT.withAttributeCaps(caps), true, Set.of(), List.of());
+        SynergyResult sr = eval(strict, snap(List.of(a)));
+        check(sr.attributes().size() == 1 && sr.attributes().get(0).amount() == 3, "configured armor cap 4 accepts +3");
+        check(SynergyLimits.DEFAULT.withAttributeCaps(Map.of(ARMOR, new SynergyLimits.AttributeCap(0, 1))).problem() != null, "invalid per-attribute cap rejected");
+    }
+
+    /** Fator multiplicativo combinado da camada de sinergia num atributo. */
+    private static double factor(SynergyResult r, String attribute) {
+        double b = 0, t = 0;
+        for (SynergyResult.AttributeChange ch : r.attributes()) {
+            if (!ch.attribute().equals(attribute)) continue;
+            if (ch.operation() == SynergyEffect.Operation.MULTIPLY_BASE) b += ch.amount();
+            if (ch.operation() == SynergyEffect.Operation.MULTIPLY_TOTAL) t += ch.amount();
+        }
+        return (1 + b) * (1 + t);
     }
 
     // ---------------------------------------------------------------- validacao
@@ -332,7 +394,7 @@ public final class SynergyRulesCheck {
         rejects(def("test:blank", new SynergyCondition.Count(MemberSelector.tag(" "), 1, -1), ok), "blank tag");
         rejects(def("test:noelem", new SynergyCondition.Element(List.of()), ok), "element id");
         rejects(def("test:statcap", SynergyCondition.TRUE, stat(MemberSelector.ANY, "damage", 0.9)), "above 0.5");
-        rejects(def("test:addcap", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 50, "", null)), "above 20.0");
+        rejects(def("test:addcap", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 50, "", null)), "above 8.0");
         rejects(def("test:nan", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, Double.NaN, "", null)), "finite");
         rejects(def("test:nokey", SynergyCondition.TRUE, stat(MemberSelector.ANY, "", 0.1)), "missing stat");
         rejects(def("test:falloff", SynergyCondition.TRUE, attr(ARMOR, SynergyEffect.Operation.ADD, 1, "", StackingRule.of(StackingRule.Policy.DIMINISHING).withFalloff(2))), "falloff");
@@ -484,13 +546,19 @@ public final class SynergyRulesCheck {
             }
         }
         Set<String> seen = new java.util.HashSet<>();
+        Map<String, double[]> factors = new java.util.HashMap<>();
         for (SynergyResult.AttributeChange a : r.attributes()) {
             if (!seen.add(a.attribute() + "|" + a.operation())) return "duplicate attribute modifier " + a.attribute();
             if (!Double.isFinite(a.amount()) || a.amount() == 0) return "attribute amount invalid: " + a.amount();
-            if (a.operation() == SynergyEffect.Operation.ADD && Math.abs(a.amount()) > limits.maxAttributeAdd() + 1e-12) return "add out of bounds";
-            if (a.operation() != SynergyEffect.Operation.ADD && (a.amount() < SynergyLimits.MIN_MULTIPLY - 1e-12 || a.amount() > limits.maxAttributeMultiply() + 1e-12)) return "multiplier out of bounds: " + a.amount();
+            if (a.operation() == SynergyEffect.Operation.ADD && Math.abs(a.amount()) > limits.maxAdd(a.attribute()) + 1e-12) return "add out of bounds: " + a.attribute() + " " + a.amount();
+            if (a.operation() != SynergyEffect.Operation.ADD && (a.amount() < SynergyLimits.MIN_MULTIPLY - 1e-12 || a.amount() > limits.maxMultiply(a.attribute()) + 1e-12)) return "multiplier out of bounds: " + a.amount();
+            if (a.operation() != SynergyEffect.Operation.ADD) factors.computeIfAbsent(a.attribute(), k -> new double[]{1})[0] *= 1 + a.amount();
             if (a.sources().isEmpty()) return "attribute modifier without source";
             for (String src : a.sources()) if (!r.active().contains(src)) return "source not active: " + src;
+        }
+        for (Map.Entry<String, double[]> e : factors.entrySet()) {
+            double f = e.getValue()[0];
+            if (f < 1 + SynergyLimits.MIN_MULTIPLY - 1e-9 || f > 1 + limits.maxMultiply(e.getKey()) + 1e-9) return "combined multiplier out of bounds: " + e.getKey() + " x" + f;
         }
         if (s.members().isEmpty() && !r.equals(SynergyResult.NONE)) return "empty loadout produced effects";
         return null;

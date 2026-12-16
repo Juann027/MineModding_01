@@ -268,7 +268,9 @@ sistema em que vai mexer; veja o fim deste arquivo).
   imutável do equipamento + ficha + Element, cache por (versão do catálogo, snapshot); nunca no cliente. Condições leem o
   snapshot, nunca o resultado (sem recursão); a condição `synergy` (habilidades por evento) é proibida dentro de sinergias.
   Modificadores transitórios `respectcraft:relic/synergy/<atributo>/<operação>` (namespace `synergy` reservado para
-  relíquias); camada de stat nunca negativa; limites globais na seção `synergy` da config. Mudança vinda do tick manda só
+  relíquias); camada de stat nunca negativa; tetos **por atributo** na seção `synergy` da config (`attribute_caps`;
+  `multiply_base`×`multiply_total` presos juntos entre 0,1 e 1 + teto); `max_health` sob condição de vida é recusado;
+  `dev_fixtures` desligado por padrão (o smoke do CI liga). Mudança vinda do tick manda só
   `EquippedSync` (≤ 1 a cada 20 ticks). Fixtures `dev_only` só enxergam membros `dev_only`; sinergia de jogo nunca cita
   relíquia `dev_only` pelo id; regra `relic_reward` de jogo nunca entrega `dev_only`; nenhum código conhece fixture pelo
   id. Elenco, balanceamento e fontes de sobrevivência são do Juan. Handoff `HANDOFF_STAGE4_18_4_RELIC_SYNERGIES.md`.
