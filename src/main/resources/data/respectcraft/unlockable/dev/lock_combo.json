@@ -1,0 +1,6 @@
+{
+  "dev_only": true,
+  "description": "Dev fixture (Stage 4.19 probe): locks the combo finisher with no requirements, so only an explicit grant (quest reward or admin) unlocks it. Loaded only with [unlocks] dev_fixtures = true.",
+  "category": "finisher",
+  "target": "respectcraft:combo"
+}

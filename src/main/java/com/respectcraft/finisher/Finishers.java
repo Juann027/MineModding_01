@@ -288,11 +288,24 @@ public final class Finishers {
                                                 ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
                                                 Predicate<String> hasElement, ResourceLocation preferredFinisherId,
                                                 RandomGenerator random, Predicate<FinisherDef> supported) {
+        return pickFor(catalog, victimKind, victimType, hasSkill, hasElement, preferredFinisherId, random, supported, def -> true);
+    }
+
+    /**
+     * Stage 4.19: same, plus the executor's unlock gate (only common finishers are gated; see
+     * {@link FinisherSelection#candidates(Collection, FinisherParticipants.Kind, ResourceLocation, Predicate, Predicate, Predicate)}).
+     * A locked preferred finisher is not picked.
+     */
+    public static Optional<FinisherDef> pickFor(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
+                                                ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
+                                                Predicate<String> hasElement, ResourceLocation preferredFinisherId,
+                                                RandomGenerator random, Predicate<FinisherDef> supported,
+                                                Predicate<FinisherDef> unlocked) {
         // Etapa 4.13.3: a politica por categoria de vitima (PLAYER/BOSS/MOB, pools de NPC) mora em FinisherSelection;
         // por cima dela, o Element exigido pelas finalizacoes elementais (4.16) e a preferida do jogador.
         List<FinisherDef> options = new ArrayList<>();
         int total = 0;
-        for (FinisherDef def : FinisherSelection.candidates(catalog, victimKind, victimType, hasSkill, supported)) {
+        for (FinisherDef def : FinisherSelection.candidates(catalog, victimKind, victimType, hasSkill, supported, unlocked)) {
             if (def.isElemental() && !hasElement.test(def.requiredElement())) continue;
             if (preferredFinisherId != null && preferredFinisherId.equals(def.id())) return Optional.of(def);
             options.add(def);

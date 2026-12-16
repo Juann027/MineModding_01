@@ -144,6 +144,8 @@ public final class RespectCraftCommands {
                 .then(com.respectcraft.relic.RelicCommands.node())
                 // Etapa 4.18.2: Arcane Forge (catalogo, plano so leitura, diario, clips placeholder).
                 .then(com.respectcraft.relic.forge.ForgeCommands.node())
+                // Stage 4.19: Unlock & Progression Framework (catalog, admin grants, integration probe).
+                .then(com.respectcraft.unlock.UnlockCommands.node())
                 // Dimension Rifter (Phase 1): preview, catalog check, codes, journal, placement check.
                 .then(com.respectcraft.rifter.RifterCommands.node()));
     }

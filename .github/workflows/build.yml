@@ -53,6 +53,11 @@ jobs:
       - name: Sinergias de relíquias (motor puro, testes e simulação)
         run: bash tools/relic_synergy/run.sh
 
+      # Stage 4.19: Unlock & Progression rules in pure Java (javac without Minecraft): import purity, deterministic and
+      # property tests with a fixed seed.
+      - name: Unlock rules (pure engine and tests)
+        run: bash tools/unlock/run.sh
+
       - name: Build with Gradle
         run: ./gradlew build
 

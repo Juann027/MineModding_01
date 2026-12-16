@@ -29,6 +29,17 @@ public final class FinisherSelection {
     public static List<FinisherDef> candidates(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
                                                ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
                                                Predicate<FinisherDef> supported) {
+        return candidates(catalog, victimKind, victimType, hasSkill, supported, def -> true);
+    }
+
+    /**
+     * Stage 4.19: same, plus the executor's unlock gate ({@code unlock.UnlockService#finisherGate}). The gate applies only
+     * to common (GENERIC) finishers; boss- and NPC-exclusive ones keep their own rules. A gate that accepts everything
+     * (no unlockables loaded) gives exactly the pre-4.19 list.
+     */
+    public static List<FinisherDef> candidates(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
+                                               ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
+                                               Predicate<FinisherDef> supported, Predicate<FinisherDef> unlocked) {
         boolean ownPool = victimKind == FinisherParticipants.Kind.MOB && victimType != null
                 && catalog.stream().anyMatch(def -> def.targeting().ownPoolOf(victimType));
         List<FinisherDef> out = new ArrayList<>();
@@ -37,6 +48,7 @@ public final class FinisherSelection {
             boolean npc = def.targeting().category() == FinisherTargeting.Category.NPC_EXCLUSIVE;
             if (ownPool != npc) continue; // pool proprio substitui as comuns; sem pool, so comuns
             if (!npc && def.requiresSkill() != null && !hasSkill.test(def.requiresSkill())) continue;
+            if (def.targeting().category() == FinisherTargeting.Category.GENERIC && !unlocked.test(def)) continue;
             if (!supported.test(def)) continue;
             out.add(def);
         }

@@ -90,6 +90,7 @@ apagado, e se a nova meta já foi cumprida ela conclui (log `objectives changed 
 | `skill` | `id` | Habilidade existente das Skill Trees, sem custo (ignorada se já tiver). |
 | `skill_points` | `amount` (1–100) | Pontos de habilidade. |
 | `quest` | `id` | Revela outra missão (ignorando a condição dela). |
+| `unlock` | `id` | Grants an unlockable from `data/<ns>/unlockable/` (Stage 4.19, see `docs/UNLOCK_GUIDE.md`). Idempotent: a repeated claim or a repeatable quest grants nothing new. |
 
 Nenhuma recompensa executa comandos. O resgate grava `claimed` **antes** de entregar; pedido repetido (pacote
 duplicado, reconexão) encontra `claimed` e é recusado. Garantias de persistência: ver o handoff 4.14.
