@@ -98,7 +98,11 @@ valores provisórios. Nenhum código conhece uma fixture pelo id; nenhuma fixtur
 | Info: reavaliação a cada 10 ticks não medida com muitos jogadores | continua não medida num servidor real; estimativa do motor puro no guia (seção 3) |
 | PM: sinergia que muda o próprio gatilho; mensagens sem caminho do campo | o caso de vida máxima é recusado (acima); todas as mensagens do leitor começam pelo caminho do campo (`file`, `when...`, `effects[i]...`), inclusive as de tipo errado |
 
-Local: `bash tools/relic_synergy/run.sh` com 2123 verificações e 4 simulações, 0 falhas.
+Local: `bash tools/relic_synergy/run.sh` com 2123 verificações e 4 simulações, 0 falhas. CI no commit `efb1e79`
+(runs 49852816818 push e 49852832696 pull_request, ambos verdes): 2123 verificações no passo puro; o smoke ligou as
+fixtures na config do servidor (o NeoForge completou o arquivo e manteve o valor), carregou 35 relíquias em 3 pacotes e
+9 sinergias (9 `dev_only`, 0 recusadas), self-test OK e todas as conferências da 4.18.4, inclusive o probe pelos
+handlers reais.
 
 **Decisão pendente do Juan:** os tetos por atributo (`attribute_caps`) e os fallbacks (`add` 5, `multiply` 0,5) são
 padrões conservadores de desenvolvimento, configuráveis e documentados, não balanceamento.
