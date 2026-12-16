@@ -1,716 +1,718 @@
 # CLAUDE.md — RespectCraft
 
-RPG de humor para **Minecraft Java 1.21.1 / NeoForge 21.1.x / Java 21**: criador de personagem, roleta de
-nascimento de **Elements** (Etapa 4.14, Core Rebirth), habilidades, painel Body & Status e consumíveis, rig GeckoLib do jogador com animações sincronizadas,
-finalizações cinematográficas que **executam** o alvo de verdade (Etapa 4.10.1; efeitos visuais pelo motor
-**Calamidade_Awakening**, Etapa 4.10), infraestrutura de chefes personalizados (Etapa 4.11),
-avisos holográficos automáticos e caça a recompensa entre jogadores (Etapa 4.11), o Custom Rig Framework com o kit
-Blockbench (Etapa 4.12), o Finisher Scene Authoring Kit (Etapa 4.13.2), o morango de gameplay com cinco
-finalizações exclusivas e música própria (Etapa 4.13.3), o **Quest Engine** com a Notification HUD V2 e a seção Quests
-(Etapa 4.14), o **Relic Framework** (relíquias com RNG por cópia, 3 primárias + 5 secundárias equipadas (Etapa 4.18.0), acervo exclusivo, visual físico no corpo; Etapa 4.17:
-inventário animado na seção Relics do menu K e o pacote desligável **Experimental Relic Collection**),
-a **Dimension Rifter** (bancada 1×2 com tela própria, destinos em dados, códigos, diário e viagem segura; Dimension Rifter
-Phase 1), (Etapa 4.9, MVP) a dimensão **Inverted Realm**
-(céu roxo, Madeira Retorcida, agua-vivas) e (Etapa 4.15) a dimensão **Time Warp** (oceano antigo sob neblina densa,
-ilhas raras com casas abandonadas, viagem pelo relógio em escala 3,33:1, exposição e atmosfera). Versão atual: `0.6.0` — Dimensional Awakening (`gradle.properties`).
+A humorous RPG for **Minecraft Java 1.21.1 / NeoForge 21.1.x / Java 21**: character creator, birth roulette of
+**Elements** (Stage 4.14, Core Rebirth), skills, Body & Status panel and consumables, a GeckoLib player rig with synced animations,
+cinematic finishers that really **execute** the target (Stage 4.10.1; visual effects by the
+**Calamidade_Awakening** engine, Stage 4.10), custom boss infrastructure (Stage 4.11),
+automatic holographic notices and player-versus-player bounty hunting (Stage 4.11), the Custom Rig Framework with the
+Blockbench kit (Stage 4.12), the Finisher Scene Authoring Kit (Stage 4.13.2), the gameplay strawberry with five
+exclusive finishers and its own music (Stage 4.13.3), the **Quest Engine** with Notification HUD V2 and the Quests section
+(Stage 4.14), the **Relic Framework** (relics with per-copy RNG, 3 primary + 5 secondary equipped (Stage 4.18.0), exclusive collection, physical visual on the body; Stage 4.17:
+animated inventory in the Relics section of the K menu and the toggleable **Experimental Relic Collection** pack),
+the **Dimension Rifter** (1×2 workbench with its own screen, data-driven destinations, codes, journal and safe travel; Dimension Rifter
+Phase 1), (Stage 4.9, MVP) the **Inverted Realm** dimension
+(purple sky, Twisted Wood, jellyfish) and (Stage 4.15) the **Time Warp** dimension (ancient ocean under dense fog,
+rare islands with abandoned houses, travel by clock at a 3.33:1 scale, exposure and atmosphere). Current version: `0.6.0` — Dimensional Awakening (`gradle.properties`).
 
-**Core Rebirth (Etapa 4.14):** o RespectCraft é um RPG **sem conteúdo adulto**. Coom, Bexiga, Intestino, penico e os
-consumíveis ligados a eles, as Specialities de fetiche, os traços adultos e os ícones 🍆💦 saíram do Core (código
-preservado no histórico do Git, commit `b05530f`). Na Etapa 4.14.1 saíram também **todos** os Birth Traits (High
-Endurance, Limp/Short of Breath, Perfectly Average), a elegibilidade por corpo e Hidratação/Energia (código no
-histórico, commit `581dff9`). Na Etapa 4.16.1 saíram a **Emoção**, a seleção de **cabelo** e o painel ao lado do
-inventário (guia: `docs/handoffs/HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`). Conteúdo adulto será um **addon opcional separado** que depende do Core (nunca o
-contrário): o Core não guarda nada adulto oculto ou desativado — não reintroduza nada disso no Core. Guia de extração
-e pontos de integração: `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`.
+**Core Rebirth (Stage 4.14):** RespectCraft is an RPG **without adult content**. Coom, Bladder, Bowel, the chamber pot and the
+consumables tied to them, the fetish Specialities, the adult traits and the 🍆💦 icons were removed from the Core (code
+preserved in Git history, commit `b05530f`). In Stage 4.14.1 **all** Birth Traits (High
+Endurance, Limp/Short of Breath, Perfectly Average), body-based eligibility and Hydration/Energy were removed as well (code in
+history, commit `581dff9`). In Stage 4.16.1 **Emotion**, the **hair** selection and the panel next to the
+inventory were removed (guide: `docs/archive/pt/handoffs/HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`, Portuguese, archived). Adult content will be a **separate optional addon** that depends on the Core (never the
+other way around): the Core keeps nothing adult hidden or disabled — do not reintroduce any of it into the Core. Extraction guide
+and integration points: `docs/archive/pt/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md` (Portuguese, archived).
 
-**Nome: RespectCraft**, público e interno (Etapa 4.7.1): mod id `respectcraft`, pacote `com.respectcraft`, classes
-`RespectCraft*`, namespace de recursos `respectcraft`, comando `/respectcraft`, configs `respectcraft-*-server.toml` e
-jar `respectcraft-<versão>.jar`. O nome antigo do projeto só aparece em handoffs históricos e no histórico do Git; não o
-reintroduza em código, recursos, comandos, configs ou documentos ativos (nem como alias). Mundos criados antes da
-Etapa 4.7.1 não são compatíveis (decisão do dono).
+**Name: RespectCraft**, public and internal (Stage 4.7.1): mod id `respectcraft`, package `com.respectcraft`, classes
+`RespectCraft*`, resource namespace `respectcraft`, command `/respectcraft`, configs `respectcraft-*-server.toml` and
+jar `respectcraft-<version>.jar`. The project's old name only appears in historical handoffs and in Git history; do not
+reintroduce it in code, resources, commands, configs or active documents (not even as an alias). Worlds created before
+Stage 4.7.1 are not compatible (owner's decision).
 
-Leia este arquivo, o `README.md` e só os arquivos do pedido. Handoffs ficam em `docs/handoffs/` (consulte só os do
-sistema em que vai mexer; veja o fim deste arquivo).
+Read this file, `README.md` and only the files the request concerns. Handoffs live in `docs/archive/pt/handoffs/` (read only those for the
+system you are going to touch; see the end of this file).
 
-## Identidade e stack
+## Identity and stack
 
-| Item | Valor |
+| Item | Value |
 |---|---|
-| Nome público / mod id / pacote | RespectCraft / `respectcraft` (`RespectCraft.MOD_ID`, `RespectCraft.id("caminho")`) / `com.respectcraft` |
+| Public name / mod id / package | RespectCraft / `respectcraft` (`RespectCraft.MOD_ID`, `RespectCraft.id("caminho")`) / `com.respectcraft` |
 | Minecraft / NeoForge | 1.21.1 / 21.1.265 (ModDevGradle, Parchment 2024.11.17), Gradle wrapper 9.2.1 |
-| Java | 21 (toolchain no `build.gradle`) |
-| GeckoLib | **4.9.3** (`software.bernie.geckolib:geckolib-neoforge-1.21.1`, Cloudsmith) — cliente e servidor. Não use a 5. |
-| SmartBrainLib | 1.16.11 (`net.tslat.smartbrainlib:SmartBrainLib-neoforge-1.21.1`, Cloudsmith) — cliente e servidor. Sem uso no código desde a remoção do Leão do Fim (4.9.1); continua declarada até o dono decidir |
-| Rimulib | **1.3.0** NeoForge (Etapa 4.8; sem Maven público: `curse.maven:rimulib-1753907:9676532` pelo CurseMaven) — cliente e servidor, não embutido. Conectado em `RespectCraft.RIMULIB`. Só `cyou.rimuru.rimulib.mc1211.api` no código comum; `...mc1211.client.api` (ex.: `FxApi`) só em `client` |
-| Calamidade_Awakening | **0.16.9** (Etapa 4.10, obrigatório; aceita `[0.16.9,0.17.0)`: a API `api.v1` da 0.16.9 é a da 0.15 + adições (nada removido, conferido com `javap`), compila sem mudança de código; NeoForge 21.1.265 e RimuLib 1.3.0 atendem ao que ela pede; `calamidade_fx.glsl` idêntico ao da 0.16.9, versão 3; a 0.16.9 não tem release: `calamidade_url` aponta o jar do `dist/` da branch dela, fixado pelo commit). Sem Maven: a tarefa `baixarCalamidade` baixa o jar do release do GitHub para `libs/` (fora do git) e confere o SHA-256 (`gradle.properties`); `compileOnly` + `runtimeOnly`, nunca embutido. A RimuLib dele é a do CurseMaven acima (não baixe de novo). Servidor e clientes na **mesma versão**. Só `dev.calamidade_awakening.api.v1` no código comum; `api.v1.client` (`AddonLayers`) só em `client` |
-| UI Lib / Architectury | **Não são dependências.** As telas usam o framework próprio `client.ui`. Não reintroduza. |
+| Java | 21 (toolchain in `build.gradle`) |
+| GeckoLib | **4.9.3** (`software.bernie.geckolib:geckolib-neoforge-1.21.1`, Cloudsmith) — client and server. Do not use 5. |
+| SmartBrainLib | 1.16.11 (`net.tslat.smartbrainlib:SmartBrainLib-neoforge-1.21.1`, Cloudsmith) — client and server. Unused in code since the End Lion was removed (4.9.1); stays declared until the owner decides |
+| Rimulib | **1.3.0** NeoForge (Stage 4.8; no public Maven: `curse.maven:rimulib-1753907:9676532` via CurseMaven) — client and server, not embedded. Wired in `RespectCraft.RIMULIB`. Only `cyou.rimuru.rimulib.mc1211.api` in common code; `...mc1211.client.api` (e.g. `FxApi`) only in `client` |
+| Calamidade_Awakening | **0.16.9** (Stage 4.10, required; accepts `[0.16.9,0.17.0)`: the `api.v1` API of 0.16.9 is that of 0.15 plus additions (nothing removed, checked with `javap`), compiles without code changes; NeoForge 21.1.265 and RimuLib 1.3.0 meet what it requires; `calamidade_fx.glsl` identical to 0.16.9's, version 3; 0.16.9 has no release: `calamidade_url` points to the jar in the `dist/` of its branch, pinned by commit). No Maven: the `baixarCalamidade` task downloads the jar from the GitHub release into `libs/` (outside git) and checks the SHA-256 (`gradle.properties`); `compileOnly` + `runtimeOnly`, never embedded. Its RimuLib is the CurseMaven one above (do not download it again). Server and clients on the **same version**. Only `dev.calamidade_awakening.api.v1` in common code; `api.v1.client` (`AddonLayers`) only in `client` |
+| UI Lib / Architectury | **Not dependencies.** Screens use the in-house `client.ui` framework. Do not reintroduce them. |
 
-- Versões em `gradle.properties`; `neoforge.mods.toml` é gerado de `src/main/templates/`.
-- Só APIs do NeoForge **21.1** (nada de Forge 1.20.x, Fabric ou NeoForge 21.2+: `RegisterClientPayloadHandlersEvent`,
-  sync automático de attachments, `SavedDataType` etc.). Confira a assinatura 1.21.1.
-- Nunca copie classes das bibliotecas para dentro do mod. Sem dependências novas sem pedido explícito.
+- Versions in `gradle.properties`; `neoforge.mods.toml` is generated from `src/main/templates/`.
+- Only NeoForge **21.1** APIs (no Forge 1.20.x, Fabric or NeoForge 21.2+: `RegisterClientPayloadHandlersEvent`,
+  automatic attachment sync, `SavedDataType` etc.). Check the 1.21.1 signature.
+- Never copy library classes into the mod. No new dependencies without an explicit request.
 
-## Arquitetura (pacotes)
+## Architecture (packages)
 
-| Pacote | O que é |
+| Package | What it is |
 |---|---|
-| `RespectCraft`, `registry` | Entrada comum: `ModItems`, `ModEntities`, `ModAttachments`, `ModSounds`, `ModCreativeTabs`; config SERVER `respectcraft-element-server.toml` (em `profile.ElementConfig`). |
-| `client` | Tudo que importa `net.minecraft.client.*`. Entrada `client.RespectCraftClient` (`@Mod(dist = CLIENT)`). |
-| `client.playergeo` | **Rig GeckoLib do jogador.** `PlayerRigLayer` é a primeira camada do `PlayerRenderer` vanilla: lê a pose vanilla, desenha o rig e devolve a pose ao `PlayerModel` (armadura, itens e camadas acompanham). F8 = modo de teste, F9 = aceno. |
-| `client.bodylayer` | **Body Layers**: busto, cabelo, pele, rosto e acessórios como `BodyLayerDefinition` em `BodyLayers`. |
-| `animation` | **Animation Manager.** Animações são dados (`PlayerAnimations`, `PlayerAnimationDef`, `AnimationSequence`); `PlayerAnimationService` é o único que inicia/para; estado sincronizado `PlayerAnimationState` (attachment). Comando `/respectcraft anim`. |
-| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (dados), `FinisherTestMechanic` (sessão no servidor), `CameraTrack` + `CinematicCamera` (câmera dos participantes). Vários rigs (Etapa 4.8): `FinisherParticipants` (tipo, interação, clip por participante), `EntityFinisherClip` (clip no rig GeckoLib do mob), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (só preparação). O contador de derrotas e a plaqueta saíram na Etapa 4.18.0 (addon futuro conta pelo `FinisherSessionEvent.Completed`). Execuções reais (Etapa 4.10.1): `FinisherTargeting` (quem cada finalização pode executar; chefes só pela exclusiva) e `FinisherExecution` (golpe final = dano comum `respectcraft:finisher_execution`, resultado `SUCCESS`/`CANCELLED`/`FAILED`). Política de seleção por categoria de vítima `FinisherSelection` e pools de NPC `FruitFinishers` (Etapa 4.13.3). Comandos `/respectcraft test` (e `/stopitstopnow`), `/respectcraft finishers <alvo>` (elegibilidade). |
-| `fx`, `client.fx` | **Ponte com o Calamidade_Awakening** (Etapa 4.10). `FinisherFx` é o **único dono** dos efeitos de finalização (registro no construtor do mod, HERO da cena, golpes/quedas nos marcadores, fim/abort); dados em `FinisherFxDef` (campo opcional `FinisherDef.fx()`), regras puras em `FinisherFxRules` (no `SelfTest`). Gancho de mobs `GeoFxKeyframes` (keyframe `calamidade:<efeito>`, lido no servidor). Passes de pós e shaders só em `client.fx.FinisherFxClient` + `assets/respectcraft/shaders/fx/finisher_*.fsh` (com a cópia de `calamidade_fx.glsl`). |
-| `character`, `client.character` | **Character Creator** (primeira vez na tecla K): aparência (`CharacterAppearance`, `CharacterAppearanceService`), só Body (cabelo saiu na Etapa 4.16.1; bits antigos de cabelo no valor empacotado são ignorados); rascunho sem desenho `AppearanceDraft`. |
-| `client.holo`, `ui` | **Menu holográfico da tecla K** (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C). Criador e roleta são **janelas** do mesmo arco (`HoloPopup`: `CreatorView`, `RouletteView`); roleta sem desenho em `ui.RouletteMachine` (pura, no `SelfTest`) + `client.roulette.RouletteSession`; desenho da roda só em `client.roulette.PrizeWheel` (janela e tela de reserva). Núcleo `HoloMenu` (arco das seções Overview, Character, Body & Status, Element, Skills, superfícies por painel, passada 3D `Holo3D`, `press` comum de clique) com duas cascas: **`HoloWorld`** (padrão: placas paradas no mundo, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, posição sem paredes `ui.HoloPlacement`, mira/clique/arrasto/roda/dica) e `HoloCharacterScreen` (tela da 4.8.1, reserva temporária `mode = "SCREEN"`). Entrada no mundo: **`HoloWorldInput`** (dono por aperto com `ui.HoloInputArbiter`, modo cursor). Geometria pura em `ui.HoloGeometry` (no `SelfTest`); config de cliente `respectcraft-holomenu-client.toml`. **Tema arcano (Etapas 4.15/4.15.1):** paleta, símbolos e identidade das seções (`HoloStyle.Theme`) só em `HoloStyle`, componentes (corpo, cartão, lâmina, gema, cristal, medalhão, sprite) só em `HoloCanvas`, silhuetas puras em `ui.HoloSilhouette` (no `SelfTest`). |
-| `profile`, `client.roulette` | **Ficha** (`CharacterProfile`, `ProfileService`), **roleta de nascimento** (`BirthRoulette`, `BirthOrigin`, `LegacyOriginIds`), **Elements** (`Element`, registro `Elements`, `ElementCatalog`, `ElementRarity`, `ElementOdds`, `ElementRoll`, `ElementConfig`) e a migração do Core Rebirth (`CoreRebirthMigration`). |
-| `skill` | **Skill Trees**: 3 abas (`SkillBranch`), 15 habilidades convencionais em código (`Skills`; Lábia saiu na 4.16.2), árvores elementais (`ElementalSkills`, exemplos experimentais de escala em `FireScaling`), compra e modificadores em `SkillService`; a árvore é a seção Skills do menu K (`client.holo.SkillsView`). |
-| `scaling` | **Attribute Scaling Framework** (Etapa 4.16.2): propriedades escalaveis por atributo (`ScalableProperty`, `ScalingTerm`, `ScalingFormula`/`ScalingFormulas`, `ScalingInput`, condições `ScalingCondition`/`ScalingConditions`), donos em `ScalingRegistry` (SKILL/PASSIVE/ACTIVE/FINISHER), avaliação pura `ScalingEvaluator` + `ScalingCache`, snapshot de ativação `ScalingSnapshot`, textos `ScalingText`, ids `SkillProperties`. Guia: `docs/ATTRIBUTE_SCALING_GUIDE.md`. |
-| `consumable` | **Consumíveis** (`ConsumableEffects`/`ConsumableEffect`, `ConsumableService`, `ConsumableItem`, attachment `ActiveConsumableEffects`). O antigo pacote `needs` (Emoção) e o `client.hud` (orbe, painel do inventário) saíram na Etapa 4.16.1. |
-| `status` | **Body & Status** (Etapa 4.16.1): linhas de status (`StatusEntry`, `StatusCategory`) de provedores (`StatusProviders`, núcleo em `CoreStatusProviders`; addons `StatusProviders.register`), precedência imunidade > absorção > resistência por tipo de dano (`StatusRules`, no `SelfTest`). Desenho na seção Body & Status do menu K (`client.holo.BodyView`) e `/respectcraft status`. |
-| `network` | Payloads (`GameplayNetworking`, `TestGameNetworking`) e caches de cliente. |
-| `entity`, `client.render`, `command` | Mobs **agua-vivas** (`AguaVivaEntity`, Etapa 4.9) e renderers. O Leão do Fim foi removido na Etapa 4.9.1 (não o reintroduza). `RespectCraftCommands` = árvore única `/respectcraft` (inclui os ramos `anim`, `test` e `realm`). |
-| `dimension`, `client.dimension` | **Inverted Realm** (Etapa 4.9, MVP): dimensão, bioma e features são **dados** (`data/respectcraft/dimension*`, `worldgen/...`); `InvertedRealm` (chave, viagem de teste, chão seguro) e `InvertedRealmCommands` (`/respectcraft realm`); céu/neblina/luz em `client.dimension.InvertedRealmEffects`. |
-| `dimension.timewarp`, `client.dimension` | **Time Warp** (Etapa 4.15), independente do Inverted Realm. Dimensão, biomas (`time_warp_ocean`, `time_warp_island`), ruído (`worldgen/noise/time_warp_*`, `density_function/time_warp/*`), estruturas e loot são **dados**. Código: `TimeWarp` (chaves, estado salvo, viagem segura, regras da dimensão), `TimeWarpTravel` (relógio, recuperação sem relógio), `TimeWarpExposure` (exposição, estágios, acontecimentos, avisos), regras puras `TimeWarpRules` (no `SelfTest`), `TimeWarpConfig` (`respectcraft-timewarp-server.toml`), estrutura `TimeWarpStructure` + peças `TimeWarpPiece`/`TimeWarpPathPiece` (registro `TimeWarpStructures`), `/respectcraft warp` (`TimeWarpCommands`). Rede `network.TimeWarpNetworking`; cliente `client.dimension.TimeWarpEffects` (céu/nuvens/luz) e `TimeWarpClient` (neblina, pistas de som, silêncio, `respectcraft-timewarp-client.toml`). |
-| `block.wood`, `registry.ModBlocks` | **Madeira Retorcida** (Etapa 4.9, do pacote "O Avesso — Fase 2, Etapa A"): blocos em `ModBlocks`, itens em `ModItems`, placas/bancada em `TwistedFurniture`, barco por `enumextensions.json`; placas no cliente em `client.render.TwistedWoodRenderers`. |
-| `boss` | **Chefes personalizados** (Etapa 4.11): `Bosses` (registro em código, **vazio**), `BossProfile` (tipo, exclusivas, condições), `BossCondition` (`HealthBelow`, `RequiresSkill`, `RequiresProgress`), `BossExecutionCheckEvent` (só recusa). Avaliado em `FinisherTestMechanic.eligibility` antes da cena. |
-| `notice`, `client.holo.HoloToasts` | **Avisos holográficos automáticos** (Etapa 4.11). `HoloNotices` é o **único** caminho de um aviso (audiência, `HoloNoticeEvent` cancelável, pacote, farol); dados `HoloNotice` (`NoticeKind`, `NoticeSeverity`), regras puras `NoticeRules` (no `SelfTest`); faróis no Calamidade em `NoticeFx` (único dono). Fontes de hoje: chefe que aparece, chefe derrotado, portal do Nether aceso, chegada ao Inverted Realm, caça a recompensa; API pronta para chefes/portais/eventos futuros (`bossAppeared`, `portalOpened`, `worldEvent`). Cliente: `network.NoticeClientCache` (fila + histórico), cartões na tela `HoloToasts`, seção Alerts `client.holo.NoticesView`. Comando `/respectcraft notice`. |
-| `quest`, `client.holo.QuestsView` | **Quest Engine** (Etapa 4.14.2–4.14.4). Missões = dados de datapack `data/<ns>/quest/*.json` (formato em `docs/QUESTS.md`), carregadas por `QuestRegistry` → `QuestCatalog` (índice por gatilho). Motor **puro** `QuestEngine` (no `SelfTest` via `QuestSelfTest`); `QuestService` é o **único dono** do progresso (`QuestLog`/`QuestProgress`, attachment `respectcraft:quests`). Tipos extensíveis: `QuestCondition.register`, `QuestObjective.register`; recompensas `QuestReward`. Rede individual `network.QuestNetworking` + `QuestClientCache`; seção 08 Quests e `client.holo.QuestTrackerHud`; comando `/respectcraft quest`. |
-| `bounty` | **Caça a recompensa** contra jogadores (Etapa 4.11). `BountyService` é o único dono do quadro `BountyBoard` (SavedData do Overworld); contrato `Bounty`; regras puras `BountyRules` (no `SelfTest`); aba Bounty Hunt `client.holo.BountyView` + cache `network.BountyClientCache`; pacotes em `network.HoloNetworking`; comando `/respectcraft bounty`. |
-| `rig`, `client.rig` | **Custom Rig Framework** (Etapa 4.12). Famílias de rig = manifesto `assets/<ns>/rigs/<id>.rig.json` (`RigDefinition`); entidade → família = `rigs/entities/<entidade>.json` (`RigBinding`); catálogo `CustomRigRegistry.GLOBAL` preenchido por `Rigs.bootstrap()` (os dois lados). Clips por família e requisitos de participante em `FinisherDef.rigs()` (`finisher.FinisherRigs`); elegibilidade única `finisher.FinisherEligibility` (+ `FinisherTestMechanic.check`). Partes (ocultar/expor) só por `RigVisuals` (attachment sem save, pacote `network.RigNetworking`); sockets em pose de repouso `RigSockets`. Cliente: `RigGeoModel`/`RigGeoRenderer` genéricos. Base de mob `entity.rig.CustomRigMob`; fixtures `entity.dev.RigMannequinEntity` (`dev_rig_mannequin_a/b`); morango `entity.fruit.StrawberryEntity` (4.13.1) sobre a base de frutas `entity.fruit.FruitMob` (4.13.3: IA neutra, música, spawn; `FruitCommands` = `/respectcraft fruit`; som no cliente `client.fruit.FruitMusicClient`). Comando `/respectcraft rig`. Kit externo em `rigkit/` + `tools/rigkit/`. |
-| `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Etapa 4.13.2, ferramenta externa, nada roda no jogo): projeto conjunto do Blockbench com ATTACKER (jogador, `ATK_`) e VICTIM (CustomRig ou jogador, `VIC_`) no palco do Finisher Engine (`compose_scene.py`), separação em um clip por participante + relatório de eventos (`split_scene.py`), templates/exemplos gerados por `make_templates.py` (protegido por hash). Contrato em `scenekit/CONTRACT.md`. Cena de teste `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: só manequim B, `/respectcraft rig demo <alvo> authoring`). |
-| `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definições = JSON em `data/<ns>/relics/` (`Relics`, `RelicDefinition` e partes); cópia = Data Component `respectcraft:relic` (`RelicInstance`: id, origem, sementes, rolagens, XP, estado); acervo = attachment `respectcraft:relics` (`RelicLoadout`, 3 primários + 5 secundários + coleção + fila pendente; Etapa 4.18.0: `RelicSlotCategory`, `RelicKind`, `RelicEquipDef`, `RelicMaterialDef`, `RelicVisibility`). `RelicService` é o **único dono** (equipar/guardar, efeitos, gatilhos, teclas, XP, sincronização); regras puras `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (no `RelicSelfTest`). Habilidades em `relic.ability` (`RelicAbilityTypes`). Rede `network.RelicNetworking` + `RelicClientCache`. Cliente: `RelicRenderLayer` (camada do `PlayerRenderer`), `RelicClient` (teclas, cor/ícone do item, partículas), seção K `client.holo.RelicsView`. Etapa 4.17: pacotes (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (desenho único do corpo e da vitrine), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (ícone 16×16 por definição), `RelicStatusProvider` (Body & Status). Etapa 4.18.1 (maestria): `RelicProgressModifier`, `RelicSpecializationDef`, `RelicUnlock`/`RelicUnlocks`, `RelicVisualStage`, `RelicXpSources`, ponte de escala `RelicScaling`/`RelicScalingDef` (dono `RELIC`), contratos `RelicRequirement`/`RelicTransfer` (só leitura), `RelicProgressText`, comandos `RelicProgressCommands`, ativa `relic.ability.TimedBuffHandler`, fixtures `dev/mastery/*`, `RelicMasterySelfTest`. Comando `/respectcraft relic`. Guia `docs/RELIC_DEVELOPMENT_GUIDE.md`; assets dos protótipos por `tools/relic/make_relic_assets.py`. |
-| `ui.arcane`, `client.holo.ArcaneSkin`/`ArcaneDraw` | **Arcane UI** (Etapa 4.17.1): kit de pixel art do menu K. Núcleo puro `ui.arcane` (`NineSlice`, `ArcaneAnimation`, `ArcaneState`, `ArcaneCatalog`, `ArcaneTheme`/`ArcaneThemes`, `RelicLayout`, `RelicSearch`, `AbilityCardState`; no `ArcaneSelfTest`); dados `assets/<ns>/arcane/catalog.json` (gerado) e `themes.json` + `themes/<id>.json` (seis famílias, à mão); cache no cliente `ArcaneSkin` (recarga de recursos); componentes só em `ArcaneDraw`. Captura de texto no mundo `client.holo.HoloTypingScreen`. Guia `docs/ARCANE_UI_GUIDE.md`. **Arcane Onboarding & Elemental UI** (marco visual depois da 4.18.0): kit `ui_kits/arcane_onboarding_v1/source/` pelo mesmo importador; perfis visuais `ui.arcane.ArcanePresentation` (`ElementVisual`, `RarityReveal`, barras por atributo) de `arcane/presentation.json`; componentes `ArcaneDraw.emblem/rarityBadge/attributeBar/plateButton/manifest/reveal`; telas de reserva por `client.ui.ArcaneGui`. |
-| `rifter`, `client.rifter` | **Dimension Rifter** (Phase 1). Registro `DimensionRifter` (bloco/BE/item/Dimensional Key/menu), bloco 1×2 `rifter.block.DimensionRifterBlock` + `DimensionRifterBlockEntity` (fase = `RifterPhase`, fonte única da animação, trava de operador nunca salva), destinos em dados `rifter.destination` (`RifterDestination`, `DestinationRegistry` + `DestinationProvider`, `DestinationCodes`, `ProceduralSignatures`), requisitos `rifter.requirement` (`RifterRequirement.register`, `ItemTransaction`), diário `rifter.journal.RifterJournal` (attachment `respectcraft:rifter_journal`), `RifterService` é o **único dono** (viagem/retorno/âncora, varredura, autorização, commit), sessão `RiftSession` (não salva), chegada `RifterArrival`, regras puras `RifterRules`, config `RifterConfig`, limite de apresentação `RifterPresentationEvent`, comando `RifterCommands`. Rede `network.RifterNetworking` + `RifterClientCache`. Cliente: `DimensionRifterRenderer`, tela `DimensionRifterScreen` (fora do menu K), kit `RifterUiKit`/`RifterDraw`, `RifterClient`. **Phase 2:** `rifter.resonance` (`ResonanceProperty` com uso GENERATION/PERSISTED/RESERVED, `MaterialDefinition`, `ArchetypeDefinition`, `BiomeFamily`, `ResonanceCatalog`, resolvedor puro `ResonanceResolver`, `GenerationProfile` imutável/versionado, recarga `RifterResonance`), fluxo `rifter.ResonanceFlow` (seleção, prévia, descoberta, congelamento), gerador `rifter.worldgen` (`RiftWorldgen`, `RiftChunkGenerator`, `RiftBiomeSource`, `RiftTerrain`, `RiftNoise`, `RiftRegions`, `RiftProfileStore`), testes `ResonanceSelfTest`. **Phase 2.1:** isolamento `rifter.RiftIsolation`, tabela atômica de regiões `rifter.worldgen.RiftRegionTable`, reserva pelo disco `RiftRegionFiles`, estatística pura `rifter.resonance.ResonanceSurvey`. Guia `docs/DIMENSION_RIFTER.md`. |
-| `relic.forge`, `client.forge` | **Arcane Forge** (Etapa 4.18.2): bancada `ArcaneForge` (bloco 1×2 `block.ArcaneForgeBlock`, BE de apresentação `block.ArcaneForgeBlockEntity`, menu sem slots), receitas `ForgeRecipe`/`ForgeRecipes`, planejador puro `ForgePlanner`, diário `ForgeJournal`, fases `ForgePhase`, âncoras `ForgeAnchors`, `ForgeService` (único dono), `ForgeCommands` (`/respectcraft forge`). Rede `network.ForgeNetworking` + `ForgeClientCache`; cliente `ArcaneForgeRenderer`, `ArcaneForgeScreen`, `ForgeClient`. |
-| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneForgeSelfTest`, `ArcaneSelfTest`, `RifterSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
-| `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
+| `RespectCraft`, `registry` | Common entry point: `ModItems`, `ModEntities`, `ModAttachments`, `ModSounds`, `ModCreativeTabs`; SERVER config `respectcraft-element-server.toml` (in `profile.ElementConfig`). |
+| `client` | Everything that imports `net.minecraft.client.*`. Entry point `client.RespectCraftClient` (`@Mod(dist = CLIENT)`). |
+| `client.playergeo` | **Player GeckoLib rig.** `PlayerRigLayer` is the first layer of the vanilla `PlayerRenderer`: it reads the vanilla pose, draws the rig and hands the pose back to the `PlayerModel` (armour, items and layers follow along). F8 = test mode, F9 = wave. |
+| `client.bodylayer` | **Body Layers**: bust, hair, skin, face and accessories as `BodyLayerDefinition` in `BodyLayers`. |
+| `animation` | **Animation Manager.** Animations are data (`PlayerAnimations`, `PlayerAnimationDef`, `AnimationSequence`); `PlayerAnimationService` is the only one that starts/stops them; synced state `PlayerAnimationState` (attachment). Command `/respectcraft anim`. |
+| `finisher`, `testgame`, `client.cinematic` | **Finisher Engine**: `Finishers` (data), `FinisherTestMechanic` (server-side session), `CameraTrack` + `CinematicCamera` (participants' camera). Multiple rigs (Stage 4.8): `FinisherParticipants` (type, interaction, clip per participant), `EntityFinisherClip` (clip on the mob's GeckoLib rig), `FinisherSessionEvent`, `BossDefeats`/`BossDefeatEvent` (groundwork only). The defeat counter and the nameplate were removed in Stage 4.18.0 (a future addon counts via `FinisherSessionEvent.Completed`). Real executions (Stage 4.10.1): `FinisherTargeting` (whom each finisher may execute; bosses only by their exclusive one) and `FinisherExecution` (final blow = ordinary damage `respectcraft:finisher_execution`, result `SUCCESS`/`CANCELLED`/`FAILED`). Selection policy by victim category `FinisherSelection` and NPC pools `FruitFinishers` (Stage 4.13.3). Commands `/respectcraft test` (and `/stopitstopnow`), `/respectcraft finishers <target>` (eligibility). |
+| `fx`, `client.fx` | **Bridge to Calamidade_Awakening** (Stage 4.10). `FinisherFx` is the **sole owner** of finisher effects (registration in the mod constructor, scene HERO, hits/falls at the markers, end/abort); data in `FinisherFxDef` (optional field `FinisherDef.fx()`), pure rules in `FinisherFxRules` (in the `SelfTest`). Mob hook `GeoFxKeyframes` (keyframe `calamidade:<effect>`, read on the server). Post passes and shaders only in `client.fx.FinisherFxClient` + `assets/respectcraft/shaders/fx/finisher_*.fsh` (with the copy of `calamidade_fx.glsl`). |
+| `character`, `client.character` | **Character Creator** (first time on the K key): appearance (`CharacterAppearance`, `CharacterAppearanceService`), Body only (hair was removed in Stage 4.16.1; old hair bits in the packed value are ignored); draw-free draft `AppearanceDraft`. |
+| `client.holo`, `ui` | **Holographic K-key menu** (Stages 4.8.1, 4.8.4-A, 4.8.4-B and 4.8.4-C). Creator and roulette are **windows** of the same arc (`HoloPopup`: `CreatorView`, `RouletteView`); draw-free roulette in `ui.RouletteMachine` (pure, in the `SelfTest`) + `client.roulette.RouletteSession`; wheel drawing only in `client.roulette.PrizeWheel` (window and fallback screen). Core `HoloMenu` (arc of the Overview, Character, Body & Status, Element, Skills sections, per-panel surfaces, 3D pass `Holo3D`, shared click `press`) with two shells: **`HoloWorld`** (default: panels standing still in the world, `RenderFrameEvent.Pre` + `RenderLevelStageEvent` AFTER_LEVEL, K/Recall, wall-free placement `ui.HoloPlacement`, aim/click/drag/wheel/tooltip) and `HoloCharacterScreen` (the 4.8.1 screen, temporary fallback `mode = "SCREEN"`). In-world input: **`HoloWorldInput`** (per-press owner with `ui.HoloInputArbiter`, cursor mode). Pure geometry in `ui.HoloGeometry` (in the `SelfTest`); client config `respectcraft-holomenu-client.toml`. **Arcane theme (Stages 4.15/4.15.1):** palette, symbols and section identity (`HoloStyle.Theme`) only in `HoloStyle`, components (body, card, blade, gem, crystal, medallion, sprite) only in `HoloCanvas`, pure silhouettes in `ui.HoloSilhouette` (in the `SelfTest`). |
+| `profile`, `client.roulette` | **Profile** (`CharacterProfile`, `ProfileService`), **birth roulette** (`BirthRoulette`, `BirthOrigin`, `LegacyOriginIds`), **Elements** (`Element`, registry `Elements`, `ElementCatalog`, `ElementRarity`, `ElementOdds`, `ElementRoll`, `ElementConfig`) and the Core Rebirth migration (`CoreRebirthMigration`). |
+| `skill` | **Skill Trees**: 3 tabs (`SkillBranch`), 15 conventional skills in code (`Skills`; Lábia was removed in 4.16.2), elemental trees (`ElementalSkills`, experimental scaling examples in `FireScaling`), purchase and modifiers in `SkillService`; the tree is the Skills section of the K menu (`client.holo.SkillsView`). |
+| `scaling` | **Attribute Scaling Framework** (Stage 4.16.2): properties scalable by attribute (`ScalableProperty`, `ScalingTerm`, `ScalingFormula`/`ScalingFormulas`, `ScalingInput`, conditions `ScalingCondition`/`ScalingConditions`), owners in `ScalingRegistry` (SKILL/PASSIVE/ACTIVE/FINISHER), pure evaluation `ScalingEvaluator` + `ScalingCache`, activation snapshot `ScalingSnapshot`, texts `ScalingText`, ids `SkillProperties`. Guide: `docs/ATTRIBUTE_SCALING_GUIDE.md`. |
+| `consumable` | **Consumables** (`ConsumableEffects`/`ConsumableEffect`, `ConsumableService`, `ConsumableItem`, attachment `ActiveConsumableEffects`). The old `needs` package (Emotion) and `client.hud` (orb, inventory panel) were removed in Stage 4.16.1. |
+| `status` | **Body & Status** (Stage 4.16.1): status rows (`StatusEntry`, `StatusCategory`) from providers (`StatusProviders`, core in `CoreStatusProviders`; addons `StatusProviders.register`), precedence immunity > absorption > resistance per damage type (`StatusRules`, in the `SelfTest`). Drawn in the Body & Status section of the K menu (`client.holo.BodyView`) and `/respectcraft status`. |
+| `network` | Payloads (`GameplayNetworking`, `TestGameNetworking`) and client caches. |
+| `entity`, `client.render`, `command` | **Jellyfish** mobs (`AguaVivaEntity`, Stage 4.9) and renderers. The End Lion was removed in Stage 4.9.1 (do not reintroduce it). `RespectCraftCommands` = single `/respectcraft` tree (includes the `anim`, `test` and `realm` branches). |
+| `dimension`, `client.dimension` | **Inverted Realm** (Stage 4.9, MVP): dimension, biome and features are **data** (`data/respectcraft/dimension*`, `worldgen/...`); `InvertedRealm` (key, test travel, safe ground) and `InvertedRealmCommands` (`/respectcraft realm`); sky/fog/light in `client.dimension.InvertedRealmEffects`. |
+| `dimension.timewarp`, `client.dimension` | **Time Warp** (Stage 4.15), independent of the Inverted Realm. Dimension, biomes (`time_warp_ocean`, `time_warp_island`), noise (`worldgen/noise/time_warp_*`, `density_function/time_warp/*`), structures and loot are **data**. Code: `TimeWarp` (keys, saved state, safe travel, dimension rules), `TimeWarpTravel` (clock, recovery without a clock), `TimeWarpExposure` (exposure, stages, happenings, warnings), pure rules `TimeWarpRules` (in the `SelfTest`), `TimeWarpConfig` (`respectcraft-timewarp-server.toml`), structure `TimeWarpStructure` + pieces `TimeWarpPiece`/`TimeWarpPathPiece` (registry `TimeWarpStructures`), `/respectcraft warp` (`TimeWarpCommands`). Network `network.TimeWarpNetworking`; client `client.dimension.TimeWarpEffects` (sky/clouds/light) and `TimeWarpClient` (fog, sound cues, silence, `respectcraft-timewarp-client.toml`). |
+| `block.wood`, `registry.ModBlocks` | **Twisted Wood** (Stage 4.9, from the "O Avesso — Fase 2, Etapa A" pack): blocks in `ModBlocks`, items in `ModItems`, signs/crafting table in `TwistedFurniture`, boat via `enumextensions.json`; client-side signs in `client.render.TwistedWoodRenderers`. |
+| `boss` | **Custom bosses** (Stage 4.11): `Bosses` (registry in code, **empty**), `BossProfile` (type, exclusives, conditions), `BossCondition` (`HealthBelow`, `RequiresSkill`, `RequiresProgress`), `BossExecutionCheckEvent` (refusal only). Evaluated in `FinisherTestMechanic.eligibility` before the scene. |
+| `notice`, `client.holo.HoloToasts` | **Automatic holographic notices** (Stage 4.11). `HoloNotices` is the **only** path for a notice (audience, cancellable `HoloNoticeEvent`, packet, beacon); data `HoloNotice` (`NoticeKind`, `NoticeSeverity`), pure rules `NoticeRules` (in the `SelfTest`); Calamidade beacons in `NoticeFx` (sole owner). Current sources: boss appears, boss defeated, Nether portal lit, arrival in the Inverted Realm, bounty hunt; API ready for future bosses/portals/events (`bossAppeared`, `portalOpened`, `worldEvent`). Client: `network.NoticeClientCache` (queue + history), on-screen cards `HoloToasts`, Alerts section `client.holo.NoticesView`. Command `/respectcraft notice`. |
+| `quest`, `client.holo.QuestsView` | **Quest Engine** (Stage 4.14.2–4.14.4). Quests = datapack data `data/<ns>/quest/*.json` (format in `docs/QUESTS.md`), loaded by `QuestRegistry` → `QuestCatalog` (index by trigger). **Pure** engine `QuestEngine` (in the `SelfTest` via `QuestSelfTest`); `QuestService` is the **sole owner** of progress (`QuestLog`/`QuestProgress`, attachment `respectcraft:quests`). Extensible types: `QuestCondition.register`, `QuestObjective.register`; rewards `QuestReward`. Per-player network `network.QuestNetworking` + `QuestClientCache`; section 08 Quests and `client.holo.QuestTrackerHud`; command `/respectcraft quest`. |
+| `bounty` | **Bounty hunting** against players (Stage 4.11). `BountyService` is the sole owner of the `BountyBoard` (Overworld SavedData); contract `Bounty`; pure rules `BountyRules` (in the `SelfTest`); Bounty Hunt tab `client.holo.BountyView` + cache `network.BountyClientCache`; packets in `network.HoloNetworking`; command `/respectcraft bounty`. |
+| `rig`, `client.rig` | **Custom Rig Framework** (Stage 4.12). Rig families = manifest `assets/<ns>/rigs/<id>.rig.json` (`RigDefinition`); entity → family = `rigs/entities/<entity>.json` (`RigBinding`); catalog `CustomRigRegistry.GLOBAL` filled by `Rigs.bootstrap()` (both sides). Per-family clips and participant requirements in `FinisherDef.rigs()` (`finisher.FinisherRigs`); single eligibility `finisher.FinisherEligibility` (+ `FinisherTestMechanic.check`). Parts (hide/show) only via `RigVisuals` (unsaved attachment, packet `network.RigNetworking`); rest-pose sockets `RigSockets`. Client: generic `RigGeoModel`/`RigGeoRenderer`. Mob base `entity.rig.CustomRigMob`; fixtures `entity.dev.RigMannequinEntity` (`dev_rig_mannequin_a/b`); strawberry `entity.fruit.StrawberryEntity` (4.13.1) on the fruit base `entity.fruit.FruitMob` (4.13.3: neutral AI, music, spawning; `FruitCommands` = `/respectcraft fruit`; client-side sound `client.fruit.FruitMusicClient`). Command `/respectcraft rig`. External kit in `rigkit/` + `tools/rigkit/`. |
+| `scenekit/`, `tools/scenekit` | **Finisher Scene Authoring Kit** (Stage 4.13.2, external tool, nothing runs in game): joint Blockbench project with ATTACKER (player, `ATK_`) and VICTIM (CustomRig or player, `VIC_`) on the Finisher Engine stage (`compose_scene.py`), split into one clip per participant + event report (`split_scene.py`), templates/examples generated by `make_templates.py` (hash-protected). Contract in `scenekit/CONTRACT.md`. Test scene `rig.Rigs.AUTHORING_DEMO` (`respectcraft:dev/authoring_demo`, fixture: mannequin B only, `/respectcraft rig demo <target> authoring`). |
+| `relic`, `relic.ability`, `client.relic` | **Relic Framework**. Definitions = JSON in `data/<ns>/relics/` (`Relics`, `RelicDefinition` and parts); copy = Data Component `respectcraft:relic` (`RelicInstance`: id, origin, seeds, rolls, XP, state); collection = attachment `respectcraft:relics` (`RelicLoadout`, 3 primary + 5 secondary + collection + pending queue; Stage 4.18.0: `RelicSlotCategory`, `RelicKind`, `RelicEquipDef`, `RelicMaterialDef`, `RelicVisibility`). `RelicService` is the **sole owner** (equip/store, effects, triggers, keys, XP, sync); pure rules `RelicRules`, `RelicRng`, `RelicMath`, `RelicStacking`, `RelicCooldowns`, `RelicProgression`, `RelicVisualLayout`, `RelicMigration` (in the `RelicSelfTest`). Abilities in `relic.ability` (`RelicAbilityTypes`). Network `network.RelicNetworking` + `RelicClientCache`. Client: `RelicRenderLayer` (`PlayerRenderer` layer), `RelicClient` (keys, item colour/icon, particles), K section `client.holo.RelicsView`. Stage 4.17: packs (`Relics.packs()`, `RelicPackConfig`), `RelicModelPainter` (single drawing path for the body and the showcase), `RelicAnimator` (idle), `RelicTextureComposer` (`colorize`), `RelicIcons` (16×16 icon per definition), `RelicStatusProvider` (Body & Status). Stage 4.18.1 (mastery): `RelicProgressModifier`, `RelicSpecializationDef`, `RelicUnlock`/`RelicUnlocks`, `RelicVisualStage`, `RelicXpSources`, scaling bridge `RelicScaling`/`RelicScalingDef` (owner `RELIC`), contracts `RelicRequirement`/`RelicTransfer` (read-only), `RelicProgressText`, commands `RelicProgressCommands`, active `relic.ability.TimedBuffHandler`, fixtures `dev/mastery/*`, `RelicMasterySelfTest`. Command `/respectcraft relic`. Guide `docs/RELIC_DEVELOPMENT_GUIDE.md`; prototype assets via `tools/relic/make_relic_assets.py`. |
+| `ui.arcane`, `client.holo.ArcaneSkin`/`ArcaneDraw` | **Arcane UI** (Stage 4.17.1): pixel-art kit for the K menu. Pure core `ui.arcane` (`NineSlice`, `ArcaneAnimation`, `ArcaneState`, `ArcaneCatalog`, `ArcaneTheme`/`ArcaneThemes`, `RelicLayout`, `RelicSearch`, `AbilityCardState`; in the `ArcaneSelfTest`); data `assets/<ns>/arcane/catalog.json` (generated) and `themes.json` + `themes/<id>.json` (six families, hand-written); client cache `ArcaneSkin` (resource reload); components only in `ArcaneDraw`. In-world text capture `client.holo.HoloTypingScreen`. Guide `docs/ARCANE_UI_GUIDE.md`. **Arcane Onboarding & Elemental UI** (visual milestone after 4.18.0): kit `ui_kits/arcane_onboarding_v1/source/` through the same importer; visual profiles `ui.arcane.ArcanePresentation` (`ElementVisual`, `RarityReveal`, per-attribute bars) from `arcane/presentation.json`; components `ArcaneDraw.emblem/rarityBadge/attributeBar/plateButton/manifest/reveal`; fallback screens via `client.ui.ArcaneGui`. |
+| `rifter`, `client.rifter` | **Dimension Rifter** (Phase 1). Registration `DimensionRifter` (block/BE/item/Dimensional Key/menu), 1×2 block `rifter.block.DimensionRifterBlock` + `DimensionRifterBlockEntity` (phase = `RifterPhase`, single source of the animation, operator lock never saved), data-driven destinations `rifter.destination` (`RifterDestination`, `DestinationRegistry` + `DestinationProvider`, `DestinationCodes`, `ProceduralSignatures`), requirements `rifter.requirement` (`RifterRequirement.register`, `ItemTransaction`), journal `rifter.journal.RifterJournal` (attachment `respectcraft:rifter_journal`), `RifterService` is the **sole owner** (travel/return/anchor, scan, authorization, commit), session `RiftSession` (not saved), arrival `RifterArrival`, pure rules `RifterRules`, config `RifterConfig`, presentation boundary `RifterPresentationEvent`, command `RifterCommands`. Network `network.RifterNetworking` + `RifterClientCache`. Client: `DimensionRifterRenderer`, screen `DimensionRifterScreen` (outside the K menu), kit `RifterUiKit`/`RifterDraw`, `RifterClient`. **Phase 2:** `rifter.resonance` (`ResonanceProperty` with usage GENERATION/PERSISTED/RESERVED, `MaterialDefinition`, `ArchetypeDefinition`, `BiomeFamily`, `ResonanceCatalog`, pure resolver `ResonanceResolver`, immutable/versioned `GenerationProfile`, reload `RifterResonance`), flow `rifter.ResonanceFlow` (selection, preview, discovery, freezing), generator `rifter.worldgen` (`RiftWorldgen`, `RiftChunkGenerator`, `RiftBiomeSource`, `RiftTerrain`, `RiftNoise`, `RiftRegions`, `RiftProfileStore`), tests `ResonanceSelfTest`. **Phase 2.1:** isolation `rifter.RiftIsolation`, atomic region table `rifter.worldgen.RiftRegionTable`, reservation from disk `RiftRegionFiles`, pure statistics `rifter.resonance.ResonanceSurvey`. Guide `docs/DIMENSION_RIFTER.md`. |
+| `relic.forge`, `client.forge` | **Arcane Forge** (Stage 4.18.2): workbench `ArcaneForge` (1×2 block `block.ArcaneForgeBlock`, presentation BE `block.ArcaneForgeBlockEntity`, slotless menu), recipes `ForgeRecipe`/`ForgeRecipes`, pure planner `ForgePlanner`, journal `ForgeJournal`, phases `ForgePhase`, anchors `ForgeAnchors`, `ForgeService` (sole owner), `ForgeCommands` (`/respectcraft forge`). Network `network.ForgeNetworking` + `ForgeClientCache`; client `ArcaneForgeRenderer`, `ArcaneForgeScreen`, `ForgeClient`. |
+| `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneForgeSelfTest`, `ArcaneSelfTest`, `RifterSelfTest`): pure rules, run by `/respectcraft selftest` (smoke test). |
+| `biome`, `npc` | Only `README.md`: no code (biomes are data since 4.9). |
 
-## Regras importantes
+## Important rules
 
-- **Servidor autoritativo.** Sorteio da roleta, compra de habilidades, efeitos de necessidades, finalizações,
-  dano e contador de derrotas acontecem só no servidor. O cliente envia só a intenção e exibe caches.
-- **Separação de lado.** Nada fora de `client` importa `net.minecraft.client.*`. Handlers servidor→cliente são
-  registrados por **lambdas** que chamam a classe do cliente (não troque por method reference).
-- **Um dono por dado.** Ficha só por `ProfileService`; consumíveis e efeitos deles só por `ConsumableService`; status mostrado só por `StatusProviders`; animações só por
-  `PlayerAnimationService`; aparência só por `CharacterAppearanceService`; relíquias só por `RelicService`.
-  Não crie sistemas paralelos para algo que já existe — estenda o existente.
-- **Sem estado de mundo em `static`.** Estáticos só para caches visuais do cliente, limpos no logout.
-- **Sincronização multiplayer:** login, respawn, troca de dimensão, `StartTracking` e quando o valor muda. Nunca a
-  cada tick. Animações trocam pelo relógio do servidor (`PlayerAnimationState.at`); não mande um pacote por clip.
-- **Modificadores de atributo** do mod são transitórios (`respectcraft:stat/...`) e recolocados por
-  `SkillService.refreshModifiers`; nunca grave no save.
-- **Roleta:** sorteia só Element e atributos no servidor (as 8 origens com bônus de `BirthOrigin` são
-  legadas); no máximo **1** novo giro (`CharacterProfile.canReroll`), que zera habilidades, devolve os pontos e
-  sorteia Element e atributos de novo. Continuar envia `BirthConfirmRequest` e descarta o novo giro restante (`birthConfirmed`). A tela só
-  apresenta o resultado. Todo `BirthRollRequest` (com o `rollCount` esperado e um `requestId`) recebe um
-  `BirthRollReply` com o mesmo `requestId`; nunca descarte pedido em silêncio. Exceção no servidor vira resposta
-  `ERROR` (nada gravado) ou `ROLLED` (já gravado) com log do `requestId`, sem a ficha inteira (Etapa 4.8.2).
-  Gerador dos sorteios: só `BirthRoulette.newRandom()` (`SplittableRandom`, módulo `java.base`). **Nunca**
-  `RandomGenerator.of("...")` com algoritmo nomeado: exige o módulo opcional `jdk.random`, ausente em alguns runtimes
-  de launcher (causa confirmada do ERROR/timeout da roleta).
-- **Conceitos separados:** **atributos** (`CharacterAttribute`: Força, Agilidade, Vigor, Inteligência,
-  Carisma, Sorte — vêm do sorteio; fichas antigas incluem o bônus da origem legada), **Element** (sorteado).
-  Carisma não tem modificador universal: o efeito vem das escalas de cada habilidade (Etapa 4.16.2).
-- **Sem Birth Traits nem corpo no sorteio (Etapa 4.14.1):** o Core não sorteia traços; o campo `birth_traits` de
-  saves antigos é ignorado pelo Codec (descartado na próxima gravação, sem sortear nada de novo). O corpo do
-  Character Creator **não** participa do sorteio: todo Element é acessível a qualquer corpo e trocar a aparência nunca
-  mexe na ficha (`CharacterAppearanceService` não chama `ProfileService`). Não reintroduza traços, elegibilidade por
-  sexo/corpo ou acoplamento criador ↔ ficha no Core (são do addon, se ele quiser).
-- **Elements (Etapa 4.14):** a roleta sorteia um `Element` (antes: Specialities). Raridade primeiro (`ElementRarity`:
-  Common 41,5 · Uncommon 25 · Rare 20 · Epic 10 · Legendary 3 · **Mythic** 0,5%; Mythic é a antiga BONER, mesma chance;
-  o id `boner` só é lido como alias), depois um Element dela, uniforme (`ElementRoll`); chances exatas em milésimos
-  (`ElementOdds`, config SERVER `respectcraft-element-server.toml`); raridade sem Element dá `NO_ELEMENT_IN_RARITY`,
-  **nunca redistribui**. Os 18 do Core: Common Fire/Water/Earth/Ice · Uncommon Lightning (eletricidade natural,
-  velocidade, descargas)/Crystal/Poison · Rare Blood/Redstone (energia tecnológica, circuitos, dispositivos, controle
-  territorial)/Light · Epic Sculk/Wither/Ender · Legendary Shadow/Gravity/Dragon · Mythic Void/Time. **Sem lista fixa:**
-  o sorteio lê `Elements.catalog()`, montado do registro; addons chamam `Elements.register(Element.of("ns:id", raridade,
-  cor))` no construtor do mod, nos dois lados. Ids completos (`respectcraft:fire`) gravados em `birth_element`/
-  `current_element`; nome/descrição em `element.<ns>.<path>`; ícone provisório = cor do Element. Elements **não têm
-  habilidades, perks nem efeitos ainda** (virão pela infraestrutura de habilidades; não implemente sem pedido).
-  Fichas com origem social legada continuam com ela. Raridade forçada só por `/respectcraft admin roulette <player> <rarity>`.
-- **Migração do Core Rebirth (`profile.CoreRebirthMigration`, na leitura do Codec, idempotente):** Speciality antiga →
-  `element_migration` = raridade antiga; no login `ProfileService.resolveElementMigration` sorteia um Element **da mesma
-  raridade** (nada mais muda; falha = continua pendente, nunca derruba o login). Habilidades removidas
-  (`bexiga_de_aco`, `intestino_preso`) saem e devolvem o custo em pontos. Traços (`birth_traits`) são descartados
-  (4.14.1). Campos `birth_speciality`/`current_speciality` só são lidos. O attachment `respectcraft:needs`
-  (Emoção, 4.16.1) é uma lápide: lê e descarta o save antigo, nunca grava.
-- **Roda da roleta (Etapa 4.7.1):** seis fatias **iguais** (`RouletteLayout`, só visual; o tamanho não é a chance).
-  As chances reais vão do servidor ao cliente (`GameplayNetworking.ElementOddsSync`: login, antes de cada
-  `BirthRollReply` e quando a config recarrega) e a tela as escreve em cada fatia, na dica da roda e no selo do
-  resultado (`ProfileClientCache.odds()`). O cliente nunca envia chances. A roda sempre para na raridade da ficha.
-- **Rig/render:** não cancele `RenderPlayerEvent.Pre` nem desenhe o jogador fora do renderer vanilla. Em
-  `PlayerRigModel.compose` mantenha o `GeoBone::resetStateChanges` no fim. Peça de corpo nova = `BodyLayerDefinition`
-  (não crie `RenderLayer` por peça). Não troque a textura da skin da conta. **Skin e Face saíram do criador
-  (Etapa 4.8.4-C):** o servidor grava sempre pele/rosto "conta" (`withAccountSkinAndFace`) e
-  `customSkinTone()/customFace()` são sempre falsos (valores antigos continuam válidos no pacote, só não aparecem).
-  Não reintroduza essas opções sem pedido.
-- **Cenas de dois participantes:** um clip `FULL_BODY` por participante, mesmo comprimento, iniciados por
-  `playTogether`; posição no mundo é da sessão, keyframes só com deslocamentos que voltam a zero.
-- **Vários rigs (Etapa 4.8):** cada participante resolve o próprio clip (`FinisherParticipants.resolve`): jogador →
-  `PlayerAnimationDef`; mob/chefe → `EntityFinisherClip` (controlador e animação gatilho do **próprio** rig,
-  `triggerAnim` no mesmo tick) ou parado. Nunca um controlador universal nem ossos de jogador em mob. Toda sessão
-  precisa de um jogador (mob × mob é recusado). Mob é segurado sem gravar nada na entidade (sem `NoAI`). Não invente
-  clips de mob: só registre `EntityFinisherClip` quando o asset existir. Chefe personalizado (Etapa 4.11) = ficha em
-  `boss.Bosses` (exclusivas + condições); não registre chefe sem aprovação do dono. Chefe = tag `c:bosses` ou `respectcraft:bosses`;
-  `BossDefeatEvent` sai no máximo uma vez por chefe e **ninguém concede recompensa** até as regras serem pedidas.
-- **Custom Rig Framework (Etapa 4.12):** compatibilidade de rig é **explícita** (binding declarado + validador);
-  nomes de bones iguais nunca bastam, sem retargeting. Resolução do clip de um mob: `entityClips` da finalização (tipo)
-  → `clip_overrides` do binding → clip da família (`FinisherRigs.Clip`) → parado; requisito `requiresClip` recusa o
-  parado **antes** da cena (com a mensagem do motivo). Requisitos por tipo, tag, família, capacidades e papel em
-  `FinisherRigs.Requirement`; o sorteio só oferece o que `FinisherEligibility` aceita. Rig **não** é classificação de
-  gameplay: a regra de chefes (tags) vale igual para entidades com rig. Partes só por `RigVisuals` (instruções de
-  timeline `rig:hide:<parte>`, `rig:show:<parte>`, `rig:reset`, agendadas pelo relógio da sessão), snapshot no início e
-  restauração em `release` (concluída, cancelada, golpe recusado); nunca gravadas no save. Sockets no servidor só em
-  pose de repouso (efeitos/alinhamento, nunca dano); pose animada só no cliente. Observador que começa a rastrear um
-  participante no meio da cena recebe o gatilho GeckoLib do clip (`FinisherTestMechanic.onStartTracking`). Manifestos
-  ficam no jar (lidos por `getResourceAsStream`, como `GeoFxKeyframes`); família/binding nova = manifesto + uma linha em
-  `Rigs.bootstrap()`. Os manequins `dev_rig_mannequin_a/b` e a cena `respectcraft:dev/rig_peel_demo` são **fixtures**
-  (sem spawn natural, ovo, drop ou progressão; a cena fica fora do catálogo). Não crie frutas, texturas/animações
-  artísticas nem finalizações exclusivas delas sem pedido. Assets da família/fixtures são gerados por
-  `tools/rigkit/make_assets.py` (protegido por hash, como o exportador do jogador).
-- **Morango (Etapa 4.13.1):** `respectcraft:strawberry` (`entity.fruit.StrawberryEntity`, base comum
-  `entity.rig.CustomRigMob`, a mesma dos manequins) é o primeiro mob de gameplay da família, feito **fora** do
-  repositório: `geo/entity/strawberry.geo.json`, `textures/entity/strawberry.png` e o binding
-  `rigs/entities/strawberry.json` são os arquivos do artista **sem regeneração** (fonte em
-  `model_sources/rig/strawberry/`, com `strawberry_visual_states.md`); não os passe pelo `make_assets.py`. No binding só
-  `animation_file` + `clip_overrides` foram acrescentados (4.13.3, pedido do dono). Papel: **vítima** (nunca executor).
-  **Etapa 4.13.3:** NPC neutro (`FruitMob`: passeia, olha, revida quem o fere com 2 de dano, larga o alvo perdido; golpes
-  desligados durante uma cena), 12 HP, 3–5 XP, sem drops; spawn natural **só** em `minecraft:plains` e
-  `minecraft:savanna` (biome modifier `neoforge/biome_modifier/strawberry_spawns.json`, peso 5, grupo 1–2, CREATURE);
-  nascidos pelo mundo somem longe dos jogadores, ovo/`/summon` ficam persistentes. Cinco finalizações exclusivas
-  (`FruitFinishers`: `strawberry_crusher`, `fruit_punch`, `ground_smasher`, `shut_up`, `strawberry_blender`); clips do
-  jogador em `animations/player/respectcraft_authored_scenes.animation.json` e do morango em
-  `animations/entity/strawberry.animation.json`, gerados **só** por `tools/scenekit/strawberry_finishers.py --install`
-  a partir de `model_sources/rig/strawberry/finishers/` (conferido no CI com `--check`; não edite os clips à mão).
-  Música `respectcraft:entity.strawberry.music` (OGG mono de `model_sources/sounds/strawberry_music.mp3`), tocada só no
-  cliente por `FruitMusicClient` (loop preso à entidade, uma instância por fruta, limite/volume/desligar em
-  `respectcraft-fruits-client.toml`); o servidor só liga o corte seco (`FruitMob.setMusicSilenced`, dado sincronizado,
-  nunca salvo) no `Finishers.EVENT_SILENCE` da cena e o devolve no cancelamento/fruta viva. Fruta nova = subclasse de
-  `FruitMob` + binding + som + pool, sem sistema paralelo. **Reprodução entre frutas** é decisão futura (roadmap): não
-  implemente. Expressões são partes do binding: trocar de
-  expressão = esconder `face_normal` + mostrar um olho, `brows_panic` e uma boca (exclusões e estados no
-  `strawberry_visual_states.md`, conferidos no `RigSelfTest`); no meio de uma cena de destruição troque por
-  `hide/show` explícitos — `rig:reset` devolve **todas** as partes (casca, folhas) ao padrão. `shell` cobre cabeça e
-  torso juntos (descascar só um exige parte nova no contrato da família; não duplique bones em partes do binding).
-- **Finisher Scene Authoring Kit (Etapa 4.13.2):** projeto conjunto só para autoria; a geometria conjunta nunca vai
-  para o jogo e os modelos de origem só são lidos. Palco = referencial do executor (jogador: 1 bloco = 17,0667 px pelo
-  15/16 do `PlayerRenderer`; CustomRig: 16/`render_scale`), distância como `FinisherParticipants.stageDistance`;
-  `STAGE_*` são grupos de palco (`export: false`; `STAGE_VICTIM_SCALE` tem um keyframe constante de calibração) e
-  animá-los é `ERROR` (a sessão não move entidades). O split preserva os keyframes do *Export Animations* do plugin
-  (sem segunda conversão de eixos; `--bbmodel` só para lineares/easing, o resto vira `ERROR`), nunca descarta nada em
-  silêncio e exige dono em cada linha da timeline (`@attacker`/`@victim`/`@scene`; eventos = os que o engine já
-  entende: `hit`, `fall`, `shake`, `fov`, `sound`, `camera`, `execute` só no fim, `rig:`/`calamidade:` só em CustomRig).
-  Eventos de jogador viram linhas Java no relatório (não são keyframes). Clips de jogador vão para arquivos próprios
-  (`respectcraft_dev_scenes`/`respectcraft_authored_scenes`), nunca para a biblioteca de combate; `--install` recusa
-  arquivos de outros geradores, fontes e arquivos editados fora do kit. Não regenere o binding/geo/png do morango:
-  dar um clip ao morango (`animation_file` + `clip_overrides`) é decisão do dono.
-- **Inventário de relíquias e pacotes (Etapa 4.17):** a seção Relics do menu K (`client.holo.RelicsView`, `wide()`)
-  tem três encaixes, cofre em grade (células vazias até a capacidade, duplicatas = cópias independentes, filtros/ordem/
-  raridade, rolagem própria, só as linhas visíveis), vitrine 3D (`HoloView.draw3D` → `Holo3D.model`, mesmo
-  `RelicModelPainter` do corpo, fallback para o sprite) e informação em camadas com comparação lado a lado. A view
-  **nunca** conhece uma relíquia pelo id: tudo vem da definição (`icon_texture`, `showcase`, `design`, elementos). Relíquia
-  nova = dados (ou pacote pelo `tools/relic/import_pack.py`), sem tocar em view ou renderer. Pacote = `data/<ns>/relics/
-  packs/<id>.json` listado em `index.json` (`packs`), desligável em `respectcraft-relics-startup.toml`
-  (`disabled_packs`, STARTUP: reinício); desligado, as cópias salvas ficam **intactas** como tipo desconhecido e voltam
-  ao religar. A Experimental Relic Collection (`respectcraft:experimental/*`) é `dev_only`, fora de loot de
-  sobrevivência; `design.status` diz `functional`/`prototype`/`placeholder` (placeholder = só visual/stats, a UI avisa).
-  Os arquivos do pacote são **gerados** pelo importador a partir de `relic_packs/experimental/` (fonte entregue em
-  `source/`, intocada; `--check` no CI; não edite os gerados à mão). Âncoras novas (`left/right_waist`, `face`,
-  `float_*_shoulder`) e seus pontos ficam só em `RelicAnchor` (o importador lê a mesma tabela). Comandos de dev
-  (`givepack`, `giveall`, `populate`, `demo`, `combo`, `look`, `assets`, `clear`) exigem permissão 2.
-- **Relíquias (Relic Framework):** servidor autoritativo em `RelicService` (cliente só pede por id único da cópia). Rolagens
-  nascem da semente mecânica na geração (`RelicRng`, só `SplittableRandom`) e **nunca** são sorteadas de novo (equipar,
-  mover, logout, reinício, dimensão, menu K); versão nova da definição só completa stats novos (`RelicMigration`).
-  Origem = texto de dígitos (lore, até 64, zeros à esquerda preservados; não é dimensão). Raridade, qualidade intrínseca,
-  progressão e especialização são eixos separados. **No máximo oito equipadas: 3 primárias (slots 0–2, I–III) + 5
-  secundárias (3–7, i–v)** (Etapa 4.18.0, não configurável); guardadas não têm efeito; nada é
-  apagado em silêncio (recusa com mensagem; acervo mantido na morte; tipo desconhecido fica intacto). Modificadores
-  `respectcraft:relic/...` transitórios. Visual: elemento vai para o próprio âncora (slot não decide o lugar), segue as
-  partes do `PlayerModel`, tingimento por máscara × cor da semente cosmética (nunca PNG por cópia), conflito de âncora
-  nunca afeta a jogabilidade. Protótipos `respectcraft:dev/*` são **só de desenvolvimento** (`dev_only`, sem loot de
-  sobrevivência); não distribua relíquias nem crie artefatos de franquias sem pedido. Curios/OctoLib não são dependências.
-- **Relic Equipment Expansion (Etapa 4.18.0):** elegibilidade (`equip`: primary/secondary/both/none ou objeto com
-  `stacking`/`conditions` por categoria) é **separada** da classificação de material (`kind`: complete,
-  functional_material, fragment, crafting_material, fusion_catalyst); `crafting_material` nunca equipa nem tem
-  habilidade (o Codec recusa). `unique` vale para o equipamento inteiro; outras políticas contam por categoria; efeitos
-  agrupados por (definição, categoria); Equip automático (`RelicRules.autoSlot`) pula a categoria no limite. **Acervo
-  exclusivo:** sem deposit/withdraw; `RelicItem.inventoryTick` absorve pilhas do inventário para o cofre
-  (`RelicService.absorb`), cofre cheio = fila `pending` persistida (nunca apagada, entra sozinha); identidade repetida
-  ganha id novo (rolagens intactas). `RelicLoadout` formato 2 (`format`, `visibility`, `conflict`, `pending`); saves da
-  4.17.1 abrem com as 3 equipadas em I–III; migração no login (`RelicService.migrateLoadout`, idempotente).
-  Visibilidade (global/categoria/slot) e modo de conflito são do **dono**, filtrados no servidor antes do `VisualSync`;
-  nunca mudam a jogabilidade (`RelicService.equipped(loadout)` ignora o visual) e o pulso de combate de relíquia
-  escondida vira faísca. Cinco teclas: a N-ésima equipada com ativa (`RelicRules.slotForKey`). `material` (tags/set) é
-  só ponto de extensão (Forge/fusão futuras): não implemente receitas. Fixtures `respectcraft:dev/materials/*`.
+- **Authoritative server.** The roulette roll, skill purchases, needs effects, finishers,
+  damage and the defeat counter happen only on the server. The client only sends the intent and displays caches.
+- **Side separation.** Nothing outside `client` imports `net.minecraft.client.*`. Server→client handlers are
+  registered through **lambdas** that call the client class (do not swap them for a method reference).
+- **One owner per piece of data.** Profile only via `ProfileService`; consumables and their effects only via `ConsumableService`; displayed status only via `StatusProviders`; animations only via
+  `PlayerAnimationService`; appearance only via `CharacterAppearanceService`; relics only via `RelicService`.
+  Do not create parallel systems for something that already exists — extend the existing one.
+- **No world state in `static`.** Statics only for client visual caches, cleared on logout.
+- **Multiplayer sync:** login, respawn, dimension change, `StartTracking` and when the value changes. Never
+  every tick. Animations switch on the server clock (`PlayerAnimationState.at`); do not send one packet per clip.
+- **Attribute modifiers** of the mod are transient (`respectcraft:stat/...`) and re-applied by
+  `SkillService.refreshModifiers`; never write them to the save.
+- **Roulette:** rolls only the Element and attributes on the server (the 8 origins with `BirthOrigin` bonuses are
+  legacy); at most **1** reroll (`CharacterProfile.canReroll`), which resets skills, refunds the points and
+  rolls the Element and attributes again. Continue sends `BirthConfirmRequest` and discards the remaining reroll (`birthConfirmed`). The screen only
+  presents the result. Every `BirthRollRequest` (with the expected `rollCount` and a `requestId`) receives a
+  `BirthRollReply` with the same `requestId`; never drop a request silently. An exception on the server becomes an
+  `ERROR` reply (nothing saved) or `ROLLED` (already saved), logging the `requestId`, without the whole profile (Stage 4.8.2).
+  Roll generator: only `BirthRoulette.newRandom()` (`SplittableRandom`, module `java.base`). **Never**
+  `RandomGenerator.of("...")` with a named algorithm: it requires the optional module `jdk.random`, missing from some launcher
+  runtimes (confirmed cause of the roulette ERROR/timeout).
+- **Separate concepts:** **attributes** (`CharacterAttribute`: Strength, Agility, Vigor, Intelligence,
+  Charisma, Luck — they come from the roll; old profiles include the legacy origin bonus), **Element** (rolled).
+  Charisma has no universal modifier: its effect comes from each skill's scaling (Stage 4.16.2).
+- **No Birth Traits or body in the roll (Stage 4.14.1):** the Core does not roll traits; the `birth_traits` field of
+  old saves is ignored by the Codec (discarded on the next save, without rolling anything new). The Character
+  Creator's body does **not** take part in the roll: every Element is available to any body and changing the appearance never
+  touches the profile (`CharacterAppearanceService` does not call `ProfileService`). Do not reintroduce traits, eligibility by
+  sex/body or creator ↔ profile coupling in the Core (they belong to the addon, if it wants them).
+- **Elements (Stage 4.14):** the roulette rolls an `Element` (previously: Specialities). Rarity first (`ElementRarity`:
+  Common 41.5 · Uncommon 25 · Rare 20 · Epic 10 · Legendary 3 · **Mythic** 0.5%; Mythic is the former BONER, same chance;
+  the id `boner` is only read as an alias), then one of its Elements, uniformly (`ElementRoll`); exact chances in thousandths
+  (`ElementOdds`, SERVER config `respectcraft-element-server.toml`); a rarity with no Element yields `NO_ELEMENT_IN_RARITY`,
+  it **never redistributes**. The Core's 18: Common Fire/Water/Earth/Ice · Uncommon Lightning (natural electricity,
+  speed, discharges)/Crystal/Poison · Rare Blood/Redstone (technological energy, circuits, devices, territorial
+  control)/Light · Epic Sculk/Wither/Ender · Legendary Shadow/Gravity/Dragon · Mythic Void/Time. **No fixed list:**
+  the roll reads `Elements.catalog()`, built from the registry; addons call `Elements.register(Element.of("ns:id", raridade,
+  cor))` in the mod constructor, on both sides. Full ids (`respectcraft:fire`) saved in `birth_element`/
+  `current_element`; name/description in `element.<ns>.<path>`; provisional icon = the Element's colour. Elements **have no
+  skills, perks or effects yet** (they will come through the skill infrastructure; do not implement without a request).
+  Profiles with a legacy social origin keep it. Forced rarity only via `/respectcraft admin roulette <player> <rarity>`.
+- **Core Rebirth migration (`profile.CoreRebirthMigration`, when the Codec reads, idempotent):** old Speciality →
+  `element_migration` = old rarity; on login `ProfileService.resolveElementMigration` rolls an Element **of the same
+  rarity** (nothing else changes; failure = stays pending, never breaks the login). Removed skills
+  (`bexiga_de_aco`, `intestino_preso`) are dropped and their cost is refunded in points. Traits (`birth_traits`) are discarded
+  (4.14.1). The `birth_speciality`/`current_speciality` fields are read only. The `respectcraft:needs` attachment
+  (Emotion, 4.16.1) is a tombstone: it reads and discards the old save, never writes.
+- **Roulette wheel (Stage 4.7.1):** six **equal** slices (`RouletteLayout`, visual only; size is not the chance).
+  The real chances go from server to client (`GameplayNetworking.ElementOddsSync`: login, before each
+  `BirthRollReply` and when the config reloads) and the screen writes them on each slice, in the wheel tooltip and on the
+  result seal (`ProfileClientCache.odds()`). The client never sends chances. The wheel always stops on the profile's rarity.
+- **Rig/render:** do not cancel `RenderPlayerEvent.Pre` or draw the player outside the vanilla renderer. In
+  `PlayerRigModel.compose` keep `GeoBone::resetStateChanges` at the end. New body piece = `BodyLayerDefinition`
+  (do not create a `RenderLayer` per piece). Do not change the account skin texture. **Skin and Face were removed from the creator
+  (Stage 4.8.4-C):** the server always saves "account" skin/face (`withAccountSkinAndFace`) and
+  `customSkinTone()/customFace()` are always false (old values remain valid in the packet, they just do not show).
+  Do not reintroduce these options without a request.
+- **Two-participant scenes:** one `FULL_BODY` clip per participant, same length, started by
+  `playTogether`; world position belongs to the session, keyframes only with offsets that return to zero.
+- **Multiple rigs (Stage 4.8):** each participant resolves its own clip (`FinisherParticipants.resolve`): player →
+  `PlayerAnimationDef`; mob/boss → `EntityFinisherClip` (controller and trigger animation of its **own** rig,
+  `triggerAnim` on the same tick) or still. Never a universal controller or player bones on a mob. Every session
+  needs a player (mob × mob is refused). The mob is held without writing anything to the entity (no `NoAI`). Do not invent
+  mob clips: only register `EntityFinisherClip` when the asset exists. Custom boss (Stage 4.11) = entry in
+  `boss.Bosses` (exclusives + conditions); do not register a boss without the owner's approval. Boss = tag `c:bosses` or `respectcraft:bosses`;
+  `BossDefeatEvent` fires at most once per boss and **nobody grants a reward** until the rules are requested.
+- **Custom Rig Framework (Stage 4.12):** rig compatibility is **explicit** (declared binding + validator);
+  matching bone names are never enough, no retargeting. Resolving a mob's clip: the finisher's `entityClips` (type)
+  → the binding's `clip_overrides` → the family clip (`FinisherRigs.Clip`) → still; the `requiresClip` requirement refuses the
+  still option **before** the scene (with the reason message). Requirements by type, tag, family, capabilities and role in
+  `FinisherRigs.Requirement`; the roll only offers what `FinisherEligibility` accepts. A rig is **not** a gameplay
+  classification: the boss rule (tags) applies equally to entities with a rig. Parts only via `RigVisuals` (timeline
+  instructions `rig:hide:<part>`, `rig:show:<part>`, `rig:reset`, scheduled by the session clock), snapshot at the start and
+  restoration on `release` (completed, cancelled, blow refused); never written to the save. Server-side sockets only in
+  rest pose (effects/alignment, never damage); animated pose only on the client. An observer that starts tracking a
+  participant mid-scene receives the clip's GeckoLib trigger (`FinisherTestMechanic.onStartTracking`). Manifests
+  live in the jar (read via `getResourceAsStream`, like `GeoFxKeyframes`); new family/binding = manifest + one line in
+  `Rigs.bootstrap()`. The mannequins `dev_rig_mannequin_a/b` and the scene `respectcraft:dev/rig_peel_demo` are **fixtures**
+  (no natural spawn, egg, drop or progression; the scene stays out of the catalog). Do not create fruits, artistic
+  textures/animations or exclusive finishers for them without a request. Family/fixture assets are generated by
+  `tools/rigkit/make_assets.py` (hash-protected, like the player exporter).
+- **Strawberry (Stage 4.13.1):** `respectcraft:strawberry` (`entity.fruit.StrawberryEntity`, common base
+  `entity.rig.CustomRigMob`, the same as the mannequins) is the family's first gameplay mob, made **outside** the
+  repository: `geo/entity/strawberry.geo.json`, `textures/entity/strawberry.png` and the binding
+  `rigs/entities/strawberry.json` are the artist's files **without regeneration** (source in
+  `model_sources/rig/strawberry/`, with `strawberry_visual_states.md`); do not run them through `make_assets.py`. In the binding only
+  `animation_file` + `clip_overrides` were added (4.13.3, at the owner's request). Role: **victim** (never executor).
+  **Stage 4.13.3:** neutral NPC (`FruitMob`: wanders, looks around, strikes back at whoever hurts it with 2 damage, drops a lost target; attacks
+  disabled during a scene), 12 HP, 3–5 XP, no drops; natural spawn **only** in `minecraft:plains` and
+  `minecraft:savanna` (biome modifier `neoforge/biome_modifier/strawberry_spawns.json`, weight 5, group 1–2, CREATURE);
+  ones spawned in the world despawn far from players, egg/`/summon` ones stay persistent. Five exclusive finishers
+  (`FruitFinishers`: `strawberry_crusher`, `fruit_punch`, `ground_smasher`, `shut_up`, `strawberry_blender`); player
+  clips in `animations/player/respectcraft_authored_scenes.animation.json` and strawberry clips in
+  `animations/entity/strawberry.animation.json`, generated **only** by `tools/scenekit/strawberry_finishers.py --install`
+  from `model_sources/rig/strawberry/finishers/` (checked in CI with `--check`; do not edit the clips by hand).
+  Music `respectcraft:entity.strawberry.music` (mono OGG from `model_sources/sounds/strawberry_music.mp3`), played only on the
+  client by `FruitMusicClient` (loop bound to the entity, one instance per fruit, limit/volume/off switch in
+  `respectcraft-fruits-client.toml`); the server only turns on the hard cut (`FruitMob.setMusicSilenced`, synced data,
+  never saved) at the scene's `Finishers.EVENT_SILENCE` and turns it back off on cancellation/fruit still alive. New fruit = subclass of
+  `FruitMob` + binding + sound + pool, no parallel system. **Breeding between fruits** is a future decision (roadmap): do not
+  implement it. Expressions are binding parts: changing
+  expression = hide `face_normal` + show one eye, `brows_panic` and one mouth (exclusions and states in
+  `strawberry_visual_states.md`, checked in the `RigSelfTest`); in the middle of a destruction scene switch with
+  explicit `hide/show` — `rig:reset` returns **all** parts (peel, leaves) to the default. `shell` covers head and
+  torso together (peeling only one requires a new part in the family contract; do not duplicate bones in binding parts).
+- **Finisher Scene Authoring Kit (Stage 4.13.2):** joint project for authoring only; the joint geometry never goes
+  into the game and the source models are only read. Stage = the executor's frame of reference (player: 1 block = 17.0667 px from the
+  15/16 of the `PlayerRenderer`; CustomRig: 16/`render_scale`), distance as `FinisherParticipants.stageDistance`;
+  `STAGE_*` are stage groups (`export: false`; `STAGE_VICTIM_SCALE` has a constant calibration keyframe) and
+  animating them is an `ERROR` (the session does not move entities). The split preserves the keyframes from the plugin's *Export Animations*
+  (no second axis conversion; `--bbmodel` only for linear/easing, the rest becomes `ERROR`), never discards anything
+  silently and requires an owner on every timeline line (`@attacker`/`@victim`/`@scene`; events = those the engine already
+  understands: `hit`, `fall`, `shake`, `fov`, `sound`, `camera`, `execute` only at the end, `rig:`/`calamidade:` only on CustomRig).
+  Player events become Java lines in the report (they are not keyframes). Player clips go to their own files
+  (`respectcraft_dev_scenes`/`respectcraft_authored_scenes`), never to the combat library; `--install` refuses
+  files from other generators, sources and files edited outside the kit. Do not regenerate the strawberry's binding/geo/png:
+  giving the strawberry a clip (`animation_file` + `clip_overrides`) is the owner's decision.
+- **Relic inventory and packs (Stage 4.17):** the Relics section of the K menu (`client.holo.RelicsView`, `wide()`)
+  has three slots, a grid vault (empty cells up to capacity, duplicates = independent copies, filters/order/
+  rarity, its own scrolling, only the visible rows), a 3D showcase (`HoloView.draw3D` → `Holo3D.model`, the same
+  `RelicModelPainter` as the body, falling back to the sprite) and layered information with side-by-side comparison. The view
+  **never** knows a relic by its id: everything comes from the definition (`icon_texture`, `showcase`, `design`, elements). New
+  relic = data (or a pack via `tools/relic/import_pack.py`), without touching a view or renderer. Pack = `data/<ns>/relics/
+  packs/<id>.json` listed in `index.json` (`packs`), can be disabled in `respectcraft-relics-startup.toml`
+  (`disabled_packs`, STARTUP: restart); when disabled, saved copies stay **intact** as an unknown type and come back
+  when it is re-enabled. The Experimental Relic Collection (`respectcraft:experimental/*`) is `dev_only`, outside survival
+  loot; `design.status` says `functional`/`prototype`/`placeholder` (placeholder = visual/stats only, the UI warns about it).
+  The pack's files are **generated** by the importer from `relic_packs/experimental/` (source delivered in
+  `source/`, untouched; `--check` in CI; do not edit the generated files by hand). New anchors (`left/right_waist`, `face`,
+  `float_*_shoulder`) and their points live only in `RelicAnchor` (the importer reads the same table). Dev commands
+  (`givepack`, `giveall`, `populate`, `demo`, `combo`, `look`, `assets`, `clear`) require permission level 2.
+- **Relics (Relic Framework):** authoritative server in `RelicService` (the client only requests by the copy's unique id). Rolls
+  are born from the mechanical seed at generation (`RelicRng`, `SplittableRandom` only) and are **never** rerolled (equip,
+  move, logout, restart, dimension, K menu); a new version of the definition only fills in new stats (`RelicMigration`).
+  Origin = digit string (lore, up to 64, leading zeros preserved; it is not a dimension). Rarity, intrinsic quality,
+  progression and specialization are separate axes. **At most eight equipped: 3 primary (slots 0–2, I–III) + 5
+  secondary (3–7, i–v)** (Stage 4.18.0, not configurable); stored ones have no effect; nothing is
+  deleted silently (refusal with a message; collection kept on death; unknown type stays intact). Modifiers
+  `respectcraft:relic/...` are transient. Visual: each element goes to its own anchor (the slot does not decide the place), follows the
+  `PlayerModel` parts, tinting by mask × cosmetic seed colour (never a PNG per copy), anchor conflicts
+  never affect gameplay. The `respectcraft:dev/*` prototypes are **development only** (`dev_only`, no survival
+  loot); do not distribute relics or create franchise artefacts without a request. Curios/OctoLib are not dependencies.
+- **Relic Equipment Expansion (Stage 4.18.0):** eligibility (`equip`: primary/secondary/both/none or an object with
+  `stacking`/`conditions` per category) is **separate** from the material classification (`kind`: complete,
+  functional_material, fragment, crafting_material, fusion_catalyst); `crafting_material` never equips and never has an
+  ability (the Codec refuses it). `unique` applies to the whole equipment; other policies count per category; effects
+  grouped by (definition, category); automatic Equip (`RelicRules.autoSlot`) skips a category at its limit. **Exclusive
+  collection:** no deposit/withdraw; `RelicItem.inventoryTick` absorbs inventory stacks into the vault
+  (`RelicService.absorb`), full vault = persisted `pending` queue (never deleted, goes in on its own); a repeated identity
+  gets a new id (rolls intact). `RelicLoadout` format 2 (`format`, `visibility`, `conflict`, `pending`); saves from
+  4.17.1 open with the 3 equipped in I–III; migration on login (`RelicService.migrateLoadout`, idempotent).
+  Visibility (global/category/slot) and conflict mode belong to the **owner**, filtered on the server before the `VisualSync`;
+  they never change gameplay (`RelicService.equipped(loadout)` ignores the visual) and the combat pulse of a hidden
+  relic becomes a spark. Five keys: the N-th equipped relic with an active ability (`RelicRules.slotForKey`). `material` (tags/set) is
+  only an extension point (future Forge/fusion): do not implement recipes. Fixtures `respectcraft:dev/materials/*`.
   Handoff 4.18.0.
-- **Relic Mastery & Progression (Etapa 4.18.1, consolidada na `main` pela 4.18.1.1, sem release):** progresso é **por cópia** (`RelicInstance.xp` +
-  `specializations`; nível, patente, estágio e desbloqueios são derivados, nunca gravados). Curvas `geometric|linear|table`
-  limitadas (`max_level` ≤ 100, XP total ≤ 1e9). XP só de fontes que a definição declara e só para as cópias **equipadas**
-  que as declaram (`RelicService.awardSource`; nunca todas as equipadas); anti-farm em `RelicProgression.award` (intervalo,
-  tetos por minuto/hora gravados na cópia, teto por alvo em `RelicTargetMemory` — gravada no jogador, attachment
-  `respectcraft:relic_xp_guard`, chave pelo id da cópia, 64 entradas/1 h —, spawner, AFK, portões, nível máximo) +
-  `RelicService.xpRefusal` (si mesmo, aliados/domados, tag `respectcraft:no_relic_xp`, invulnerável, alvo em criativo) +
-  portador em criativo/espectador recusado (`GAME_MODE`; override só `creative_xp` no `respectcraft-relics-server.toml`) +
-  `relicDamageDepth`. XP de evento sincroniza só os encaixes (`EquippedSync`, nunca o cofre a cada golpe; mudança de
-  cofre/atributos/ação = `LoadoutSync`). Nada de contador global nem varredura de entidades. Requisitos de habilidade (`requires`) valem em
-  **toda** ativação no servidor; a tecla usa as ativas liberadas (layout de cinco teclas inalterado). Especialização =
-  escolha explícita no servidor, um caminho por tier, sem economia de respec (só reset de admin). Ordem do valor efetivo
-  só em `RelicMath.effective` (rolagem → progresso → escala canônica → condições → sinergias → limites/arredondamento);
-  cliente nunca recalcula. Escala por atributo só pelo `scaling` (dono `RELIC`, limites obrigatórios). Ativas fixam
-  valores na ativação; passivas dinâmicas pelo `ScalingCache`. Estágio visual só apresentação (`VisualEntry.stage`, depois
-  do filtro de visibilidade). Transferência/duplicatas: só `RelicTransfer.plan`/`RelicRequirement` (leitura); nada consome.
-  Fixtures `respectcraft:dev/mastery/*` (pacote `mastery_dev`) são provisórias: nenhum código as conhece pelo id. Handoff
-  `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md` (seção 11 = hardening 4.18.1.1, medições, contratos da 4.18.2).
-  Placeholders só (4.18.2–4.18.4): nada de assets finais, franquias ou coleções.
-- **Arcane Forge (Etapa 4.18.2, bancada física):** bloco 1×2 `respectcraft:arcane_forge` (padrão da Rifter, sem
-  acoplamento). O block entity é só **apresentação** (fase `ForgePhase`, `serial`, operador transitório): nunca guarda
-  relíquias, progresso nem seleção. Receitas = dados `data/<ns>/arcane_forge/` (`index.json`); nada universal (razão de XP,
-  consumo por ingrediente, herança de rolagens/XP/especialização, fixos, pesos, rolagem nova só se a receita pedir).
-  `ForgePlanner` puro e determinístico (semente do `serial` do diário + receita + ids/sementes); `ForgeService` é o único
-  dono da Forge e `RelicService.applyForge` a única escrita no acervo, num tick, com o diário `respectcraft:arcane_forge`
-  (duplicata = uma saída). Seleção = ids das cópias do próprio acervo (sem inventário na bancada). Protegida nunca é
-  consumida, equipada só com `allow_equipped`, evolução preserva identidade e rolagens, prévia nunca muda nada. Só na
-  bancada (menu aberto, até 6 blocos): o menu K **não** forja. Interrupção antes da confirmação só cancela; depois, o
-  resultado já está no acervo. Modelo/animações/texturas são placeholders de `tools/forge/make_placeholder_assets.py`
-  (`--check` no CI); fases e âncoras `fx_*` são ganchos da 4.18.3 (sem Calamidade). Handoff
+- **Relic Mastery & Progression (Stage 4.18.1, consolidated on `main` by 4.18.1.1, no release):** progress is **per copy** (`RelicInstance.xp` +
+  `specializations`; level, rank, stage and unlocks are derived, never saved). Curves `geometric|linear|table`
+  bounded (`max_level` ≤ 100, total XP ≤ 1e9). XP only from sources the definition declares and only for the **equipped** copies
+  that declare them (`RelicService.awardSource`; never all equipped ones); anti-farm in `RelicProgression.award` (interval,
+  per-minute/per-hour caps saved on the copy, per-target cap in `RelicTargetMemory` — saved on the player, attachment
+  `respectcraft:relic_xp_guard`, keyed by the copy's id, 64 entries/1 h —, spawner, AFK, gates, max level) +
+  `RelicService.xpRefusal` (oneself, allies/tamed, tag `respectcraft:no_relic_xp`, invulnerable, target in creative) +
+  holder in creative/spectator refused (`GAME_MODE`; override only `creative_xp` in `respectcraft-relics-server.toml`) +
+  `relicDamageDepth`. Event XP syncs only the slots (`EquippedSync`, never the vault on every hit; a change to the
+  vault/attributes/action = `LoadoutSync`). No global counter and no entity scanning. Ability requirements (`requires`) apply on
+  **every** activation on the server; the key uses the unlocked actives (five-key layout unchanged). Specialization =
+  explicit choice on the server, one path per tier, no respec economy (admin reset only). The order of the effective value
+  only in `RelicMath.effective` (roll → progress → canonical scaling → conditions → synergies → limits/rounding);
+  the client never recalculates. Attribute scaling only through `scaling` (owner `RELIC`, limits required). Actives lock
+  values at activation; dynamic passives via the `ScalingCache`. Visual stage is presentation only (`VisualEntry.stage`, after
+  the visibility filter). Transfer/duplicates: only `RelicTransfer.plan`/`RelicRequirement` (read-only); nothing consumes.
+  Fixtures `respectcraft:dev/mastery/*` (pack `mastery_dev`) are provisional: no code knows them by id. Handoff
+  `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md` (section 11 = 4.18.1.1 hardening, measurements, 4.18.2 contracts).
+  Placeholders only (4.18.2–4.18.4): no final assets, franchises or collections.
+- **Arcane Forge (Stage 4.18.2, physical workbench):** 1×2 block `respectcraft:arcane_forge` (Rifter pattern, no
+  coupling). The block entity is **presentation** only (phase `ForgePhase`, `serial`, transient operator): it never stores
+  relics, progress or selection. Recipes = data `data/<ns>/arcane_forge/` (`index.json`); nothing universal (XP ratio,
+  per-ingredient consumption, inheritance of rolls/XP/specialization, fixed values, weights, a new roll only if the recipe asks for it).
+  `ForgePlanner` pure and deterministic (seed from the journal's `serial` + recipe + ids/seeds); `ForgeService` is the sole
+  owner of the Forge and `RelicService.applyForge` the only write to the collection, in one tick, with the journal `respectcraft:arcane_forge`
+  (duplicate = one output). Selection = ids of copies from the player's own collection (no inventory in the workbench). A protected relic is never
+  consumed, an equipped one only with `allow_equipped`, evolution preserves identity and rolls, the preview never changes anything. Only at the
+  workbench (menu open, within 6 blocks): the K menu does **not** forge. Interruption before confirmation only cancels; after it, the
+  result is already in the collection. Model/animations/textures are placeholders from `tools/forge/make_placeholder_assets.py`
+  (`--check` in CI); the `fx_*` phases and anchors are hooks for 4.18.3 (no Calamidade). Handoff
   `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`.
-- **Política de seleção de finalizações (Etapa 4.13.3, permanente):** `finisher.FinisherSelection` (regra pura, usada
-  por `Finishers.pickFor`), separada da compatibilidade técnica (`FinisherTargeting`/`FinisherEligibility`). **PLAYER:** só
-  comuns (`FinisherTargeting.Category.GENERIC`) com desbloqueio; consentimento/PvP/times como antes; o futuro seletor
-  Random/Preset/Manual (roadmap 4) escolhe dentro delas — não implemente o seletor sem pedido. **BOSS:** só a exclusiva
-  do chefe, nunca fallback. **MOB/NPC:** o servidor sorteia a cena completa; tipo com pool próprio
-  (`FinisherTargeting.npcExclusive(tipos)`) usa só ele, sem desbloqueio pessoal; sem pool, as comuns compatíveis com mob;
-  nada elegível = recusa antes de mexer no mundo. Exclusivas de NPC nunca contra jogador, chefe ou outro tipo e nunca no
-  loadout de PvP (`FinisherSelection.pvpLoadoutAllowed`). Cena só PvE pode ter `FinisherDef.victim() == null` (sem clip
-  PvP falso; só exclusiva de NPC) e eventos da vítima entidade em `entityVictimEvents` (quedas, `EVENT_SILENCE`),
-  disparados pelo relógio da sessão. Suco/sementes/lascas de fruta saem do `FinisherFx` (partículas vanilla com a cor de
-  `FruitMob.juice()`), sem framework de fluidos paralelo.
-- **Dimension Rifter (Phase 1):** servidor autoritativo em `RifterService` (o cliente só manda intenções com a posição
-  da bancada; tudo é revalidado: menu aberto, alcance, trava, limites de taxa, dados, requisitos). Consumo **só no
-  commit**: plano (`ItemTransaction`) → teleporte confirmado → itens tirados no mesmo tick; qualquer falha antes não
-  consome nem grava nada. O menu **não tem slots** (itens nunca entram na bancada). A fase da animação é do block entity
-  (pacote vanilla do BE + `serial`; nunca um pacote por clip); fases ocupadas não sobrevivem ao reinício. Preparação só
-  assíncrona (ticket `respectcraft_rift` + `getChunkNow`, tempo limite); nada de carga síncrona, plataformas ou blocos
-  colocados. Destinos são dados (`data/<ns>/rifter_destination/`, sem tipo de alvo que execute comando); segredos nunca
-  vão ao cliente antes da descoberta; nenhuma estatística inventada (ausente = Unknown). Time Warp é `sealed` (viagem só
-  pelo relógio). Sem registro de dimensão em tempo de execução (1.21.1 não suporta): procedurais e WorldForge seguem o
-  roadmap. Assets só por `tools/rifter/import_assets.py` (`--check` no CI; fontes intocadas em
-  `model_sources/block/dimension_rifter/` e `ui_kits/dimension_rifter_v1/source/`). A bancada nunca mexe na câmera.
-  Efeitos do Calamidade só pelo `RifterPresentationEvent` (Phase 6). Handoff `HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
-  **Phase 1.1 (0.6.0):** o valor do ticket é o **jogador** da sessão (vanilla funde tickets iguais; nunca use um valor
-  derivado do chunk); o refresh automático da tela tem limitador próprio (não consome o das ações); a metade de cima só
-  derruba o item com ferramenta que colhe a de baixo (`canHarvestBlock`), nunca pela atualização de vizinho;
-  `onServerStopping` encerra as sessões. `/respectcraft rifter verify` confere as quebras por jogador (mão 0 / picareta de
-  ferro 1). Matriz de validação e limitações: `HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`; roadmap das Phases 1–7 em
-  `docs/DIMENSION_RIFTER_ROADMAP.md` (trilha paralela: não invalida a 4.18.x).
-  **Phase 2 (Material Resonance, na `main` pelo PR #70, sem release):** materiais, arquétipos e famílias de bioma são **dados**
-  (`data/<ns>/rifter_material|rifter_archetype|rifter_biome_family/`); o resolvedor é puro e determinístico (mesma semente +
-  mesmos materiais + mesmos dados + mesma versão = mesmo perfil); o perfil resolvido é imutável, guardado uma vez por mundo
-  (`RiftProfileStore`) e **nunca** recalculado quando os dados mudam. Códigos: `PRC` = semente (combinada com materiais),
-  `RFT` = referência a um perfil guardado (só no mesmo mundo; nunca muda de sentido com os materiais); prefixos `PRC`/`RFT`
-  reservados. Pré-visualização é grátis e não sorteia de novo (a semente aleatória só avança no commit); materiais saem só
-  depois do perfil e do diário gravados. Gerador experimental: nível pré-registrado `respectcraft:rift_experimental`,
-  regiões de 2048 blocos (uma por perfil viajado, alocada na primeira viagem, nunca reciclada nesta fase); sem estruturas.
-  Toda propriedade declara o uso (gera / registrada `*` / reservada `°`); nunca apresente uma propriedade sem consumidor
-  como mecânica. Destinos `dev/gate_*` e `dev/resonance_vault` são fixtures (`dev_only`). Handoff
+- **Finisher selection policy (Stage 4.13.3, permanent):** `finisher.FinisherSelection` (pure rule, used
+  by `Finishers.pickFor`), separate from technical compatibility (`FinisherTargeting`/`FinisherEligibility`). **PLAYER:** only
+  common ones (`FinisherTargeting.Category.GENERIC`) that are unlocked; consent/PvP/teams as before; the future
+  Random/Preset/Manual selector (roadmap 4) chooses among them — do not implement the selector without a request. **BOSS:** only the boss's
+  exclusive one, never a fallback. **MOB/NPC:** the server rolls the complete scene; a type with its own pool
+  (`FinisherTargeting.npcExclusive(types)`) uses only that pool, without personal unlocks; with no pool, the common ones compatible with mobs;
+  nothing eligible = refusal before touching the world. NPC exclusives never against a player, a boss or another type and never in the
+  PvP loadout (`FinisherSelection.pvpLoadoutAllowed`). A PvE-only scene may have `FinisherDef.victim() == null` (no fake PvP
+  clip; NPC exclusive only) and events of the entity victim in `entityVictimEvents` (falls, `EVENT_SILENCE`),
+  fired by the session clock. Fruit juice/seeds/chips come out of `FinisherFx` (vanilla particles with the colour of
+  `FruitMob.juice()`), no parallel fluid framework.
+- **Dimension Rifter (Phase 1):** authoritative server in `RifterService` (the client only sends intents with the
+  workbench position; everything is revalidated: menu open, reach, lock, rate limits, data, requirements). Consumption **only at
+  commit**: plan (`ItemTransaction`) → teleport confirmed → items taken in the same tick; any failure before that
+  consumes and saves nothing. The menu **has no slots** (items never go into the workbench). The animation phase belongs to the block entity
+  (vanilla BE packet + `serial`; never one packet per clip); busy phases do not survive a restart. Preparation only
+  asynchronous (ticket `respectcraft_rift` + `getChunkNow`, timeout); no synchronous loading, platforms or placed
+  blocks. Destinations are data (`data/<ns>/rifter_destination/`, with no target type that runs a command); secrets never
+  reach the client before discovery; no invented statistics (missing = Unknown). Time Warp is `sealed` (travel only
+  by clock). No dimension registration at runtime (1.21.1 does not support it): procedural ones and WorldForge follow the
+  roadmap. Assets only via `tools/rifter/import_assets.py` (`--check` in CI; untouched sources in
+  `model_sources/block/dimension_rifter/` and `ui_kits/dimension_rifter_v1/source/`). The workbench never touches the camera.
+  Calamidade effects only via `RifterPresentationEvent` (Phase 6). Handoff `HANDOFF_DIMENSION_RIFTER_PHASE1.md`.
+  **Phase 1.1 (0.6.0):** the ticket value is the session's **player** (vanilla merges identical tickets; never use a value
+  derived from the chunk); the screen's automatic refresh has its own limiter (it does not consume the actions' one); the upper half only
+  drops the item with a tool that harvests the lower half (`canHarvestBlock`), never through a neighbour update;
+  `onServerStopping` ends the sessions. `/respectcraft rifter verify` checks the breaks per player (hand 0 / iron
+  pickaxe 1). Validation matrix and limitations: `docs/archive/pt/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`; roadmap of Phases 1–7 in
+  `docs/DIMENSION_RIFTER_ROADMAP.md` (parallel track: it does not invalidate 4.18.x).
+  **Phase 2 (Material Resonance, on `main` via PR #70, no release):** materials, archetypes and biome families are **data**
+  (`data/<ns>/rifter_material|rifter_archetype|rifter_biome_family/`); the resolver is pure and deterministic (same seed +
+  same materials + same data + same version = same profile); the resolved profile is immutable, stored once per world
+  (`RiftProfileStore`) and **never** recalculated when the data changes. Codes: `PRC` = seed (combined with materials),
+  `RFT` = reference to a stored profile (same world only; its meaning never changes with the materials); `PRC`/`RFT` prefixes
+  reserved. Preview is free and does not reroll (the random seed only advances at commit); materials are removed only
+  after the profile and the journal are saved. Experimental generator: pre-registered level `respectcraft:rift_experimental`,
+  2048-block regions (one per travelled profile, allocated on the first trip, never recycled in this phase); no structures.
+  Every property declares its usage (generates / recorded `*` / reserved `°`); never present a property with no consumer
+  as a mechanic. Destinations `dev/gate_*` and `dev/resonance_vault` are fixtures (`dev_only`). Handoff
   `HANDOFF_DIMENSION_RIFTER_PHASE2.md`.
-  **Phase 2.1 (hardening, na `main` pelo PR #70, sem release; Rifter pausada, Phase 3 não iniciada — direção provisória no roadmap):** destino procedural = lugar físico compartilhado; descoberta, autorização e
-  diário individuais. Isolamento só por `RiftIsolation` (região alocada, fora de quarentena e desbloqueada no diário do
-  jogador, até 900 blocos do centro; O(1) a cada 10 ticks + login/renascimento/chegada; pérola/coro cancelados; sem portal do
-  Nether; recuperação nunca mata nem tira itens; operador em criativo/espectador isento). Regiões só por `RiftRegionTable`
-  (slots atômicos lidos pelos workers; região livre pedida por chunk vira `TOUCHED` e nunca é alocada); nada é apagado ou
-  reciclado sozinho: entrada ilegível, duas entradas na mesma região ou algoritmo desconhecido = quarentena (viagem
-  recusada, o resto funciona); regiões com chunks no disco são reservadas ao carregar. Versão do resolvedor
-  (`GenerationProfile.VERSION` 2, foco de ressonância) é separada da do algoritmo de terreno (`RiftTerrain.ALGORITHM` 1,
-  gravada por região, impressões digitais fixas no `ResonanceSelfTest`): mudança que altera chunks = número novo, mantendo o
-  antigo. Diagnósticos `/respectcraft rifter regions [list]|isolation <jogador>|resonance survey|census`. Handoff
+  **Phase 2.1 (hardening, on `main` via PR #70, no release; Rifter paused, Phase 3 not started — provisional direction in the roadmap):** procedural destination = shared physical place; discovery, authorization and
+  journal are per player. Isolation only via `RiftIsolation` (allocated region, outside quarantine and unlocked in the player's
+  journal, within 900 blocks of the centre; O(1) every 10 ticks + login/respawn/arrival; pearl/chorus cancelled; no Nether
+  portal; recovery never kills or takes items; operator in creative/spectator exempt). Regions only via `RiftRegionTable`
+  (atomic slots read by the workers; a free region requested by a chunk becomes `TOUCHED` and is never allocated); nothing is deleted or
+  recycled on its own: an unreadable entry, two entries in the same region or an unknown algorithm = quarantine (travel
+  refused, the rest works); regions with chunks on disk are reserved on load. The resolver version
+  (`GenerationProfile.VERSION` 2, resonance focus) is separate from the terrain algorithm version (`RiftTerrain.ALGORITHM` 1,
+  saved per region, fixed fingerprints in the `ResonanceSelfTest`): a change that alters chunks = new number, keeping the
+  old one. Diagnostics `/respectcraft rifter regions [list]|isolation <player>|resonance survey|census`. Handoff
   `HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
-- **Câmera cinematográfica** segue o estado de animação sincronizado e restaura a perspectiva em qualquer saída.
-- **Regra permanente de chefes (Etapa 4.10.1):** chefes podem ser derrotados normalmente (dano comum, armas,
-  habilidades; nunca imunes à morte), mas **só a finalização exclusiva designada para aquele chefe pode executá-lo pelo
-  Finisher Engine. Finalizações comuns nunca executam chefes.** Regra em `FinisherTargeting` (campo
-  `FinisherDef.targeting()`, padrão `REGULAR`; `exclusiveTo(<tipo de entidade do chefe>)` só para o chefe daquele tipo e
-  nenhum outro alvo). A recusa é no servidor, em `FinisherTestMechanic.start`, **antes** de palco, animação, trava,
-  efeito ou dano — vale para o clique, o convite e o `/respectcraft admin finisher`. Chefe = `FinisherParticipants.Kind.BOSS`:
-  tag `c:bosses` **ou** `respectcraft:bosses` (dados; chefes futuros do mod e de outros mods sem `c:bosses` entram aí),
-  partes (`PartEntity`, ex.: Dragão do Fim) contam como a dona; nunca por vida, tamanho, nome ou barra. O sorteio
-  (`Finishers.pickFor`) só oferece o que pode executar o alvo; exclusiva nunca é sorteada contra mob/jogador. **Nenhum
-  chefe do RespectCraft nem finalização exclusiva existe ainda:** não crie chefes, ids, animações ou exclusivas
-  provisórias, não use Wither/Dragão como substitutos permanentes e não registre fixtures (as do `SelfTest` ficam fora do
-  catálogo). Desbloqueio por progressão (conquistas, Skill Trees), recompensas de execução e invocação de chefes são de
-  etapas futuras (plano no handoff 4.10.1).
-- **Execuções reais (Etapa 4.10.1):** a cena concluída termina com **um** golpe final (`FinisherExecution.execute`, em
-  `FinisherTestMechanic.complete`, depois de `release` e do `FinisherFx.end`): `LivingEntity.hurt` com o tipo de dano
-  `respectcraft:finisher_execution` causado pelo executor — morte normal do Minecraft (eventos, matador, loot e XP de
-  morte por jogador, estatísticas, conquistas, mensagem de morte), respeitando totem, invulnerabilidade/criativo, PvP do
-  servidor/times e mods de proteção (`AttackEntityEvent`). Nunca `discard()` nem vida forçada a zero. `SUCCESS` só com o
-  `LivingDeathEvent` da execução confirmado (LOWEST, não cancelado); dano recusado/vítima viva = `FAILED` (sem segunda
-  tentativa); qualquer interrupção = `CANCELLED` (sem golpe final). `FinisherSessionEvent.getOutcome()` carrega isso.
-  PvP desligado/times recusam o convite e o início. A sessão sai do mapa antes do golpe (idempotente). Jogador vítima
-  também morre (com consentimento do convite, como antes); se sobreviver, volta a recuperação caída de antes.
-  `BossDefeatEvent.Method.FINISHER` só para morte confirmada pelo golpe final de uma exclusiva do próprio chefe
-  (crédito em `persistentData` só durante o golpe).
-- **Servidor parando (Etapa 4.10.2):** o `/stop` desconecta sem `PlayerLoggedOutEvent`; por isso
-  `FinisherTestMechanic.onServerStopping` encerra toda sessão ativa por `abort` (`CANCELLED (server stopping)`, nunca
-  executa) e limpa convites, recuperações e cooldowns. Estado novo de finalização em `static` precisa ser limpo ali também.
-- **Efeitos de finalização (Etapa 4.10, Calamidade_Awakening):** só `fx.FinisherFx` começa/encerra efeitos de
-  finalização (não chame `Effects.start` para isso em outro lugar). `FinisherDef` sem `FinisherFxDef` = partículas
-  vanilla de antes (sons ficam no `FinisherTestMechanic` nos dois casos). Por sessão: um efeito **HERO** da cena
-  (timeline do tamanho da cena, no ponto da cena, `arrivingFrom` executor→vítima ou yaw da âncora); golpes (`EVENT_HIT`
-  1/2/3 → luz; + anel no chão a partir de 2; + impact frame só no 3) e quedas (`EVENT_FALL` → poeira e luz no chão)
-  nos **marcadores** da cena, que são os ticks dos eventos das animações; contra chefe (`c:bosses`), atmosfera. Fonte =
-  `EffectSource.player` do jogador participante (executor, senão vítima). Encerramento em `abort` (stop) e `complete`
-  (release, que cai para stop sem sustain): nada da cena fica ativo. **Nunca** `film`, conjurador nem `post.shake`
-  (câmera e tremor são da `CinematicCamera`). Sem ossos do GeckoLib: pontos pela âncora + deslocamentos no referencial
-  orientado. Passes próprios multiplicam por `post.screenEffects()`, não piscam sem `flashAllowed()` e não se mexem sem
-  `motionEffects()` (`FinisherFxRules.screenStrength`/`impactFrameInverts`). Estado da cena vive na sessão (`Scene`).
-  Keyframe `calamidade:<efeito>` em animação de mob só dispara por `GeoFxKeyframes.triggerAnim` no servidor (nunca por
-  handler de keyframe no cliente). `SkillEffect.Kind.VISUAL_FX` existe, mas nenhuma habilidade o usa e `SkillService`
-  não o aplica. Antes de usar algo novo do Calamidade/RimuLib, confira com `javap` no jar.
-- **Sem contador de derrotas (Etapa 4.18.0):** `DefeatCounter`, a plaqueta `DefeatCounterNameplate`, o pacote
-  `defeat_count_sync`, a fonte `respectcraft:defeat_icons` e `/respectcraft test defeats` saíram do Core (vão para um
-  addon, que conta pelo `FinisherSessionEvent.Completed` com `SUCCESS`). Não reintroduza. A chave
-  `respectcraft_special_defeats` é apagada do `persistentData` no login. Dano com `bypasses_invulnerability` (`/kill`,
-  vazio) a um participante cancela a cena e passa; outro dano é descartado. Vítima jogador que sobrevive ao golpe final
-  volta à recuperação caída (`FinisherRules.playerVictim`).
-- **Sem necessidades (Etapa 4.16.1):** Emoção, Hidratação e Energia saíram do Core (com `MOOD_BONUS`/`NEED_RATE`);
-  `cantil` e `rede` ficaram sem efeito (degraus da árvore). Na 4.16.2 a Lábia saiu (1 SP devolvido uma vez na leitura,
-  `CoreRebirthMigration`) e os seis consumíveis inertes saíram do registro (pilhas antigas viram itens vanilla por
-  `ModItems.RETIRED_ITEM_ALIASES`). Não reintroduza medidores, orbe na tela nem painel ao lado do inventário vanilla. Consumível
-  novo = entrada em `ConsumableEffects`. Pontos de habilidade por nível continuam no tick de `ConsumableService`.
-- **Body & Status (Etapa 4.16.1):** o painel nunca calcula por conta própria: passivas por `PassiveRules.activePassives`
-  (só efetivas, nos dois espaços; superadas e de Element trocado somem), descritas pela própria `PassiveDef.status`
-  com os mesmos auxiliares de `PassiveRules` que o dano usa; modificadores pela lista de `SkillService.modifiers` (a
-  mesma que `refreshModifiers` aplica); atributos/efeitos vanilla do jogador (no cliente só os atributos sincronizados).
-  Sem Fire fixo no painel. Mesmo tipo de dano: imunidade > absorção > resistência (`StatusRules.resolve`).
-- **Escala por atributos (Etapa 4.16.2):** só `scaling` calcula valores escalados; a fonte é a ficha
-  (`ScalingContext.of(profile)`), nunca atributos vanilla já modificados nem outro valor escalado (sem recursão). Cada
-  habilidade define as próprias regras (nenhuma relação atributo → propriedade fixa no Core). Ativas/finalizações fixam
-  os valores na ativação (`ScalingSnapshot`: `CastContext.scaling()`, sessão do `FinisherTestMechanic`); passivas e
-  modificadores leem `DYNAMIC` pelo `ScalingCache` (nunca por tick). O motor de ativas lê `COOLDOWN`/`RANGE`/`RADIUS`/
-  `MAX_TARGETS`; efeitos de atributo escalam por `SkillProperties.effect(i)` (`SkillService.effectAmount`); finalizações
-  por `FinisherScalingHooks` (só depois de `SUCCESS`). Menu K, Body & Status (`attribute_scaling`) e
-  `/respectcraft scaling` descrevem com `ScalingText` sobre a mesma avaliação. Propriedade com termos declara min/max.
-  Os números de Fire (`FireScaling`: Flame Burst, Ember Ward, Inferno Verdict) são validação, não balanceamento; Heat
-  Resistance (50%) e Flame Absorption não escalam.
-- **Visual do menu K (Etapa 4.15, Arcane Interface):** grafite + ouro envelhecido/bronze/prata, energia violeta pálida
-  discreta; nada de neon azul. Cor nova entra em `HoloStyle` (por papel), ornamento novo em `HoloCanvas`; nas views, prefira
-  os papéis do `HoloStyle` a ARGB solto. Runas (fonte vanilla `minecraft:alt`) são só decoração e somem no alto contraste. Sem shader/passada nova.
-  **4.15.1:** cada seção tem silhueta própria (`HoloSilhouette.Kind`) e usa a mesma forma nos próprios cartões; não volte
-  a uma moldura única para tudo. Forma nova = `Kind` + caso em `polygon` (o `SelfTest` confere todas). O contorno 3D lê
-  `HoloPanel.shape`. Ícones neutros que substituíram os do tema antigo (`textures/item/skilltree/` tome, scroll, prism,
-  skull, swords, shield, mask, mountain, dice) vêm de `tools/holo/make_icons.py`. Sprites do menu (`textures/gui/holo/`) são gerados por `tools/holo/make_sigils.py` (não edite os
-  PNG à mão). A placa da frente nunca fica mais baixa que `HoloSilhouette.minPlateHeight` (cobre a mira; senão a roda
-  vai para a hotbar e o arco para de girar).
-- **Arcane UI (Etapa 4.17.1):** o kit original fica intocado em `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` é
-  o **único** caminho para `textures/gui/arcane/` e `arcane/catalog.json` (limpeza de franja magenta, emendas, faixas de
-  animação próprias, pedestais/ícones que faltavam; `--check` no CI; não edite os gerados). Conceitos e atlas são
-  referência, nunca imagem de jogo. Famílias de tema são **dados** (`assets/<ns>/arcane/themes.json` + `themes/<id>.json`;
-  pacotes de recursos acrescentam famílias e mudam o mapa de seções); não duplique telas por tema. Desenho só por
-  `ArcaneDraw`: todo componente devolve `false` sem o kit/sprite e a view desenha a reserva procedural da 4.15 (o menu
-  funciona com o kit desligado, `arcaneSkin` na config). Camadas: atmosfera → sigilos (mantidos) → molduras/materiais →
-  conteúdo → ornamentos → sobreposições; ornamento nunca cobre controle; texto nunca na textura. As silhuetas por seção
-  (4.15.1) continuam: o kit entra dentro delas. WORLD = superfícies translúcidas, sem arte ilustrada grande, vitrine de
-  relíquias à **esquerda**; SCREEN = mais opaco, cantos/plataformas ilustrados, vitrine à **direita** (`RelicLayout`).
-  Faixas animadas com amostragem própria (`ArcaneAnimation`, sem `.mcmeta`), por tempo e com movimento reduzido.
-  Prateleira de favoritas na seção Relics **não** é tipo de equipamento (o framework tem os oito encaixes: placas primárias + faixa secundária, `RelicLayout.secondary`). A Arcane Forge (4.18.2)
-  tem tela própria na bancada (`client.forge.ArcaneForgeScreen`), não no menu K.
-- **Menu K holográfico (Etapas 4.8.1, 4.8.4-A, 4.8.4-B e 4.8.4-C):** desenho e clique/hover usam as mesmas matrizes do quadro
-  (`HoloPanel`); conteúdo novo entra numa `HoloView` desenhada com `HoloCanvas` (regiões registradas no desenho) e
-  vale para as duas cascas (`HoloMenu`). **Modo mundo (padrão):** nada de `Screen` nem entrada capturada; a âncora
-  (olho + yaw, `HoloWorld`) só muda por K/Recall; o depth buffer do mundo nunca é limpo (`Holo3D.beginWorld/endWorld`);
-  fecha na morte, respawn, troca de nível/dimensão, logout e telas incompatíveis. **Entrada no mundo (4.8.4-B):** só
-  por `HoloWorldInput` (nunca desligue controles vanilla de forma global). A mira é o raio do vanilla (olhos/olhar da
-  entidade da câmera, mesmo quadro do `hitResult`); a placa só é dona pela face da frente, no alcance e **mais perto**
-  que o alvo do vanilla. O dono de cada botão é decidido no aperto (`InputEvent.MouseButton.Pre`, cancelado = nada de
-  ataque/mineração/uso/balanço) e vale até soltar; aperto do mundo nunca vira clique de placa, mas a repetição segurada
-  não age atrás de uma placa (`InteractionKeyMappingTriggered`). Roda só é consumida com a mira numa placa. Modo cursor
-  (Alt esquerdo segurado) solta o mouse e o prende de novo ao soltar/perder o foco. A tela da 4.8.1 é reserva temporária
-  (sem recursos novos). Não aloque framebuffer por quadro, não crie entidades/blocos para o menu e devolva todo o
-  estado GL em `Holo3D.end`/`endWorld`. Fundo do mundo pelo Rimulib
-  com passada própria (`FxApi` + `shaders/fx/holo_backdrop.fsh`): os campos de `Frame.screen()` sozinhos não fazem nada
-  no 1.3.0. Fontes do Rimulib: o `y` do `UiApi.text` é a linha de base (`HoloCanvas.capHeight`).
-  **Criador e roleta no mundo (4.8.4-C):** são janelas (`HoloMenu.popup`, como o Display) na frente do arco; enquanto
-  abertas só elas respondem (`HoloMenu.exclusive()`), o resto recua e o clique nele é só consumido. No modo mundo
-  **nunca** abra `CharacterCreationScreen`/`BirthRouletteScreen` (`HoloWorld.onScreenOpening` os troca pela janela).
-  K segue o fluxo: sem aparência → criador; sem nascimento → roleta; nascido → Hub. Estado do criador só em
-  `AppearanceDraft` e da roleta só em `RouletteSession`/`RouletteMachine` (as telas de reserva usam os mesmos): não
-  duplique pedido, `requestId`, erro ou timeout da 4.8.2. Novo giro e Continuar com giro sobrando pedem segundo clique.
-  As telas antigas saem na 4.8.5.
-- **Seções do menu K (Etapas 4.11, 4.14.3 e Relic Framework):** nove — Overview, Character, Body & Status, Element,
-  Skills, **Alerts**, **Bounty Hunt**, **Quests** e **Relics** (`HoloCharacterScreen.Section`, ids/ordem fazem parte das
-  teclas 1–9 da tela de reserva). Seção nova = valor no enum + `HoloView` no array de `HoloMenu` (o arco, os chips e as teclas se ajustam ao número de seções; chip
-  estreito vira só ícone com a dica). Ponto aceso no chip por `HoloNav.badge`; a fita tem o botão ✉ (não lidos).
-- **Avisos holográficos (Etapa 4.11):** só `notice.HoloNotices` manda aviso (nunca mande o pacote direto) e só
-  `notice.NoticeFx` acende farol de aviso no Calamidade (pilar + anel + luz no local, sem `film`/`shake`/câmera;
-  recusado pelos limites = aviso sem farol). Aviso é só exibição: nunca concede nada (chefe derrotado continua **sem
-  recompensa**). Duplicatas pela chave (`NoticeRules.DEDUPE_MILLIS`) são descartadas no cliente; histórico só no
-  cliente (`HISTORY_LIMIT`), limpo no logout. Cartões no canto superior esquerdo (somem com F3 ou com `noticeToasts`
-  desligado na config/Display; continuam na seção Alerts). Sistemas futuros (chefes do mod, portais, eventos) chamam a
-  API de `HoloNotices`; categoria nova entra no **fim** de `NoticeKind` (o pacote usa o ordinal).
-- **Notification HUD V2 (Etapa 4.14.1):** a mesma infraestrutura dos avisos: `HoloNotice` escolhe apresentação
-  (`NoticePresentation` cartão/janela/ambos), estilo (`NoticeStyle`, novos só no **fim**, o pacote usa o ordinal),
-  subtítulo, duração (0,5–20 s), grupo e `modifiers`. Janela `client.holo.HoloCinematic` = camada da GUI (nunca
-  `Screen`, nunca captura o mouse); fila pura `NoticeQueue` + regras em `NoticeRules` (no `SelfTest`). Janela desligada
-  na config vira cartão; nada do jogo depende das preferências de exibição. Fenômenos visuais só por
-  `client.holo.HoloPhenomena` (Etapa 4.16.1, contrato em `docs/HOLO_PHENOMENA.md`); efeito real de gameplay é decidido no servidor.
-- **Quest Engine (Etapa 4.14.2):** servidor autoritativo em `QuestService`; o cliente só pede Accept/Abandon/Claim/
-  Track/Untrack/Refresh. Condições de **estado** (`advancement`, `quest`, `in_dimension`) × **acontecimento**
-  (`advancement_earned`, `entered_dimension`, `kill`, `finisher`, `boss_defeat`); `requires` só estado. Eventos
-  indexados (nada por tick além da varredura de 5 s do registro dos jogadores online). `finisher` conta só
-  `FinisherSessionEvent.Completed` com `SUCCESS` e morte confirmada; a morte vanilla da execução conta só para `kill`.
-  Objetivos das ativas antes da descoberta (o evento revelador não conta). Resgate grava `claimed` antes de entregar;
-  recompensa nunca executa comando. Missão oculta nunca vai ao cliente (pista `hint` sem id). Ids de missão = caminho
-  do arquivo (estáveis); ids sem definição ficam no registro; objetivos alterados migram sem apagar. Missão/objetivo/
-  condição/recompensa novos = **dados** ou um tipo registrado, nunca subclasse de missão. Não implemente portais,
-  invasões nem progressão compartilhada sem pedido (roadmap 13–16; o Time Warp veio na 4.15). Conquista sem display
-  conta pelo `AdvancementProgressEvent` (o NeoForge 21.1 só dispara `AdvancementEarnEvent` com display).
-- **Caça a recompensa (Etapa 4.11):** servidor autoritativo em `BountyService`. Recompensa = a pilha inteira da mão
-  principal de quem paga, guardada no quadro (sem moeda/economia); paga ao caçador que **aceitou** o contrato quando ele
-  mata o alvo (inclusive pela execução real de uma finalização jogador × jogador, `SUCCESS`; totem/`FAILED` e
-  cancelamento nunca pagam, `BountyRules.finisherClaims`; o contrato sai do quadro no primeiro pagamento); volta ao pagador no cancelamento (só sem caçadores) ou
-  ao expirar (1/3/7 dias de jogo, conferido a cada 5 s; offline = no próximo login). Limites em `BountyRules`. O quadro
-  vai a cada jogador no login, quando muda e quando a aba pede (a cada 5 s com a aba na frente, limite de 40 ticks por
-  jogador); o rastreio é só distância arredondada + oito ventos para quem aceitou, nunca a posição exata. A aba
-  "Post bounty" pede segundo clique (tira os itens da mão).
-- **Telas** herdam `client.ui.RespectScreen` e usam os widgets de `client.ui` (texturas próprias, sem blur vanilla).
-  Texto nunca passa da coluna/painel: quebre ou encurte com `Ui.wrap`/`Ui.fit` e ofereça a dica com o texto inteiro
-  (Etapa 4.7.2). Confira GUI 2, GUI 3 e a menor GUI (320×240).
-- **Textos visíveis ao jogador em inglês** (Etapa 4.6) via `Component`/lang: `en_us.json` é o arquivo completo. A
-  Etapa 4.14 (pedido do dono) criou `pt_br.json` **só com as chaves novas** (avisos V2, missões, seção Quests); o resto
-  cai no inglês. Chave nova da 4.14 em diante: `en_us` sempre, `pt_br` quando o pedido incluir. Mensagens de comando/chat também em inglês. Código,
-  comentários, docs e ids internos seguem como estão.
-- **Mobs:** recursos `geo/entity/<nome>.geo.json`, `animations/entity/<nome>.animation.json`,
-  `textures/entity/<nome>.png`; GeckoLib só anima, dano/alvo/IA no servidor. Registre em `ModEntities` + atributos,
-  renderer em `client.render` registrado em `RespectCraftClient`.
-- **Expansão Anomalous (Etapa 4.15.6):** blocos/itens nativos do Time Warp `respectcraft:anomalous_*` (pacote
-  `anomalous`: `AnomalousBlocks`, `AnomalousItems`, `AnomalousFluids` (água própria na tag `minecraft:water`),
-  `AnomalousMaterials` (tiers/armaduras), `AnomalousBlockTypes` (o que o vanilla amarra a blocos vanilla), `AnomalousPalette`
-  (vanilla → Anomalous; construções e processador `respectcraft:anomalous_palette` para `.nbt` futuras)). **Texturas não vão
-  no jar:** `client.anomalous.AnomalousTexturePack` (pacote embutido obrigatório, no fundo) gera cada PNG na hora a partir
-  do Programmer Art da instalação do jogador (senão o vanilla) com `AnomalousPaint` (contas do script do dono + 10% de
-  dessaturação, aplicada uma vez); o mapa é o `assets/respectcraft/anomalous/asset-manifest.json` do dono. Nunca commite os
-  PNGs gerados nem ligue o Programmer Art para o jogo todo. Blockstates, modelos, loot, receitas, tags, combustíveis,
-  features do worldgen e o idioma são **gerados** por `tools/anomalous/make_content.py` a partir dos dados vanilla 1.21.1
-  (`--check` no CI; não edite os arquivos listados em `tools/anomalous/generated.json` à mão). Progressão: madeira=pedra,
-  pedra=ferro, ferro=diamante, diamante=netherite (ouro/netherite/armaduras pelo `progression-spec.json`); nunca mexa nos
-  equipamentos vanilla. **Relógio:** `respectcraft:anomalous_pocket_watch` (GeckoLib, assets do dono sem mudança; receita
-  no Overworld: relógio + 4 ametistas) substitui o relógio vanilla na viagem e na recuperação; animações por gatilho do
-  servidor (`activate` = open → temporal_error ~1,36x, `close`), efeitos só em `dimension.timewarp.TimeWarpFx`.
-  `/respectcraft warp anomalous` confere loot/receitas/extração/atributos (teste de fumaça). Handoff 4.15.6.
-- **Time Warp (Etapa 4.15):** `respectcraft:time_warp` (tipo, gerador e `noise_settings` com o mesmo id), dimensão
-  **separada** do Inverted Realm (não reaproveite blocos, céu, geometria nem a viagem dele). Mundo oceânico (≈90–91%
-  de água nas seeds 1/42/20111118 desde a 4.15.6; mar até y 63, `sea_level` 64), ilhas 2D (ruído `time_warp_islands` +
-  `time_warp_islets`, sem ilhas flutuantes) feitas de blocos **Anomalous** (ver abaixo). Mobs não nascem (solidão). Estruturas `respectcraft:time_warp_house` (casa de
-  madeira/pedregulho/abrigo de terra, às vezes plantação e doca) e `respectcraft:time_warp_settlement` (área comum, 3–6
-  casas, obra inacabada, caminhos, plantações, docas) — tipo `respectcraft:time_warp_dwelling`, peças
-  `time_warp_building`/`time_warp_path` (ids nos chunks; tipos novos de construção só no **fim** de `TimeWarpPiece.Kind`).
-  Peças usam o `seed` próprio (iguais em todos os chunks); **nunca** acesse `Level` na geração (ex.: placa por codec, não
-  `setText`). Sem aldeões/NPCs/entidades. **Viagem:** segurar usar com o **Anomalous Pocket Watch** (`chargeSeconds`, 60 ticks) no
-  Overworld ↔ Time Warp; fator **só** por `DimensionType.getTeleportationScale` (coordinate_scale 3,33) aplicado uma vez
-  em `TimeWarp.enter/exit`; saída na posição escalada (nunca volta ao ponto de entrada); borda com margem; chegada em
-  terra num raio pequeno, senão na superfície do mar (cabeça fora d'água + respiração aquática 60 s), sem plataformas;
-  cooldown gravado (relógio do mundo); barco fica para trás; nada criado/consumido. Sem relógio: parado olhando reto para o céu 15 s
-  (terra, água ou barco) leva ao **ponto de entrada** (sem escala). Sem dormir nem ponto de renascimento no Time
-  Warp; portal do Nether não acende lá. **Exposição:** ticks no Time Warp (vivo, não espectador), gravados em
-  `persistentData["respectcraft_time_warp"]` (copiado na morte); fora cai `recoveryRate`/tick só online; estágios
-  0–60–120–180 s (`stageSeconds`); nunca mata. Acontecimentos raros pelo servidor (individuais: porta/passos/neblina/
-  silêncio/mensagens; compartilhado: ruído numa construção próxima para todos por perto); nunca mudam blocos nem criam
-  entidades. Avisos só por `HoloNotices` (`NoticeKind.TIME_WARP`, estilos existentes + `SYSTEM_ERROR`; modificadores
-  `time_warp`/`phenomenon:*`, desenhados pelo Holographic UI Phenomena da 4.16.1). Nunca contador regressivo na tela. Quests: conquistas
-  ocultas `respectcraft:time_warp/{entered,found_island,found_house,explored_settlement,lingered,returned}` (sem display;
-  `QuestService.onAdvancementProgress` as entrega ao motor) e a secreta `respectcraft:secret/echoes_of_an_old_world`. Não
-  implemente Herobrine, criatura observadora, chefe, perseguição, jumpscare, invasões nem instâncias privadas sem pedido.
-- **Inverted Realm (Etapa 4.9, MVP):** `respectcraft:inverted_realm` (tipo, gerador e `noise_settings` com o mesmo id),
-  bioma único `respectcraft:twisted_wilds`. Céu roxo = `sky_color` do bioma + `fixed_time` 12400 (crepúsculo eterno) +
-  `InvertedRealmEffects` (id = `effects` do tipo). Terreno: chão de 3D noise com saliências (y ≈ 60–115, mar em 60) e uma
-  faixa de ilhas flutuantes (y 148–236, `InvertedRealm.ISLAND_FLOOR`). Acesso **só** por `/respectcraft realm
-  enter|leave [players]` (permissão 2; chegada no chão de baixo, nunca no alto de uma ilha; sem chão seco num raio de 48,
-  plataforma 3×3) e `check [raio]` (usado no teste de fumaça). **Não há portal** ainda. O chão usa blocos vanilla
-  (grama/micélio tingidos pelo bioma, terracota roxa, deepslate) até a arte da Fase 1 chegar; `twisted_log` é
-  provisório (casca de `twisted_wood` + `twisted_log_top` gerado por `tools/inverted_realm/make_twisted_log_top.py`).
-  Agua-vivas (`agua_viva` gigante, `agua_viva_filhote`) são passivas e flutuam (categoria AMBIENT no bioma): os clips
-  `attack_beam` e `grab` existem mas **não** têm regra de combate — não invente.
-- **Tema:** o mod não tem mais eleições, política, partidos, mandatos, urna, economia ou símbolos nacionais. Não
-  reintroduza (nem a partir do histórico do Git) sem pedido explícito.
+- **Cinematic camera** follows the synchronized animation state and restores the perspective on any exit.
+- **Permanent boss rule (Stage 4.10.1):** bosses can be defeated normally (regular damage, weapons,
+  skills; never immune to death), but **only the exclusive finisher designated for that boss can execute it through the
+  Finisher Engine. Regular finishers never execute bosses.** The rule lives in `FinisherTargeting` (field
+  `FinisherDef.targeting()`, default `REGULAR`; `exclusiveTo(<boss entity type>)` only for the boss of that type and
+  no other target). The refusal happens on the server, in `FinisherTestMechanic.start`, **before** staging, animation, lock,
+  effect or damage — it applies to the click, the invite and `/respectcraft admin finisher`. Boss = `FinisherParticipants.Kind.BOSS`:
+  tag `c:bosses` **or** `respectcraft:bosses` (data; future bosses of the mod and of other mods without `c:bosses` go there),
+  parts (`PartEntity`, e.g. the Ender Dragon) count as their owner; never by health, size, name or bar. The pick
+  (`Finishers.pickFor`) only offers what can execute the target; an exclusive is never picked against a mob/player. **No
+  RespectCraft boss and no exclusive finisher exists yet:** do not create provisional bosses, ids, animations or exclusives,
+  do not use the Wither/Dragon as permanent stand-ins and do not register fixtures (the `SelfTest` ones stay out of the
+  catalog). Unlocking through progression (advancements, Skill Trees), execution rewards and boss summoning belong to
+  future stages (plan in the 4.10.1 handoff).
+- **Real executions (Stage 4.10.1):** the completed scene ends with **one** final blow (`FinisherExecution.execute`, in
+  `FinisherTestMechanic.complete`, after `release` and `FinisherFx.end`): `LivingEntity.hurt` with the damage type
+  `respectcraft:finisher_execution` caused by the executor — a normal Minecraft death (events, killer, loot and
+  player-kill XP, statistics, advancements, death message), respecting totems, invulnerability/creative, server
+  PvP/teams and protection mods (`AttackEntityEvent`). Never `discard()` nor health forced to zero. `SUCCESS` only with the
+  execution's `LivingDeathEvent` confirmed (LOWEST, not cancelled); damage refused/victim alive = `FAILED` (no second
+  attempt); any interruption = `CANCELLED` (no final blow). `FinisherSessionEvent.getOutcome()` carries this.
+  PvP off/teams refuse the invite and the start. The session leaves the map before the blow (idempotent). A player victim
+  also dies (with the invite's consent, as before); if they survive, they go back to the downed recovery from before.
+  `BossDefeatEvent.Method.FINISHER` only for a death confirmed by the final blow of the boss's own exclusive
+  (credit in `persistentData` only during the blow).
+- **Server stopping (Stage 4.10.2):** `/stop` disconnects without `PlayerLoggedOutEvent`; that is why
+  `FinisherTestMechanic.onServerStopping` ends every active session through `abort` (`CANCELLED (server stopping)`, never
+  executes) and clears invites, recoveries and cooldowns. New finisher state held in `static` must be cleared there too.
+- **Finisher effects (Stage 4.10, Calamidade_Awakening):** only `fx.FinisherFx` starts/ends finisher
+  effects (do not call `Effects.start` for this anywhere else). `FinisherDef` without `FinisherFxDef` = the previous vanilla
+  particles (sounds stay in `FinisherTestMechanic` in both cases). Per session: one **HERO** effect for the scene
+  (timeline as long as the scene, at the scene point, `arrivingFrom` executor→victim or the anchor's yaw); hits (`EVENT_HIT`
+  1/2/3 → light; + ground ring from 2 on; + impact frame only on 3) and falls (`EVENT_FALL` → dust and light on the ground)
+  at the scene's **markers**, which are the ticks of the animation events; against a boss (`c:bosses`), atmosphere. Source =
+  `EffectSource.player` of the participating player (executor, otherwise victim). Shutdown in `abort` (stop) and `complete`
+  (release, which falls back to stop without sustain): nothing from the scene stays active. **Never** `film`, caster or `post.shake`
+  (camera and shake belong to `CinematicCamera`). No GeckoLib bones: points from the anchor + offsets in the oriented
+  frame. Custom passes multiply by `post.screenEffects()`, do not flash without `flashAllowed()` and do not move without
+  `motionEffects()` (`FinisherFxRules.screenStrength`/`impactFrameInverts`). Scene state lives in the session (`Scene`).
+  A `calamidade:<effect>` keyframe in a mob animation only fires through `GeoFxKeyframes.triggerAnim` on the server (never through a
+  keyframe handler on the client). `SkillEffect.Kind.VISUAL_FX` exists, but no skill uses it and `SkillService`
+  does not apply it. Before using something new from Calamidade/RimuLib, check it with `javap` against the jar.
+- **No defeat counter (Stage 4.18.0):** `DefeatCounter`, the `DefeatCounterNameplate` nameplate, the
+  `defeat_count_sync` packet, the `respectcraft:defeat_icons` font and `/respectcraft test defeats` left the Core (they go to an
+  addon, which counts through `FinisherSessionEvent.Completed` with `SUCCESS`). Do not reintroduce them. The key
+  `respectcraft_special_defeats` is deleted from `persistentData` on login. Damage with `bypasses_invulnerability` (`/kill`,
+  void) to a participant cancels the scene and goes through; other damage is discarded. A player victim who survives the final blow
+  goes back to downed recovery (`FinisherRules.playerVictim`).
+- **No needs (Stage 4.16.1):** Emotion, Hydration and Energy left the Core (with `MOOD_BONUS`/`NEED_RATE`);
+  `cantil` and `rede` were left without effect (tree steps). In 4.16.2 Lábia left (1 SP refunded once on read,
+  `CoreRebirthMigration`) and the six inert consumables left the registry (old stacks become vanilla items through
+  `ModItems.RETIRED_ITEM_ALIASES`). Do not reintroduce meters, an on-screen orb or a panel next to the vanilla inventory. A new
+  consumable = an entry in `ConsumableEffects`. Skill points per level stay in the `ConsumableService` tick.
+- **Body & Status (Stage 4.16.1):** the panel never computes anything on its own: passives through `PassiveRules.activePassives`
+  (effective ones only, in both spaces; superseded ones and those of a swapped Element disappear), described by the `PassiveDef.status` itself
+  with the same `PassiveRules` helpers that damage uses; modifiers from the `SkillService.modifiers` list (the
+  same one `refreshModifiers` applies); the player's vanilla attributes/effects (on the client only the synchronized attributes).
+  No hard-coded Fire in the panel. Same damage type: immunity > absorption > resistance (`StatusRules.resolve`).
+- **Attribute scaling (Stage 4.16.2):** only `scaling` computes scaled values; the source is the character sheet
+  (`ScalingContext.of(profile)`), never already-modified vanilla attributes nor another scaled value (no recursion). Each
+  skill defines its own rules (no fixed attribute → property relation in the Core). Actives/finishers lock
+  the values on activation (`ScalingSnapshot`: `CastContext.scaling()`, the `FinisherTestMechanic` session); passives and
+  modifiers read `DYNAMIC` through `ScalingCache` (never per tick). The actives engine reads `COOLDOWN`/`RANGE`/`RADIUS`/
+  `MAX_TARGETS`; attribute effects scale through `SkillProperties.effect(i)` (`SkillService.effectAmount`); finishers
+  through `FinisherScalingHooks` (only after `SUCCESS`). The K menu, Body & Status (`attribute_scaling`) and
+  `/respectcraft scaling` describe it with `ScalingText` over the same evaluation. A property with terms declares min/max.
+  The Fire numbers (`FireScaling`: Flame Burst, Ember Ward, Inferno Verdict) are validation, not balancing; Heat
+  Resistance (50%) and Flame Absorption do not scale.
+- **K menu visuals (Stage 4.15, Arcane Interface):** graphite + aged gold/bronze/silver, discreet pale violet
+  energy; no blue neon. A new color goes into `HoloStyle` (by role), a new ornament into `HoloCanvas`; in the views, prefer
+  the `HoloStyle` roles over loose ARGB. Runes (vanilla font `minecraft:alt`) are decoration only and disappear in high contrast. No new shader/pass.
+  **4.15.1:** each section has its own silhouette (`HoloSilhouette.Kind`) and uses the same shape on its own cards; do not go
+  back to a single frame for everything. A new shape = `Kind` + a case in `polygon` (the `SelfTest` checks them all). The 3D outline reads
+  `HoloPanel.shape`. The neutral icons that replaced the old theme's (`textures/item/skilltree/` tome, scroll, prism,
+  skull, swords, shield, mask, mountain, dice) come from `tools/holo/make_icons.py`. Menu sprites (`textures/gui/holo/`) are generated by `tools/holo/make_sigils.py` (do not edit the
+  PNGs by hand). The front plate is never lower than `HoloSilhouette.minPlateHeight` (it covers the crosshair; otherwise the wheel
+  goes to the hotbar and the arc stops turning).
+- **Arcane UI (Stage 4.17.1):** the original kit stays untouched in `ui_kits/arcane_v1/source/`; `tools/arcane/import_kit.py` is
+  the **only** path to `textures/gui/arcane/` and `arcane/catalog.json` (magenta fringe cleanup, seams, its own animation
+  strips, missing pedestals/icons; `--check` in CI; do not edit the generated files). Concepts and atlases are
+  reference, never in-game images. Theme families are **data** (`assets/<ns>/arcane/themes.json` + `themes/<id>.json`;
+  resource packs add families and change the section map); do not duplicate screens per theme. Drawing only through
+  `ArcaneDraw`: every component returns `false` without the kit/sprite and the view draws the 4.15 procedural fallback (the menu
+  works with the kit turned off, `arcaneSkin` in the config). Layers: atmosphere → sigils (kept) → frames/materials →
+  content → ornaments → overlays; an ornament never covers a control; text never in the texture. The per-section silhouettes
+  (4.15.1) remain: the kit goes inside them. WORLD = translucent surfaces, no large illustrated art, relic showcase on the
+  **left**; SCREEN = more opaque, illustrated corners/platforms, showcase on the **right** (`RelicLayout`).
+  Animated strips with their own sampling (`ArcaneAnimation`, no `.mcmeta`), time-based and with reduced motion.
+  The favorites shelf in the Relics section is **not** a kind of equipment (the framework has the eight slots: primary plates + secondary strip, `RelicLayout.secondary`). The Arcane Forge (4.18.2)
+  has its own screen at the workbench (`client.forge.ArcaneForgeScreen`), not in the K menu.
+- **Holographic K menu (Stages 4.8.1, 4.8.4-A, 4.8.4-B and 4.8.4-C):** drawing and click/hover use the same frame
+  matrices (`HoloPanel`); new content goes into a `HoloView` drawn with `HoloCanvas` (regions registered while drawing) and
+  applies to both shells (`HoloMenu`). **World mode (default):** no `Screen` and no captured input; the anchor
+  (eye + yaw, `HoloWorld`) only changes through K/Recall; the world depth buffer is never cleared (`Holo3D.beginWorld/endWorld`);
+  it closes on death, respawn, level/dimension change, logout and incompatible screens. **In-world input (4.8.4-B):** only
+  through `HoloWorldInput` (never disable vanilla controls globally). The crosshair is the vanilla ray (eyes/look of the
+  camera entity, same frame as `hitResult`); the plate only owns it through the front face, within reach and **closer**
+  than the vanilla target. The owner of each button is decided on press (`InputEvent.MouseButton.Pre`, cancelled = no
+  attack/mining/use/swing) and holds until release; a world press never becomes a plate click, but held repetition
+  does not act behind a plate (`InteractionKeyMappingTriggered`). The wheel is only consumed with the crosshair on a plate. Cursor mode
+  (left Alt held) releases the mouse and grabs it again on release/focus loss. The 4.8.1 screen is a temporary fallback
+  (no new features). Do not allocate a framebuffer per frame, do not create entities/blocks for the menu and restore all
+  GL state in `Holo3D.end`/`endWorld`. World backdrop through Rimulib
+  with its own pass (`FxApi` + `shaders/fx/holo_backdrop.fsh`): the `Frame.screen()` fields alone do nothing
+  in 1.3.0. Rimulib fonts: the `y` of `UiApi.text` is the baseline (`HoloCanvas.capHeight`).
+  **Creator and roulette in the world (4.8.4-C):** they are windows (`HoloMenu.popup`, like Display) in front of the arc; while
+  open only they respond (`HoloMenu.exclusive()`), the rest recedes and a click on it is only consumed. In world mode
+  **never** open `CharacterCreationScreen`/`BirthRouletteScreen` (`HoloWorld.onScreenOpening` swaps them for the window).
+  K follows the flow: no appearance → creator; no birth → roulette; born → Hub. Creator state only in
+  `AppearanceDraft` and roulette state only in `RouletteSession`/`RouletteMachine` (the fallback screens use the same ones): do not
+  duplicate the 4.8.2 request, `requestId`, error or timeout. A new spin and Continue with a spin left over require a second click.
+  The old screens go away in 4.8.5.
+- **K menu sections (Stages 4.11, 4.14.3 and Relic Framework):** nine — Overview, Character, Body & Status, Element,
+  Skills, **Alerts**, **Bounty Hunt**, **Quests** and **Relics** (`HoloCharacterScreen.Section`; ids/order are part of the
+  1–9 keys of the fallback screen). A new section = a value in the enum + a `HoloView` in the `HoloMenu` array (the arc, the chips and the keys adjust to the number of sections; a narrow
+  chip becomes icon-only with the tooltip). A lit dot on the chip through `HoloNav.badge`; the ribbon has the ✉ button (unread).
+- **Holographic notices (Stage 4.11):** only `notice.HoloNotices` sends a notice (never send the packet directly) and only
+  `notice.NoticeFx` lights a notice beacon in Calamidade (pillar + ring + light at the location, no `film`/`shake`/camera;
+  refused by the limits = notice without beacon). A notice is display only: it never grants anything (a defeated boss still has **no
+  reward**). Duplicates by key (`NoticeRules.DEDUPE_MILLIS`) are discarded on the client; history only on the
+  client (`HISTORY_LIMIT`), cleared on logout. Cards in the top-left corner (hidden with F3 or with `noticeToasts`
+  turned off in the config/Display; they stay in the Alerts section). Future systems (the mod's bosses, portals, events) call the
+  `HoloNotices` API; a new category goes at the **end** of `NoticeKind` (the packet uses the ordinal).
+- **Notification HUD V2 (Stage 4.14.1):** the same infrastructure as the notices: `HoloNotice` chooses the presentation
+  (`NoticePresentation` card/window/both), style (`NoticeStyle`, new ones only at the **end**, the packet uses the ordinal),
+  subtitle, duration (0.5–20 s), group and `modifiers`. The `client.holo.HoloCinematic` window = a GUI layer (never
+  `Screen`, never captures the mouse); pure queue `NoticeQueue` + rules in `NoticeRules` (in the `SelfTest`). With the window turned off
+  in the config it becomes a card; nothing in the game depends on the display preferences. Visual phenomena only through
+  `client.holo.HoloPhenomena` (Stage 4.16.1, contract in `docs/HOLO_PHENOMENA.md`); the real gameplay effect is decided on the server.
+- **Quest Engine (Stage 4.14.2):** server-authoritative in `QuestService`; the client only requests Accept/Abandon/Claim/
+  Track/Untrack/Refresh. **State** conditions (`advancement`, `quest`, `in_dimension`) × **occurrence** conditions
+  (`advancement_earned`, `entered_dimension`, `kill`, `finisher`, `boss_defeat`); `requires` takes state only. Indexed
+  events (nothing per tick beyond the 5 s sweep of the online players' registry). `finisher` counts only
+  `FinisherSessionEvent.Completed` with `SUCCESS` and a confirmed death; the vanilla death of the execution counts only for `kill`.
+  Objectives progress only on active quests, not before discovery (the revealing event does not count). Claiming writes `claimed` before delivering;
+  a reward never runs a command. A hidden quest never goes to the client (a `hint` clue without id). Quest ids = the file
+  path (stable); ids without a definition stay in the registry; changed objectives migrate without being erased. A new quest/objective/
+  condition/reward = **data** or a registered type, never a quest subclass. Do not implement portals,
+  invasions or shared progression without a request (roadmap 13–16; the Time Warp came in 4.15). An advancement without display
+  counts through `AdvancementProgressEvent` (NeoForge 21.1 only fires `AdvancementEarnEvent` with display).
+- **Bounty hunt (Stage 4.11):** server-authoritative in `BountyService`. Reward = the whole main-hand stack of
+  the payer, held on the board (no currency/economy); paid to the hunter who **accepted** the contract when they
+  kill the target (including through the real execution of a player × player finisher, `SUCCESS`; totem/`FAILED` and
+  cancellation never pay, `BountyRules.finisherClaims`; the contract leaves the board on the first payment); returned to the payer on cancellation (only with no hunters) or
+  on expiry (1/3/7 in-game days, checked every 5 s; offline = on the next login). Limits in `BountyRules`. The board
+  goes to each player on login, when it changes and when the tab asks (every 5 s with the tab in front, a limit of 40 ticks per
+  player); tracking is only a rounded distance + eight compass winds for whoever accepted, never the exact position. The
+  "Post bounty" tab requires a second click (it takes the items from the hand).
+- **Screens** extend `client.ui.RespectScreen` and use the `client.ui` widgets (own textures, no vanilla blur).
+  Text never overflows the column/panel: wrap or shorten it with `Ui.wrap`/`Ui.fit` and offer the tooltip with the full text
+  (Stage 4.7.2). Check GUI 2, GUI 3 and the smallest GUI (320×240).
+- **Player-facing text in English** (Stage 4.6) through `Component`/lang: `en_us.json` is the complete file. Stage
+  4.14 (owner's request) created `pt_br.json` **with the new keys only** (V2 notices, quests, Quests section); the rest
+  falls back to English. New keys from 4.14 on: `en_us` always, `pt_br` when the request includes it. Command/chat messages also in English. Documentation
+  (README, `docs/`, kit READMEs, handoffs, CHANGELOG) is written in English only. Code, comments and internal ids stay as they are.
+- **Mobs:** resources `geo/entity/<name>.geo.json`, `animations/entity/<name>.animation.json`,
+  `textures/entity/<name>.png`; GeckoLib only animates, damage/targeting/AI on the server. Register in `ModEntities` + attributes,
+  renderer in `client.render` registered in `RespectCraftClient`.
+- **Anomalous expansion (Stage 4.15.6):** Time Warp native blocks/items `respectcraft:anomalous_*` (package
+  `anomalous`: `AnomalousBlocks`, `AnomalousItems`, `AnomalousFluids` (its own water in the `minecraft:water` tag),
+  `AnomalousMaterials` (tiers/armor), `AnomalousBlockTypes` (what vanilla ties to vanilla blocks), `AnomalousPalette`
+  (vanilla → Anomalous; buildings and the `respectcraft:anomalous_palette` processor for future `.nbt` files)). **Textures do not go
+  in the jar:** `client.anomalous.AnomalousTexturePack` (mandatory built-in pack, at the bottom) generates each PNG on the fly from
+  the Programmer Art of the player's installation (otherwise vanilla) with `AnomalousPaint` (the math from the owner's script + 10%
+  desaturation, applied once); the map is the owner's `assets/respectcraft/anomalous/asset-manifest.json`. Never commit the
+  generated PNGs nor turn Programmer Art on for the whole game. Blockstates, models, loot, recipes, tags, fuels,
+  worldgen features and the language file are **generated** by `tools/anomalous/make_content.py` from the vanilla 1.21.1 data
+  (`--check` in CI; do not edit the files listed in `tools/anomalous/generated.json` by hand). Progression: wood=stone,
+  stone=iron, iron=diamond, diamond=netherite (gold/netherite/armor through `progression-spec.json`); never touch the
+  vanilla equipment. **Watch:** `respectcraft:anomalous_pocket_watch` (GeckoLib, owner's assets unchanged; recipe
+  in the Overworld: clock + 4 amethysts) replaces the vanilla clock for travel and recovery; animations by server
+  trigger (`activate` = open → temporal_error ~1.36x, `close`), effects only in `dimension.timewarp.TimeWarpFx`.
+  `/respectcraft warp anomalous` checks loot/recipes/extraction/attributes (smoke test). Handoff 4.15.6.
+- **Time Warp (Stage 4.15):** `respectcraft:time_warp` (type, generator and `noise_settings` with the same id), a dimension
+  **separate** from the Inverted Realm (do not reuse its blocks, sky, geometry or travel). Ocean world (≈90–91%
+  water on seeds 1/42/20111118 since 4.15.6; sea up to y 63, `sea_level` 64), 2D islands (noise `time_warp_islands` +
+  `time_warp_islets`, no floating islands) made of **Anomalous** blocks (see above). Mobs do not spawn (solitude). Structures `respectcraft:time_warp_house` (a
+  wood/cobblestone/earth-shelter house, sometimes with a farm plot and a dock) and `respectcraft:time_warp_settlement` (common area, 3–6
+  houses, an unfinished build, paths, farm plots, docks) — type `respectcraft:time_warp_dwelling`, pieces
+  `time_warp_building`/`time_warp_path` (ids in the chunks; new building types only at the **end** of `TimeWarpPiece.Kind`).
+  Pieces use their own `seed` (identical in every chunk); **never** access `Level` during generation (e.g. a sign through the codec, not
+  `setText`). No villagers/NPCs/entities. **Travel:** hold use with the **Anomalous Pocket Watch** (`chargeSeconds`, 60 ticks) in the
+  Overworld ↔ Time Warp; the factor **only** through `DimensionType.getTeleportationScale` (coordinate_scale 3.33) applied once
+  in `TimeWarp.enter/exit`; exit at the scaled position (never back to the entry point); border with a margin; arrival on
+  land within a small radius, otherwise at the sea surface (head above water + water breathing 60 s), no platforms;
+  cooldown stored (world clock); a boat is left behind; nothing created/consumed. Without the watch: standing still looking straight up at the sky for 15 s
+  (land, water or boat) takes you to the **entry point** (no scaling). No sleeping and no respawn point in the Time
+  Warp; Nether portals do not light there. **Exposure:** ticks in the Time Warp (alive, not spectator), stored in
+  `persistentData["respectcraft_time_warp"]` (copied on death); outside it drops by `recoveryRate`/tick, online only; stages
+  0–60–120–180 s (`stageSeconds`); it never kills. Rare occurrences driven by the server (individual: door/footsteps/fog/
+  silence/messages; shared: a noise in a nearby building for everyone nearby); they never change blocks nor create
+  entities. Notices only through `HoloNotices` (`NoticeKind.TIME_WARP`, existing styles + `SYSTEM_ERROR`; modifiers
+  `time_warp`/`phenomenon:*`, drawn by the 4.16.1 Holographic UI Phenomena). Never an on-screen countdown. Quests: hidden
+  advancements `respectcraft:time_warp/{entered,found_island,found_house,explored_settlement,lingered,returned}` (no display;
+  `QuestService.onAdvancementProgress` hands them to the engine) and the secret `respectcraft:secret/echoes_of_an_old_world`. Do not
+  implement Herobrine, a watcher creature, a boss, a chase, jumpscares, invasions or private instances without a request.
+- **Inverted Realm (Stage 4.9, MVP):** `respectcraft:inverted_realm` (type, generator and `noise_settings` with the same id),
+  single biome `respectcraft:twisted_wilds`. Purple sky = the biome's `sky_color` + `fixed_time` 12400 (eternal dusk) +
+  `InvertedRealmEffects` (id = the type's `effects`). Terrain: 3D-noise ground with overhangs (y ≈ 60–115, sea at 60) and a
+  band of floating islands (y 148–236, `InvertedRealm.ISLAND_FLOOR`). Access **only** through `/respectcraft realm
+  enter|leave [players]` (permission 2; arrival on the lower ground, never on top of an island; with no dry ground within a radius of 48,
+  a 3×3 platform) and `check [radius]` (used in the smoke test). **There is no portal** yet. The ground uses vanilla blocks
+  (grass/mycelium tinted by the biome, purple terracotta, deepslate) until the Phase 1 art arrives; `twisted_log` is
+  provisional (`twisted_wood` bark + `twisted_log_top` generated by `tools/inverted_realm/make_twisted_log_top.py`).
+  Jellyfish (`agua_viva` Giant Jellyfish, `agua_viva_filhote` Baby Jellyfish) are passive and float (AMBIENT category in the biome): the clips
+  `attack_beam` and `grab` exist but have **no** combat rule — do not invent one.
+- **Theme:** the mod no longer has elections, politics, parties, terms of office, ballot boxes, economy or national symbols. Do not
+  reintroduce them (not even from the Git history) without an explicit request.
 
-## IDs persistentes e compatibilidade de saves (não renomear)
+## Persistent IDs and save compatibility (do not rename)
 
-Válidos desde a Etapa 4.7.1, que trocou o namespace inteiro para `respectcraft` e quebrou de propósito a
-compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids voltam a ser estáveis.
+Valid since Stage 4.7.1, which switched the whole namespace to `respectcraft` and deliberately broke
+compatibility with earlier worlds, saves and configs. From then on, these ids are stable again.
 
-| Dado | Onde fica |
+| Data | Where it lives |
 |---|---|
-| `respectcraft:character_profile`, `respectcraft:needs` (lápide desde 4.16.1), `respectcraft:need_effects` (consumíveis), `respectcraft:player_animation` | attachments (`ModAttachments`); nomes de campos dos Codecs também são estáveis (incl. `birth_element`, `current_element`, `element_migration`; `birth_speciality`/`current_speciality` só lidos para migrar; `birth_traits`, `hidratacao` e `energia` aposentados na 4.14.1 — ignorados, não reutilize) |
-| `respectcraft_character_appearance_v1`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | `persistentData` do jogador |
-| `respectcraft_boss_finisher_credit`, `respectcraft_boss_defeat_posted` | `persistentData` de entidades chefe (Etapa 4.8) |
-| `respectcraft_realm_return` | `persistentData` do jogador: volta do `/respectcraft realm leave` (Etapa 4.9) |
-| `respectcraft_bounties` (campos `bounties`, `pending_returns` e os do Codec de `Bounty`) | SavedData do Overworld (`data/respectcraft_bounties.dat`): contratos abertos e recompensas a devolver (Etapa 4.11) |
-| ids de `BirthOrigin`, `Element` (`respectcraft:<id>`), `ElementRarity`, `CharacterAttribute`, `Skills` (`combate/...`), finalizações e animações | gravados na ficha/estado |
-| itens, blocos (`twisted_*`), block entities `twisted_sign`/`twisted_hanging_sign`, `respectcraft:agua_viva`, `respectcraft:agua_viva_filhote` | registries |
-| entidades `respectcraft:dev_rig_mannequin_a`, `respectcraft:dev_rig_mannequin_b` (fixtures da 4.12), `respectcraft:strawberry` + item `respectcraft:strawberry_spawn_egg` e os nomes das partes do binding do morango (4.13.1), família `respectcraft:fruit_humanoid_v1` (nomes dos bones e animações `animation.fruit_humanoid_v1.*` fazem parte do contrato v1) | registries / manifestos (Etapa 4.12); o attachment `respectcraft:rig_visual` não é salvo |
-| finalizações `respectcraft:strawberry_crusher`, `fruit_punch`, `ground_smasher`, `shut_up`, `strawberry_blender`; som `respectcraft:entity.strawberry.music` | catálogo/estado de animação e `sounds.json` (Etapa 4.13.3) |
-| attachment `respectcraft:quests` (campos `version`, `quests`, e de cada missão `state`, `progress`, `discovered_at`, `accepted_at`, `finished_at`, `cooldown_until`, `completions`, `tracked`, `signature`), ids das missões (`respectcraft:journey/a_journey_begins`, `respectcraft:secret/a_fruitful_encounter`, `respectcraft:journey/beyond_the_unknown`) e ids dos objetivos delas | jogador (Etapa 4.14; `respectcraft:quest_requests` não é salvo) |
-| tipo de dano `respectcraft:finisher_execution` (mensagens `death.attack.respectcraft.finisher_execution*`), tag de entidade `respectcraft:bosses` | dados (Etapa 4.10.1) |
-| ids `respectcraft:experimental/*` (relíquias do pacote), id de pacote `respectcraft:experimental`, campos `design`, `showcase`, `icon_texture`, `animation`, `secondary_mask`, `tint_mode` das definições, âncoras `left_waist`/`right_waist`/`face`/`float_left_shoulder`/`float_right_shoulder` (Etapa 4.17) | dados / cópias salvas |
-| attachment `respectcraft:relics` (campos `storage`, `equipped`, `hidden`; Etapa 4.18.0: `visibility`, `conflict`, `pending`, `format`), campos `equip`, `kind`, `material` das definições e os valores de `RelicSlotCategory`/`RelicKind`/`ConflictMode`, ids `respectcraft:dev/materials/*`, Data Components `respectcraft:relic` (campos do Codec de `RelicInstance`; 4.18.1: `specializations`) e `respectcraft:relic_template`, item `respectcraft:relic`, função de loot `respectcraft:roll_relic`, tipo de dano `respectcraft:relic_resonance`, ids de relíquias/stats/habilidades/modos (`respectcraft:dev/*`) | registries / dados / cópias (Relic Framework); `respectcraft:relic_runtime` não é salvo. Etapa 4.18.1: campos `curve`, `step`, `table`, `xp_multiplier`, `gates`, `modifiers`, `specializations`, `visual_stages`, `cap_per_hour`, `per_target_cap`, `allow_spawner`, `allow_idle` de `progression`, `requires` das habilidades, `attribute_scaling`/`numeric`/`rounding` dos stats, chaves `xp_last:`/`xp_win:`/`xp_sum:`/`xp_hwin:`/`xp_hsum:` da `state`, attachment `respectcraft:relic_xp_guard` (4.18.1.1: entradas `k`/`xp`/`t`), tipo `respectcraft:timed_buff`, tag `respectcraft:no_relic_xp`, pacote `respectcraft:mastery_dev` e ids `respectcraft:dev/mastery/*` |
-| itens/blocos `respectcraft:anomalous_*` (incl. `anomalous_pocket_watch`), fluidos `respectcraft:anomalous_water`/`flowing_anomalous_water`, tipo de fluido `respectcraft:anomalous_water`, block entities `respectcraft:anomalous_chest|anomalous_bed|anomalous_sign`, materiais de armadura `respectcraft:anomalous_*`, `Boat.Type` `respectcraft:anomalous_oak` (enum `RESPECTCRAFT_ANOMALOUS_OAK`), processador `respectcraft:anomalous_palette` | registries, chunks e inventários (Etapa 4.15.6) |
-| dimensão `respectcraft:time_warp`, biomas `respectcraft:time_warp_ocean`/`time_warp_island`, estruturas `respectcraft:time_warp_house`/`time_warp_settlement`, tipo de estrutura `respectcraft:time_warp_dwelling`, peças `respectcraft:time_warp_building` (NBT `Kind`, `Seed`) e `respectcraft:time_warp_path`, conquistas `respectcraft:time_warp/*`, missão `respectcraft:secret/echoes_of_an_old_world`, `persistentData["respectcraft_time_warp"]` (`exposure`, `stage`, `last_travel`, `last_event`, `entered_at`, `anchor`) | pasta do mundo, chunks e jogador (Etapa 4.15); o attachment `respectcraft:time_warp_session` não é salvo |
-| bloco/item/block entity/menu `respectcraft:arcane_forge` (NBT `format`, `phase`, `phase_start`, `serial`; ordinal de `ForgePhase`), attachment `respectcraft:arcane_forge` (campos `serial`, `recent` e de cada entrada `digest`, `recipe`, `result`, `consumed`, `time`), ids de receita `respectcraft:dev/forge/*` e campos das receitas | registries, chunks e jogador (Etapa 4.18.2); o attachment `respectcraft:arcane_forge_session` não é salvo |
-| bloco/item/block entity/menu `respectcraft:dimension_rifter` (NBT `format`, `phase`, `phase_start`, `hold`, `serial`, `preview`; ordinal de `RifterPhase`), item `respectcraft:dimensional_key`, attachment `respectcraft:rifter_journal` (campos `format`, `entries`, `return_point`, `scans` e de cada entrada `discovered_at`, `unlocked_at`, `first_visit_at`, `last_visit_at`, `visits`, `favorite`, `note`), ids de destino (`respectcraft:overworld`, `the_nether`, `inverted_realm`, `time_warp`, `dev/*`, `procedural/<código>`) e seus códigos | registries, chunks e jogador (Dimension Rifter Phase 1); o attachment `respectcraft:rifter_session` não é salvo |
-| nível/tipo de dimensão `respectcraft:rift_experimental`, bioma `respectcraft:rift_void`, codecs de gerador/fonte de biomas `respectcraft:rift`, SavedData `respectcraft_rift_profiles` (campos `format`, `profiles` (`profile`, `region`, `created`), `touched` e os do Codec de `GenerationProfile`: `version`, `seed`, `origin`, `archetype`, `materials`, `properties`, `biomes`, `blocks`, `provider`, `fingerprint`, `preset`), ids `respectcraft:rift/<código RFT>`, campos `resonances` e `coded_at` do diário (formato 2), ids de materiais/arquétipos/famílias (`respectcraft:<id>`) gravados nos perfis | pasta do mundo, chunks, SavedData e jogador (Dimension Rifter Phase 2) |
-| dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
+| `respectcraft:character_profile`, `respectcraft:needs` (tombstone since 4.16.1), `respectcraft:need_effects` (consumables), `respectcraft:player_animation` | attachments (`ModAttachments`); Codec field names are also stable (incl. `birth_element`, `current_element`, `element_migration`; `birth_speciality`/`current_speciality` only read for migration; `birth_traits`, `hidratacao` and `energia` retired in 4.14.1 — ignored, do not reuse) |
+| `respectcraft_character_appearance_v1`, `respectcraft_allow_mob_finishers_test`, `respectcraft_debug_fail_next_roll` | player `persistentData` |
+| `respectcraft_boss_finisher_credit`, `respectcraft_boss_defeat_posted` | `persistentData` of boss entities (Stage 4.8) |
+| `respectcraft_realm_return` | player `persistentData`: return point for `/respectcraft realm leave` (Stage 4.9) |
+| `respectcraft_bounties` (fields `bounties`, `pending_returns` and those of the `Bounty` Codec) | Overworld SavedData (`data/respectcraft_bounties.dat`): open contracts and rewards to be returned (Stage 4.11) |
+| ids of `BirthOrigin`, `Element` (`respectcraft:<id>`), `ElementRarity`, `CharacterAttribute`, `Skills` (`combate/...`), finishers and animations | stored in the character sheet/state |
+| items, blocks (`twisted_*`), block entities `twisted_sign`/`twisted_hanging_sign`, `respectcraft:agua_viva`, `respectcraft:agua_viva_filhote` | registries |
+| entities `respectcraft:dev_rig_mannequin_a`, `respectcraft:dev_rig_mannequin_b` (4.12 fixtures), `respectcraft:strawberry` + item `respectcraft:strawberry_spawn_egg` and the part names of the strawberry binding (4.13.1), family `respectcraft:fruit_humanoid_v1` (bone names and `animation.fruit_humanoid_v1.*` animations are part of the v1 contract) | registries / manifests (Stage 4.12); the `respectcraft:rig_visual` attachment is not saved |
+| finishers `respectcraft:strawberry_crusher`, `fruit_punch`, `ground_smasher`, `shut_up`, `strawberry_blender`; sound `respectcraft:entity.strawberry.music` | catalog/animation state and `sounds.json` (Stage 4.13.3) |
+| attachment `respectcraft:quests` (fields `version`, `quests`, and for each quest `state`, `progress`, `discovered_at`, `accepted_at`, `finished_at`, `cooldown_until`, `completions`, `tracked`, `signature`), quest ids (`respectcraft:journey/a_journey_begins`, `respectcraft:secret/a_fruitful_encounter`, `respectcraft:journey/beyond_the_unknown`) and their objective ids | player (Stage 4.14; `respectcraft:quest_requests` is not saved) |
+| damage type `respectcraft:finisher_execution` (messages `death.attack.respectcraft.finisher_execution*`), entity tag `respectcraft:bosses` | data (Stage 4.10.1) |
+| ids `respectcraft:experimental/*` (the pack's relics), pack id `respectcraft:experimental`, fields `design`, `showcase`, `icon_texture`, `animation`, `secondary_mask`, `tint_mode` of the definitions, anchors `left_waist`/`right_waist`/`face`/`float_left_shoulder`/`float_right_shoulder` (Stage 4.17) | data / saved copies |
+| attachment `respectcraft:relics` (fields `storage`, `equipped`, `hidden`; Stage 4.18.0: `visibility`, `conflict`, `pending`, `format`), fields `equip`, `kind`, `material` of the definitions and the values of `RelicSlotCategory`/`RelicKind`/`ConflictMode`, ids `respectcraft:dev/materials/*`, Data Components `respectcraft:relic` (fields of the `RelicInstance` Codec; 4.18.1: `specializations`) and `respectcraft:relic_template`, item `respectcraft:relic`, loot function `respectcraft:roll_relic`, damage type `respectcraft:relic_resonance`, ids of relics/stats/skills/modes (`respectcraft:dev/*`) | registries / data / copies (Relic Framework); `respectcraft:relic_runtime` is not saved. Stage 4.18.1: fields `curve`, `step`, `table`, `xp_multiplier`, `gates`, `modifiers`, `specializations`, `visual_stages`, `cap_per_hour`, `per_target_cap`, `allow_spawner`, `allow_idle` of `progression`, `requires` of the skills, `attribute_scaling`/`numeric`/`rounding` of the stats, keys `xp_last:`/`xp_win:`/`xp_sum:`/`xp_hwin:`/`xp_hsum:` of `state`, attachment `respectcraft:relic_xp_guard` (4.18.1.1: entries `k`/`xp`/`t`), type `respectcraft:timed_buff`, tag `respectcraft:no_relic_xp`, pack `respectcraft:mastery_dev` and ids `respectcraft:dev/mastery/*` |
+| items/blocks `respectcraft:anomalous_*` (incl. `anomalous_pocket_watch`), fluids `respectcraft:anomalous_water`/`flowing_anomalous_water`, fluid type `respectcraft:anomalous_water`, block entities `respectcraft:anomalous_chest|anomalous_bed|anomalous_sign`, armor materials `respectcraft:anomalous_*`, `Boat.Type` `respectcraft:anomalous_oak` (enum `RESPECTCRAFT_ANOMALOUS_OAK`), processor `respectcraft:anomalous_palette` | registries, chunks and inventories (Stage 4.15.6) |
+| dimension `respectcraft:time_warp`, biomes `respectcraft:time_warp_ocean`/`time_warp_island`, structures `respectcraft:time_warp_house`/`time_warp_settlement`, structure type `respectcraft:time_warp_dwelling`, pieces `respectcraft:time_warp_building` (NBT `Kind`, `Seed`) and `respectcraft:time_warp_path`, advancements `respectcraft:time_warp/*`, quest `respectcraft:secret/echoes_of_an_old_world`, `persistentData["respectcraft_time_warp"]` (`exposure`, `stage`, `last_travel`, `last_event`, `entered_at`, `anchor`) | world folder, chunks and player (Stage 4.15); the `respectcraft:time_warp_session` attachment is not saved |
+| block/item/block entity/menu `respectcraft:arcane_forge` (NBT `format`, `phase`, `phase_start`, `serial`; ordinal of `ForgePhase`), attachment `respectcraft:arcane_forge` (fields `serial`, `recent` and for each entry `digest`, `recipe`, `result`, `consumed`, `time`), recipe ids `respectcraft:dev/forge/*` and the recipes' fields | registries, chunks and player (Stage 4.18.2); the `respectcraft:arcane_forge_session` attachment is not saved |
+| block/item/block entity/menu `respectcraft:dimension_rifter` (NBT `format`, `phase`, `phase_start`, `hold`, `serial`, `preview`; ordinal of `RifterPhase`), item `respectcraft:dimensional_key`, attachment `respectcraft:rifter_journal` (fields `format`, `entries`, `return_point`, `scans` and for each entry `discovered_at`, `unlocked_at`, `first_visit_at`, `last_visit_at`, `visits`, `favorite`, `note`), destination ids (`respectcraft:overworld`, `the_nether`, `inverted_realm`, `time_warp`, `dev/*`, `procedural/<code>`) and their codes | registries, chunks and player (Dimension Rifter Phase 1); the `respectcraft:rifter_session` attachment is not saved |
+| level/dimension type `respectcraft:rift_experimental`, biome `respectcraft:rift_void`, generator/biome source codecs `respectcraft:rift`, SavedData `respectcraft_rift_profiles` (fields `format`, `profiles` (`profile`, `region`, `created`), `touched` and those of the `GenerationProfile` Codec: `version`, `seed`, `origin`, `archetype`, `materials`, `properties`, `biomes`, `blocks`, `provider`, `fingerprint`, `preset`), ids `respectcraft:rift/<RFT code>`, journal fields `resonances` and `coded_at` (format 2), material/archetype/family ids (`respectcraft:<id>`) stored in the profiles | world folder, chunks, SavedData and player (Dimension Rifter Phase 2) |
+| dimension `respectcraft:inverted_realm`, biome `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` and `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | world folder, chunks and boat NBT (Stage 4.9) |
 
-- Id de origem aposentado: adicione o alias em `profile.LegacyOriginIds` (lido pelo Codec da ficha e regravado com o
-  id novo) e um caso no `SelfTest`. Nunca converta um perfil inválido em "personagem não criado".
-- Remover item/entidade registrado apaga essas instâncias em mundos antigos: avise no PR e no handoff.
-- Aposentados no Core Rebirth (Etapa 4.14; não reutilize): itens `penico`, `laxante_industrial`, `antidiarreico`,
-  `cha_diuretico`, `afrodisiaco_misterioso`, `pilula_azul` (somem de mundos salvos); habilidades
-  `sobrevivencia/bexiga_de_aco` e `sobrevivencia/intestino_preso`; traços `heavy_loader`, `loadless`, `hung`,
-  `tiny_dick`, `fertile`, `infertile`; ids de Speciality (só como alias de raridade em `CoreRebirthMigration`);
-  raridade `boner`; config `respectcraft-needs-server.toml` e `respectcraft-speciality-server.toml`.
-- Aposentados na Etapa 4.14.1 (não reutilize): traços `high_endurance`, `limp`, `average` (campo `birth_traits`);
-  necessidades `hidratacao` e `energia`; `SkillEffect.Kind.NEED_RATE`.
-- Aposentados na Etapa 4.16.1 (não reutilize): necessidade `humor` (Emoção), `SkillEffect.Kind.MOOD_BONUS`, pacote
-  `needs_sync`, bits 8–15 do valor empacotado da aparência (cabelo/cor), ícones `carteira_trabalho`,
-  `identidade_dinheiro`, `moeda_real`, `caveira`, `pix`, `montanha`, `tigrinho` (no histórico do Git).
-- Aposentados na Etapa 4.16.2 (não reutilize): habilidade `respectcraft:malandragem/labia` (reembolso na leitura),
-  itens/efeitos `agua_de_coco`, `cafezinho`, `guarana`, `pao_de_queijo`, `coxinha`, `brigadeiro` (alias de registro
-  para pão, batata assada, cookie e garrafa de vidro), ícone `skilltree/cafezinho`.
-- Aposentados no hotfix 0.5.7 (não reutilize): itens/efeitos `cafe_extraforte`, `cha_calmante`, `energetico_do_tigrinho`
-  (alias para garrafa de vidro; catálogo de consumíveis do Core vazio) e os ícones `skilltree/` com nome em português
+- Retired origin id: add the alias in `profile.LegacyOriginIds` (read by the character sheet Codec and rewritten with the
+  new id) and a case in the `SelfTest`. Never turn an invalid profile into "character not created".
+- Removing a registered item/entity deletes those instances in old worlds: flag it in the PR and in the handoff.
+- Retired in the Core Rebirth (Stage 4.14; do not reuse): items `penico`, `laxante_industrial`, `antidiarreico`,
+  `cha_diuretico`, `afrodisiaco_misterioso`, `pilula_azul` (they vanish from saved worlds); skills
+  `sobrevivencia/bexiga_de_aco` and `sobrevivencia/intestino_preso`; traits `heavy_loader`, `loadless`, `hung`,
+  `tiny_dick`, `fertile`, `infertile`; Speciality ids (only as a rarity alias in `CoreRebirthMigration`);
+  rarity `boner`; configs `respectcraft-needs-server.toml` and `respectcraft-speciality-server.toml`.
+- Retired in Stage 4.14.1 (do not reuse): traits `high_endurance`, `limp`, `average` (field `birth_traits`);
+  needs `hidratacao` and `energia`; `SkillEffect.Kind.NEED_RATE`.
+- Retired in Stage 4.16.1 (do not reuse): need `humor` (Emotion), `SkillEffect.Kind.MOOD_BONUS`, packet
+  `needs_sync`, bits 8–15 of the packed appearance value (hair/color), icons `carteira_trabalho`,
+  `identidade_dinheiro`, `moeda_real`, `caveira`, `pix`, `montanha`, `tigrinho` (in the Git history).
+- Retired in Stage 4.16.2 (do not reuse): skill `respectcraft:malandragem/labia` (refund on read),
+  items/effects `agua_de_coco`, `cafezinho`, `guarana`, `pao_de_queijo`, `coxinha`, `brigadeiro` (registry aliases
+  to bread, baked potato, cookie and glass bottle), icon `skilltree/cafezinho`.
+- Retired in hotfix 0.5.7 (do not reuse): items/effects `cafe_extraforte`, `cha_calmante`, `energetico_do_tigrinho`
+  (aliased to glass bottle; the Core consumables catalog is empty) and the `skilltree/` icons with Portuguese names
   (`amazonia`, `cafe_extraforte`, `chimarrao`, `estadio`, `favela`, `jumento`, `niobio`, `picanha`, `sertao`, `trevo`,
-  `vacina`, `vira_lata`; `reliquia` virou `relic`), trocados pelos ícones neutros.
-- Aposentados na Etapa 4.18.0 (não reutilize): chave `respectcraft_special_defeats` do `persistentData` (apagada no
-  login), pacote `respectcraft:defeat_count_sync`, fonte `respectcraft:defeat_icons`.
-- Aposentados (não reutilize os ids): entidade `respectcraft:leao_do_fim` e item `respectcraft:leao_do_fim_spawn_egg`
-  (Leão do Fim removido na Etapa 4.9.1, pedido do dono; Leões e ovos de mundos salvos somem).
-- Recomende sempre backup dos mundos antes de atualizar.
+  `vacina`, `vira_lata`; `reliquia` became `relic`), replaced by the neutral icons.
+- Retired in Stage 4.18.0 (do not reuse): `persistentData` key `respectcraft_special_defeats` (deleted on
+  login), packet `respectcraft:defeat_count_sync`, font `respectcraft:defeat_icons`.
+- Retired (do not reuse the ids): entity `respectcraft:leao_do_fim` and item `respectcraft:leao_do_fim_spawn_egg`
+  (End Lion removed in Stage 4.9.1, owner's request; Lions and eggs in saved worlds vanish).
+- Always recommend backing up worlds before updating.
 
-## Blockbench e animações do jogador
+## Blockbench and player animations
 
-- Projetos `.bbmodel` do jogador em `model_sources/player/` (`respectcraft_animated_player`, `respectcraft_player_combat`,
-  `respectcraft_combo_scene` — este só para ajustar o tempo da cena).
-- `tools/player_anim/export.py` gera a biblioteca de combate (`assets/respectcraft/animations/player/
-  respectcraft_player_combat.animation.json`, `PlayerAnimations.COMBAT_FILE`) e os `.bbmodel` a partir de
+- Player `.bbmodel` projects in `model_sources/player/` (`respectcraft_animated_player`, `respectcraft_player_combat`,
+  `respectcraft_combo_scene` — the latter only for tuning the scene timing).
+- `tools/player_anim/export.py` generates the combat library (`assets/respectcraft/animations/player/
+  respectcraft_player_combat.animation.json`, `PlayerAnimations.COMBAT_FILE`) and the `.bbmodel` files from
   `poses.py`/`clips.py`.
-- `tools/player_anim/master.json` escolhe a fonte de verdade: `gerador` (scripts) ou `blockbench` (edição manual).
-  Editou keyframes no Blockbench? Mude para `blockbench`. O exportador recusa sobrescrever arquivo editado fora dele
-  (manifesto de hashes); `--force` regrava com cópia em `.backup/` e nunca com mestre `blockbench`. Use
+- `tools/player_anim/master.json` picks the source of truth: `gerador` (scripts) or `blockbench` (manual editing).
+  Edited keyframes in Blockbench? Switch to `blockbench`. The exporter refuses to overwrite a file edited outside it
+  (hash manifest); `--force` rewrites with a copy in `.backup/` and never with a `blockbench` master. Use
   `--dry-run`/`--check`/`--out`.
-- Convenções GeckoLib 4.9.3: rotação com X e Y invertidos, posição com X invertido, ordem Z·Y·X. O `.bbmodel` guarda
-  a convenção do Blockbench (`bbsync.flip`); `python3 tools/player_anim/bbsync.py` confere os dois (roda no CI).
-- Guia passo a passo: `tools/player_anim/README.md`. Conferência com o Blockbench real: `tools/player_anim/blockbench/check.sh`.
+- GeckoLib 4.9.3 conventions: rotation with X and Y inverted, position with X inverted, order Z·Y·X. The `.bbmodel` keeps
+  the Blockbench convention (`bbsync.flip`); `python3 tools/player_anim/bbsync.py` checks both (runs in CI).
+- Step-by-step guide: `tools/player_anim/README.md`. Check against the real Blockbench: `tools/player_anim/blockbench/check.sh`.
 
-## Build e testes
+## Build and tests
 
 ```bash
-./gradlew build                          # compila e empacota (build/libs/respectcraft-<versão>.jar)
-bash .github/scripts/server-smoke-test.sh # servidor dedicado: zumbis vanilla, /respectcraft selftest, catálogos (mundo novo em run/smoke_worlds/, nunca run/world)
+./gradlew build                          # compiles and packages (build/libs/respectcraft-<version>.jar)
+bash .github/scripts/server-smoke-test.sh # dedicated server: vanilla zombies, /respectcraft selftest, catalogs (new world in run/smoke_worlds/, never run/world)
 python3 tools/player_anim/bbsync.py      # .bbmodel x .animation.json
-python3 tools/player_anim/test_export.py # proteção do exportador
-python3 tools/fx/check_shaders.py        # shaders fx montados como a Rimulib + glslangValidator (roda no CI)
-python3 tools/holo/make_sigils.py --check # sprites do menu K (sigilos, anel de runas) em dia
-python3 tools/holo/make_icons.py --check  # ícones neutros das seções/habilidades em dia
-python3 tools/rigkit/test_rigkit.py      # validador de rigs, template e gerador em dia (roda no CI)
-python3 tools/rigkit/validate_rig.py --repo  # famílias e bindings do repositório
-python3 tools/scenekit/strawberry_finishers.py --check  # clips das 5 cenas do morango == separação da fonte (CI)
-python3 tools/scenekit/test_scenekit.py     # kit de autoria de cenas: composição, separação, proteção (roda no CI)
-python3 tools/scenekit/make_templates.py --check  # templates, exemplos e clips da cena de teste em dia
-python3 tools/relic/make_relic_assets.py --check  # assets das relíquias de desenvolvimento em dia (precisa do Pillow)
-python3 tools/relic/import_pack.py relic_packs/experimental --check  # pacote experimental de relíquias em dia (CI)
-python3 tools/arcane/import_kit.py --check        # Arcane UI: texturas e catálogo do kit em dia (precisa do Pillow; roda no CI)
-python3 tools/rifter/import_assets.py --check     # Dimension Rifter: modelo, animações e kit de GUI copiados das fontes (roda no CI)
-python3 tools/forge/make_placeholder_assets.py --check  # Arcane Forge: modelo/animações/texturas provisórios e âncoras (roda no CI)
-# Rifter Phase 2 no servidor: /respectcraft rifter resonance catalog|profiles|preview <semente> [item*qtd]|probe <semente> [item*qtd] (gera 6 colunas e compara; usado no smoke)
-python3 tools/anomalous/make_content.py --check   # dados Anomalous (modelos, loot, receitas, tags, worldgen) em dia (roda no CI)
-bash tools/anomalous/check_paint.sh <pacote local>  # gerador de texturas x PNGs do script do dono (so local, PNGs fora do git)
-# Time Warp no servidor: /respectcraft warp survey [raio] [seed] (água/ilhas), census [raio] [seed] (estruturas),
-# check (chegada e blocos estranhos), status/exposure/happen <jogador> (exposição e atmosfera), enter|leave (admin)
-bash tools/scenekit/blockbench/check_scene.sh # templates no Blockbench web real (job do CI; precisa de github.com)
-./gradlew runClient                      # cliente de desenvolvimento
-./gradlew runServer                      # servidor dedicado (aceita comandos no console)
+python3 tools/player_anim/test_export.py # exporter protection
+python3 tools/fx/check_shaders.py        # fx shaders assembled the way Rimulib does + glslangValidator (runs in CI)
+python3 tools/holo/make_sigils.py --check # K menu sprites (sigils, rune ring) up to date
+python3 tools/holo/make_icons.py --check  # neutral section/skill icons up to date
+python3 tools/rigkit/test_rigkit.py      # rig validator, template and generator up to date (runs in CI)
+python3 tools/rigkit/validate_rig.py --repo  # the repository's families and bindings
+python3 tools/scenekit/strawberry_finishers.py --check  # clips of the 5 strawberry scenes == split of the source (CI)
+python3 tools/scenekit/test_scenekit.py     # scene authoring kit: composition, splitting, protection (runs in CI)
+python3 tools/scenekit/make_templates.py --check  # templates, examples and test scene clips up to date
+python3 tools/relic/make_relic_assets.py --check  # development relic assets up to date (needs Pillow)
+python3 tools/relic/import_pack.py relic_packs/experimental --check  # experimental relic pack up to date (CI)
+python3 tools/arcane/import_kit.py --check        # Arcane UI: kit textures and catalog up to date (needs Pillow; runs in CI)
+python3 tools/rifter/import_assets.py --check     # Dimension Rifter: model, animations and GUI kit copied from the sources (runs in CI)
+python3 tools/forge/make_placeholder_assets.py --check  # Arcane Forge: placeholder model/animations/textures and anchors (runs in CI)
+# Rifter Phase 2 on the server: /respectcraft rifter resonance catalog|profiles|preview <seed> [item*qty]|probe <seed> [item*qty] (generates 6 columns and compares; used in the smoke test)
+python3 tools/anomalous/make_content.py --check   # Anomalous data (models, loot, recipes, tags, worldgen) up to date (runs in CI)
+bash tools/anomalous/check_paint.sh <local pack>  # texture generator x PNGs from the owner's script (local only, PNGs outside git)
+# Time Warp on the server: /respectcraft warp survey [radius] [seed] (water/islands), census [radius] [seed] (structures),
+# check (arrival and strange blocks), status/exposure/happen <player> (exposure and atmosphere), enter|leave (admin)
+bash tools/scenekit/blockbench/check_scene.sh # templates in the real Blockbench web (CI job; needs github.com)
+./gradlew runClient                      # development client
+./gradlew runServer                      # dedicated server (accepts commands on the console)
 ```
 
-- Não há JUnit. Regra pura nova entra no `selftest.SelfTest` (sai como `RespectCraft self-test: OK` no smoke test).
-- O CI (`.github/workflows/build.yml`) roda `bbsync.py`, os kits de rigs e de cenas, `./gradlew build`, o teste de
-  fumaça e (job `scenekit-blockbench`) os templates no Blockbench real; publica os ZIPs dos dois kits.
-- Teste com clientes reais (`tools/visual-test/helpers.sh`, Xvfb) só quando a mudança afeta render, telas ou
-  sincronização multiplayer; um cenário representativo basta. Não repita a validação de etapas anteriores nem rode
-  clientes para mudanças só de documentação.
-- Em sessões de nuvem o `maven.neoforged.net` ou a Mojang podem estar bloqueados; então valide pelo CI do GitHub.
-- Nunca diga que compilou ou testou sem ter rodado o comando.
+- There is no JUnit. A new pure rule goes into `selftest.SelfTest` (it shows up as `RespectCraft self-test: OK` in the smoke test).
+- CI (`.github/workflows/build.yml`) runs `bbsync.py`, the rig and scene kits, `./gradlew build`, the smoke
+  test and (job `scenekit-blockbench`) the templates in the real Blockbench; it publishes the ZIPs of both kits.
+- Test with real clients (`tools/visual-test/helpers.sh`, Xvfb) only when the change affects rendering, screens or
+  multiplayer sync; one representative scenario is enough. Do not repeat the validation of earlier stages nor run
+  clients for documentation-only changes.
+- In cloud sessions `maven.neoforged.net` or Mojang may be blocked; in that case validate through GitHub CI.
+- Never claim you built or tested without having run the command.
 
-## GitHub e entregas (política do dono do repositório)
+## GitHub and deliveries (repository owner's policy)
 
-1. Trabalhe numa branch própria (em sessões de nuvem, a branch designada; se o PR anterior dela já foi integrado,
-   recomece a partir da `main` atualizada). Commits organizados por assunto.
-2. Rode os testes pertinentes e corrija erros antes do PR.
-3. Abra o PR para a `main` e aguarde o workflow **Build** (build + teste de fumaça).
-4. Com CI verde e sem conflitos, faça o merge (merge commit) — o dono autorizou merge automático. Confirme o merge
-   e informe PR, commit de merge e resumo.
-5. Nunca faça merge com CI vermelho/pendente, nem contorne proteções (force-push na `main`, desativar checks,
-   pular testes). Se bloqueado, explique o motivo.
-6. **Release:** o workflow **Release** publica quando `mod_version` muda na `main` (título, notas e pre-release em
-   `.github/release-*.txt|md`). Só mude `mod_version` quando a release for pedida. Não altere tags/releases publicadas.
+1. Work on your own branch (in cloud sessions, the designated branch; if its previous PR has already been merged,
+   start over from the updated `main`). Commits organized by topic.
+2. Run the relevant tests and fix errors before the PR.
+3. Open the PR against `main` and wait for the **Build** workflow (build + smoke test).
+4. With green CI and no conflicts, merge it (merge commit) — the owner authorized automatic merging. Confirm the merge
+   and report the PR, the merge commit and a summary.
+5. Never merge with red/pending CI, nor bypass protections (force-push to `main`, disabling checks,
+   skipping tests). If blocked, explain why.
+6. **Release:** the **Release** workflow publishes when `mod_version` changes on `main` (title, notes and pre-release in
+   `.github/release-*.txt|md`). Only change `mod_version` when a release is requested. Do not alter published tags/releases.
 
-## Documentação complementar
+## Additional documentation
 
-- `README.md` — visão geral, instalação e uso. `AGENTS.md` — resumo para agentes.
-- Handoffs das etapas em [`docs/handoffs/`](docs/handoffs/README.md): o índice diz etapa, sistema, status e
-  limitações. **Abra só o handoff do sistema que a tarefa toca** (nunca todos): rig/Body Layers → Etapa 2; telas,
-  criador, roleta, skills, necessidades, finalizações → Etapas 3/3.1; animações e Blockbench → Etapas 4/4.1;
-  contador de derrotas → 4.2; Specialities → 4.7 (histórico); Core Rebirth, Elements e migração → 4.14
-  (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`); remoção dos Birth Traits/Hidratação/Energia e guia de extração do addon →
-  4.14.1 (`HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`); finalizações com vários rigs, Rimulib e recompensas de chefe
-  (preparação) → 4.8; legado, saves e ids aposentados → 4.4; marca RespectCraft e protocolo da
-  roleta → 4.5; criador limpo, traços de nascimento e Hidratação/Energia inativas → 4.5 revisada; traços por corpo
-  (universais × só masculinos) e textos em inglês → 4.6; rebrand técnico (mod id/pacote/comandos/configs) e roda da
-  roleta com chances do servidor → 4.7.1; erro estruturado da roleta e `requestId` → 4.8.2; layout de texto do Hub e do painel Body & Status → 4.7.2; menu holográfico da
-  tecla K (projeção, clique, Rimulib UiApi/FxApi) → 4.8.1; auditoria e plano do menu no mundo → 4.8.3; menu K no mundo
-  (âncora, posição, passada no mundo, K/Recall) → 4.8.4-A; clique, arrasto, roda, dicas, dono da entrada e modo cursor
-  no mundo → 4.8.4-B; criador e roleta como janelas holográficas, fluxo do primeiro personagem, Skin/Face removidos →
-  4.8.4-C; visual da roda da roleta (roda de prêmios) → `HANDOFF_ROULETTE_PRIZE_WHEEL.md`; dimensão Inverted Realm (céu
-  roxo, terreno, `/respectcraft realm`), Madeira Retorcida e agua-vivas → 4.9 (`HANDOFF_STAGE4_9_PURPLE_DIMENSION_MVP.md`);
-  remoção do Leão do Fim → 4.9.1; efeitos das finalizações no Calamidade_Awakening (ponte `fx`, shaders, gancho
-  GeckoLib, dependência) → 4.10 (`HANDOFF_STAGE4_10_FINISHER_FX_CALAMIDADE.md`); execuções reais, regra de chefes,
-  finalizações exclusivas e plano de desbloqueio → 4.10.1 (`HANDOFF_STAGE4_10_1_TRUE_EXECUTIONS.md`); validação
-  multiplayer com dois clientes reais (PvP, times, totem, mob × jogador, saídas, servidor parando) → 4.10.2
-  (`HANDOFF_STAGE4_10_2_MULTIPLAYER_VALIDATION.md`); avisos holográficos automáticos, faróis no Calamidade, seções
-  Alerts/Bounty Hunt e caça a recompensa → 4.11 (`HANDOFF_STAGE4_11_NOTICES_BOUNTIES.md`); ciclo de vida do Finisher
-  (contador só com `SUCCESS`, `/kill` na cena) e registro de chefes personalizados → 4.11
-  (`HANDOFF_STAGE4_11_FINISHER_CONSOLIDATION_BOSSES.md`); Custom Rig Framework, família `fruit_humanoid_v1`, kit
-  Blockbench, validador e manequins → 4.12 (`HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`); integração de assets
-  externos e morango → 4.13.1 (`HANDOFF_STAGE4_13_1_STRAWBERRY.md`); autoria conjunta de finalizações (kit de cenas,
-  templates, separação) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`); visual arcano do menu K → 4.15
-  (`HANDOFF_STAGE4_15_ARCANE_INTERFACE.md`); silhuetas por seção, sigilos e rolagem até a Bounty Hunt → 4.15.1
-  (`HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md`); remoção de Emoção/cabelo/painel do inventário, ícones neutros e
-  painel Body & Status → 4.16.1 (`HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`); escala de habilidades por atributos,
-  remoção da Lábia e dos seis consumíveis → 4.16.2 (`HANDOFF_STAGE4_16_2_ATTRIBUTE_SCALING.md`, guia
-  `docs/ATTRIBUTE_SCALING_GUIDE.md`); morango de gameplay (spawn, IA, XP,
-  música), política de seleção e finalizações do morango → 4.13.3 (`HANDOFF_STAGE4_13_3_STRAWBERRY_GAMEPLAY.md`); missões,
-  Notification HUD V2, seção Quests e rastreador → 4.14 (`HANDOFF_STAGE4_14_QUEST_ENGINE.md`; formato `docs/QUESTS.md`);
-  dimensão Time Warp (worldgen oceânico, casas/assentamentos, neblina, relógio 3,33:1, exposição, atmosfera, quest
-  secreta) → 4.15 (`HANDOFF_STAGE4_15_TIME_WARP.md`); blocos/itens/armaduras Anomalous, texturas geradas da instalação,
-  ilhas a ~90% de mar e o Anomalous Pocket Watch → 4.15.6 (`HANDOFF_STAGE4_15_6_ANOMALOUS.md`); relíquias (RNG por
-  cópia, três slots, visual no corpo) → Relic Framework (`HANDOFF_STAGE4_14_RELIC_FRAMEWORK.md`, guia
-  `docs/RELIC_DEVELOPMENT_GUIDE.md`); consolidação dos PRs #55–#59, inventário animado de relíquias, pacotes de
-  relíquias e a Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`); Arcane UI (kit de
-  pixel art, temas, componentes, seção Relics refeita, busca) → 4.17.1 (`HANDOFF_STAGE4_17_1_ARCANE_UI.md`, guia
-  `docs/ARCANE_UI_GUIDE.md`); oito encaixes (3 primários + 5 secundários), acervo exclusivo, classificação de material,
-  visibilidade e remoção do contador de derrotas → 4.18.0 (`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`); maestria, fontes de XP,
-anti-farm, desbloqueio de habilidades, especialização, escala de relíquias (dono `RELIC`), estágios visuais e contratos da
-Forge → 4.18.1 (`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`); kit de onboarding,
-  criador Arcane Mirror, roleta Arcane Ritual of Origin (roda inalterada), santuário elemental e perfis visuais dos
-  Elements → marco visual depois da 4.18.0 (`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`).
-- Arcane Forge (bancada física, receitas, prévia determinística, transação, diário, fases/âncoras placeholder) →
-  `docs/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`.
-- Dimension Rifter (bancada, tela própria, destinos, códigos, requisitos, diário, viagem, limites WorldForge/Calamidade)
-  → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1.md`; Material Resonance, perfis de geração, códigos `RFT`, gerador
-  experimental → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`; isolamento de destinos, regiões/quarentena, versão do
-  algoritmo de terreno, resolvedor v2 e medições → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`, guia `docs/DIMENSION_RIFTER.md`, roadmap Phases 1–7
+- `README.md` — overview, installation and usage. `AGENTS.md` — summary for agents. [`docs/README.md`](docs/README.md) —
+  documentation index in reading order (getting started, system guides, command reference, plans, history).
+- Stage handoffs: new ones are written in English in `docs/handoffs/`. Earlier ones are archived unchanged, in
+  Portuguese, in [`docs/archive/pt/handoffs/`](docs/archive/pt/handoffs/); [`docs/history.md`](docs/history.md) gives the
+  English summary of every stage with a link to its record. **Open only the handoff for the system the task touches** (never all of them): rig/Body Layers → Stage 2; screens,
+  creator, roulette, skills, needs, finishers → Stages 3/3.1; animations and Blockbench → Stages 4/4.1;
+  defeat counter → 4.2; Specialities → 4.7 (historical); Core Rebirth, Elements and migration → 4.14
+  (`HANDOFF_STAGE4_14_CORE_REBIRTH.md`); removal of Birth Traits/Hydration/Energy and the addon extraction guide →
+  4.14.1 (`HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`); finishers with multiple rigs, Rimulib and boss rewards
+  (preparation) → 4.8; legacy, saves and retired ids → 4.4; RespectCraft brand and roulette
+  protocol → 4.5; clean creator, birth traits and inactive Hydration/Energy → 4.5 revised; traits by body
+  (universal × male-only) and English texts → 4.6; technical rebrand (mod id/package/commands/configs) and roulette
+  wheel with server-side odds → 4.7.1; structured roulette error and `requestId` → 4.8.2; text layout of the Hub and the Body & Status panel → 4.7.2; holographic
+  K-key menu (projection, click, Rimulib UiApi/FxApi) → 4.8.1; audit and plan for the in-world menu → 4.8.3; K menu in the world
+  (anchor, position, in-world pass, K/Recall) → 4.8.4-A; click, drag, wheel, tooltips, input owner and cursor mode
+  in the world → 4.8.4-B; creator and roulette as holographic windows, first-character flow, Skin/Face removed →
+  4.8.4-C; roulette wheel visuals (prize wheel) → `HANDOFF_ROULETTE_PRIZE_WHEEL.md`; Inverted Realm dimension (purple
+  sky, terrain, `/respectcraft realm`), Twisted Wood and jellyfish → 4.9 (`HANDOFF_STAGE4_9_PURPLE_DIMENSION_MVP.md`);
+  removal of the End Lion → 4.9.1; finisher effects in Calamidade_Awakening (`fx` bridge, shaders, GeckoLib
+  hook, dependency) → 4.10 (`HANDOFF_STAGE4_10_FINISHER_FX_CALAMIDADE.md`); real executions, boss rule,
+  exclusive finishers and unlock plan → 4.10.1 (`HANDOFF_STAGE4_10_1_TRUE_EXECUTIONS.md`); multiplayer
+  validation with two real clients (PvP, teams, totem, mob × player, exits, server stopping) → 4.10.2
+  (`HANDOFF_STAGE4_10_2_MULTIPLAYER_VALIDATION.md`); automatic holographic notices, beacons in Calamidade, the
+  Alerts/Bounty Hunt sections and bounty hunting → 4.11 (`HANDOFF_STAGE4_11_NOTICES_BOUNTIES.md`); Finisher lifecycle
+  (counter only with `SUCCESS`, `/kill` during the scene) and registration of custom bosses → 4.11
+  (`HANDOFF_STAGE4_11_FINISHER_CONSOLIDATION_BOSSES.md`); Custom Rig Framework, family `fruit_humanoid_v1`, Blockbench
+  kit, validator and mannequins → 4.12 (`HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`); integration of external
+  assets and the strawberry → 4.13.1 (`HANDOFF_STAGE4_13_1_STRAWBERRY.md`); joint authoring of finishers (scene kit,
+  templates, splitting) → 4.13.2 (`HANDOFF_STAGE4_13_2_FINISHER_SCENE_KIT.md`); arcane visuals of the K menu → 4.15
+  (`HANDOFF_STAGE4_15_ARCANE_INTERFACE.md`); per-section silhouettes, sigils and scrolling down to the Bounty Hunt → 4.15.1
+  (`HANDOFF_STAGE4_15_1_ARCANE_REDESIGN.md`); removal of Emotion/hair/inventory panel, neutral icons and the
+  Body & Status panel → 4.16.1 (`HANDOFF_STAGE4_16_1_LEGACY_CLEANUP_STATUS.md`); skill scaling by attributes,
+  removal of Lábia and the six consumables → 4.16.2 (`HANDOFF_STAGE4_16_2_ATTRIBUTE_SCALING.md`, guide
+  `docs/ATTRIBUTE_SCALING_GUIDE.md`); gameplay strawberry (spawn, AI, XP,
+  music), selection policy and the strawberry's finishers → 4.13.3 (`HANDOFF_STAGE4_13_3_STRAWBERRY_GAMEPLAY.md`); quests,
+  Notification HUD V2, Quests section and tracker → 4.14 (`HANDOFF_STAGE4_14_QUEST_ENGINE.md`; format `docs/QUESTS.md`);
+  Time Warp dimension (ocean worldgen, houses/settlements, fog, 3.33:1 watch, exposure, atmosphere, secret
+  quest) → 4.15 (`HANDOFF_STAGE4_15_TIME_WARP.md`); Anomalous blocks/items/armor, textures generated from the installation,
+  islands at ~90% sea and the Anomalous Pocket Watch → 4.15.6 (`HANDOFF_STAGE4_15_6_ANOMALOUS.md`); relics (per-copy
+  RNG, three slots, on-body visuals) → Relic Framework (`HANDOFF_STAGE4_14_RELIC_FRAMEWORK.md`, guide
+  `docs/RELIC_DEVELOPMENT_GUIDE.md`); consolidation of PRs #55–#59, animated relic inventory, relic
+  packs and the Experimental Relic Collection → 4.17 (`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`); Arcane UI (pixel
+  art kit, themes, components, rebuilt Relics section, search) → 4.17.1 (`HANDOFF_STAGE4_17_1_ARCANE_UI.md`, guide
+  `docs/ARCANE_UI_GUIDE.md`); eight slots (3 primary + 5 secondary), exclusive collection, material classification,
+  visibility and removal of the defeat counter → 4.18.0 (`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`); mastery, XP sources,
+anti-farm, skill unlocking, specialization, relic scaling (owner `RELIC`), visual stages and Forge
+contracts → 4.18.1 (`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`); onboarding kit,
+  Arcane Mirror creator, Arcane Ritual of Origin roulette (wheel unchanged), elemental sanctuary and visual profiles of the
+  Elements → visual milestone after 4.18.0 (`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`).
+- Arcane Forge (physical workbench, recipes, deterministic preview, transaction, journal, placeholder phases/anchors) →
+  `docs/archive/pt/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`.
+- Dimension Rifter (workbench, its own screen, destinations, codes, requirements, journal, travel, WorldForge/Calamidade limits)
+  → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1.md`; Material Resonance, generation profiles, `RFT` codes, experimental
+  generator → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2.md`; destination isolation, regions/quarantine, terrain
+  algorithm version, v2 resolver and measurements → `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`, guide `docs/DIMENSION_RIFTER.md`, Phases 1–7 roadmap
   `docs/DIMENSION_RIFTER_ROADMAP.md`.
-- **Roadmap** (funcionalidades futuras, só registro — não implemente sem pedido): [`docs/ROADMAP.md`](docs/ROADMAP.md).
-  Evolução das relíquias (Etapas 4.18.0–4.18.4, decisões do dono e pontos de entrada): [`docs/RELIC_EVOLUTION_ROADMAP.md`](docs/RELIC_EVOLUTION_ROADMAP.md).
-- Os handoffs são históricos: quando contradizem este arquivo ou o código, vale o código e este arquivo.
+- **Roadmap** (future features, record only — do not implement without a request): [`docs/ROADMAP.md`](docs/ROADMAP.md).
+  Relic evolution (Stages 4.18.0–4.18.4, owner's decisions and entry points): [`docs/RELIC_EVOLUTION_ROADMAP.md`](docs/RELIC_EVOLUTION_ROADMAP.md).
+- The handoffs are historical: when they contradict this file or the code, the code and this file prevail.

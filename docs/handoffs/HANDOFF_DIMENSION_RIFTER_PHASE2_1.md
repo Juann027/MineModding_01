@@ -5,7 +5,7 @@ Branch `claude/nice-bell-vohhck` (Phase 2 at `4f34ba6`, from main `71f35e1`, Res
 
 - Guide: `docs/DIMENSION_RIFTER.md`, section *Phase 2.1*, which holds the policies and every measurement.
 - Roadmap: `docs/DIMENSION_RIFTER_ROADMAP.md`.
-- Evidence: `docs/evidencias/rifter_phase2_1/`.
+- Evidence: `docs/archive/evidence/rifter_phase2_1/`.
 
 ## What changed
 
@@ -98,7 +98,7 @@ All of these ran in this container on the final code. The only commits after the
 | Check | Result |
 |---|---|
 | `./gradlew build --offline` | BUILD SUCCESSFUL |
-| `bash .github/scripts/server-smoke-test.sh` (fresh world) | "Teste de fumaça do servidor dedicado: OK". It includes `RespectCraft self-test: OK` (with `ResonanceSelfTest`, `RifterSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`), three terrain probes at 6/6 columns, `Rift regions: 3/256 allocated … OK` and the 64-seed survey (rocky 86%). |
+| `bash .github/scripts/server-smoke-test.sh` (fresh world) | "Teste de smoke do servidor dedicado: OK". It includes `RespectCraft self-test: OK` (with `ResonanceSelfTest`, `RifterSelfTest`, `RelicSelfTest`, `ArcaneSelfTest`), three terrain probes at 6/6 columns, `Rift regions: 3/256 allocated … OK` and the 64-seed survey (rocky 86%). |
 | 15 Python/asset checks (`bbsync`, `test_export`, `check_shaders`, `make_sigils --check`, `make_icons --check`, `test_rigkit`, `validate_rig --repo`, `strawberry_finishers --check`, `test_scenekit`, `make_templates --check`, `make_relic_assets --check`, `import_pack --check`, `import_kit --check`, rifter `import_assets --check`, anomalous `make_content --check`) | all exit 0 |
 | Material survey batch (15 recipes × 64 seeds) on a dedicated server | guide table |
 | Real clients and multiplayer | acceptance matrix above; `/tick query` and heap samples in the guide |

@@ -1,102 +1,103 @@
-# RespectCraft — Formato das missões (Quest Engine, Etapa 4.14)
+# RespectCraft — Quest format (Quest Engine, Stage 4.14)
 
-Missões são **dados** dos datapacks do servidor: `data/<namespace>/quest/<caminho>.json`. O id da missão é
-`<namespace>:<caminho>` (ex.: `data/respectcraft/quest/journey/a_journey_begins.json` →
-`respectcraft:journey/a_journey_begins`) e é o **id persistente** do progresso dos jogadores — não renomeie um arquivo
-publicado. `/reload` recarrega tudo; uma definição inválida é **pulada com log** (`RespectCraft quest definition
-refused: <id>: <motivo>`) e as outras carregam. O progresso de um jogador numa missão sem definição carregada fica
-guardado (e volta a valer quando ela voltar).
+Quests are **data** in the server's datapacks: `data/<namespace>/quest/<path>.json`. The quest id is
+`<namespace>:<path>` (e.g. `data/respectcraft/quest/journey/a_journey_begins.json` →
+`respectcraft:journey/a_journey_begins`) and it is the **persistent id** of the players' progress — do not rename a
+published file. `/reload` reloads everything; an invalid definition is **skipped with a log line** (`RespectCraft quest
+definition refused: <id>: <reason>`) and the others load. A player's progress in a quest with no loaded definition is
+kept (and becomes valid again when the definition comes back).
 
-Conteúdo distribuído no jar ou num datapack pode ser lido fora do jogo: missões secretas ficam ocultas **no jogo** (nada
-delas vai ao cliente antes da descoberta), não criptograficamente.
+Content shipped in the jar or in a datapack can be read outside the game: secret quests are hidden **in game** (nothing
+about them is sent to the client before discovery), not cryptographically.
 
-## Campos
+## Fields
 
-| Campo | Tipo | Padrão | O que é |
+| Field | Type | Default | What it is |
 |---|---|---|---|
-| `format` | int | `1` | Versão do formato. Esta versão lê `1`; maior = recusada. |
-| `category` | texto (≤ 32) | `general` | Rótulo no menu (`gui.respectcraft.holo.quests.category.<categoria>` se existir). |
-| `sort` | int | `0` | Ordem no menu e no catálogo. |
-| `title`, `description` | Component | — | Texto (`{"translate": "chave"}` recomendado; chaves em `en_us.json`/`pt_br.json`). |
-| `hint` | Component | — | Pista mostrada como "rumor" (sem nome) enquanto a missão está oculta. Só aparece se declarada. |
-| `discover` | condição | sempre | Quando a missão aparece. Ausente = disponível desde o login. |
-| `requires` | condição (só estado) | — | Pré-requisito para aceitar. |
-| `requirements_text` | lista de Component | `[]` | Pré-requisitos revelados ao jogador no detalhe. |
-| `secret` | bool | `false` | Missão secreta (cor/rótulo próprios; nunca enviada antes de descoberta). |
-| `accept` | `manual`/`auto` | `manual` | `auto` = ativa ao ser descoberta (se `requires` permitir). |
-| `claim` | `manual`/`auto` | `manual` | `auto` = recompensa entregue ao concluir. |
-| `repeatable` | bool | `false` | Depois de resgatada, reabre após `cooldown_ticks`. |
-| `cooldown_ticks` | long | `0` | Intervalo da repetição (ticks do relógio do Overworld). |
-| `time_limit_ticks` | long | `0` | Tempo para concluir depois de aceitar (0 = sem limite) → `expired`. |
-| `fail_on_death` | bool | `false` | Morrer com a missão ativa → `failed`. |
-| `abandonable` | bool | `true` | O jogador pode abandonar (→ `cancelled`). |
-| `retry` | bool | `true` | Depois de `failed`/`expired`/`cancelled` pode aceitar de novo. |
-| `objectives` | lista (1–8) | — | Objetivos (abaixo). |
-| `rewards` | lista (≤ 8) | `[]` | Recompensas (abaixo). |
-| `notices` | objeto | — | `discover`, `complete`, `fail` = estilo da janela (ids de `NoticeStyle`: `system_info`, `quest_discovered`, `secret_discovered`, `objective_updated`, `quest_completed`, `quest_failed`, `reward_available`, `warning`, `danger`, `portal_available`, `mysterious`); `discover_title` = título da janela de descoberta. |
+| `format` | int | `1` | Format version. This version reads `1`; higher = refused. |
+| `category` | text (≤ 32) | `general` | Label in the menu (`gui.respectcraft.holo.quests.category.<category>` if it exists). |
+| `sort` | int | `0` | Order in the menu and in the catalog. |
+| `title`, `description` | Component | — | Text (`{"translate": "key"}` recommended; keys in `en_us.json`/`pt_br.json`). |
+| `hint` | Component | — | Hint shown as a "rumor" (without a name) while the quest is hidden. Only appears if declared. |
+| `discover` | condition | always | When the quest appears. Absent = available from login. |
+| `requires` | condition (state only) | — | Prerequisite for accepting. |
+| `requirements_text` | list of Component | `[]` | Prerequisites revealed to the player in the detail view. |
+| `secret` | bool | `false` | Secret quest (its own color/label; never sent before discovery). |
+| `accept` | `manual`/`auto` | `manual` | `auto` = activates when discovered (if `requires` allows). |
+| `claim` | `manual`/`auto` | `manual` | `auto` = reward delivered on completion. |
+| `repeatable` | bool | `false` | After being claimed, reopens after `cooldown_ticks`. |
+| `cooldown_ticks` | long | `0` | Repeat interval (Overworld clock ticks). |
+| `time_limit_ticks` | long | `0` | Time to complete after accepting (0 = no limit) → `expired`. |
+| `fail_on_death` | bool | `false` | Dying with the quest active → `failed`. |
+| `abandonable` | bool | `true` | The player can abandon it (→ `cancelled`). |
+| `retry` | bool | `true` | After `failed`/`expired`/`cancelled` it can be accepted again. |
+| `objectives` | list (1–8) | — | Objectives (below). |
+| `rewards` | list (≤ 8) | `[]` | Rewards (below). |
+| `notices` | object | — | `discover`, `complete`, `fail` = window style (`NoticeStyle` ids: `system_info`, `quest_discovered`, `secret_discovered`, `objective_updated`, `quest_completed`, `quest_failed`, `reward_available`, `warning`, `danger`, `portal_available`, `mysterious`); `discover_title` = title of the discovery window. |
 
-## Estados
+## States
 
-`hidden` → `available` (descoberta) → `active` (aceita) → `completed` (objetivos cumpridos) → `claimed`
-(recompensa entregue). Também `failed`, `expired`, `cancelled`. Transições válidas em `QuestRules.canTransition`; o
-cliente só **pede** Accept / Abandon / Claim / Track / Untrack, e o servidor confere estado, definição e requisitos.
+`hidden` → `available` (discovered) → `active` (accepted) → `completed` (objectives met) → `claimed`
+(reward delivered). Also `failed`, `expired`, `cancelled`. Valid transitions are in `QuestRules.canTransition`; the
+client only **requests** Accept / Abandon / Claim / Track / Untrack, and the server checks state, definition and
+requirements.
 
-## Condições (`discover`, `requires`)
+## Conditions (`discover`, `requires`)
 
-Toda condição tem `type`. **Estado persistente** (vale no login, no reload e em qualquer evento):
+Every condition has a `type`. **Persistent state** (holds at login, on reload and on any event):
 
-| `type` | Campos | Verdade quando |
+| `type` | Fields | True when |
 |---|---|---|
-| `advancement` | `advancement` | o jogador já tem a conquista (obtida agora ou antes; nunca precisa repetir). |
-| `quest` | `quest`, `states` (padrão `["completed","claimed"]`) | outra missão está num desses estados. |
-| `in_dimension` | `dimension` | o jogador está na dimensão. |
+| `advancement` | `advancement` | the player already has the advancement (earned now or before; never needs to be repeated). |
+| `quest` | `quest`, `states` (default `["completed","claimed"]`) | another quest is in one of these states. |
+| `in_dimension` | `dimension` | the player is in the dimension. |
 
-**Acontecimento pontual** (só na avaliação daquele evento):
+**One-off event** (only when evaluating that event):
 
-| `type` | Campos | Verdade quando |
+| `type` | Fields | True when |
 |---|---|---|
-| `advancement_earned` | `advancement` | a conquista foi obtida agora. |
-| `entered_dimension` | `dimension` | o jogador acabou de chegar à dimensão. |
-| `kill` | `entity` (id, `#tag` ou `*`) | o jogador acabou de matar (inclusive pela execução de uma finalização). |
-| `finisher` | `victim`, `finisher`, `victim_kind` (`player`/`mob`/`boss`) | uma finalização acabou com **SUCCESS** e morte confirmada (nunca CANCELLED/FAILED). |
-| `boss_defeat` | `entity`, `finisher_only` | um chefe acabou de ser derrotado com crédito para o jogador. |
+| `advancement_earned` | `advancement` | the advancement was just earned. |
+| `entered_dimension` | `dimension` | the player just arrived in the dimension. |
+| `kill` | `entity` (id, `#tag` or `*`) | the player just killed it (including through a finisher's execution). |
+| `finisher` | `victim`, `finisher`, `victim_kind` (`player`/`mob`/`boss`) | a finisher just ended with **SUCCESS** and a confirmed death (never CANCELLED/FAILED). |
+| `boss_defeat` | `entity`, `finisher_only` | a boss was just defeated with credit to the player. |
 
-Composição: `{"type":"all","conditions":[…]}`, `{"type":"any","conditions":[…]}`, `{"type":"not","condition":{…}}`.
-Limites: profundidade 6, 24 nós. `requires` aceita só condições de estado.
+Composition: `{"type":"all","conditions":[…]}`, `{"type":"any","conditions":[…]}`, `{"type":"not","condition":{…}}`.
+Limits: depth 6, 24 nodes. `requires` accepts only state conditions.
 
-## Objetivos
+## Objectives
 
-`{"id": "chave", "type": "...", "count": N, "target": "...", "description": {…}}`. `id` = chave do progresso
-(`a-z 0-9 _ -`, ≤ 32, **estável**). `count` 1–10000. `description` opcional (senão o texto é gerado).
+`{"id": "key", "type": "...", "count": N, "target": "...", "description": {…}}`. `id` = progress key
+(`a-z 0-9 _ -`, ≤ 32, **stable**). `count` 1–10000. `description` is optional (otherwise the text is generated).
 
-| `type` | `target` | Observações |
+| `type` | `target` | Notes |
 |---|---|---|
-| `kill` | entidade, `#tag` ou `*` | Toda morte confirmada causada pelo jogador. |
-| `finisher` | vítima (opcional) | Também `finisher` (id) e `victim_kind`. Só SUCCESS; a morte da execução não conta aqui duas vezes. |
-| `boss_defeat` | chefe (opcional) | `BossDefeatEvent` com crédito. |
-| `advancement` | conquista | Retroativo: já obtida conta ao aceitar/no login. Vale também para conquistas **sem display** (ocultas, ex.: `respectcraft:time_warp/*`, Etapa 4.15), entregues pelo `AdvancementProgressEvent`. |
-| `enter_dimension` | dimensão | Retroativo se já estiver nela ao aceitar. |
-| `complete_quest` | missão | Retroativo se já concluída. |
+| `kill` | entity, `#tag` or `*` | Every confirmed death caused by the player. |
+| `finisher` | victim (optional) | Also `finisher` (id) and `victim_kind`. SUCCESS only; the execution's death is not counted twice here. |
+| `boss_defeat` | boss (optional) | `BossDefeatEvent` with credit. |
+| `advancement` | advancement | Retroactive: one already earned counts on accept/at login. Also works for advancements **without a display** (hidden, e.g. `respectcraft:time_warp/*`, Stage 4.15), delivered by `AdvancementProgressEvent`. |
+| `enter_dimension` | dimension | Retroactive if already in it when accepting. |
+| `complete_quest` | quest | Retroactive if already completed. |
 
-Missão ativa cujo arquivo mudou de objetivos: o progresso dos ids que continuam é mantido (limitado à nova meta), nada é
-apagado, e se a nova meta já foi cumprida ela conclui (log `objectives changed in the definition`).
+An active quest whose file changed its objectives: progress for ids that remain is kept (capped at the new goal),
+nothing is deleted, and if the new goal is already met the quest completes (log `objectives changed in the definition`).
 
-## Recompensas
+## Rewards
 
-| `type` | Campos | Efeito |
+| `type` | Fields | Effect |
 |---|---|---|
-| `experience` | `amount` | Pontos de XP. |
-| `item` | `id`, `amount` (1–576) | Itens no inventário; o que não cabe cai aos pés do jogador. |
-| `skill` | `id` | Habilidade existente das Skill Trees, sem custo (ignorada se já tiver). |
-| `skill_points` | `amount` (1–100) | Pontos de habilidade. |
-| `quest` | `id` | Revela outra missão (ignorando a condição dela). |
+| `experience` | `amount` | XP points. |
+| `item` | `id`, `amount` (1–576) | Items into the inventory; whatever does not fit drops at the player's feet. |
+| `skill` | `id` | An existing skill from the Skill Trees, at no cost (ignored if already owned). |
+| `skill_points` | `amount` (1–100) | Skill points. |
+| `quest` | `id` | Reveals another quest (ignoring its condition). |
 
-Nenhuma recompensa executa comandos. O resgate grava `claimed` **antes** de entregar; pedido repetido (pacote
-duplicado, reconexão) encontra `claimed` e é recusado. Garantias de persistência: ver o handoff 4.14.
+No reward runs commands. Claiming writes `claimed` **before** delivering; a repeated request (duplicated packet,
+reconnection) finds `claimed` and is refused. Persistence guarantees: see the Stage 4.14 handoff (Portuguese, archived).
 
-## Exemplos
+## Examples
 
-Missão secreta automática (as três do mod estão em `src/main/resources/data/respectcraft/quest/`):
+Automatic secret quest (the mod's three are in `src/main/resources/data/respectcraft/quest/`):
 
 ```json
 {
@@ -112,7 +113,7 @@ Missão secreta automática (as três do mod estão em `src/main/resources/data/
 }
 ```
 
-Diária repetível (reabre 1 dia de jogo depois de resgatada):
+Repeatable daily (reopens 1 in-game day after being claimed):
 
 ```json
 {
@@ -127,7 +128,7 @@ Diária repetível (reabre 1 dia de jogo depois de resgatada):
 }
 ```
 
-Desafio com tempo, falha na morte e cadeia composta:
+Timed challenge, fail on death and a composite chain:
 
 ```json
 {
@@ -145,15 +146,15 @@ Desafio com tempo, falha na morte e cadeia composta:
 }
 ```
 
-## Diagnóstico
+## Diagnostics
 
 `/respectcraft quest list | info <quest> | player <player> | diagnose <player> <quest> | discover <player> <quest> |
-reset <player> <quest>` (permissão 2). `diagnose` mostra cada nó da condição com o resultado agora. Janela de teste:
-`/respectcraft notice cinematic <estilo> [segundos] [jogadores]`.
+reset <player> <quest>` (permission 2). `diagnose` shows each node of the condition with its current result. Test
+window: `/respectcraft notice cinematic <style> [seconds] [players]`.
 
-## Exemplo da Etapa 4.15 (Time Warp)
+## Stage 4.15 example (Time Warp)
 
-`data/respectcraft/quest/secret/echoes_of_an_old_world.json`: secreta, descoberta ao estar no Time Warp, aceite e
-resgate automáticos, três objetivos `advancement` com textos vagos (achar terra, achar onde alguém morou, voltar). As
-conquistas ocultas `respectcraft:time_warp/explored_settlement` e `lingered` (exposição crítica) ficam prontas para
-missões futuras sem aparecer no menu.
+`data/respectcraft/quest/secret/echoes_of_an_old_world.json`: secret, discovered by being in the Time Warp, automatic
+accept and claim, three `advancement` objectives with vague texts (find land, find where someone lived, go back). The
+hidden advancements `respectcraft:time_warp/explored_settlement` and `lingered` (critical exposure) are ready for
+future quests without appearing in the menu.

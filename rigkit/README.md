@@ -1,86 +1,86 @@
 # RespectCraft Rig Kit (Blockbench Development Kit)
 
-Kit para produzir **fora do repositório** (Blockbench Web) modelos, texturas e animações de mobs compatíveis com o
-Custom Rig Framework do RespectCraft (Etapa 4.12) e entregá-los prontos para integrar. Família disponível:
-**`respectcraft:fruit_humanoid_v1`** (humanoide de referência das futuras frutas antropomórficas).
+A kit for producing mob models, textures and animations **outside the repository** (Blockbench Web) that are compatible
+with RespectCraft's Custom Rig Framework (Stage 4.12), and delivering them ready to integrate. Available family:
+**`respectcraft:fruit_humanoid_v1`** (reference humanoid for the future anthropomorphic fruits).
 
 ```
 rigkit/
-├── README.md                          ← este guia (produção + integração)
-├── BBFORGE_PROMPT.md                  ← prompt pronto para outra conversa do Claude com o BbForgeVersionPro
-├── tools/                             ← (no ZIP) validate_rig.py + rigkit.py
+├── README.md                          ← this guide (production + integration)
+├── BBFORGE_PROMPT.md                  ← ready-made prompt for another Claude conversation with BbForgeVersionPro
+├── tools/                             ← (in the ZIP) validate_rig.py + rigkit.py
 └── fruit_humanoid_v1/
-    ├── CONTRACT.md                    ← contrato técnico: bones, pivôs, eixos, sockets, partes, regras
-    ├── fruit_humanoid_v1.rig.json     ← contrato legível por máquina (o mesmo que o mod lê)
-    ├── fruit_humanoid_v1_template.bbmodel  ← TEMPLATE editável (manequim + animações compartilhadas)
-    ├── reference/                     ← exportação do template (geo, png, animações) para comparar
-    └── examples/banana.binding.example.json ← exemplo de manifesto de entidade
+    ├── CONTRACT.md                    ← technical contract: bones, pivots, axes, sockets, parts, rules
+    ├── fruit_humanoid_v1.rig.json     ← machine-readable contract (the same one the mod reads)
+    ├── fruit_humanoid_v1_template.bbmodel  ← editable TEMPLATE (mannequin + shared animations)
+    ├── reference/                     ← export of the template (geo, png, animations) for comparison
+    └── examples/banana.binding.example.json ← example entity manifest
 ```
 
-No repositório o validador fica em `tools/rigkit/` e o ZIP é gerado por `python3 tools/rigkit/package_kit.py`.
+In the repository the validator lives in `tools/rigkit/` and the ZIP is built by `python3 tools/rigkit/package_kit.py`.
 
-## Parte 1 — Produção no Blockbench Web
+## Part 1 — Production in Blockbench Web
 
-**Preparação (uma vez):** abra <https://web.blockbench.net>, *File → Plugins → Available* e instale
-**"GeckoLib Animation Utils"** (o template usa o formato *GeckoLib Animated Model*). Sem o plugin o arquivo não abre
-no formato certo.
+**Setup (once):** open <https://web.blockbench.net>, go to *File → Plugins → Available* and install
+**"GeckoLib Animation Utils"** (the template uses the *GeckoLib Animated Model* format). Without the plugin the file
+does not open in the right format.
 
-1. *File → Open Model* → `fruit_humanoid_v1_template.bbmodel`. Salve com outro nome já no começo
-   (*File → Save Model*, ex.: `banana.bbmodel`) e, em *File → Project*, troque *Model Identifier* para o nome da
-   entidade (`banana`).
-2. **Não mexa nos grupos obrigatórios** (veja a árvore em `CONTRACT.md` §2): nome, pai e *Pivot Point* ficam como
-   estão (ou × a proporção que você escolher, §6). Para trocar a forma, **apague os cubos cinza do manequim e crie os
-   seus dentro do mesmo grupo**. Pode girar/escalar cubos à vontade; não gire os grupos obrigatórios.
-3. A frente é o **norte (−Z)**: o rosto do modelo olha para a câmera "North". O braço **direito** fica em **+X**.
-4. Peças próprias (cabinho, coroa de folhas, cabelo, acessórios): grupos novos com prefixo **`extra_`**, dentro do
-   grupo que as carrega (ex.: `extra_crown` dentro de `head`).
-5. Casca/camada externa → cubos dentro de `torso_shell` / `head_shell`. Interior (polpa, núcleo) → `torso_core`
-   (começa oculto no jogo). Variantes de rosto → grupos `expr_*` dentro de `face`.
-6. Sockets: os grupos vazios `socket_*` marcam mãos, ponto de agarrar, ponto de impacto etc. Se a geometria mudou
-   muito (mãos maiores, peito mais à frente), **arraste o marcador** para o lugar certo e anote no binding (`sockets`).
-7. Textura: *Texture* do template é só referência de cores; pinte a sua (ou crie outra), mantendo o tamanho do PNG
-   igual ao *UV size* do projeto.
-8. Animações: as compartilhadas já vêm no template (`animation.fruit_humanoid_v1.*`) para você conferir como o seu
-   modelo fica com elas — **não as edite para um modelo só**. Para um clip próprio, crie `animation.<entidade>.<chave>`
-   com a **mesma duração** da cena (Takedown = 3,00 s). Troca de partes: *Animation → Effects → Timeline*
-   com `rig:hide:shell;` / `rig:show:core;` / `rig:reset;`.
-9. Exportar (*File → Export*):
-   - *Export GeckoLib Model* → `<entidade>.geo.json`
-   - *Export Animations* (só se houver clips próprios; apague os compartilhados antes, ou use um arquivo separado)
-     → `<entidade>.animation.json`
-   - PNG da textura → `<entidade>.png`
-   - o `.bbmodel` (fonte)
-10. Confira com o validador (Parte 3) e entregue: `.bbmodel`, `.geo.json`, `.png`, `.animation.json` (se houver) e o
-    binding preenchido.
+1. *File → Open Model* → `fruit_humanoid_v1_template.bbmodel`. Save it under another name right at the start
+   (*File → Save Model*, e.g. `banana.bbmodel`) and, in *File → Project*, change *Model Identifier* to the entity's
+   name (`banana`).
+2. **Do not touch the required groups** (see the tree in `CONTRACT.md` §2): name, parent and *Pivot Point* stay as
+   they are (or × the proportion you choose, §6). To change the shape, **delete the mannequin's grey cubes and create
+   your own inside the same group**. You may rotate/scale cubes freely; do not rotate the required groups.
+3. The front is **north (−Z)**: the model's face looks at the "North" camera. The **right** arm is on **+X**.
+4. Your own pieces (stem, leaf crown, hair, accessories): new groups with the **`extra_`** prefix, inside the group
+   that carries them (e.g. `extra_crown` inside `head`).
+5. Skin/outer layer → cubes inside `torso_shell` / `head_shell`. Interior (flesh, core) → `torso_core`
+   (starts hidden in game). Face variants → `expr_*` groups inside `face`.
+6. Sockets: the empty `socket_*` groups mark hands, grab point, impact point, etc. If the geometry changed a lot
+   (bigger hands, chest further forward), **drag the marker** to the right place and note it in the binding (`sockets`).
+7. Texture: the template's *Texture* is only a colour reference; paint your own (or create another), keeping the PNG
+   size equal to the project's *UV size*.
+8. Animations: the shared ones already come in the template (`animation.fruit_humanoid_v1.*`) so you can check how
+   your model looks with them — **do not edit them for a single model**. For a clip of your own, create
+   `animation.<entity>.<key>` with the **same duration** as the scene (Takedown = 3.00 s). Part swaps:
+   *Animation → Effects → Timeline* with `rig:hide:shell;` / `rig:show:core;` / `rig:reset;`.
+9. Export (*File → Export*):
+   - *Export GeckoLib Model* → `<entity>.geo.json`
+   - *Export Animations* (only if there are clips of your own; delete the shared ones first, or use a separate file)
+     → `<entity>.animation.json`
+   - the texture PNG → `<entity>.png`
+   - the `.bbmodel` (source)
+10. Check with the validator (Part 3) and deliver: `.bbmodel`, `.geo.json`, `.png`, `.animation.json` (if any) and the
+    filled-in binding.
 
-**A partir de imagens de referência:** use o fluxo do `BBFORGE_PROMPT.md` (blockout da silhueta sobre o manequim →
-conferência das articulações → detalhes → textura → validador).
+**Starting from reference images:** use the workflow in `BBFORGE_PROMPT.md` (silhouette blockout over the mannequin →
+joint check → details → texture → validator).
 
-## Parte 2 — Integração no RespectCraft (desenvolvedor)
+## Part 2 — Integration into RespectCraft (developer)
 
-Para cada entidade nova da família:
+For each new entity of the family:
 
-1. Copie os arquivos para `src/main/resources/assets/respectcraft/`:
-   `geo/entity/<e>.geo.json`, `textures/entity/<e>.png`, `animations/entity/<e>.animation.json` (opcional).
-2. Crie o binding `rigs/entities/<e>.json` (modelo: `fruit_humanoid_v1/examples/banana.binding.example.json`):
-   proporção, bones `extra_`, partes e sockets próprios, alinhamento, capacidades e `clip_overrides`.
-3. Registre o tipo de entidade em `registry.ModEntities` (estenda `entity.rig.CustomRigMob`, como `entity.fruit.StrawberryEntity`: um controlador
-   `main` com o `idle` da família e `triggerableAnim` para `CustomRigRegistry.GLOBAL.triggerables(binding)`; a subclasse
-   só define IA e atributos), os atributos e, no cliente, o renderer genérico:
-   `event.registerEntityRenderer(TIPO, ctx -> new RigGeoRenderer<>(ctx, id))`.
-4. Associe a família em `rig.Rigs.bootstrap()`: `bind(RespectCraft.id("<e>"))`.
-5. Valide: `python3 tools/rigkit/validate_rig.py --repo`, `./gradlew build`, `bash .github/scripts/server-smoke-test.sh`
-   (SelfTest) e, em jogo, `/respectcraft rig clips @e[type=respectcraft:<e>,limit=1]`.
+1. Copy the files into `src/main/resources/assets/respectcraft/`:
+   `geo/entity/<e>.geo.json`, `textures/entity/<e>.png`, `animations/entity/<e>.animation.json` (optional).
+2. Create the binding `rigs/entities/<e>.json` (template: `fruit_humanoid_v1/examples/banana.binding.example.json`):
+   proportion, `extra_` bones, own parts and sockets, alignment, capabilities and `clip_overrides`.
+3. Register the entity type in `registry.ModEntities` (extend `entity.rig.CustomRigMob`, like `entity.fruit.StrawberryEntity`: a
+   `main` controller with the family's `idle` and `triggerableAnim` for `CustomRigRegistry.GLOBAL.triggerables(binding)`; the subclass
+   only defines AI and attributes), its attributes and, on the client, the generic renderer:
+   `event.registerEntityRenderer(TYPE, ctx -> new RigGeoRenderer<>(ctx, id))`.
+4. Bind the family in `rig.Rigs.bootstrap()`: `bind(RespectCraft.id("<e>"))`.
+5. Validate: `python3 tools/rigkit/validate_rig.py --repo`, `./gradlew build`, `bash .github/scripts/server-smoke-test.sh`
+   (SelfTest) and, in game, `/respectcraft rig clips @e[type=respectcraft:<e>,limit=1]`.
 
-Finalizações: um clip para toda a família vai em `FinisherDef.withRigClip(new FinisherRigs.Clip(família, papel,
-chave))`; requisitos de participante (família, capacidades, tipo, tag, clip animado obrigatório) em
-`withRigRequirement(...)`. Ordem de resolução do clip de um mob: clip explícito da finalização para o tipo →
-override do binding → clip da família → parado (que um requisito `requiresClip` recusa **antes** da cena).
-Chefes continuam pela regra de sempre: finalização comum nunca executa chefe, rig ou não.
+Finishers: a clip for the whole family goes in `FinisherDef.withRigClip(new FinisherRigs.Clip(family, papel,
+chave))`; participant requirements (family, capabilities, type, tag, required animated clip) go in
+`withRigRequirement(...)`. Resolution order for a mob's clip: the finisher's explicit clip for the type →
+binding override → family clip → hold still (which a `requiresClip` requirement refuses **before** the scene).
+Bosses still follow the usual rule: a regular finisher never executes a boss, rigged or not.
 
-## Parte 3 — Validador
+## Part 3 — Validator
 
-Python 3.9+, sem dependências. Só lê arquivos.
+Python 3.9+, no dependencies. It only reads files.
 
 ```bash
 python3 tools/validate_rig.py --rig fruit_humanoid_v1/fruit_humanoid_v1.rig.json \
@@ -93,19 +93,19 @@ python3 tools/validate_rig.py --rig fruit_humanoid_v1/fruit_humanoid_v1.rig.json
     --shared-anim fruit_humanoid_v1/reference/fruit_humanoid_v1.animation.json
 ```
 
-No repositório: `python3 tools/rigkit/validate_rig.py --repo` (todas as famílias e bindings) e
-`python3 tools/rigkit/test_rigkit.py` (casos quebrados de propósito).
+In the repository: `python3 tools/rigkit/validate_rig.py --repo` (all families and bindings) and
+`python3 tools/rigkit/test_rigkit.py` (deliberately broken cases).
 
-Saída por nível:
+Output by level:
 
-| Nível | Significa |
+| Level | Meaning |
 |---|---|
-| `ERROR` | impede a integração (bone obrigatório ausente, hierarquia errada, esquerda/direita trocadas, duração errada…) |
-| `WARN` | possível incompatibilidade (pivô fora da tolerância, bone sem prefixo, textura de outro tamanho…) |
-| `OK` | recurso opcional válido encontrado (expressões, casca/núcleo, sockets, extras declarados) |
-| `CHECK` | só a inspeção visual resolve — **o validador nunca declara compatibilidade visual** |
+| `ERROR` | blocks integration (missing required bone, wrong hierarchy, left/right swapped, wrong duration…) |
+| `WARN` | possible incompatibility (pivot outside tolerance, bone without a prefix, texture of a different size…) |
+| `OK` | valid optional feature found (expressions, shell/core, sockets, declared extras) |
+| `CHECK` | only visual inspection can settle it — **the validator never declares visual compatibility** |
 
-Exemplo (bone obrigatório ausente e pivô deslocado):
+Example (missing required bone and shifted pivot):
 
 ```
 == banana.geo.json
@@ -116,15 +116,15 @@ Exemplo (bone obrigatório ausente e pivô deslocado):
   -> NOT COMPATIBLE: 1 error(s), 1 warning(s). Visual compatibility is NOT verified by this tool (see CHECK items).
 ```
 
-## Comandos de teste em jogo (permissão 2)
+## In-game test commands (permission level 2)
 
-| Comando | Resultado esperado |
+| Command | Expected result |
 |---|---|
 | `/respectcraft rig list` | `respectcraft:fruit_humanoid_v1 v1: 25 bones (16 required), 9 sockets, 2 parts, 3 shared animations; bound: [...]` |
-| `/respectcraft rig fixtures` | invoca os dois manequins de teste à frente do jogador |
-| `/respectcraft rig inspect <entidade>` | família, proporção, capacidades, estado das partes, sockets no mundo (pose de repouso); `none` para mob sem rig |
-| `/respectcraft rig clips <entidade>` | por finalização e papel: `PLAYER`/`ENTITY`/`BINDING`/`FAMILY`/`HOLD` + animação, ou `REFUSED (motivo)` |
-| `/respectcraft rig check <executor> <alvo>` | a mesma consulta do início da cena (chefes, PvP, rigs) para cada finalização: `ELIGIBLE` ou o motivo |
-| `/respectcraft rig part <entidade> <parte> hide\|show`, `... reset` | troca visual temporária, sincronizada (`Rig parts of ...: {shell=false}`) |
-| `/respectcraft rig demo <alvo>` | cena de teste das partes (fora do catálogo) contra o alvo, pelas regras do `admin finisher` |
-| `/respectcraft admin finisher <executor> <alvo> respectcraft:takedown` | Takedown: o manequim A toca o override próprio, o B o clip da família |
+| `/respectcraft rig fixtures` | summons the two test mannequins in front of the player |
+| `/respectcraft rig inspect <entity>` | family, proportion, capabilities, part state, sockets in the world (rest pose); `none` for a mob without a rig |
+| `/respectcraft rig clips <entity>` | per finisher and role: `PLAYER`/`ENTITY`/`BINDING`/`FAMILY`/`HOLD` + animation, or `REFUSED (reason)` |
+| `/respectcraft rig check <executor> <target>` | the same query made at scene start (bosses, PvP, rigs) for each finisher: `ELIGIBLE` or the reason |
+| `/respectcraft rig part <entity> <part> hide\|show`, `... reset` | temporary, synchronised visual swap (`Rig parts of ...: {shell=false}`) |
+| `/respectcraft rig demo <target>` | parts test scene (outside the catalogue) against the target, under the `admin finisher` rules |
+| `/respectcraft admin finisher <executor> <target> respectcraft:takedown` | Takedown: mannequin A plays its own override, B plays the family clip |

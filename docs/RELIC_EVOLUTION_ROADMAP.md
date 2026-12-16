@@ -1,336 +1,336 @@
-# RespectCraft — Relic Evolution Roadmap (Etapas 4.18.x)
+# RespectCraft — Relic Evolution Roadmap (Stages 4.18.x)
 
-Documento de planejamento da evolução do Relic Framework depois da Etapa 4.17. **A Etapa 4.18.0 está implementada**
-(seção 1, handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)); as
-Etapas 4.18.1–4.18.4 continuam só planejadas. O marco visual **Arcane Onboarding & Elemental UI** (depois da 4.18.0,
-só cliente, handoff [`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`](handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md)) não é uma
-etapa desta sequência e não renumera nada. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
-`CLAUDE.md`. Autoria de relíquias hoje: [`RELIC_DEVELOPMENT_GUIDE.md`](RELIC_DEVELOPMENT_GUIDE.md).
+Planning document for the evolution of the Relic Framework after Stage 4.17. **Stage 4.18.0 is implemented**
+(section 1, handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](archive/pt/handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md), Portuguese, archived);
+Stages 4.18.1–4.18.4 remain planned only. The visual milestone **Arcane Onboarding & Elemental UI** (after 4.18.0,
+client only, handoff [`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`](archive/pt/handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md), Portuguese, archived) is not a
+stage of this sequence and renumbers nothing. Project overview: [`ROADMAP.md`](ROADMAP.md) (this file does not replace it). State of the code:
+`CLAUDE.md`. Relic authoring today: [`RELIC_DEVELOPMENT_GUIDE.md`](RELIC_DEVELOPMENT_GUIDE.md).
 
-Leia **só a seção da etapa** em que vai trabalhar. Cada etapa, quando começar, ganha handoff próprio em
-`docs/handoffs/`.
+Read **only the section of the stage** you are going to work on. Each stage, when it starts, gets its own handoff in
+`docs/archive/pt/handoffs/`.
 
-Legenda de status: **Implementado** (código na `main`) · **Validado** (conferido em teste automático e/ou cliente
-real) · **Aguarda aprovação do dono** · **Parcial** · **Planejado** · **Experimental** (conteúdo temporário,
-removível).
+Status legend: **Implemented** (code on `main`) · **Validated** (checked in an automated test and/or a real
+client) · **Awaiting owner approval** · **Partial** · **Planned** · **Experimental** (temporary,
+removable content).
 
-## 0. Estado atual (base: `main` `ef30e480`, PR #61)
+## 0. Current state (base: `main` `ef30e480`, PR #61)
 
-### 0.1 Consolidação
+### 0.1 Consolidation
 
 | Item | Status |
 |---|---|
-| PRs #55 (morango), #56 (Quest Engine/HUD V2), #57 (Time Warp), #58 (Anomalous) | Implementado (merged) |
-| PR #59 (Holographic UI Phenomena) | Implementado **pelo PR #61** (commit de consolidação `4d958e2`); o PR #59 continua aberto no GitHub e pode ser fechado como superado (decisão do dono) |
-| PR #61 — Etapa 4.17 | Implementado, merged em `ef30e480` |
+| PRs #55 (strawberry), #56 (Quest Engine/HUD V2), #57 (Time Warp), #58 (Anomalous) | Implemented (merged) |
+| PR #59 (Holographic UI Phenomena) | Implemented **by PR #61** (consolidation commit `4d958e2`); PR #59 is still open on GitHub and can be closed as superseded (owner's decision) |
+| PR #61 — Stage 4.17 | Implemented, merged in `ef30e480` |
 
-### 0.2 Etapa 4.17 (handoff [`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`](handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md))
+### 0.2 Stage 4.17 (handoff [`HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md`](archive/pt/handoffs/HANDOFF_STAGE4_17_RELIC_INVENTORY_PACK.md), Portuguese, archived)
 
-| Capacidade | Status | Onde |
+| Capability | Status | Where |
 |---|---|---|
-| Menu K arcano, seção Relics (placa larga, modos mundo e tela) | Implementado · Validado (cliente real) | `client.holo.RelicsView`, `HoloMenu` |
-| Inventário gráfico (cofre em grade, filtros, ordem, raridade, rolagem) | Implementado · Validado | `RelicsView` |
-| Três encaixes equipáveis (clique, arrasto, segundo clique para substituir) | Implementado · Validado | `RelicRules.EQUIP_SLOTS = 3`, `RelicLoadout` |
-| Ícones animados (`.png.mcmeta`) | Implementado · Validado | `RelicIcons` |
-| Vitrine 3D giratória (idle, arrasto, enquadramento automático) | Implementado · Validado | `RelicModelPainter`, `RelicAnimator`, `Holo3D` |
-| Comparação de duplicatas (▲/▼, "menor é melhor") | Implementado · Validado | `RelicsView` |
-| Visual físico no corpo (âncoras, tingimento por máscara) | Implementado · Validado | `client.relic.RelicRenderLayer`, `RelicAnchor` |
-| RNG individual por cópia e origem multiversal (texto de dígitos) | Implementado · Validado | `RelicRng`, `RelicInstance`, `RelicOriginDef` |
-| Experimental Relic Collection (20 relíquias, 6 `prototype`, 14 `placeholder`) | **Experimental** (`dev_only`; o dono pode remover inteira) | `relic_packs/experimental/` |
-| Importador de assets por dados (`--check` no CI) | Implementado · Validado | `tools/relic/import_pack.py` |
-| Registro modular por pacotes (desligáveis) | Implementado · Validado | `Relics.packs()`, `RelicPackConfig` |
-| Condições de Element | Implementado (um consumidor: Tideglass Vial) | `RelicCondition` |
-| Integração Body & Status | Implementado · Validado | `RelicStatusProvider` |
-| Render multiplayer (segundo cliente vê as relíquias) | Validado | evidência `13_multiplayer_second_client` |
-| Desligar/religar pacote sem perder cópias | Validado (sementes conferidas byte a byte) | evidências `10`/`11` |
-| Trocar asset sem perder dados da cópia | Validado | importador + `--check` |
-| Relíquia nova sem Java | Validado (21ª relíquia, revertida) | evidência `12` |
-| Escala por atributos em stats de relíquia | **Parcial**: stats aceitam `scaling` (Vermilion Oathseed); habilidades/cargas/recargas ainda não passam todas pelo `ScalingRegistry` | `RelicMath`, `scaling` |
-| Progressão (XP, níveis, patentes, fontes com limite) | **Parcial**: XP/nível/patentes por cópia existem; sem desbloqueio de habilidade, especialização, evolução visual nem transferência | `RelicProgression`, `RelicProgressionDef` |
-| Sinergias | **Parcial**: contrato `RelicSynergy` existe; sem conteúdo real | `RelicSynergy` |
+| Arcane K menu, Relics section (wide plate, world and screen modes) | Implemented · Validated (real client) | `client.holo.RelicsView`, `HoloMenu` |
+| Graphical inventory (grid vault, filters, sorting, rarity, scrolling) | Implemented · Validated | `RelicsView` |
+| Three equippable slots (click, drag, second click to replace) | Implemented · Validated | `RelicRules.EQUIP_SLOTS = 3`, `RelicLoadout` |
+| Animated icons (`.png.mcmeta`) | Implemented · Validated | `RelicIcons` |
+| Rotating 3D showcase (idle, drag, automatic framing) | Implemented · Validated | `RelicModelPainter`, `RelicAnimator`, `Holo3D` |
+| Duplicate comparison (▲/▼, "lower is better") | Implemented · Validated | `RelicsView` |
+| Physical visuals on the body (anchors, mask tinting) | Implemented · Validated | `client.relic.RelicRenderLayer`, `RelicAnchor` |
+| Individual per-copy RNG and multiversal origin (digit string) | Implemented · Validated | `RelicRng`, `RelicInstance`, `RelicOriginDef` |
+| Experimental Relic Collection (20 relics, 6 `prototype`, 14 `placeholder`) | **Experimental** (`dev_only`; the owner can remove it entirely) | `relic_packs/experimental/` |
+| Data-driven asset importer (`--check` in CI) | Implemented · Validated | `tools/relic/import_pack.py` |
+| Modular registration by packs (can be disabled) | Implemented · Validated | `Relics.packs()`, `RelicPackConfig` |
+| Element conditions | Implemented (one consumer: Tideglass Vial) | `RelicCondition` |
+| Body & Status integration | Implemented · Validated | `RelicStatusProvider` |
+| Multiplayer render (a second client sees the relics) | Validated | evidence `13_multiplayer_second_client` |
+| Disable/re-enable a pack without losing copies | Validated (seeds checked byte by byte) | evidence `10`/`11` |
+| Swap an asset without losing the copy's data | Validated | importer + `--check` |
+| New relic without Java | Validated (21st relic, reverted) | evidence `12` |
+| Attribute scaling in relic stats | **Partial**: stats accept `scaling` (Vermilion Oathseed); abilities/charges/cooldowns do not all go through the `ScalingRegistry` yet | `RelicMath`, `scaling` |
+| Progression (XP, levels, ranks, capped sources) | **Partial**: per-copy XP/level/ranks exist; no ability unlocking, specialization, visual evolution or transfer | `RelicProgression`, `RelicProgressionDef` |
+| Synergies | **Partial**: the `RelicSynergy` contract exists; no real content | `RelicSynergy` |
 
-Limitações conhecidas (mantidas): 14 placeholders sem mecânica; números das 6 funcionais provisórios; sem busca por
-texto no cofre; âncoras compartilhadas sobrepõem relíquias (só visual); placa compacta no modo mundo; idle só com
-keyframes lineares; sem fontes de sobrevivência (loot, chefes, WorldForge); armazenamento atual usa `ItemStack`
-(`RelicItem` + Data Component) com depósito/retirada da mão (`RelicService.depositHand`/`withdraw`).
+Known limitations (kept): 14 placeholders with no mechanics; numbers of the 6 functional ones are provisional; no text
+search in the vault; shared anchors make relics overlap (visual only); compact plate in world mode; idle only with
+linear keyframes; no survival sources (loot, bosses, WorldForge); current storage uses `ItemStack`
+(`RelicItem` + Data Component) with deposit/withdrawal from the hand (`RelicService.depositHand`/`withdraw`).
 
-### 0.3 Etapa 4.17.1 — Arcane UI (handoff [`HANDOFF_STAGE4_17_1_ARCANE_UI.md`](handoffs/HANDOFF_STAGE4_17_1_ARCANE_UI.md))
+### 0.3 Stage 4.17.1 — Arcane UI (handoff [`HANDOFF_STAGE4_17_1_ARCANE_UI.md`](archive/pt/handoffs/HANDOFF_STAGE4_17_1_ARCANE_UI.md), Portuguese, archived)
 
-Camada **só visual** já na `main`: kit de pixel art, seis famílias de tema, componentes `ArcaneDraw`, seção Relics com
-**busca por texto** no cofre (resolve a limitação acima), prateleira de favoritas (não é tipo de encaixe) e cartões de
-habilidade. Nada das etapas 4.18.x foi implementado. As telas novas das 4.18.x (5 secundárias na 4.18.0, Arcane Forge na
-4.18.2) devem usar esses componentes e as famílias de tema (`docs/ARCANE_UI_GUIDE.md`), sem UI paralela.
+A **visual-only** layer already on `main`: pixel-art kit, six theme families, `ArcaneDraw` components, Relics section with
+**text search** in the vault (resolves the limitation above), favorites shelf (not a slot type) and ability
+cards. Nothing from stages 4.18.x was implemented. The new screens of 4.18.x (5 secondary slots in 4.18.0, Arcane Forge in
+4.18.2) must use these components and the theme families (`docs/ARCANE_UI_GUIDE.md`), with no parallel UI.
 
-## Diretrizes que valem para todas as etapas 4.18.x
+## Guidelines that apply to all 4.18.x stages
 
-- `RelicService` continua o **único dono** de acervo, equipamento, efeitos, XP e sincronização. Estender, não duplicar.
-- Regras puras novas entram no `RelicSelfTest`; ids persistidos (`respectcraft:relics`, campos `storage`/`equipped`/
-  `hidden`, `respectcraft:relic`) não são renomeados — mudanças de formato migram na leitura (`RelicMigration`).
-- Rolagens nunca são sorteadas de novo fora de regra explícita de receita (4.18.2).
-- Qualidade intrínseca (RNG), progressão, escala do jogador, condições e sinergias são **eixos separados** até o valor
-  efetivo final (`RelicMath.Breakdown`).
-- A view nunca conhece relíquia por id; conteúdo novo = dados.
-- Visual nunca muda dado mecânico; cosmético nunca muda gameplay.
-- Conteúdo experimental continua removível; nenhuma etapa pode depender da Experimental Relic Collection.
+- `RelicService` remains the **only owner** of the collection, equipment, effects, XP and syncing. Extend, do not duplicate.
+- New pure rules go into `RelicSelfTest`; persisted ids (`respectcraft:relics`, fields `storage`/`equipped`/
+  `hidden`, `respectcraft:relic`) are not renamed — format changes migrate on read (`RelicMigration`).
+- Rolls are never rerolled outside an explicit recipe rule (4.18.2).
+- Intrinsic quality (RNG), progression, player scaling, conditions and synergies are **separate axes** up to the final
+  effective value (`RelicMath.Breakdown`).
+- The view never knows a relic by id; new content = data.
+- Visuals never change mechanical data; cosmetics never change gameplay.
+- Experimental content remains removable; no stage may depend on the Experimental Relic Collection.
 
 ---
 
-## 1. Etapa 4.18.0 — Relic Equipment Expansion
+## 1. Stage 4.18.0 — Relic Equipment Expansion
 
-**Status: Implementado** (handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)).
+**Status: Implemented** (handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](archive/pt/handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)).
 
-| Capacidade | Status | Onde |
+| Capability | Status | Where |
 |---|---|---|
-| 3 primários (I–III) + 5 secundários (i–v), elegibilidade por definição (`equip`), empilhamento e condições por categoria | Implementado · Validado (`RelicSelfTest`) | `RelicSlotCategory`, `RelicEquipDef`, `RelicRules.canEquip/canMove` |
-| Classificação de material separada da elegibilidade (`kind`: complete, functional_material, fragment, crafting_material, fusion_catalyst) + ponto de extensão `material` (tags/set) | Implementado · Validado | `RelicKind`, `RelicMaterialDef`, fixtures `dev/materials/*` |
-| Acervo exclusivo: aquisição direta, absorção de pilhas do inventário, fila pendente persistida, identidade repetida re-identificada (rolagens intactas), migração 4.17.1 → 4.18.0 | Implementado · Validado (selftest + servidor) | `RelicService.absorb/migrateLoadout`, `RelicLoadout` formato 2 |
-| Visibilidade global/categoria/slot + modo de conflito do dono (todos os clientes) e faísca de combate de relíquia escondida | Implementado · Validado (selftest + dois clientes reais) | `RelicVisibility`, `RelicVisualLayout.resolve(..., mode)`, `RelicClientCache` |
-| Cinco teclas de habilidade (N-ésima equipada com ativa) | Implementado | `RelicRules.slotForKey`, `RelicClient` |
-| Remoção do contador de derrotas (commit separado) | Implementado · Validado (smoke test) | `FinisherRules.playerVictim`; lista de aposentados no `CLAUDE.md` |
-| Seção Relics: placas primárias + faixa secundária, olhos por grupo/slot/global, conflito, filtro de classificação, materiais sem ações de equipamento | Implementado · Validado (cliente real, WORLD e SCREEN) | `RelicsView`, `RelicLayout` |
+| 3 primary (I–III) + 5 secondary (i–v), per-definition eligibility (`equip`), stacking and conditions per category | Implemented · Validated (`RelicSelfTest`) | `RelicSlotCategory`, `RelicEquipDef`, `RelicRules.canEquip/canMove` |
+| Material classification separate from eligibility (`kind`: complete, functional_material, fragment, crafting_material, fusion_catalyst) + `material` extension point (tags/set) | Implemented · Validated | `RelicKind`, `RelicMaterialDef`, fixtures `dev/materials/*` |
+| Exclusive collection: direct acquisition, absorption of inventory stacks, persisted pending queue, repeated identity re-identified (rolls intact), migration 4.17.1 → 4.18.0 | Implemented · Validated (selftest + server) | `RelicService.absorb/migrateLoadout`, `RelicLoadout` format 2 |
+| Global/category/slot visibility + owner's conflict mode (all clients) and combat spark for a hidden relic | Implemented · Validated (selftest + two real clients) | `RelicVisibility`, `RelicVisualLayout.resolve(..., mode)`, `RelicClientCache` |
+| Five ability keys (N-th equipped relic with an active) | Implemented | `RelicRules.slotForKey`, `RelicClient` |
+| Removal of the defeat counter (separate commit) | Implemented · Validated (smoke test) | `FinisherRules.playerVictim`; retired list in `CLAUDE.md` |
+| Relics section: primary plates + secondary strip, per-group/slot/global eyes, conflict, classification filter, materials without equipment actions | Implemented · Validated (real client, WORLD and SCREEN) | `RelicsView`, `RelicLayout` |
 
-Decisões tomadas na etapa (delegadas ao implementador pelo roadmap): `withdraw`/`deposit` **removidos** (o acervo é
-exclusivo; o comando `relic item` ainda gera uma pilha física para testar a absorção); a fila pendente não tem limite e
-nunca descarta; `unique` vale para o equipamento inteiro, as outras políticas contam por categoria; teclas = cinco, pela
-ordem dos slots com ativa.
+Decisions made during the stage (delegated to the implementer by the roadmap): `withdraw`/`deposit` **removed** (the
+collection is exclusive; the `relic item` command still produces a physical stack to test absorption); the pending queue
+has no limit and never discards; `unique` applies to the whole loadout, the other policies count per category; keys = five,
+in the order of the slots with an active.
 
-### Decisões do dono (obrigatórias)
+### Owner's decisions (mandatory)
 
-- **3 encaixes primários + 5 secundários** (8 equipadas no máximo), no lugar dos 3 atuais.
-- Primária tende a efeitos fortes, ativas e mecânicas únicas; secundária tende a passivas e complementos.
-  **Tendência, não restrição:** a definição declara a elegibilidade (`primary`, `secondary` ou ambas).
-- As duas categorias têm RNG, escala, progressão, visual e política de empilhamento independentes.
-- **Classificações independentes** (não misturar categoria de encaixe com tipo de material):
-  primária · secundária · relíquia completa · relíquia-material funcional · fragmento · material só de criação ·
-  catalisador de fusão. Uma relíquia-material funcional pode ser primária ou secundária e funciona sozinha,
-  independentemente de receitas (ex.: seis gemas cósmicas funcionais que, juntas, formam um artefato completo).
-  Material só de criação não ocupa encaixe nem tem habilidade.
-- **Inventário exclusivo:** relíquias e materiais de relíquia ficam no acervo do menu K, nunca em slots comuns do
-  inventário como armazenamento permanente. Representação física no mundo (descoberta) continua possível; a aquisição
-  transfere para o acervo, com tratamento seguro de excesso (acervo cheio).
-- **Visibilidade cosmética:** global, por categoria (primárias/secundárias), por cópia ou encaixe, e resolução
-  configurável de conflitos de âncora. Nunca muda gameplay; feedback essencial de combate permanece.
-- **Remover o contador de vítimas/finalizações do jogador** (`DefeatCounter`, plaqueta `DefeatCounterNameplate`,
-  persistência `respectcraft_special_defeats`, sincronização). Vai para um addon futuro. **Preservar** o Finisher
-  Engine e os eventos genéricos (`FinisherSessionEvent`, `BossDefeatEvent`).
+- **3 primary slots + 5 secondary** (8 equipped at most), replacing the current 3.
+- Primary leans toward strong effects, actives and unique mechanics; secondary leans toward passives and complements.
+  **A tendency, not a restriction:** the definition declares eligibility (`primary`, `secondary` or both).
+- The two categories have independent RNG, scaling, progression, visuals and stacking policy.
+- **Independent classifications** (do not mix slot category with material type):
+  primary · secondary · complete relic · functional material relic · fragment · crafting-only material ·
+  fusion catalyst. A functional material relic can be primary or secondary and works on its own,
+  independently of recipes (e.g. six functional cosmic gems that together form a complete artifact).
+  Crafting-only material does not take a slot and has no ability.
+- **Exclusive inventory:** relics and relic materials stay in the K menu collection, never in regular inventory
+  slots as permanent storage. A physical representation in the world (discovery) is still possible; acquisition
+  transfers to the collection, with safe handling of overflow (full collection).
+- **Cosmetic visibility:** global, per category (primary/secondary), per copy or slot, and configurable
+  anchor conflict resolution. Never changes gameplay; essential combat feedback remains.
+- **Remove the player's victims/finishers counter** (`DefeatCounter`, nameplate `DefeatCounterNameplate`,
+  persistence `respectcraft_special_defeats`, syncing). It moves to a future addon. **Preserve** the Finisher
+  Engine and the generic events (`FinisherSessionEvent`, `BossDefeatEvent`).
 
-### Pontos de entrada (código existente)
+### Entry points (existing code)
 
-- `relic.RelicRules` (`EQUIP_SLOTS`, `firstFreeSlot`, validação de slot) → modelo de encaixes por categoria.
-- `relic.RelicLoadout` (array `equipped`, `hiddenMask` de 3 bits, Codec) → 8 encaixes + migração dos 3 antigos para
-  os primários I–III (mesma ordem), `hidden` ampliado; `RelicMigration` para o formato.
-- `relic.RelicDefinition` (+ `RelicCodecs`) → campos novos `equip` (categorias elegíveis) e `kind` (classificação de
-  material), opcionais com padrão compatível (sem campo = primária+secundária, `complete`).
-- `relic.RelicStacking` → política por categoria.
+- `relic.RelicRules` (`EQUIP_SLOTS`, `firstFreeSlot`, slot validation) → per-category slot model.
+- `relic.RelicLoadout` (`equipped` array, 3-bit `hiddenMask`, Codec) → 8 slots + migration of the 3 old ones to
+  primary I–III (same order), expanded `hidden`; `RelicMigration` for the format.
+- `relic.RelicDefinition` (+ `RelicCodecs`) → new fields `equip` (eligible categories) and `kind` (material
+  classification), optional with a compatible default (no field = primary+secondary, `complete`).
+- `relic.RelicStacking` → per-category policy.
 - `relic.RelicService` (`depositHand`, `store`, `withdraw`, `giveNew`, `equip`, `unequip`, `toggleVisual`) →
-  aquisição direta no acervo; `withdraw` vira só exportação controlada/debug ou é removido (decisão na etapa);
-  migração de pilhas `respectcraft:relic` já em inventários comuns (no login: mover para o acervo, preservando id,
-  sementes, rolagens, XP e aparência; excesso → fila pendente persistida, nunca apagar).
-- `relic.RelicAcquisition`, `RollRelicFunction` → entregar ao acervo; drop físico só como representação.
-- `network.RelicNetworking`/`RelicClientCache` → payload com 8 encaixes + flags de visibilidade.
-- `client.holo.RelicsView` → 3 primários + 5 secundários na placa larga (modo mundo compacto).
-- `client.relic.RelicRenderLayer`, `RelicVisualLayout` → filtro de visibilidade antes do desenho; orçamento para 8
-  artefatos (reaproveitar composições `colorize` em LRU, sem alocação por quadro).
-- Teclas por slot em `client.relic.RelicClient` → ativas só onde houver ativa equipada (8 teclas fixas não são
-  obrigatórias; decidir layout na etapa).
-- Remoção do contador: `testgame.DefeatCounter`, `client.testgame.DefeatCounterNameplate`, referências em
+  direct acquisition into the collection; `withdraw` becomes controlled export/debug only or is removed (decided in the stage);
+  migration of `respectcraft:relic` stacks already in regular inventories (on login: move to the collection, preserving id,
+  seeds, rolls, XP and appearance; overflow → persisted pending queue, never delete).
+- `relic.RelicAcquisition`, `RollRelicFunction` → deliver to the collection; physical drop only as a representation.
+- `network.RelicNetworking`/`RelicClientCache` → payload with 8 slots + visibility flags.
+- `client.holo.RelicsView` → 3 primary + 5 secondary on the wide plate (compact world mode).
+- `client.relic.RelicRenderLayer`, `RelicVisualLayout` → visibility filter before drawing; budget for 8
+  artifacts (reuse `colorize` compositions in an LRU, no per-frame allocation).
+- Per-slot keys in `client.relic.RelicClient` → actives only where an active is equipped (8 fixed keys are not
+  mandatory; decide the layout in the stage).
+- Counter removal: `testgame.DefeatCounter`, `client.testgame.DefeatCounterNameplate`, references in
   `FinisherTestMechanic`, `TestGameCommands`, `RespectCraft`, `RespectCraftClient`, `SelfTest`
-  (`FinisherRules.countsDefeat`), fonte `respectcraft:defeat_icons`; chave `respectcraft_special_defeats` passa à lista
-  de aposentados (não reutilizar). Atualizar `CLAUDE.md`/`AGENTS.md` ("um dono por dado").
+  (`FinisherRules.countsDefeat`), font `respectcraft:defeat_icons`; the key `respectcraft_special_defeats` goes to the
+  retired list (do not reuse). Update `CLAUDE.md`/`AGENTS.md` ("one owner per piece of data").
 
-### Critérios de aceite
+### Acceptance criteria
 
-- Saves da 4.17 abrem com as 3 equipadas nos primários I–III, nada perdido; cópias em inventários comuns migram.
-- Primária/secundária respeitam a elegibilidade da definição no servidor (recusa com mensagem).
-- Visibilidade (4 níveis) não altera stats, efeitos nem cooldowns (`RelicSelfTest`).
-- Dois clientes reais veem 8 relíquias e respeitam a visibilidade do dono.
-- Contador e plaqueta não existem mais; finalizações e eventos continuam funcionando (smoke test).
-- Pacote experimental desligado/religado continua íntegro.
+- 4.17 saves open with the 3 equipped relics in primary I–III, nothing lost; copies in regular inventories migrate.
+- Primary/secondary respect the definition's eligibility on the server (refusal with a message).
+- Visibility (4 levels) does not change stats, effects or cooldowns (`RelicSelfTest`).
+- Two real clients see 8 relics and respect the owner's visibility.
+- The counter and nameplate no longer exist; finishers and events keep working (smoke test).
+- The experimental pack, disabled/re-enabled, stays intact.
 
-### Adiado (balanceamento/decisão do dono)
+### Deferred (balancing/owner's decision)
 
-Capacidade padrão do acervo com materiais; layout de teclas para ativas; limites por categoria de empilhamento.
-
----
-
-## 2. Etapa 4.18.1 — Relic Mastery & Progression
-
-Depende de: 4.18.0 (categorias). Auditar e **estender** `RelicProgression`/`RelicProgressionDef` (já há XP por cópia,
-curva, patentes, fontes com `cooldownTicks`/`capPerMinute` e guarda contra recursão), sem reescrever.
-
-> **Estado (consolidada na `main` pela Etapa 4.18.1.1, sem release; `mod_version` 0.6.0):** implementada como framework, com fixtures
-> provisórias `respectcraft:dev/mastery/*` (pacote `mastery_dev`). Handoff
-> [`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`](handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md)
-> (esquemas, anti-exploit, contratos da 4.18.2, validação). Tudo do "Planejado" abaixo existe; o "Adiado" continua
-> adiado (curvas/tetos de produção, economia de transferência e de duplicatas, respec pago).
-
-### Planejado
-
-- XP e nível por cópia (existe), fontes configuráveis (existe; ampliar catálogo), patentes opcionais (existe).
-- Desbloqueio de habilidades por nível; modificação progressiva de habilidades; caminhos de especialização;
-  evolução visual opcional (troca de variante/emissiva por nível, sem PNG por cópia); limites configuráveis.
-- Anti-exploit: limites por minuto (existe), sem XP de dano a si/aliados/fixtures, sem XP de efeitos de relíquia
-  (existe), sem XP em loops de spawner/afk (regra na etapa).
-- Progressão opcional: relíquia sem bloco `progression` continua válida.
-- **Qualidade intrínseca × progressão separadas:** relíquia nova de alta qualidade e relíquia desenvolvida de baixa
-  qualidade precisam ter valor. Preparar (sem finalizar economia) transferência de XP e uso de duplicatas.
-
-### Attribute Scaling (canônico: `scaling`, guia [`ATTRIBUTE_SCALING_GUIDE.md`](ATTRIBUTE_SCALING_GUIDE.md))
-
-- Toda propriedade mecânica de relíquia elegível a escala: percentuais, multiplicadores, valores fixos, inteiros,
-  durações, recargas, custos, cargas, número de alvos, chances de ativação e propriedades arbitrárias de habilidade.
-- Qualquer atributo influencia qualquer propriedade; relações crescentes e decrescentes, não lineares, vários
-  atributos, condições e limites (`ScalingFormula`, `ScalingCondition`, min/max obrigatório com termos).
-- Nada fixo no Core (Força ≠ único atributo de dano, Inteligência ≠ único de magia).
-- Novo dono `RELIC` em `ScalingRegistry` (hoje SKILL/PASSIVE/ACTIVE/FINISHER); ativas fixam na ativação
-  (`ScalingSnapshot`), passivas leem `DYNAMIC` pelo `ScalingCache`.
-- Ordem do valor efetivo (exibida em camadas na aba Stats): rolagem intrínseca → progressão → escala do jogador →
-  condições → sinergias → limites → valor final (`RelicMath.Breakdown`, `ScalingText`).
-
-### Critérios de aceite
-
-Valores idênticos no servidor, Body & Status e menu K; regras no `RelicSelfTest`; relíquias sem progressão inalteradas.
-
-### Adiado
-
-Curvas, tetos de nível, custo/economia de transferência de XP e de duplicatas.
+Default collection capacity with materials; key layout for actives; per-category stacking limits.
 
 ---
 
-## 3. Etapa 4.18.2 — Arcane Forge (criação e fusão)
+## 2. Stage 4.18.1 — Relic Mastery & Progression
 
-> **Implementada** (sem release) como **bancada física** 1×1×2 (emenda do dono: não é mais subvista do menu K). Handoff
-> `docs/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`. Receitas em `data/<ns>/arcane_forge/` (não em `relics/recipes/`),
-> diário `respectcraft:arcane_forge`, transação num tick. O texto abaixo é o plano original, mantido como histórico.
+Depends on: 4.18.0 (categories). Audit and **extend** `RelicProgression`/`RelicProgressionDef` (there is already per-copy XP,
+a curve, ranks, sources with `cooldownTicks`/`capPerMinute` and a guard against recursion), without rewriting.
 
-Depende de: 4.18.0 (acervo exclusivo, classificações), 4.18.1 (requisitos de progressão/qualidade).
+> **State (consolidated on `main` by Stage 4.18.1.1, no release; `mod_version` 0.6.0):** implemented as a framework, with
+> provisional fixtures `respectcraft:dev/mastery/*` (pack `mastery_dev`). Handoff
+> [`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`](archive/pt/handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md)
+> (Portuguese, archived; schemas, anti-exploit, 4.18.2 contracts, validation). Everything under "Planned" below exists; "Deferred" remains
+> deferred (production curves/caps, transfer and duplicate economy, paid respec).
 
-Contratos prontos da 4.18.1 (só leitura, nada consome): `RelicRequirement` (ingrediente por relíquia/tipo/nível/patente/
-qualidade/caminho/não protegida), `RelicTransfer.plan` (XP de doadoras com razão configurável, excesso informado, sem
-consumo), `RelicProgression.addXp`, `RelicInstance.withXp/withSpecializations` (identidade intacta), `RelicUnlocks` e
-`RelicSpecializationDef.check`. Falta tudo da transação (receitas, diário, consumo, herança de RNG, prévia).
+### Planned
 
-### Planejado
+- Per-copy XP and level (exists), configurable sources (exists; expand the catalog), optional ranks (exists).
+- Ability unlocking by level; progressive ability modification; specialization paths;
+  optional visual evolution (variant/emissive swap by level, with no per-copy PNG); configurable limits.
+- Anti-exploit: per-minute limits (exists), no XP from damage to self/allies/fixtures, no XP from relic effects
+  (exists), no XP in spawner/AFK loops (rule decided in the stage).
+- Optional progression: a relic without a `progression` block remains valid.
+- **Intrinsic quality × progression kept separate:** a new high-quality relic and a developed low-quality
+  relic must both have value. Prepare (without finalizing the economy) XP transfer and use of duplicates.
 
-- Subvista da seção Relics no menu K, visualmente integrada; sem bancada vanilla.
-- Receitas por dados (`data/<ns>/relics/recipes/`), separadas das transações em execução.
-- Ingredientes: relíquias funcionais, completas, fragmentos, materiais só de criação, catalisadores, várias cópias
-  do mesmo tipo, requisitos opcionais de progressão e qualidade.
-- Saídas: relíquias novas, artefatos combinados, evoluídos, especializados, materiais, formas despertadas.
-- Receita define requisitos, consumo, condições de elegibilidade, tipo de saída, regras de herança e perfil de
-  apresentação (4.18.3). Ponto de extensão para manipuladores customizados (registro como `RelicAbilityTypes`).
-- **Herança de RNG** por receita: herança direta de propriedade, ponderada, saída fixa, bônus configurável, nova
-  rolagem controlada, comportamento custom. Sem fórmula única de qualidade (ex.: artefato das gemas cósmicas herda
-  cada poder da gema correspondente).
-- **Anti-reroll:** semente da saída derivada de forma determinística dos ids/sementes dos ingredientes + receita
-  (prévia = resultado); cancelar e repetir a prévia nunca muda o resultado.
-- **Transação no servidor, atômica:** seleção → prévia → validação → confirmação explícita → consumo → saída
-  persistida → entrega. Diário de transação persistido (estado `pending` gravado antes de consumir) para recuperar
-  desconexão/reinício; nunca duplicar nem perder. Fechar/pular a animação nunca muda o resultado.
+### Attribute Scaling (canonical: `scaling`, guide [`ATTRIBUTE_SCALING_GUIDE.md`](ATTRIBUTE_SCALING_GUIDE.md))
 
-### Critérios de aceite
+- Every mechanical property of a relic eligible for scaling: percentages, multipliers, fixed values, integers,
+  durations, cooldowns, costs, charges, number of targets, activation chances and arbitrary ability properties.
+- Any attribute influences any property; increasing and decreasing relations, non-linear, multiple
+  attributes, conditions and bounds (`ScalingFormula`, `ScalingCondition`, min/max required with terms).
+- Nothing hard-coded in the Core (Strength ≠ the only damage attribute, Intelligence ≠ the only magic attribute).
+- New owner `RELIC` in `ScalingRegistry` (today SKILL/PASSIVE/ACTIVE/FINISHER); actives lock in at activation
+  (`ScalingSnapshot`), passives read `DYNAMIC` through the `ScalingCache`.
+- Order of the effective value (shown in layers in the Stats tab): intrinsic roll → progression → player scaling →
+  conditions → synergies → bounds → final value (`RelicMath.Breakdown`, `ScalingText`).
 
-Transação idempotente (dupla confirmação = uma saída); queda do servidor no meio recupera para "antes" ou "depois",
-nunca "nenhum"; prévia estável; regras puras no `RelicSelfTest`.
+### Acceptance criteria
 
-### Aguarda aprovação do dono
+Identical values on the server, Body & Status and the K menu; rules in `RelicSelfTest`; relics without progression unchanged.
 
-Economias destrutivas de upgrade, custos de desmontagem, taxas e chances de falha.
+### Deferred
 
-### Direção provisória do dono (registrada na Etapa 4.18.1.1)
+Curves, level caps, cost/economy of XP and duplicate transfer.
 
-A Arcane Forge **não** impõe uma razão universal de transferência de XP, uma fórmula universal de herança de qualidade
-nem uma política universal de consumo. Cada **receita** declara:
+---
 
-| Campo da receita (proposta) | O que decide |
+## 3. Stage 4.18.2 — Arcane Forge (crafting and fusion)
+
+> **Implemented** (no release) as a 1×1×2 **physical workbench** (owner's amendment: it is no longer a K menu sub-view). Handoff
+> `docs/archive/pt/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md` (Portuguese, archived). Recipes in `data/<ns>/arcane_forge/` (not in `relics/recipes/`),
+> journal `respectcraft:arcane_forge`, transaction within one tick. The text below is the original plan, kept as history.
+
+Depends on: 4.18.0 (exclusive collection, classifications), 4.18.1 (progression/quality requirements).
+
+Ready contracts from 4.18.1 (read-only, nothing consumes them): `RelicRequirement` (ingredient by relic/type/level/rank/
+quality/path/not protected), `RelicTransfer.plan` (XP from donors with a configurable ratio, overflow reported, no
+consumption), `RelicProgression.addXp`, `RelicInstance.withXp/withSpecializations` (identity intact), `RelicUnlocks` and
+`RelicSpecializationDef.check`. Everything about the transaction is missing (recipes, journal, consumption, RNG inheritance, preview).
+
+### Planned
+
+- Sub-view of the Relics section in the K menu, visually integrated; no vanilla workbench.
+- Data-driven recipes (`data/<ns>/relics/recipes/`), separate from transactions in progress.
+- Ingredients: functional relics, complete relics, fragments, crafting-only materials, catalysts, several copies
+  of the same type, optional progression and quality requirements.
+- Outputs: new relics, combined artifacts, evolved, specialized, materials, awakened forms.
+- A recipe defines requirements, consumption, eligibility conditions, output type, inheritance rules and
+  presentation profile (4.18.3). Extension point for custom handlers (registry like `RelicAbilityTypes`).
+- **RNG inheritance** per recipe: direct property inheritance, weighted, fixed output, configurable bonus, controlled
+  new roll, custom behavior. No single quality formula (e.g. the cosmic gems artifact inherits
+  each power from the corresponding gem).
+- **Anti-reroll:** output seed derived deterministically from the ingredients' ids/seeds + recipe
+  (preview = result); cancelling and repeating the preview never changes the result.
+- **Atomic server-side transaction:** selection → preview → validation → explicit confirmation → consumption → persisted
+  output → delivery. Persisted transaction journal (`pending` state written before consuming) to recover from
+  disconnect/restart; never duplicate or lose. Closing/skipping the animation never changes the result.
+
+### Acceptance criteria
+
+Idempotent transaction (double confirmation = one output); a server crash mid-way recovers to "before" or "after",
+never "neither"; stable preview; pure rules in `RelicSelfTest`.
+
+### Awaiting owner approval
+
+Destructive upgrade economies, dismantling costs, fees and failure chances.
+
+### Owner's provisional direction (recorded in Stage 4.18.1.1)
+
+The Arcane Forge does **not** impose a universal XP transfer ratio, a universal quality inheritance formula
+or a universal consumption policy. Each **recipe** declares:
+
+| Recipe field (proposal) | What it decides |
 |---|---|
-| razão de transferência de XP | quanto da XP das doadoras vira XP da saída (`RelicTransfer.Policy.ratio`) |
-| transferência entre definições | se doadoras de outra definição valem (`Policy.crossDefinition`) |
-| consumo por ingrediente | cada ingrediente é **consumido** ou **mantido** (ex.: catalisador mantido) |
-| herança das rolagens intrínsecas | direta por propriedade, ponderada, fixa, ou nova rolagem **só se a receita pedir** |
-| herança de XP | nenhuma, da base, soma com razão, maior, ponderada |
-| herança de especialização | mantém, limpa, mapeia caminho → caminho, fixa |
-| requisitos | qualidade e progressão por ingrediente (`RelicRequirement`) |
-| propriedades fixas da saída | stats/caminhos/estágio fixados pela receita |
-| herança ponderada | pesos por ingrediente para cada propriedade |
-| identidade e transformação | mantém o id da cópia (evolução) ou cria cópia nova (fusão/criação) |
+| XP transfer ratio | how much of the donors' XP becomes the output's XP (`RelicTransfer.Policy.ratio`) |
+| cross-definition transfer | whether donors of another definition count (`Policy.crossDefinition`) |
+| per-ingredient consumption | each ingredient is **consumed** or **kept** (e.g. catalyst kept) |
+| inheritance of intrinsic rolls | direct per property, weighted, fixed, or a new roll **only if the recipe asks for it** |
+| XP inheritance | none, from the base, sum with ratio, highest, weighted |
+| specialization inheritance | keep, clear, map path → path, fixed |
+| requirements | quality and progression per ingredient (`RelicRequirement`) |
+| fixed output properties | stats/paths/stage fixed by the recipe |
+| weighted inheritance | per-ingredient weights for each property |
+| identity and transformation | keeps the copy's id (evolution) or creates a new copy (fusion/creation) |
 
-Direção de segurança padrão (vale enquanto o dono não decidir outra coisa):
+Default safety direction (applies until the owner decides otherwise):
 
-- relíquia **protegida** nunca é consumida;
-- relíquia **equipada** não é consumida por padrão (a receita precisa permitir, e a transação confere de novo);
-- receita de **evolução** que preserva uma relíquia preserva identidade (id da cópia), sementes e rolagens intrínsecas,
-  salvo definição explícita da receita;
-- **prévia** nunca modifica nem consome nada; prévias repetidas com as mesmas entradas dão o mesmo resultado
-  (semente derivada dos ids/sementes dos ingredientes + id da receita);
-- nenhuma economia permanente ou regra destrutiva de upgrade está decidida; sem chance aleatória de falha na criação.
+- a **protected** relic is never consumed;
+- an **equipped** relic is not consumed by default (the recipe must allow it, and the transaction checks again);
+- an **evolution** recipe that preserves a relic preserves identity (copy id), seeds and intrinsic rolls,
+  unless the recipe explicitly defines otherwise;
+- a **preview** never modifies or consumes anything; repeated previews with the same inputs give the same result
+  (seed derived from the ingredients' ids/seeds + recipe id);
+- no permanent economy or destructive upgrade rule has been decided; no random failure chance in crafting.
 
-A política atual de reset de especialização (só comando de admin, sem custo) continua **provisória**.
+The current specialization reset policy (admin command only, no cost) remains **provisional**.
 
-### Política de placeholders (4.18.2, 4.18.3 e 4.18.4)
+### Placeholder policy (4.18.2, 4.18.3 and 4.18.4)
 
-Só conteúdo experimental existente e fixtures de desenvolvimento removíveis (`dev_only`). Nada de assets finais do dono,
-artefatos de franquias, coleções de produção, modelos ou texturas finais. Os assets visuais continuam substituíveis sem
-mudar dados mecânicos (definição → `visual`/`icon_texture`/`showcase`; rolagens, XP e ids independem da arte).
+Only existing experimental content and removable development fixtures (`dev_only`). No final owner assets,
+franchise artifacts, production collections, or final models or textures. Visual assets remain replaceable without
+changing mechanical data (definition → `visual`/`icon_texture`/`showcase`; rolls, XP and ids are independent of the art).
 
 ---
 
-## 4. Etapa 4.18.3 — Cinematic Relic Fusion
+## 4. Stage 4.18.3 — Cinematic Relic Fusion
 
-Depende de: 4.18.2 (transação concluída antes de qualquer efeito). Qualidade audiovisual é requisito primário do dono.
+Depends on: 4.18.2 (transaction completed before any effect). Audiovisual quality is a primary owner requirement.
 
-### Planejado
+### Planned
 
-- **Relic Fusion Visual Framework**: timelines reutilizáveis + perfis de apresentação por receita (apresentação dos
-  modelos, trajetórias/órbitas, coreografia de convergência, runas e círculos, partículas, feixes, rastros,
-  emissiva, distorção, luz, sons, câmera/vitrine, revelação, duração/intensidade, extensões).
-- Famílias com **coreografia distinta** (não só cor): Arcane, Cosmic, Temporal, Divine, Demonic, Technological,
+- **Relic Fusion Visual Framework**: reusable timelines + per-recipe presentation profiles (presentation of the
+  models, trajectories/orbits, convergence choreography, runes and circles, particles, beams, trails,
+  emissive, distortion, light, sounds, camera/showcase, reveal, duration/intensity, extensions).
+- Families with **distinct choreography** (not just color): Arcane, Cosmic, Temporal, Divine, Demonic, Technological,
   Natural, Abyssal, Comedic.
-- Sequência: apresentação → convergência → ressonância/acúmulo → impacto → revelação → propriedades herdadas e
-  qualidade final.
-- Receitas simples = curtas; fusões excepcionais/cósmicas = longas.
-- Acessibilidade: presets de qualidade, movimento reduzido (`HoloConfig.motion()`), menos flashes
-  (`flashAllowed()`), pular animação.
-- Calamidade_Awakening (0.15.0) e RimuLib (1.3.0) **onde a API compatível ajudar** — conferir versões fixadas e
-  assinaturas com `javap` antes. **Não assumir** que efeitos do Calamidade desenham dentro do menu K (SCREEN/WORLD):
-  planejar ponte (`HoloView.draw3D`/`Holo3D` + partículas/sprites próprios) ou fallback leve. Sem engine gráfica nova.
-- Execução visual independente da transação autoritativa (cliente toca a cena a partir do resultado já gravado).
+- Sequence: presentation → convergence → resonance/build-up → impact → reveal → inherited properties and
+  final quality.
+- Simple recipes = short; exceptional/cosmic fusions = long.
+- Accessibility: quality presets, reduced motion (`HoloConfig.motion()`), fewer flashes
+  (`flashAllowed()`), skip animation.
+- Calamidade_Awakening (0.15.0) and RimuLib (1.3.0) **where the compatible API helps** — check the pinned versions and
+  signatures with `javap` first. **Do not assume** that Calamidade effects draw inside the K menu (SCREEN/WORLD):
+  plan a bridge (`HoloView.draw3D`/`Holo3D` + own particles/sprites) or a lightweight fallback. No new graphics engine.
+- Visual playback independent of the authoritative transaction (the client plays the scene from the already-saved result).
 
-### Reutilizar
+### Reuse
 
-`Holo3D`, `RelicModelPainter`, `RelicAnimator`, `HoloCanvas`/`HoloStyle`, `client.holo.HoloPhenomena` (distorção
-estética), `RelicFx`, padrões de `fx.FinisherFx` (timeline, HERO, stop no abort).
+`Holo3D`, `RelicModelPainter`, `RelicAnimator`, `HoloCanvas`/`HoloStyle`, `client.holo.HoloPhenomena` (aesthetic
+distortion), `RelicFx`, patterns from `fx.FinisherFx` (timeline, HERO, stop on abort).
 
 ---
 
-## 5. Etapa 4.18.4 — Relic Synergies & Content
+## 5. Stage 4.18.4 — Relic Synergies & Content
 
-Depende de: 4.18.0–4.18.2.
+Depends on: 4.18.0–4.18.2.
 
-- Sinergias primária × secundária, entre relíquias, elementais; builds dependentes de atributos; mecânicas
-  condicionais; empilhamento e retornos decrescentes configuráveis (`RelicSynergy`, `RelicStacking`,
+- Primary × secondary synergies, between relics, elemental; attribute-dependent builds; conditional
+  mechanics; configurable stacking and diminishing returns (`RelicSynergy`, `RelicStacking`,
   `RelicConditionalBonus`).
-- Aquisição temática, recompensas de chefes/exploração (depende de chefes reais, roadmap 9), descobertas raras,
-  coleção de duplicatas com sentido (4.18.1/4.18.2).
-- Primeiras relíquias de produção: inspiração livre (anime, filmes, mitologia, jogos, conceitos originais), com
-  preferência por assets e identidades originais. **Roster definitivo não decidido.** Pacote experimental continua
-  removível.
+- Thematic acquisition, boss/exploration rewards (depends on real bosses, roadmap 9), rare discoveries,
+  meaningful duplicate collection (4.18.1/4.18.2).
+- First production relics: free inspiration (anime, films, mythology, games, original concepts), with a
+  preference for original assets and identities. **Final roster not decided.** The experimental pack remains
+  removable.
 
 ---
 
-## Dependências entre etapas
+## Dependencies between stages
 
-`4.18.0` → `4.18.1` → `4.18.2` → `4.18.3`; `4.18.4` depois de `4.18.2` (sinergias de categoria podem começar após
-`4.18.0`). Nenhuma delas bloqueia os outros objetivos do `ROADMAP.md` (habilidades elementais, Calamidade, dimensões,
-missões, chefes).
+`4.18.0` → `4.18.1` → `4.18.2` → `4.18.3`; `4.18.4` after `4.18.2` (category synergies can start after
+`4.18.0`). None of them blocks the other goals in `ROADMAP.md` (elemental abilities, Calamidade, dimensions,
+quests, bosses).
 
-## Entrada rápida — começar a Etapa 4.18.0
+## Quick entry — starting Stage 4.18.0
 
-1. Ler esta seção 1, `RelicRules`, `RelicLoadout`, `RelicService` (equip/store/withdraw/giveNew/sync) e `RelicMigration`.
-2. Ordem sugerida: (a) modelo de encaixes por categoria + migração do Codec + `RelicSelfTest`; (b) elegibilidade na
-   definição; (c) aquisição direta no acervo + migração de pilhas em inventários; (d) rede/cache; (e) `RelicsView` e
-   `RelicRenderLayer` com visibilidade; (f) remoção do `DefeatCounter` (commit separado).
-3. Validação: `./gradlew build`, smoke test, `import_pack.py --check`; um cliente real para a view e um segundo para
-   render multiplayer.
+1. Read this section 1, `RelicRules`, `RelicLoadout`, `RelicService` (equip/store/withdraw/giveNew/sync) and `RelicMigration`.
+2. Suggested order: (a) per-category slot model + Codec migration + `RelicSelfTest`; (b) eligibility in the
+   definition; (c) direct acquisition into the collection + migration of stacks in inventories; (d) network/cache; (e) `RelicsView` and
+   `RelicRenderLayer` with visibility; (f) removal of `DefeatCounter` (separate commit).
+3. Validation: `./gradlew build`, smoke test, `import_pack.py --check`; one real client for the view and a second one for
+   multiplayer render.
 
-(Concluída: ver o handoff da 4.18.0. A próxima entrada é a seção 2, Etapa 4.18.1.)
+(Done: see the 4.18.0 handoff. The next entry point is section 2, Stage 4.18.1.)

@@ -19,7 +19,7 @@ Every phase keeps the Phase 1 boundaries:
 | Phase | Name | Status |
 |---|---|---|
 | 1 | Core Foundation & Arcane GUI | Implemented (0.6.0) |
-| 1.1 | Validation & Consolidation | Done in 0.6.0 (see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`) |
+| 1.1 | Validation & Consolidation | Done in 0.6.0 (see `docs/archive/pt/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md` (archived, in Portuguese)) |
 | 2 | Dimensional Progression, Material Resonance & Procedural Foundation | Foundation merged into `main` (PR #70, `38508d4`; not released, `mod_version` 0.6.0); progression items listed below remain |
 | 2.1 | Procedural Foundation Hardening, Destination Isolation & Consolidation | Merged into `main` with Phase 2 (PR #70, `38508d4`; not released; see `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`) |
 | 3 | Production Procedural Dimension Lifecycle | Planned, **not started**; provisional direction recorded below. Rifter development is **paused** by the owner after Phase 2.1 |
@@ -33,8 +33,8 @@ Every phase keeps the Phase 1 boundaries:
 - **Dimensions** (`LevelStem`) are registered when the server loads its registries, from datapacks and mods. There is
   no supported API to add a level to a running server, and datapack dimensions only take effect when a world is
   created or the server restarts.
-- **WorldForge Studio 1.2.0** says the same in its own `docs/LIMITATIONS.md` ("Sem hot reload. Mudou o worldgen →
-  reexportar e criar mundo novo"). Its *Minecraft Export* is a datapack (`pack_format` 48) plus a `manifest.json` with a
+- **WorldForge Studio 1.2.0** says the same in its own `docs/LIMITATIONS.md` (no hot reload: when the worldgen changes,
+  re-export and create a new world). Its *Minecraft Export* is a datapack (`pack_format` 48) plus a `manifest.json` with a
   sha256 per file; the AI Context/Delta manifests list the dimension ids (`ids`). Its own roadmap records that
   **"Terrain Recipes" do not exist** in any branch, tag or commit (checked 2026-12-04): terrain comes from the terrain
   editor, material layers and modular relief. Phase 4 below uses "generation presets" for that reason.
@@ -52,7 +52,7 @@ travel/return/tether/scan flows, commands, self-test and smoke test. Details: `d
 
 Independent audit, defect fixes with regressions, real-client and two-client validation on a dedicated server,
 documentation cleanup, this roadmap and the 0.6.0 release. The acceptance matrix (what was actually tested, what
-passed, what is still unverified) is in `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`.
+passed, what is still unverified) is in `docs/archive/pt/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md` (archived, in Portuguese).
 
 ## Phase 2 — Dimensional Progression, Material Resonance & Procedural Foundation
 

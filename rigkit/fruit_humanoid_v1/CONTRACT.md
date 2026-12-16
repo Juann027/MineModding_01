@@ -1,30 +1,30 @@
-# Contrato técnico — `respectcraft:fruit_humanoid_v1` (versão 1)
+# Technical contract — `respectcraft:fruit_humanoid_v1` (version 1)
 
-Família humanoide de referência do Custom Rig Framework do RespectCraft (Etapa 4.12). Serve de base para mobs
-antropomórficos (as futuras frutas) que **compartilham animações**. A fonte de verdade é o manifesto
-[`fruit_humanoid_v1.rig.json`](fruit_humanoid_v1.rig.json) (o mesmo arquivo que o mod lê e que o validador confere);
-este documento só o explica. Se os dois divergirem, vale o `.rig.json`.
+Reference humanoid family of RespectCraft's Custom Rig Framework (Stage 4.12). It is the base for anthropomorphic
+mobs (the future fruits) that **share animations**. The source of truth is the manifest
+[`fruit_humanoid_v1.rig.json`](fruit_humanoid_v1.rig.json) (the same file the mod reads and the validator checks);
+this document only explains it. If the two disagree, the `.rig.json` wins.
 
-Alvo de exportação: **Blockbench (Web ou desktop) + plugin "GeckoLib Animation Utils"**, formato
-**GeckoLib Animated Model** (tipo *Entity*), consumido pelo **GeckoLib 4.9.3** no Minecraft 1.21.1 / NeoForge.
+Export target: **Blockbench (Web or desktop) + the "GeckoLib Animation Utils" plugin**, format
+**GeckoLib Animated Model** (type *Entity*), consumed by **GeckoLib 4.9.3** on Minecraft 1.21.1 / NeoForge.
 
-## 1. Unidades, eixos e orientação
+## 1. Units, axes and orientation
 
-| Item | Valor |
+| Item | Value |
 |---|---|
-| Unidade | pixel do Blockbench; **16 px = 1 bloco** |
-| Origem | `root` em `[0, 0, 0]` = chão, entre os pés (posição da entidade) |
-| Para cima | +Y |
-| **Frente do modelo** | **−Z (norte no Blockbench)**: o rosto olha para −Z |
-| Direita do modelo | **+X** (o braço direito fica em X positivo no Blockbench) |
-| Altura de referência | 32 px (2,0 blocos) até o topo da cabeça |
-| Escala no jogo | 1:1 (`render_scale` 1.0); mude no binding, não no modelo |
+| Unit | Blockbench pixel; **16 px = 1 block** |
+| Origin | `root` at `[0, 0, 0]` = ground, between the feet (entity position) |
+| Up | +Y |
+| **Model front** | **−Z (north in Blockbench)**: the face looks towards −Z |
+| Model right | **+X** (the right arm is on positive X in Blockbench) |
+| Reference height | 32 px (2.0 blocks) to the top of the head |
+| In-game scale | 1:1 (`render_scale` 1.0); change it in the binding, not in the model |
 
-O `.geo.json` exportado guarda X **invertido** (convenção Bedrock/GeckoLib): o braço direito aparece com pivô X
-negativo no arquivo. Isso é normal; o validador desinverte antes de comparar. Os keyframes também são invertidos na
-exportação (rotação X e Y, posição X) — o plugin faz isso sozinho, não corrija à mão.
+The exported `.geo.json` stores X **mirrored** (Bedrock/GeckoLib convention): the right arm shows a negative X pivot
+in the file. This is normal; the validator un-mirrors it before comparing. Keyframes are also mirrored on export
+(X and Y rotation, X position) — the plugin does this by itself, do not correct it by hand.
 
-## 2. Árvore de bones
+## 2. Bone tree
 
 ```
 └── root  (REQ) pivot [0, 0, 0]
@@ -54,137 +54,137 @@ exportação (rotação X e Y, posição X) — o plugin faz isso sozinho, não 
                 └── left_foot  (REQ) pivot [-2, 1.5, 0]
 ```
 
-Pivôs em coordenadas do Blockbench (campo *Pivot Point* do grupo). Os nomes são **exatos** (minúsculas,
-`snake_case`). Cada pivô é a **articulação**: ombro, cotovelo, pulso, quadril, joelho, tornozelo, pescoço.
+Pivots are in Blockbench coordinates (the group's *Pivot Point* field). Names are **exact** (lower case,
+`snake_case`). Each pivot is the **joint**: shoulder, elbow, wrist, hip, knee, ankle, neck.
 
-| Bone | Obrigatório | Papel |
+| Bone | Required | Role |
 |---|---|---|
-| `root` | sim, **pivô exato** | origem da entidade; animações compartilhadas nunca o animam |
-| `pelvis` | sim | quadril/centro de massa; o **único** bone que animações compartilhadas podem transladar |
-| `torso` | sim | cintura; carrega peito, braços e cabeça |
-| `head` | sim | pescoço |
-| `right_arm` / `left_arm` | sim | ombros |
-| `right_forearm` / `left_forearm` | sim | cotovelos |
-| `right_hand` / `left_hand` | sim | pulsos |
-| `right_thigh` / `left_thigh` | sim | quadris |
-| `right_shin` / `left_shin` | sim | joelhos |
-| `right_foot` / `left_foot` | sim | tornozelos |
-| `face`, `brow_*`, `eye_*`, `mouth` | não | expressões faciais (rotação/posição pequenas, escala) |
-| `head_shell`, `torso_shell` | não | **parte `shell`**: camada externa (casca, pele, placa) — visível por padrão, destacável |
-| `torso_core` | não | **parte `core`**: componente interno (polpa, reator) — oculto por padrão |
+| `root` | yes, **exact pivot** | entity origin; shared animations never animate it |
+| `pelvis` | yes | hip/centre of mass; the **only** bone shared animations may translate |
+| `torso` | yes | waist; carries chest, arms and head |
+| `head` | yes | neck |
+| `right_arm` / `left_arm` | yes | shoulders |
+| `right_forearm` / `left_forearm` | yes | elbows |
+| `right_hand` / `left_hand` | yes | wrists |
+| `right_thigh` / `left_thigh` | yes | hips |
+| `right_shin` / `left_shin` | yes | knees |
+| `right_foot` / `left_foot` | yes | ankles |
+| `face`, `brow_*`, `eye_*`, `mouth` | no | facial expressions (small rotation/position, scale) |
+| `head_shell`, `torso_shell` | no | **`shell` part**: outer layer (peel, skin, plate) — visible by default, detachable |
+| `torso_core` | no | **`core` part**: inner component (flesh, reactor) — hidden by default |
 
-Bones obrigatórios **podem não ter cubos** (articulação vazia). Bones opcionais podem faltar: o que os anima é
-ignorado pelo GeckoLib nesse modelo.
+Required bones **may have no cubes** (empty joint). Optional bones may be missing: whatever animates them is
+ignored by GeckoLib on that model.
 
-## 3. Bones livres (o que cada modelo pode acrescentar)
+## 3. Free bones (what each model may add)
 
-Qualquer bone novo precisa de um destes prefixos (senão o validador avisa, e o mod recusa no binding):
+Every new bone needs one of these prefixes (otherwise the validator warns, and the mod refuses it in the binding):
 
-- `extra_` — componentes próprios do modelo (ex.: `extra_crown` do abacaxi, `extra_stem`, `extra_hair_01`). Podem ficar
-  sob qualquer bone. Animações compartilhadas nunca os tocam; declare-os em `extra_bones` no binding.
-- `socket_` — marcadores de socket (bones **vazios**, ver §5).
-- `expr_` — variantes de expressão (ex.: `expr_mouth_open`, `expr_mouth_smirk`) para mostrar/ocultar como partes.
+- `extra_` — the model's own components (e.g. the pineapple's `extra_crown`, `extra_stem`, `extra_hair_01`). They may
+  sit under any bone. Shared animations never touch them; declare them in `extra_bones` in the binding.
+- `socket_` — socket markers (**empty** bones, see §5).
+- `expr_` — expression variants (e.g. `expr_mouth_open`, `expr_mouth_smirk`) to show/hide as parts.
 
-## 4. Partes manipuláveis (ocultar / expor / destacar)
+## 4. Manipulable parts (hide / reveal / detach)
 
-| Parte | Bones | Padrão | Destacável |
+| Part | Bones | Default | Detachable |
 |---|---|---|---|
-| `shell` | `torso_shell`, `head_shell` | visível | sim |
-| `core` | `torso_core` | oculto | não |
+| `shell` | `torso_shell`, `head_shell` | visible | yes |
+| `core` | `torso_core` | hidden | no |
 
-Ocultar um bone oculta também os filhos (GeckoLib `setHidden`). Coloque a geometria da casca **dentro** de
-`*_shell` e a do interior **dentro** de `torso_core`; o corpo "normal" fica nos bones obrigatórios. Partes novas de
-um modelo (ex.: `leaf` → `extra_leaf`) vão no binding (`parts`). Uma parte **nunca** pode conter bone obrigatório.
+Hiding a bone also hides its children (GeckoLib `setHidden`). Put the shell geometry **inside**
+`*_shell` and the interior geometry **inside** `torso_core`; the "normal" body stays in the required bones. A model's
+new parts (e.g. `leaf` → `extra_leaf`) go in the binding (`parts`). A part may **never** contain a required bone.
 
-Em jogo a troca é só visual, sincronizada e temporária: animações podem pedir `rig:hide:<parte>`,
-`rig:show:<parte>` ou `rig:reset` no *timeline* (Effects → Timeline no Blockbench, por exemplo
-`rig:hide:shell;rig:show:core;`). Ao fim (ou cancelamento) da cena o mod devolve o estado anterior.
+In game the swap is visual only, synchronised and temporary: animations may request `rig:hide:<part>`,
+`rig:show:<part>` or `rig:reset` on the *timeline* (Effects → Timeline in Blockbench, for example
+`rig:hide:shell;rig:show:core;`). When the scene ends (or is cancelled) the mod restores the previous state.
 
-## 5. Sockets (pontos semânticos)
+## 5. Sockets (semantic points)
 
-| Socket | Bone | Deslocamento (px) | Uso |
+| Socket | Bone | Offset (px) | Use |
 |---|---|---|---|
-| `head` | head | [0, 4, 0] | topo/centro da cabeça |
-| `chest` | torso | [0, 6, −2.5] | peito (frente) |
-| `right_hand` / `left_hand` | *_hand | [0, −2, 0] | palma (segurar, agarrar) |
-| `grab_point` | torso | [0, 8, −2] | gola, onde o executor agarra |
-| `impact_point` | torso | [0, 5, −3] | onde o golpe acerta (partículas de impacto) |
-| `ground_contact` | root | [0, 0, 0] | contato com o chão |
-| `vfx_core` | torso | [0, 4, 0] | emissão de efeitos do núcleo |
-| `weapon_right` | right_hand | [0, −3, −1] | encaixe de arma |
+| `head` | head | [0, 4, 0] | top/centre of the head |
+| `chest` | torso | [0, 6, −2.5] | chest (front) |
+| `right_hand` / `left_hand` | *_hand | [0, −2, 0] | palm (hold, grab) |
+| `grab_point` | torso | [0, 8, −2] | collar, where the executor grabs |
+| `impact_point` | torso | [0, 5, −3] | where the blow lands (impact particles) |
+| `ground_contact` | root | [0, 0, 0] | contact with the ground |
+| `vfx_core` | torso | [0, 4, 0] | core effect emission |
+| `weapon_right` | right_hand | [0, −3, −1] | weapon mount |
 
-Posição = pivô do bone + deslocamento (ambos × proporção do modelo). Marcadores opcionais: um grupo **vazio**
-`socket_<nome>` filho do bone, com o pivô na posição do socket (o template já tem todos). Locators do Blockbench não
-servem: o GeckoLib 4.9.3 lê mas não os leva ao modelo. Se o seu modelo precisar de um socket em outro lugar, mova o
-marcador e declare o override em `sockets` no binding.
+Position = bone pivot + offset (both × the model's proportion). Optional markers: an **empty** group
+`socket_<name>` that is a child of the bone, with its pivot at the socket position (the template already has all of
+them). Blockbench locators do not work: GeckoLib 4.9.3 reads them but does not carry them into the model. If your model
+needs a socket somewhere else, move the marker and declare the override in `sockets` in the binding.
 
-**Servidor × cliente.** O servidor só conhece a **pose de repouso** (o GeckoLib não roda animações no servidor):
-socket no mundo = posição da entidade + pose de repouso girada pelo corpo. Usado para efeitos e alinhamento, nunca para
-dano ou colisão exatos. A pose **animada** só existe no cliente (`GeoBone.getWorldPosition()` dos marcadores,
-apenas visual).
+**Server × client.** The server only knows the **rest pose** (GeckoLib does not run animations on the server):
+socket in the world = entity position + rest pose rotated by the body. Used for effects and alignment, never for
+exact damage or collision. The **animated** pose only exists on the client (`GeoBone.getWorldPosition()` of the markers,
+visual only).
 
-## 6. Proporções diferentes (frutas com formatos distintos)
+## 6. Different proportions (fruits with distinct shapes)
 
-Cada modelo declara `proportion: [sx, sy, sz]` no binding: os pivôs esperados são os do contrato × proporção
-(o `root` nunca escala). Exemplos: banana alta e magra `[0.9, 1.15, 0.9]`; melancia larga `[1.4, 1.0, 1.3]`.
+Each model declares `proportion: [sx, sy, sz]` in the binding: the expected pivots are the contract's × proportion
+(`root` never scales). Examples: tall, thin banana `[0.9, 1.15, 0.9]`; wide watermelon `[1.4, 1.0, 1.3]`.
 
-Regras para não quebrar o contato nas finalizações:
+Rules so contact in finishers does not break:
 
-1. **Pivôs nas articulações** (± `pivot_tolerance` = 2 px depois da proporção). A forma em volta é livre.
-2. Animações compartilhadas usam **rotações**; translação só no `pelvis`, pequena e voltando a zero.
-3. O palco da cena (distância executor–vítima) é por modelo: `alignment.distance` no binding (ex.: melancia 1.6).
-4. Mãos e pontos de golpe por modelo: mova os marcadores `socket_*` e/ou declare `sockets` no binding.
-5. Caixa de colisão (largura/altura da entidade) acompanha a silhueta; o validador avisa se a altura do modelo
-   ficar mais de 20% longe de `32 × sy`.
+1. **Pivots at the joints** (± `pivot_tolerance` = 2 px after proportion). The shape around them is free.
+2. Shared animations use **rotations**; translation only on `pelvis`, small and returning to zero.
+3. The scene's stage (executor–victim distance) is per model: `alignment.distance` in the binding (e.g. watermelon 1.6).
+4. Hands and hit points per model: move the `socket_*` markers and/or declare `sockets` in the binding.
+5. The collision box (entity width/height) follows the silhouette; the validator warns if the model's height
+   is more than 20% away from `32 × sy`.
 
-O que **não** existe: retargeting automático. Se a animação compartilhada não fica boa num modelo, faça um clip
-próprio dele (`clip_overrides`) — compatibilidade é sempre explícita.
+What does **not** exist: automatic retargeting. If the shared animation does not look good on a model, make a clip
+of its own (`clip_overrides`) — compatibility is always explicit.
 
-## 7. Texturas e UV
+## 7. Textures and UV
 
-- PNG RGBA; tamanho livre (múltiplo de 16 recomendado: 64×64, 128×128). O tamanho declarado no geo
-  (`texture_width/height`, *Project → UV size*) deve ser igual ao do PNG.
-- Box UV ou UV por face, os dois servem. Sem texturas animadas (o mod não usa `.mcmeta` nas entidades).
-- Partes que brilham: `nome_glowmask.png` só se o renderer do mob pedir (não é padrão da família).
-- Um arquivo por modelo: `textures/entity/<entidade>.png`.
+- RGBA PNG; any size (a multiple of 16 is recommended: 64×64, 128×128). The size declared in the geo
+  (`texture_width/height`, *Project → UV size*) must equal the PNG's.
+- Box UV or per-face UV, both work. No animated textures (the mod does not use `.mcmeta` on entities).
+- Glowing parts: `nome_glowmask.png` only if the mob's renderer asks for it (not a family default).
+- One file per model: `textures/entity/<entity>.png`.
 
-## 8. Animações
+## 8. Animations
 
-- Nomes: compartilhadas `animation.fruit_humanoid_v1.<chave>`; próprias de um modelo
-  `animation.<entidade>.<chave>` (ex.: `animation.banana.takedown_victim`).
-- Compartilhadas hoje (arquivo `animations/rig/fruit_humanoid_v1.animation.json`):
+- Names: shared ones `animation.fruit_humanoid_v1.<key>`; a model's own
+  `animation.<entity>.<key>` (e.g. `animation.banana.takedown_victim`).
+- Currently shared (file `animations/rig/fruit_humanoid_v1.animation.json`):
 
-  | Chave | Duração | Laço | Uso |
+  | Key | Duration | Loop | Use |
   |---|---|---|---|
-  | `idle` | 40 ticks (2 s) | sim | parado |
-  | `finisher.takedown_victim` | 60 ticks (3 s) | não | vítima do Takedown (golpes em 0,7 / 1,3 / 2,2 s) |
-  | `finisher.demo_peel` | 60 ticks (3 s) | não | cena de teste das partes (troca casca/núcleo em 1,1 s) |
+  | `idle` | 40 ticks (2 s) | yes | standing still |
+  | `finisher.takedown_victim` | 60 ticks (3 s) | no | Takedown victim (hits at 0.7 / 1.3 / 2.2 s) |
+  | `finisher.demo_peel` | 60 ticks (3 s) | no | parts test scene (shell/core swap at 1.1 s) |
 
-- Clip de finalização tem **exatamente** a duração da cena (o mod recusa a cena se não tiver).
-- 20 ticks = 1 s. Controlador GeckoLib da família: **`main`** (o mob registra as animações como gatilho nele).
-- Animações compartilhadas só animam os bones de `shared_animation_bones` (todos os obrigatórios menos `root`, mais
-  os do rosto).
+- A finisher clip has **exactly** the scene's duration (the mod refuses the scene otherwise).
+- 20 ticks = 1 s. The family's GeckoLib controller: **`main`** (the mob registers the animations as triggers on it).
+- Shared animations only animate the bones in `shared_animation_bones` (all required ones except `root`, plus
+  the face bones).
 
-## 9. Exportação para GeckoLib 4.9.3
+## 9. Export for GeckoLib 4.9.3
 
-1. *File → Export → Export GeckoLib Model* → `geo/entity/<entidade>.geo.json`.
-2. *Animation → Export Animations* → `animations/entity/<entidade>.animation.json` (só os clips próprios).
-3. *Texture → Save As* → `textures/entity/<entidade>.png`.
-4. Guarde o `.bbmodel` (fonte editável).
-5. Rode o validador (veja o README do kit) e entregue os quatro arquivos + o binding.
+1. *File → Export → Export GeckoLib Model* → `geo/entity/<entity>.geo.json`.
+2. *Animation → Export Animations* → `animations/entity/<entity>.animation.json` (own clips only).
+3. *Texture → Save As* → `textures/entity/<entity>.png`.
+4. Keep the `.bbmodel` (editable source).
+5. Run the validator (see the kit's README) and deliver the four files + the binding.
 
-## 10. Pode mudar livremente × quebra a compatibilidade
+## 10. Free to change × breaks compatibility
 
-**Livre:** toda a geometria (cubos, tamanhos, rotação de cubos, inflate), cores e textura, UV, quantos cubos quiser
-em cada bone, bones `extra_`/`expr_`/`socket_`, proporção (declarada), posição dos marcadores de socket (com
-override), animações próprias, rotação inicial de bones **opcionais**.
+**Free:** all geometry (cubes, sizes, cube rotation, inflate), colours and texture, UV, as many cubes as you like
+in each bone, `extra_`/`expr_`/`socket_` bones, proportion (declared), socket marker positions (with an
+override), own animations, initial rotation of **optional** bones.
 
-**Quebra (o validador acusa erro):** renomear ou remover um bone obrigatório; mudar o pai de um bone obrigatório;
-mover o pivô do `root`; trocar esquerda e direita / virar o modelo para +Z; clip de finalização com duração diferente
-da cena; parte contendo bone obrigatório; bone extra sem prefixo no binding.
+**Breaks (the validator reports an error):** renaming or removing a required bone; changing a required bone's parent;
+moving the `root` pivot; swapping left and right / turning the model to face +Z; a finisher clip whose duration differs
+from the scene's; a part containing a required bone; an extra bone without a prefix in the binding.
 
-**Degrada (aviso):** pivô de articulação fora da tolerância; bone opcional sob outro pai; animação compartilhada
-transladando outro bone que não o `pelvis`; altura muito diferente da proporção; textura de tamanho diferente do geo;
-rotação inicial em bone obrigatório (as animações compartilhadas somam a partir dela — evite).
+**Degrades (warning):** joint pivot outside tolerance; optional bone under another parent; shared animation
+translating a bone other than `pelvis`; height very different from the proportion; texture size different from the geo;
+initial rotation on a required bone (shared animations add to it — avoid this).
 
-Mudanças que quebram o contrato viram uma **versão nova** (`contract_version`, ou uma família `..._v2`).
+Changes that break the contract become a **new version** (`contract_version`, or a `..._v2` family).

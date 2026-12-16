@@ -1,18 +1,18 @@
-# Strawberry Finishers V2 — Crusher + Blender: eventos e verificação
+# Strawberry Finishers V2 — Crusher + Blender: events and verification
 
-Arquivos: `respectcraft_strawberry_brutal_finishers_v2.bbmodel` e `respectcraft_strawberry_brutal_finishers_v2.animation.json` (as 5 animações; Crusher e Blender revisadas, as outras três idênticas à V1).
+Files: `respectcraft_strawberry_brutal_finishers_v2.bbmodel` and `respectcraft_strawberry_brutal_finishers_v2.animation.json` (the 5 animations; Crusher and Blender revised, the other three identical to V1).
 
-Verificação tick a tick (todos os 121/161 ticks, não só keyframes):
+Tick-by-tick verification (all 121/161 ticks, not just keyframes):
 
-| Checagem | Crusher V2 | Blender V2 |
+| Check | Crusher V2 | Blender V2 |
 |---|---|---|
-| Mãos do jogador → alvo (cabeça / pulsos) | ≤ 1,9 px | ≤ 1 px, exceto tick 87 (impacto, 3,4 px) |
-| Deslize de pé plantado | ≤ 1,6 px (borda do cubo inclinado) | ≤ 0,3 px (giro sobre o pé-pivô) |
-| Vítima abaixo do chão | 0 | 0 |
-| Sobreposição de corpos (AABB aproximado) | ≤ 3,5 px, só cabeça × casca já oculta após a polpa | ≤ 2,5 px |
+| Player's hands → target (head / wrists) | ≤ 1.9 px | ≤ 1 px, except tick 87 (impact, 3.4 px) |
+| Planted foot slide | ≤ 1.6 px (edge of the tilted cube) | ≤ 0.3 px (rotation over the pivot foot) |
+| Victim below the ground | 0 | 0 |
+| Body overlap (approximate AABB) | ≤ 3.5 px, only head × shell already hidden after the flesh reveal | ≤ 2.5 px |
 | `split_scene.py` | 0 ERROR | 0 ERROR |
 
-Correção de visibilidade: na polpa a linha é `rig:hide:shell;rig:hide:damage_head;rig:hide:damage_torso;rig:show:core` — as placas de rachadura somem junto com a casca.
+Visibility fix: at the flesh reveal the line is `rig:hide:shell;rig:hide:damage_head;rig:hide:damage_torso;rig:show:core` — the crack plates disappear together with the shell.
 
 ## `scene.strawberry_crusher`
 

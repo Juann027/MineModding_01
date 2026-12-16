@@ -51,7 +51,7 @@ Legend: ✅ tested and passed · ⚠️ partly tested · ❌ not tested.
 | `PRC` seed reproducibility across worlds | Smoke world and a separate flat test world: `PRC-0000-01AF` + 32 prismarine → `RFT-G4RH-SCPQX` (Mountainous) in both | ✅ |
 | Persistence after restart | Real server restarted: Koryon (created before) still stored with region 0 and travelled; smoke test reload | ✅ |
 | Journal format 1 → 2 migration | `ResonanceSelfTest` | ✅ |
-| Different profiles generate different terrain | `ResonanceSelfTest` surveys (sea share follows `terrain.water` within 15 points; more water → more sea; pearls → more floating land; stone → higher max ground); smoke `probe` 6/6 columns match the predicted shape in three regions; screenshots of three worlds (`docs/evidencias/rifter_phase2/09`, `14`, `24`) | ✅ |
+| Different profiles generate different terrain | `ResonanceSelfTest` surveys (sea share follows `terrain.water` within 15 points; more water → more sea; pearls → more floating land; stone → higher max ground); smoke `probe` 6/6 columns match the predicted shape in three regions; screenshots of three worlds (`docs/archive/evidence/rifter_phase2/09`, `14`, `24`) | ✅ |
 | Biome selection/diversity consumed | Self-test biome diversity; F3 shows profile biomes (lukewarm ocean, wooded badlands) | ✅ |
 | Ores, animal density, monster gate consumed | Code path in `RiftChunkGenerator`; ore veins seen only in the self-test/probe path, not measured in game | ⚠️ |
 | GUI: selection, add/remove, Shift ×8, scroll, preview, odds and material tooltips, legend, seed box, two-click Discover, result line | Real client (1280×720, GUI 2) and second client (854×480, GUI 1) | ✅ |

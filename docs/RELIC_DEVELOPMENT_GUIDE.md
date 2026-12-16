@@ -1,55 +1,55 @@
-# Guia de desenvolvimento de relíquias (Etapa 4.14)
+# Relic development guide (Stage 4.14)
 
-Como criar uma relíquia nova no **Relic Framework** do RespectCraft. Uma relíquia é **dados** (um JSON) + no máximo um
-tipo de habilidade novo em Java + assets próprios. Tudo o que é por cópia (rolagens, origem, sementes, XP, recargas) é
-gerado no servidor e vive na própria pilha (`ItemStack`), nunca em arquivo por cópia.
+How to create a new relic in RespectCraft's **Relic Framework**. A relic is **data** (a JSON file) + at most one new
+ability type in Java + its own assets. Everything that is per-copy (rolls, origin, seeds, XP, cooldowns) is generated on
+the server and lives on the stack itself (`ItemStack`), never in a per-copy file.
 
-Leitura rápida do modelo:
+Quick read of the model:
 
-| Conceito | Onde | O que é |
+| Concept | Where | What it is |
 |---|---|---|
-| Definição | `data/<ns>/relics/<caminho>.json` → `relic.RelicDefinition` | o tipo: raridade, stats sorteáveis, habilidades, empilhamento, visual… |
-| Cópia | Data Component `respectcraft:relic` no item `respectcraft:relic` → `relic.RelicInstance` | id único, origem, semente mecânica, semente cosmética, rolagens, XP, estado |
-| Acervo | attachment `respectcraft:relics` → `relic.RelicLoadout` | coleção guardada (capacidade configurável) + **8** encaixes (3 primários + 5 secundários, Etapa 4.18.0) + fila pendente |
-| Dono | `relic.RelicService` | único que equipa, guarda, aplica efeitos, dá XP e sincroniza |
+| Definition | `data/<ns>/relics/<path>.json` → `relic.RelicDefinition` | the type: rarity, rollable stats, abilities, stacking, visuals… |
+| Copy | Data Component `respectcraft:relic` on the item `respectcraft:relic` → `relic.RelicInstance` | unique id, origin, mechanical seed, cosmetic seed, rolls, XP, state |
+| Collection | attachment `respectcraft:relics` → `relic.RelicLoadout` | stored collection (configurable capacity) + **8** slots (3 primary + 5 secondary, Stage 4.18.0) + pending queue |
+| Owner | `relic.RelicService` | the only one that equips, stores, applies effects, grants XP and syncs |
 
-Regras que valem para toda relíquia:
+Rules that apply to every relic:
 
-- **Servidor autoritativo.** O cliente só pede (`RelicNetworking.ActionRequest`/`ActivateRequest`) e mostra caches.
-- **Nunca sorteia de novo.** As rolagens nascem da semente mecânica na geração; equipar, mover, sair, reiniciar,
-  trocar de dimensão ou abrir o menu K não mexem nelas. Stat novo numa versão nova da definição é sorteado **só para
-  ele**, de forma determinística (`RelicMigration`); stat removido continua gravado.
-- **No máximo oito equipadas** (Etapa 4.18.0: três primárias I–III + cinco secundárias i–v), várias guardadas
-  (inclusive duplicatas). Guardada não tem efeito nenhum. A definição diz em quais categorias entra (`equip`).
-- **Acervo exclusivo** (4.18.0): relíquias e materiais vivem no cofre do menu K, nunca no inventário comum. Uma pilha
-  que chega ao inventário (loot, `relic item`, saves antigos) entra sozinha no cofre; cofre cheio = **fila pendente**
-  persistida, que entra quando houver espaço.
-- **Nada some em silêncio.** Sem espaço, a cópia espera na fila pendente (ou a operação é recusada com mensagem); o acervo é mantido na morte; tipo
-  desconhecido (definição removida) fica intacto e reaparece quando a definição voltar.
-- **Origem** (`origin`) é lore: uma sequência de dígitos (zeros à esquerda preservados, até 64 dígitos). Não é dimensão,
-  não abre portal, não muda gameplay.
+- **Server-authoritative.** The client only requests (`RelicNetworking.ActionRequest`/`ActivateRequest`) and shows caches.
+- **Never rerolls.** Rolls are born from the mechanical seed at generation; equipping, moving, logging out, restarting,
+  changing dimension or opening the K menu never touch them. A new stat in a new version of the definition is rolled
+  **only for that stat**, deterministically (`RelicMigration`); a removed stat stays stored.
+- **At most eight equipped** (Stage 4.18.0: three primary I–III + five secondary i–v), many stored (including
+  duplicates). A stored relic has no effect at all. The definition says which categories it fits (`equip`).
+- **Exclusive collection** (4.18.0): relics and materials live in the K menu vault, never in the regular inventory. A
+  stack that reaches the inventory (loot, `relic item`, old saves) moves into the vault on its own; vault full =
+  persisted **pending queue**, which enters when there is room.
+- **Nothing disappears silently.** With no room, the copy waits in the pending queue (or the operation is refused with a message); the collection is kept on death; an
+  unknown type (removed definition) stays intact and reappears when the definition comes back.
+- **Origin** (`origin`) is lore: a string of digits (leading zeros preserved, up to 64 digits). It is not a dimension,
+  does not open a portal, does not change gameplay.
 
 ---
 
-## Passo 1 — Defina o conceito e a classificação
+## Step 1 — Define the concept and the classification
 
-Escreva em uma frase o que a relíquia faz e escolha:
+Write in one sentence what the relic does and choose:
 
-- `rarity`: `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic` (só apresentação e pools; **não** é qualidade).
-- `classification`: texto livre (`power`, `defense`, `mobility`, `utility`…) usado por sinergias, condições
-  `equipped_with` e grupos exclusivos. Classe nova precisa da chave `relic.respectcraft.class.<id>` no `en_us.json`.
+- `rarity`: `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic` (presentation and pools only; it is **not** quality).
+- `classification`: free text (`power`, `defense`, `mobility`, `utility`…) used by synergies, `equipped_with`
+  conditions and exclusive groups. A new class needs the key `relic.respectcraft.class.<id>` in `en_us.json`.
 
-Raridade, **qualidade intrínseca** (quão boas foram as rolagens desta cópia), **progressão** (nível/XP, opcional) e
-**especialização** (futuro) são eixos separados: nunca derive um do outro.
+Rarity, **intrinsic quality** (how good this copy's rolls were), **progression** (level/XP, optional) and
+**specialization** (future) are separate axes: never derive one from another.
 
-### Encaixe e tipo de material (Etapa 4.18.0)
+### Slot and material type (Stage 4.18.0)
 
-Dois eixos **independentes**, ambos opcionais:
+Two **independent** axes, both optional:
 
-- `kind` (classificação de material): `complete` (padrão), `functional_material` (usável sozinha e ingrediente
-  futuro), `fragment`, `crafting_material` (só criação: **nunca** equipa nem tem habilidades; inspecionável no menu),
-  `fusion_catalyst`.
-- `equip` (elegibilidade): atalho `"primary"`, `"secondary"`, `"both"` ou `"none"`, ou objeto:
+- `kind` (material classification): `complete` (default), `functional_material` (usable on its own and a future
+  ingredient), `fragment`, `crafting_material` (crafting only: **never** equips or has abilities; inspectable in the
+  menu), `fusion_catalyst`.
+- `equip` (eligibility): shorthand `"primary"`, `"secondary"`, `"both"` or `"none"`, or an object:
 
 ```json
 "equip": {
@@ -58,24 +58,24 @@ Dois eixos **independentes**, ambos opcionais:
 }
 ```
 
-  `slots` é também a ordem de preferência do botão Equip. Sem `equip`, vale o padrão do `kind` (completa e material
-  funcional = as duas; fragmento, catalisador e material só de criação = nenhuma). Cada categoria pode ter
-  `stacking` próprio (`max_copies` ≤ 3 primários / ≤ 5 secundários) e **soma** `conditions` próprias às
-  `equip_conditions` gerais. `unique` vale para o equipamento inteiro; as outras políticas contam cópias dentro da
-  categoria. Efeitos e modificadores de uma definição equipada nas duas categorias são agrupados por categoria.
-- `material` (ponto de extensão, nada o consome ainda): `tags` (grupos de ingrediente, ex.: `"cosmic_gem"`) e `set`
-  (conjunto que forma um artefato). A Arcane Forge (4.18.2) e a fusão (4.18.3) vão ler daqui.
+  `slots` is also the preference order of the Equip button. Without `equip`, the `kind` default applies (complete and
+  functional material = both; fragment, catalyst and crafting-only material = none). Each category can have its own
+  `stacking` (`max_copies` ≤ 3 primary / ≤ 5 secondary) and **adds** its own `conditions` to the general
+  `equip_conditions`. `unique` applies to the whole loadout; the other policies count copies within the category.
+  Effects and modifiers of a definition equipped in both categories are grouped by category.
+- `material` (extension point, nothing consumes it yet): `tags` (ingredient groups, e.g. `"cosmic_gem"`) and `set`
+  (a set that forms an artifact). The Arcane Forge (4.18.2) and fusion (4.18.3) will read from here.
 
-Fixtures de desenvolvimento: `respectcraft:dev/materials/*` (material só de criação, fragmento, catalisador, material
-funcional secundário com passiva).
+Development fixtures: `respectcraft:dev/materials/*` (crafting-only material, fragment, catalyst, secondary functional
+material with a passive).
 
-## Passo 2 — Crie o JSON da definição
+## Step 2 — Create the definition JSON
 
-Arquivo `src/main/resources/data/respectcraft/relics/<caminho>.json` e uma linha em `data/respectcraft/relics/index.json`
-(`"relics": [..., "<caminho>"]`). O `id` do JSON precisa ser `respectcraft:<caminho>`. Outro mod/namespace chama
-`Relics.bootstrapNamespace(ns, classeÂncora)` na própria inicialização.
+File `src/main/resources/data/respectcraft/relics/<path>.json` and one line in `data/respectcraft/relics/index.json`
+(`"relics": [..., "<path>"]`). The JSON `id` must be `respectcraft:<path>`. Another mod/namespace calls
+`Relics.bootstrapNamespace(ns, anchorClass)` in its own initialization.
 
-Esqueleto mínimo:
+Minimal skeleton:
 
 ```json
 {
@@ -91,109 +91,109 @@ Esqueleto mínimo:
 }
 ```
 
-Campos de topo (todos opcionais menos `id`): `version`, `rarity`, `classification`, `kind`, `equip`, `material`, `stats`, `abilities`, `stacking`,
+Top-level fields (all optional except `id`): `version`, `rarity`, `classification`, `kind`, `equip`, `material`, `stats`, `abilities`, `stacking`,
 `equip_conditions`, `synergies`, `conditional`, `progression`, `acquisition`, `origin`, `cosmetic`, `visual`,
-`quality_bands`. O codec recusa a definição inteira (com o motivo no log e em `/respectcraft relic validate`) se algo
-estiver inválido: id repetido, stat referenciado que não existe, limites que não contêm o intervalo, cor inválida…
+`quality_bands`. The codec rejects the whole definition (with the reason in the log and in `/respectcraft relic validate`) if anything
+is invalid: duplicate id, referenced stat that does not exist, bounds that do not contain the range, invalid color…
 
-Mude `version` quando adicionar stats a uma relíquia já distribuída (cópias antigas ganham só os stats novos).
+Bump `version` when you add stats to a relic that has already been handed out (old copies gain only the new stats).
 
-## Passo 3 — Configure o RNG de cada propriedade
+## Step 3 — Configure the RNG of each property
 
-Cada item de `stats`:
+Each entry in `stats`:
 
-| Campo | Padrão | Uso |
+| Field | Default | Use |
 |---|---|---|
-| `id` | — | `[a-z0-9_]+`; nome visível em `relic.respectcraft.stat.<id>` |
-| `numeric` | `decimal` | `integer` sorteia inteiros com chance igual por degrau (antes da distribuição) |
-| `min`, `max` | — | intervalo sorteável (`min == max` = fixo, fora da qualidade) |
-| `better` | `higher` | `lower` para recargas, golpes necessários… (q = 1 sempre é o **melhor** valor) |
-| `distribution` | `standard` | preset (`standard`, `generous`, `steady`, `uniform`) ou objeto (abaixo) |
-| `weight` | 1 | peso do stat na qualidade intrínseca (0 = não conta) |
-| `group`, `correlation` | —, 0 | stats do mesmo grupo puxam para um sorteio compartilhado (0..1) |
-| `floor`, `ceiling` | ½·min, 2·max | **limites de segurança** do valor efetivo (depois de nível, atributos, condições, sinergias) |
-| `scaling` | `[]` | `[{ "attribute": "strength", "per_point": 0.06, "mode": "multiply" }]`; `mode: add` soma direto |
-| `per_level` | 0 | melhoria relativa por nível de progressão (0..0.5) |
-| `unit` | `""` | `%` (valor 0..1 mostrado ×100), `s`, `m`… |
+| `id` | — | `[a-z0-9_]+`; visible name in `relic.respectcraft.stat.<id>` |
+| `numeric` | `decimal` | `integer` rolls integers with equal chance per step (before the distribution) |
+| `min`, `max` | — | rollable range (`min == max` = fixed, outside quality) |
+| `better` | `higher` | `lower` for cooldowns, hits required… (q = 1 is always the **best** value) |
+| `distribution` | `standard` | preset (`standard`, `generous`, `steady`, `uniform`) or object (below) |
+| `weight` | 1 | weight of the stat in intrinsic quality (0 = does not count) |
+| `group`, `correlation` | —, 0 | stats in the same group pull toward a shared roll (0..1) |
+| `floor`, `ceiling` | ½·min, 2·max | **safety bounds** of the effective value (after level, attributes, conditions, synergies) |
+| `scaling` | `[]` | `[{ "attribute": "strength", "per_point": 0.06, "mode": "multiply" }]`; `mode: add` adds directly |
+| `per_level` | 0 | relative improvement per progression level (0..0.5) |
+| `unit` | `""` | `%` (value 0..1 shown ×100), `s`, `m`… |
 
-Distribuições como objeto (`"type"` obrigatório):
+Distributions as objects (`"type"` required):
 
 ```json
 { "type": "uniform" }
-{ "type": "skewed", "exponent": 2.0 }                       // >1 puxa para valores ruins
+{ "type": "skewed", "exponent": 2.0 }                       // >1 pulls toward bad values
 { "type": "banded", "bands": [ { "from": 0.0, "to": 0.6, "weight": 62 }, { "from": 0.6, "to": 1.0, "weight": 38 } ] }
 { "type": "discrete", "steps": [ { "q": 0.0, "weight": 75 }, { "q": 1.0, "weight": 25 } ] }
 { "type": "fixed", "q": 1.0 }
 ```
 
-Atributos aceitos em `scaling` (os do perfil): `strength`, `agility`, `vigor`, `intelligence`, `charisma`, `luck` (ou os
-ids `forca`, `agilidade`…). A escala conta pontos acima da base (3); o multiplicador total fica em [-50%, +200%].
+Attributes accepted in `scaling` (the profile's): `strength`, `agility`, `vigor`, `intelligence`, `charisma`, `luck` (or the
+ids `forca`, `agilidade`…). Scaling counts points above the base (3); the total multiplier stays within [-50%, +200%].
 
-Ordem do valor efetivo (`RelicMath.effective`, mostrada na dica do menu K):
-`rolado → nível (per_level) → atributos (multiply, depois add) → condicionais → sinergias → limites [floor, ceiling]`.
-Para `better: lower` toda melhoria divide (`v / (1 + k)`), nunca fica negativa.
+Order of the effective value (`RelicMath.effective`, shown in the K menu tooltip):
+`rolled → level (per_level) → attributes (multiply, then add) → conditionals → synergies → bounds [floor, ceiling]`.
+For `better: lower` every improvement divides (`v / (1 + k)`), and it never goes negative.
 
-Faixas de qualidade: `quality_bands` (`[{ "id": "fine", "min": 0.5, "color": "#7FE0FF" }]`, a primeira começa em 0).
-Padrão: flawed 0 · standard .25 · fine .5 · superior .7 · exceptional .85 · perfect .97. Os valores e as faixas dos
-protótipos são **representativos, não finais**.
+Quality bands: `quality_bands` (`[{ "id": "fine", "min": 0.5, "color": "#7FE0FF" }]`, the first one starts at 0).
+Default: flawed 0 · standard .25 · fine .5 · superior .7 · exceptional .85 · perfect .97. The values and bands of the
+prototypes are **representative, not final**.
 
-Confira a distribuição antes de publicar:
+Check the distribution before publishing:
 
 ```
-/respectcraft relic report respectcraft:minha/reliquia 5000 [semente]
+/respectcraft relic report respectcraft:minha/reliquia 5000 [seed]
 ```
 
-(mínimo, p10, mediana, p90, máximo e média de cada stat, % por faixa de qualidade e "all rolls within bounds").
+(minimum, p10, median, p90, maximum and mean of each stat, % per quality band and "all rolls within bounds").
 
-## Passo 4 — Habilidades
+## Step 4 — Abilities
 
-Cada item de `abilities`:
+Each entry in `abilities`:
 
-| Campo | Uso |
+| Field | Use |
 |---|---|
-| `id`, `type` | id local e o tipo registrado em `RelicAbilityTypes` (`respectcraft:attribute_bonus`, `resonance`, `kinetic_ward`, `ward_release`, `phase_dash`) |
-| `activation` | `passive`, `active` (tecla do slot), `reactive` (evento), `toggle` (tecla liga/desliga) |
-| `trigger` | reativas: `damage_taken`, `damage_dealt`, `kill`, `fall`, `jump` |
-| `conditions` | condições reutilizáveis (abaixo); todas precisam valer |
-| `cooldown_stat`, `charges_stat` | stats que dão a recarga (s) e o número de cargas |
-| `unlock_level` | nível de progressão que libera |
-| `modes` | modos trocados com Shift + tecla do slot (nome em `<chave da habilidade>.mode.<modo>`) |
-| `exclusive_group` | de várias relíquias equipadas, só a primeira do grupo age |
-| `params` | texto livre para o handler (`key_stat` escolhe a cópia principal quando há duplicatas) |
-| `player_animation` | id de `PlayerAnimations` tocado na ativação (pelo `PlayerAnimationService`) |
-| `icon` | Etapa 4.17.1, opcional, só visual: textura 16×16 completa do cartão de habilidade no menu K (ex.: `respectcraft:textures/gui/relic_ability/burst.png`); sem ela o cartão usa o ícone do Arcane UI pelo tipo de ativação |
+| `id`, `type` | local id and the type registered in `RelicAbilityTypes` (`respectcraft:attribute_bonus`, `resonance`, `kinetic_ward`, `ward_release`, `phase_dash`) |
+| `activation` | `passive`, `active` (slot key), `reactive` (event), `toggle` (key turns it on/off) |
+| `trigger` | reactive: `damage_taken`, `damage_dealt`, `kill`, `fall`, `jump` |
+| `conditions` | reusable conditions (below); all of them must hold |
+| `cooldown_stat`, `charges_stat` | stats that give the cooldown (s) and the number of charges |
+| `unlock_level` | progression level that unlocks it |
+| `modes` | modes switched with Shift + slot key (name in `<ability key>.mode.<mode>`) |
+| `exclusive_group` | among several equipped relics, only the first one of the group acts |
+| `params` | free text for the handler (`key_stat` picks the main copy when there are duplicates) |
+| `player_animation` | `PlayerAnimations` id played on activation (by the `PlayerAnimationService`) |
+| `icon` | Stage 4.17.1, optional, visual only: full 16×16 texture of the ability card in the K menu (e.g. `respectcraft:textures/gui/relic_ability/burst.png`); without it the card uses the Arcane UI icon for the activation type |
 
-Condições (`"type"`): `health_below`/`health_above` (`fraction`), `sneaking`, `sprinting`, `moving`, `airborne`,
-`in_water`, `dimension` (`id`), `biome` (`id` ou `tag`), `time` (`of`: `day`/`night`), `nearby_entities` (`radius` ≤ 32,
-`min`, `hostile_only`), `attribute` (`attribute`, `min`), `equipped_with` (`relic` ou `classification`), `not`
-(`condition`). Bônus condicionais de stat: `"conditional": [{ "stat": "...", "bonus": 0.25, "conditions": [...] }]`.
-Sinergias: `"synergies": [{ "classification": "defense", "stat": "cooldown", "bonus": 0.15 }]` (total ≤ 50%).
+Conditions (`"type"`): `health_below`/`health_above` (`fraction`), `sneaking`, `sprinting`, `moving`, `airborne`,
+`in_water`, `dimension` (`id`), `biome` (`id` or `tag`), `time` (`of`: `day`/`night`), `nearby_entities` (`radius` ≤ 32,
+`min`, `hostile_only`), `attribute` (`attribute`, `min`), `equipped_with` (`relic` or `classification`), `not`
+(`condition`). Conditional stat bonuses: `"conditional": [{ "stat": "...", "bonus": 0.25, "conditions": [...] }]`.
+Synergies: `"synergies": [{ "classification": "defense", "stat": "cooldown", "bonus": 0.15 }]` (total ≤ 50%).
 
-Tipo de habilidade novo (Java, servidor): implemente `relic.ability.RelicAbilityHandler` e registre em
+New ability type (Java, server): implement `relic.ability.RelicAbilityHandler` and register it in
 `RelicAbilityTypes.bootstrap()`:
 
-- `modifiers(ctx)` → modificadores de atributo **transitórios** (`respectcraft:relic/...`, recolocados por
-  `RelicService.refreshModifiers`, nunca gravados);
-- `tick(ctx)` → a cada 10 ticks com a relíquia equipada;
-- `react(ctx, trigger)` → eventos (`RelicTrigger.setAmount` muda o dano);
-- `activate(ctx)` → tecla; devolva `RelicRules.Result`;
-- `unequipped(ctx)` → limpeza.
+- `modifiers(ctx)` → **transient** attribute modifiers (`respectcraft:relic/...`, reapplied by
+  `RelicService.refreshModifiers`, never saved);
+- `tick(ctx)` → every 10 ticks while the relic is equipped;
+- `react(ctx, trigger)` → events (`RelicTrigger.setAmount` changes the damage);
+- `activate(ctx)` → key; return a `RelicRules.Result`;
+- `unequipped(ctx)` → cleanup.
 
-Use só `ctx.stat(...)` (já agregado entre cópias e limitado), `ctx.onCooldown/startCooldown`, `ctx.state/setState`,
-`ctx.awardXp(fonte, quantidade)` e `ctx.pulse(...)` (estado visual "ativada"). Dano causado por relíquia passa por
-`RelicService.relicDamage(...)` (não dispara outras reações) com um tipo de dano próprio. Nunca guarde estado de mundo
-em `static`. Escreva o texto da habilidade em `<chave da relíquia>.ability.<id>` e `.desc`.
+Use only `ctx.stat(...)` (already aggregated across copies and bounded), `ctx.onCooldown/startCooldown`, `ctx.state/setState`,
+`ctx.awardXp(source, amount)` and `ctx.pulse(...)` ("activated" visual state). Damage dealt by a relic goes through
+`RelicService.relicDamage(...)` (it does not trigger other reactions) with its own damage type. Never keep world state
+in `static`. Write the ability text in `<relic key>.ability.<id>` and `.desc`.
 
-## Passo 5 — Empilhamento e duplicatas
+## Step 5 — Stacking and duplicates
 
-`stacking`: `policy` = `unique` (padrão: uma por jogador), `additive`, `multiplicative`, `best_only`, `diminishing`
-(`falloff` por cópia extra), `custom` (o handler decide); `max_copies`; `exclusive_group` (tipos diferentes que não podem
-ser equipados juntos). Stat `better: lower` nunca soma: vale a melhor cópia. Duplicatas guardadas são cópias completas
-(rolagens próprias) e o menu K as compara.
+`stacking`: `policy` = `unique` (default: one per player), `additive`, `multiplicative`, `best_only`, `diminishing`
+(`falloff` per extra copy), `custom` (the handler decides); `max_copies`; `exclusive_group` (different types that cannot
+be equipped together). A `better: lower` stat never adds up: the best copy wins. Stored duplicates are full copies
+(with their own rolls) and the K menu compares them.
 
-## Passo 6 — Progressão (opcional)
+## Step 6 — Progression (optional)
 
-Sem `progression` a relíquia fica no nível 1 e o menu não mostra nível/XP.
+Without `progression` the relic stays at level 1 and the menu does not show level/XP.
 
 ```json
 "progression": {
@@ -203,10 +203,10 @@ Sem `progression` a relíquia fica no nível 1 e o menu não mostra nível/XP.
 }
 ```
 
-XP só vem de `ctx.awardXp(fonte, quantidade)` com uma fonte declarada (anti-farm: mínimo, intervalo e teto por minuto).
-Nada é destrutivo: desmontar, fundir, despertar e re-sortear são pontos de extensão futuros (ver handoff), não existem.
+XP only comes from `ctx.awardXp(source, amount)` with a declared source (anti-farm: minimum, interval and per-minute cap).
+Nothing is destructive: dismantling, fusing, awakening and rerolling are future extension points (see handoff); they do not exist.
 
-### Etapa 4.18.1 — maestria, especialização, escala (referência completa no handoff 4.18.1)
+### Stage 4.18.1 — mastery, specialization, scaling (full reference in the 4.18.1 handoff)
 
 ```json
 "progression": {
@@ -231,193 +231,193 @@ Nada é destrutivo: desmontar, fundir, despertar e re-sortear são pontos de ext
 }
 ```
 
-- Habilidade liberada por progresso: `"requires": { "level": 3 }` (ou `rank`, `specialization`, `not_specialization`,
-  `abilities`, `conditions`, `any_of`). O servidor recusa a ativação trancada; a tecla usa as ativas liberadas.
-- Escala por atributo de um stat: `"attribute_scaling": { "terms": [ { "attributes": { "strength": 1 }, "mode":
-  "relative", "formula": { "type": "offset", "pivot": 3, "per": 0.06 } } ], "relative": [ -0.3, 0.6 ] }` (dono `RELIC`
-  do `scaling`; limites obrigatórios). Stat inteiro: `"numeric": "integer", "rounding": "floor"`.
-- Fontes de evento: `damage_dealt`, `damage_taken`, `kill`, `boss_damage`, `boss_kill`, `ability_used`, `advancement`,
-  `dimension_entered`, `quest_completed`; de manipulador: `damage_prevented`, `heal_ally` ou qualquer id via `ctx.awardXp`.
-- Sem `progression`: comportamento de antes (nível 1). Rolagens nunca mudam com nível, caminho, estágio ou encaixe.
-- Ativa com valores fixados na ativação: tipo `respectcraft:timed_buff` (`attribute`, `stat`, `duration_stat`,
-  `operation`, `scale`). Passivas são dinâmicas.
-- Conferir: `/respectcraft relic thresholds <relíquia>`, `progress <slot>`, `calc <slot> [stat]`, `xptest <slot> <fonte> <n>`.
+- Ability unlocked by progress: `"requires": { "level": 3 }` (or `rank`, `specialization`, `not_specialization`,
+  `abilities`, `conditions`, `any_of`). The server refuses a locked activation; the key uses the unlocked actives.
+- Attribute scaling of a stat: `"attribute_scaling": { "terms": [ { "attributes": { "strength": 1 }, "mode":
+  "relative", "formula": { "type": "offset", "pivot": 3, "per": 0.06 } } ], "relative": [ -0.3, 0.6 ] }` (owner `RELIC`
+  of `scaling`; bounds required). Integer stat: `"numeric": "integer", "rounding": "floor"`.
+- Event sources: `damage_dealt`, `damage_taken`, `kill`, `boss_damage`, `boss_kill`, `ability_used`, `advancement`,
+  `dimension_entered`, `quest_completed`; handler sources: `damage_prevented`, `heal_ally` or any id via `ctx.awardXp`.
+- Without `progression`: the previous behavior (level 1). Rolls never change with level, path, stage or slot.
+- Active with values fixed at activation: type `respectcraft:timed_buff` (`attribute`, `stat`, `duration_stat`,
+  `operation`, `scale`). Passives are dynamic.
+- Check with: `/respectcraft relic thresholds <relic>`, `progress <slot>`, `calc <slot> [stat]`, `xptest <slot> <source> <n>`.
 
-## Passo 7 — Visual físico
+## Step 7 — Physical visuals
 
-Assets próprios (nunca copie modelos/texturas de outro projeto):
+Your own assets (never copy models/textures from another project):
 
-- modelo GeckoLib `assets/<ns>/geo/relic/<nome>.geo.json` (origem do modelo = ponto de ancoragem; frente = -Z, Y para cima);
-- textura base, **máscara de tingimento** (branca onde a cor da cópia entra; o renderer multiplica pela cor da semente
-  cosmética, sem PNG por cópia) e emissiva opcional.
+- GeckoLib model `assets/<ns>/geo/relic/<name>.geo.json` (model origin = anchor point; front = -Z, Y up);
+- base texture, **tint mask** (white where the copy's color goes; the renderer multiplies by the color from the cosmetic
+  seed, with no per-copy PNG) and an optional emissive.
 
 `visual.elements[]`: `id`, `anchor` (`head`, `neck`, `chest`, `back`, `waist`, `left/right_shoulder`, `left/right_arm`,
 `left/right_wrist`, `left/right_leg`, `float`, `orbit`, `socket` + `socket`), `fallback`, `model`, `texture`, `tint_mask`,
-`emissive`, `offset` (px, convenção do Blockbench: +X = direita de quem usa, +Y = cima, -Z = frente), `rotation` (graus),
+`emissive`, `offset` (px, Blockbench convention: +X = wearer's right, +Y = up, -Z = front), `rotation` (degrees),
 `scale`, `motion` (`bob`, `spin`, `orbit_radius`, `orbit_speed`), `particles` (`type`, `interval`, `tinted`), `detail`
-(`low`/`medium`/`high`: qualidade mínima na config de cliente). No topo: `icon` (índice do ícone do item, override
-`respectcraft:relic_icon`), `render_distance`, `conflict` (`shift`, `fallback`, `hide` — dois elementos no mesmo ponto;
-nunca desliga a jogabilidade). O slot equipado **não** decide o lugar: o elemento sempre vai para o próprio âncora.
+(`low`/`medium`/`high`: minimum quality in the client config). At the top level: `icon` (item icon index, override
+`respectcraft:relic_icon`), `render_distance`, `conflict` (`shift`, `fallback`, `hide` — two elements at the same point;
+never turns off gameplay). The equipped slot does **not** decide placement: the element always goes to its own anchor.
 
 `cosmetic`: `gem`/`secondary` (`#RRGGBB`), `hue_range` (≤ 60°), `saturation_range`/`brightness_range` (≤ 0.5),
-`particle_range`, `variants` (`id`, `weight`, cores opcionais), `quality_glow`. A aparência sai só da semente cosmética
-(`RelicCosmeticDef.resolve`): sutil e sempre igual para a mesma cópia. Veja variações com
-`/respectcraft relic variants <relíquia> <n> [semente]`.
+`particle_range`, `variants` (`id`, `weight`, optional colors), `quality_glow`. The appearance comes only from the cosmetic seed
+(`RelicCosmeticDef.resolve`): subtle and always the same for the same copy. Preview variations with
+`/respectcraft relic variants <relic> <n> [seed]`.
 
-Os elementos seguem as partes do `PlayerModel` (que o rig GeckoLib atualiza): andar, agachar, nadar e as animações de
-combate. Socket novo: `RelicAnchors.registerSocket(nome, parte, posição)` no cliente.
+Elements follow the `PlayerModel` parts (which the GeckoLib rig updates): walking, sneaking, swimming and the combat
+animations. New socket: `RelicAnchors.registerSocket(name, part, position)` on the client.
 
-Os assets dos protótipos são gerados por `tools/relic/make_relic_assets.py` (protegido por hash; `--check` no CI).
+The prototype assets are generated by `tools/relic/make_relic_assets.py` (hash-protected; `--check` in CI).
 
-## Passo 8 — Textos e aquisição
+## Step 8 — Text and acquisition
 
-`en_us.json` (único arquivo de idioma): `relic.<ns>.<caminho com pontos>` (nome), `.desc`, `.ability.<id>`(`.desc`,
-`.mode.<modo>`), stats, classes, variantes, postos e faixas novas.
+`en_us.json` (the only language file): `relic.<ns>.<path with dots>` (name), `.desc`, `.ability.<id>`(`.desc`,
+`.mode.<mode>`), stats, classes, variants, ranks and new bands.
 
-Aquisição: `acquisition.pools` (`pool` + `weight`) e `dev_only` (padrão `true`: fica fora de qualquer fonte de
-sobrevivência). Fontes chamam `RelicAcquisition.pick(pool, random, allowDevOnly)` e `RelicAcquisition.create(...)`
-(dispara `RelicAcquisition.Created` no barramento do NeoForge) ou a função de loot `respectcraft:roll_relic`
-(`relic` ou `pool`, `allow_dev`). A pilha só ganha a cópia quando chega a um jogador (no servidor). **Nenhuma relíquia
-está em loot de sobrevivência hoje**; o WorldForge (e outros geradores) entram por essa mesma API, sem dependência.
+Acquisition: `acquisition.pools` (`pool` + `weight`) and `dev_only` (default `true`: kept out of every survival
+source). Sources call `RelicAcquisition.pick(pool, random, allowDevOnly)` and `RelicAcquisition.create(...)`
+(fires `RelicAcquisition.Created` on the NeoForge event bus) or the loot function `respectcraft:roll_relic`
+(`relic` or `pool`, `allow_dev`). The stack only gets its copy when it reaches a player (on the server). **No relic
+is in survival loot today**; WorldForge (and other generators) come in through this same API, with no dependency.
 
-## Passo 9 — Teste
+## Step 9 — Testing
 
 ```
-/respectcraft relic validate                         # definições e tipos de habilidade
-/respectcraft relic give <relíquia> [n] [jogador]    # cópias novas direto no acervo (cheio = fila pendente)
-/respectcraft relic item <relíquia> [jogador]        # pilha física no inventário (o acervo exclusivo a absorve no tick seguinte)
-/respectcraft relic storage [jogador]                # acervo, encaixes (categoria/numeral) e fila pendente
-/respectcraft relic loadout [jogador]                # oito encaixes, visibilidade e modo de conflito
-/respectcraft relic migrate [jogador]                # roda de novo a migração do login (idempotente) e mostra o relatório
-/respectcraft relic inspect held|slot <n>|stored <i> # rolagens, qualidade, valores efetivos (camadas), estado
-/respectcraft relic equip <i> [slot 1-8] · unequip <slot> · move <de> <para>
-/respectcraft relic visibility all|primary|secondary|slot <n>   # alterna o visual (nunca a jogabilidade)
-/respectcraft relic conflict per_relic|shift|hide|fallback      # resolução de conflito de âncora do dono
-/respectcraft relic activate <slot> [alternate]      # testa a habilidade sem tecla
-/respectcraft relic xp <slot> <quantidade>           # progressão
-/respectcraft relic report <relíquia> <amostras> [semente]
-/respectcraft relic variants <relíquia> <n> [semente]
+/respectcraft relic validate                         # definitions and ability types
+/respectcraft relic give <relic> [n] [player]        # new copies straight into the collection (full = pending queue)
+/respectcraft relic item <relic> [player]            # physical stack in the inventory (the exclusive collection absorbs it on the next tick)
+/respectcraft relic storage [player]                 # collection, slots (category/numeral) and pending queue
+/respectcraft relic loadout [player]                 # eight slots, visibility and conflict mode
+/respectcraft relic migrate [player]                 # reruns the login migration (idempotent) and shows the report
+/respectcraft relic inspect held|slot <n>|stored <i> # rolls, quality, effective values (layers), state
+/respectcraft relic equip <i> [slot 1-8] · unequip <slot> · move <from> <to>
+/respectcraft relic visibility all|primary|secondary|slot <n>   # toggles visuals (never gameplay)
+/respectcraft relic conflict per_relic|shift|hide|fallback      # owner's anchor conflict resolution
+/respectcraft relic activate <slot> [alternate]      # tests the ability without a key
+/respectcraft relic xp <slot> <amount>               # progression
+/respectcraft relic report <relic> <samples> [seed]
+/respectcraft relic variants <relic> <n> [seed]
 ```
 
-Regra pura nova vai para `selftest.RelicSelfTest` (roda no `/respectcraft selftest` e no teste de fumaça). Confira em
-cliente real o visual (terceira pessoa, agachar, armadura, outro jogador) e a seção **Relics** do menu K.
+A new pure rule goes into `selftest.RelicSelfTest` (runs in `/respectcraft selftest` and in the smoke test). Check the
+visuals in a real client (third person, sneaking, armor, another player) and the **Relics** section of the K menu.
 
 ---
 
-# Etapa 4.17 — Pacotes de conteúdo, inventário animado e importador
+# Stage 4.17 — Content packs, animated inventory and importer
 
-Desde a 4.17 relíquias podem chegar em **pacotes de conteúdo** (ex.: `respectcraft:experimental`, as 20 relíquias
-experimentais). O core nunca nomeia uma relíquia de pacote: o índice `data/respectcraft/relics/index.json` só lista o
-**pacote** (`"packs": ["experimental"]`) e o arquivo do pacote (`data/respectcraft/relics/packs/<pacote>.json`, gerado)
-lista as relíquias.
+Since 4.17 relics can arrive in **content packs** (e.g. `respectcraft:experimental`, the 20 experimental
+relics). The core never names a pack relic: the index `data/respectcraft/relics/index.json` only lists the
+**pack** (`"packs": ["experimental"]`) and the pack file (`data/respectcraft/relics/packs/<pack>.json`, generated)
+lists the relics.
 
-## Adicionar uma relíquia (fluxo do importador)
+## Adding a relic (importer flow)
 
-1. Coloque a pasta do artista em `relic_packs/<pacote>/source/relics/<id>/` com `relic-info.json` (mesmo formato do
-   pacote experimental: `resources` com `inventory`, `inventory_animation_metadata`, `geometry`,
+1. Put the artist's folder in `relic_packs/<pack>/source/relics/<id>/` with `relic-info.json` (same format as the
+   experimental pack: `resources` with `inventory`, `inventory_animation_metadata`, `geometry`,
    `geometry_identifier`, `animation`, `idle_animation_identifier`, `textures.base|emissive|tint_mask|secondary_tint_mask`;
-   `attachment` com `anchor`, `reference_anchor`, `local_position`, `rotation_xyz_degrees`, `uniform_scale`).
-2. Acrescente a entrada `<id>` em `relic_packs/<pacote>/pack.json` → `relics`: `rarity`, `classification`, `status`
-   (`functional` | `prototype` | `placeholder` | `concept`), `effect` (texto), `stats`, `abilities` (só tipos
-   registrados: `respectcraft:attribute_bonus`, `phase_dash`, `kinetic_ward`, `ward_release`, `resonance`), `progression`
-   opcional, `ability_text` (`{"<ability>": ["Nome", "Descrição"]}`), `modes`, `particles`, `visual` (`anchor`,
+   `attachment` with `anchor`, `reference_anchor`, `local_position`, `rotation_xyz_degrees`, `uniform_scale`).
+2. Add the `<id>` entry to `relic_packs/<pack>/pack.json` → `relics`: `rarity`, `classification`, `status`
+   (`functional` | `prototype` | `placeholder` | `concept`), `effect` (text), `stats`, `abilities` (registered types
+   only: `respectcraft:attribute_bonus`, `phase_dash`, `kinetic_ward`, `ward_release`, `resonance`), optional
+   `progression`, `ability_text` (`{"<ability>": ["Name", "Description"]}`), `modes`, `particles`, `visual` (`anchor`,
    `offset_adjust`, `motion`, `detail`), `showcase` (`mode`, `spin`, `scale`, `rotation`, `offset`, `accent`, `pedestal`),
-   `cosmetic`/`variants` extras.
-3. Rode `python3 tools/relic/import_pack.py relic_packs/<pacote>` (valida e instala). `--validate` só confere;
-   `--check` é o modo do CI. Uma 21ª relíquia **não** exige mudar `RelicsView`, o renderer, o core ou o índice.
+   extra `cosmetic`/`variants`.
+3. Run `python3 tools/relic/import_pack.py relic_packs/<pack>` (validates and installs). `--validate` only checks;
+   `--check` is the CI mode. A 21st relic does **not** require changing `RelicsView`, the renderer, the core or the index.
 
-O importador confere: identificador da geometria (`geometry.<id>`), tamanho da textura base = tamanho declarado na
-geometria, máscaras/emissiva com o mesmo tamanho, sprite 16 px de largura (tira vertical de quadros com `.png.mcmeta`
-válido: índices dentro da tira, tempos > 0), ossos citados pela animação existentes na geometria, pais de ossos
-existentes, âncora conhecida e campos citados pelas habilidades (`cooldown_stat`, `charges_stat`, `params.stat`) que
-existem. Erro = nada é gravado.
+The importer checks: geometry identifier (`geometry.<id>`), base texture size = size declared in the
+geometry, masks/emissive of the same size, 16 px wide sprite (vertical strip of frames with a valid `.png.mcmeta`:
+indices within the strip, times > 0), bones referenced by the animation exist in the geometry, bone parents
+exist, known anchor, and the fields referenced by abilities (`cooldown_stat`, `charges_stat`, `params.stat`)
+exist. Error = nothing is written.
 
-Gerados (não edite à mão; `generated_manifest.json` guarda os hashes, edição manual é recusada sem `--force`, que
-copia para `.backup/`): `assets/<ns>/textures/item/relic/<pacote>/<id>.png(.mcmeta)` (ícone),
-`models/item/relic/<pacote>/<id>.json`, `geo/relic/<pacote>/<id>.geo.json`,
-`animations/relic/<pacote>/<id>.animation.json`, `textures/relic/<pacote>/<id>[_emissive|_tint_mask|_tint_mask_secondary].png`,
-`data/<ns>/relics/<pacote>/<id>.json`, `data/<ns>/relics/packs/<pacote>.json` e as chaves do pacote em `en_us.json`
-(só as dele; as outras ficam intactas).
+Generated (do not edit by hand; `generated_manifest.json` keeps the hashes, manual edits are refused without `--force`, which
+copies to `.backup/`): `assets/<ns>/textures/item/relic/<pack>/<id>.png(.mcmeta)` (icon),
+`models/item/relic/<pack>/<id>.json`, `geo/relic/<pack>/<id>.geo.json`,
+`animations/relic/<pack>/<id>.animation.json`, `textures/relic/<pack>/<id>[_emissive|_tint_mask|_tint_mask_secondary].png`,
+`data/<ns>/relics/<pack>/<id>.json`, `data/<ns>/relics/packs/<pack>.json` and the pack's keys in `en_us.json`
+(only its own; the others stay intact).
 
-Pacote novo do zero: `python3 tools/relic/import_pack.py --scaffold <pasta entregue> relic_packs/<novo>` (copia a fonte,
-cria o `pack.json` com raridade sugerida e status `concept`), acrescente `"<novo>"` em `packs` do índice e rode o
-importador.
+A new pack from scratch: `python3 tools/relic/import_pack.py --scaffold <delivered folder> relic_packs/<new>` (copies the source,
+creates `pack.json` with a suggested rarity and status `concept`), add `"<new>"` to `packs` in the index and run the
+importer.
 
-## Coordenadas do artista → renderer
+## Artist coordinates → renderer
 
-Convenção dos pacotes (preview do artista): +X = **esquerda** de quem usa, +Y = cima, −Z = frente, 16 px/bloco, pés
-em y = 0, rotação X → Y → Z na raiz, escala uniforme. O importador soma `reference_anchor + local_position`, passa ao
-espaço do modelo vanilla (`y = 24 − y`), tira o pivô da parte vanilla e o ponto do âncora do RespectCraft (tabela em
-`relic.RelicAnchor`, a única fonte; o importador a lê do Java) e grava o `offset` na convenção da definição (+X = direita
-de quem usa, +Y = cima, −Z = frente). Rotação `(a, b, c)` → `(a, −b, −c)` (o renderer aplica Z·Y·X depois do espelho
-do GeckoLib). Âncoras do pacote → do RespectCraft: `face`, `neck`, `chest`, `back`, `waist_left|right` →
+Pack convention (artist preview): +X = wearer's **left**, +Y = up, −Z = front, 16 px/block, feet
+at y = 0, rotation X → Y → Z at the root, uniform scale. The importer adds `reference_anchor + local_position`, converts to
+vanilla model space (`y = 24 − y`), subtracts the vanilla part's pivot and the RespectCraft anchor point (table in
+`relic.RelicAnchor`, the single source; the importer reads it from the Java) and writes the `offset` in the definition's convention (+X = wearer's
+right, +Y = up, −Z = front). Rotation `(a, b, c)` → `(a, −b, −c)` (the renderer applies Z·Y·X after GeckoLib's
+mirror). Pack anchors → RespectCraft anchors: `face`, `neck`, `chest`, `back`, `waist_left|right` →
 `left_waist|right_waist`, `shoulder_left|right`, `left|right_wrist`, `float_left|right`,
-`float_above_left|right_shoulder` → `float_left_shoulder|float_right_shoulder`. Ajuste fino sem mexer na fonte:
-`visual.offset_adjust` no `pack.json`.
+`float_above_left|right_shoulder` → `float_left_shoulder|float_right_shoulder`. Fine tuning without touching the source:
+`visual.offset_adjust` in `pack.json`.
 
-## Ícone, modelo, animação, variantes
+## Icon, model, animation, variants
 
-- **Ícone**: `visual.icon_texture` (`respectcraft:item/relic/<pacote>/<id>`) = textura do atlas + modelo de item de
-  mesmo id. O item `respectcraft:relic` resolve o modelo pela definição da pilha (`client.relic.RelicIcons`), então o
-  PNG + `.png.mcmeta` anima no inventário, na mão e no menu K. Trocar o ícone = trocar o PNG e rodar o importador.
-- **Modelo**: `elements[].model` (GeckoLib). **Animação de repouso**: `elements[].animation` (`file`, `idle`, `speed`),
-  tocada por `client.relic.RelicAnimator` (relógio do cliente + fase da cópia; reequipar nunca reinicia; keyframes
-  numéricos com interpolação linear — molang/catmullrom não são suportados). Desligável no cliente
+- **Icon**: `visual.icon_texture` (`respectcraft:item/relic/<pack>/<id>`) = atlas texture + item model with the
+  same id. The `respectcraft:relic` item resolves the model from the stack's definition (`client.relic.RelicIcons`), so the
+  PNG + `.png.mcmeta` animates in the inventory, in hand and in the K menu. Changing the icon = replacing the PNG and running the importer.
+- **Model**: `elements[].model` (GeckoLib). **Idle animation**: `elements[].animation` (`file`, `idle`, `speed`),
+  played by `client.relic.RelicAnimator` (client clock + the copy's phase; re-equipping never restarts it; numeric
+  keyframes with linear interpolation — molang/catmullrom are not supported). Can be turned off on the client
   (`respectcraft-relics-client.toml`, `animate`).
-- **Vitrine** do menu K: `visual.showcase` (modelo 3D do primeiro elemento, enquadrado pelos limites do modelo; `scale`,
-  `rotation`, `offset` só corrigem; `mode: sprite` mostra o ícone ampliado).
-- **Variantes/RNG cosmético**: `cosmetic.variants` (o importador cria `canonical` + uma por `palette_suggestions`,
-  pesos em `defaults`), `cosmetic.tint_mode: colorize` (só os texels das máscaras primária/secundária mudam de matiz e
-  saturação, o brilho do artista fica; a emissiva recebe a mesma transformação). Composição uma vez por aparência num
-  cache limitado (`client.relic.RelicTextureComposer`). `overlay` (padrão, relíquias de dev) = máscara tingida por cima.
-  Sprites do inventário ficam canônicos.
+- **Showcase** in the K menu: `visual.showcase` (3D model of the first element, framed by the model's bounds; `scale`,
+  `rotation`, `offset` only correct it; `mode: sprite` shows the enlarged icon).
+- **Variants/cosmetic RNG**: `cosmetic.variants` (the importer creates `canonical` + one per `palette_suggestions`,
+  weights in `defaults`), `cosmetic.tint_mode: colorize` (only the texels of the primary/secondary masks change hue and
+  saturation, the artist's brightness stays; the emissive gets the same transformation). Composed once per appearance in a
+  bounded cache (`client.relic.RelicTextureComposer`). `overlay` (default, dev relics) = tinted mask on top.
+  Inventory sprites stay canonical.
 
-## Desligar, remover, substituir
+## Disabling, removing, replacing
 
-- **Desligar o pacote inteiro**: `config/respectcraft-relics-startup.toml` → `disabled_packs = ["respectcraft:experimental"]`
-  (mesmo valor no servidor e nos clientes; com o jogo fechado). O jogo abre normalmente, o menu K funciona, nenhum
-  recurso falta (os arquivos continuam no jar, só não são usados), nenhuma habilidade/visual do pacote roda. Cópias já
-  salvas ficam **intactas** no acervo como "tipo desconhecido" (sem efeito; o menu diz qual pacote está desligado) e
-  voltam ao normal ao religar — nunca são apagadas nem sorteadas de novo.
-- **Remover a arte** (ícone/modelo): a definição continua; o menu cai no item renderizado e a vitrine no sprite.
-- **Remover a definição**: `python3 tools/relic/import_pack.py relic_packs/<pacote> --remove` apaga só os arquivos
-  gerados (fonte e `pack.json` ficam); tire o pacote de `packs` no índice. Cópias salvas ficam como "tipo desconhecido".
-- **Substituir** um ícone/modelo/animação: troque o arquivo na fonte e rode o importador; nenhuma linha de Java.
+- **Disable the whole pack**: `config/respectcraft-relics-startup.toml` → `disabled_packs = ["respectcraft:experimental"]`
+  (same value on the server and on clients; with the game closed). The game opens normally, the K menu works, no
+  resource is missing (the files stay in the jar, they are just not used), no ability/visual from the pack runs. Copies already
+  saved stay **intact** in the collection as an "unknown type" (no effect; the menu says which pack is disabled) and
+  return to normal when it is re-enabled — they are never deleted or rerolled.
+- **Remove the art** (icon/model): the definition stays; the menu falls back to the rendered item and the showcase to the sprite.
+- **Remove the definition**: `python3 tools/relic/import_pack.py relic_packs/<pack> --remove` deletes only the generated
+  files (source and `pack.json` stay); take the pack out of `packs` in the index. Saved copies stay as an "unknown type".
+- **Replace** an icon/model/animation: swap the file in the source and run the importer; not a single line of Java.
 
-## Comandos de desenvolvimento (permissão 2)
+## Development commands (permission 2)
 
-`/respectcraft relic packs` · `givepack <pacote> [cópias] [jogador]` · `giveall [jogador]` · `populate <n> [semente]`
-(cópias aleatórias, raridades/qualidades misturadas) · `demo [jogador]` (todas + duplicatas de três tipos) ·
-`combo <n> [jogador]` (enche os oito encaixes com relíquias de mecânica real que a categoria de cada um aceita) · `look <slot>` (variante, cores, desvios,
-modo de tinta) · `assets` (arquivos citados pelas definições existem no jar) · `clear confirm [jogador]` (só mundos de
-teste) · e os de antes (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`). Etapa 4.18.1:
-`progress <slot> [jogador]`, `level <slot> <n>`, `setxp <slot> <xp>`, `spec <slot> list|choose <caminho>|reset`,
-`calc <slot> [stat]`, `snapshot <slot>`, `xptest <slot> <fonte> <quantidade>` (não grava), `thresholds <relíquia>`.
+`/respectcraft relic packs` · `givepack <pack> [copies] [player]` · `giveall [player]` · `populate <n> [seed]`
+(random copies, mixed rarities/qualities) · `demo [player]` (all of them + duplicates of three types) ·
+`combo <n> [player]` (fills the eight slots with real-mechanic relics that each slot's category accepts) · `look <slot>` (variant, colors, offsets,
+tint mode) · `assets` (files referenced by the definitions exist in the jar) · `clear confirm [player]` (test
+worlds only) · and the earlier ones (`give`, `inspect`, `equip`, `activate`, `xp`, `report`, `variants`, `validate`). Stage 4.18.1:
+`progress <slot> [player]`, `level <slot> <n>`, `setxp <slot> <xp>`, `spec <slot> list|choose <path>|reset`,
+`calc <slot> [stat]`, `snapshot <slot>`, `xptest <slot> <source> <amount>` (does not save), `thresholds <relic>`.
 
-## Menu K (seção Relics)
+## K menu (Relics section)
 
-**Etapa 4.18.0:** três placas primárias grandes (I–III) e uma faixa gravada de borda pontilhada com cinco encaixes
-secundários menores (i–v); os grupos se distinguem por tamanho, forma e numeral (maiúsculo × minúsculo), não só pela cor.
-Olho por grupo no fim de cada fileira, olho global e modo de conflito no cabeçalho, olho por slot nas ações da cópia
-equipada; arrastar de um encaixe a outro move/troca (o servidor valida as duas categorias); encaixe de categoria não
-aceita fica apagado com a explicação na dica. Seletor de classificação (cabe em primário/secundário e cada tipo de
-material). Material só de criação: inspecionável, sem botão Equip nem aba de habilidades. Sem depósito nem retirada
-(acervo exclusivo); fila pendente aparece no cabeçalho. A prateleira de favoritas divide a segunda fileira.
+**Stage 4.18.0:** three large primary plates (I–III) and an engraved strip with a dotted border holding five smaller
+secondary slots (i–v); the groups are told apart by size, shape and numeral (uppercase × lowercase), not just by color.
+An eye per group at the end of each row, a global eye and the conflict mode in the header, a per-slot eye in the equipped
+copy's actions; dragging from one slot to another moves/swaps (the server validates both categories); a slot of a category
+that is not accepted is dimmed with the explanation in the tooltip. Classification selector (fits primary/secondary and each
+material type). Crafting-only material: inspectable, with no Equip button or abilities tab. No deposit or withdrawal
+(exclusive collection); the pending queue appears in the header. The favorites shelf shares the second row.
 
-Até a 4.17.1: três sockets sempre visíveis (sprite, numeral, tecla, cargas/recarga, arte de vazio; clicar com uma cópia
-escolhida equipa ali, ocupado pede segundo clique; arrastar uma célula até o socket equipa; arrastar o socket ao cofre
-desequipa), cofre em grade (células vazias até a capacidade, ornamento por raridade, favorita ★, protegida ◆, rolagem
-própria, só linhas visíveis desenhadas, ordenação/filtro em cache; filtros por favoritas, mesmo tipo, mecânica
-funcionando e raridade), vitrine 3D persistente (girar arrastando, giro lento depois de 3 s) e informações em camadas
-(principal + abas Lore/Stats/Skills/Growth/Origin; comparação lado a lado de duplicatas em Stats). Sem campo de texto:
-o menu no mundo não captura o teclado, então a busca é pelos filtros. Placa larga (até 560) quando há espaço;
-estreita = sub-vistas Vault/Inspect.
+Up to 4.17.1: three always-visible sockets (sprite, numeral, key, charges/cooldown, empty art; clicking with a chosen copy
+equips it there, an occupied one asks for a second click; dragging a cell onto the socket equips it; dragging the socket to the vault
+unequips it), grid vault (empty cells up to capacity, ornament by rarity, favorite ★, protected ◆, its own
+scrolling, only visible rows drawn, cached sorting/filtering; filters for favorites, same type, working mechanic
+and rarity), persistent 3D showcase (rotate by dragging, slow spin after 3 s) and layered information
+(main + Lore/Stats/Skills/Growth/Origin tabs; side-by-side comparison of duplicates in Stats). No text field:
+the in-world menu does not capture the keyboard, so search is done through filters. Wide plate (up to 560) when there is room;
+narrow = Vault/Inspect sub-views.
 
-## Receitas da Arcane Forge (Etapa 4.18.2)
+## Arcane Forge recipes (Stage 4.18.2)
 
-Receita = JSON em `data/<ns>/arcane_forge/<caminho>.json`, listada em `data/<ns>/arcane_forge/index.json` (`recipes`).
-Campos: `mode` (`evolve`|`create`), `inputs` (1–6: `role`, `requirement` = `RelicRequirement`, `consume`, `xp`, `weight`,
+Recipe = JSON in `data/<ns>/arcane_forge/<path>.json`, listed in `data/<ns>/arcane_forge/index.json` (`recipes`).
+Fields: `mode` (`evolve`|`create`), `inputs` (1–6: `role`, `requirement` = `RelicRequirement`, `consume`, `xp`, `weight`,
 `specializations`), `output` (`relic`, `xp_ratio`, `cross_definition`, `keep_xp`, `rolls` keep/weighted/best/new,
-`missing` minimum/new, `fixed`, `specializations` keep/none/union), `allow_equipped`, `dev_only`, `name`. Nome em
-`forge.<ns>.<caminho com pontos>`. Conferir com `/respectcraft forge recipes` e `/respectcraft forge plan <jogador>
-<receita> <cópias…>` (só leitura). Detalhes e regras: `docs/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`.
+`missing` minimum/new, `fixed`, `specializations` keep/none/union), `allow_equipped`, `dev_only`, `name`. Name in
+`forge.<ns>.<path with dots>`. Check with `/respectcraft forge recipes` and `/respectcraft forge plan <player>
+<recipe> <copies…>` (read-only). Details and rules: `docs/archive/pt/handoffs/HANDOFF_STAGE4_18_2_ARCANE_FORGE.md` (Portuguese, archived).
