@@ -843,6 +843,8 @@
   "quest.respectcraft.reward.skill_points": "%s skill point(s)",
   "quest.respectcraft.reward.quest": "New quest: %s",
   "quest.respectcraft.reward.relic": "Relic: %s",
+  "quest.respectcraft.reward.unlock": "Unlock: %s",
+  "unlock.respectcraft.granted": "Unlocked: %s",
   "quest.respectcraft.reward.relic_pool": "A relic",
   "quest.respectcraft.reward.quest_secret": "A new quest…",
   "dimension.minecraft.overworld": "the Overworld",

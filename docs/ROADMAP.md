@@ -119,6 +119,9 @@ recusa antes de mexer no mundo.
 
 ## 5. Unlock & Progression Framework
 
+**Status (Stage 4.19, draft PR stacked on #75):** framework implemented with finishers as the first consumer; no
+gameplay unlockables shipped. Guide `docs/UNLOCK_GUIDE.md`, handoff `HANDOFF_STAGE4_19_UNLOCK_PROGRESSION.md`.
+
 Infraestrutura comum de registro, desbloqueio, requisitos, persistência e sincronização de conteúdos especiais
 (finalizações, poderes, montarias, invocações de chefes, aparências, outros). Fontes possíveis: chefes, missões, drops
 raros, conquistas, Skill Trees, eventos, segredos, progressão dimensional. Não substitui sistemas de progressão que já

@@ -147,5 +147,15 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("arcane_forge_session",
                     () -> AttachmentType.builder(com.respectcraft.relic.forge.ForgeService.Session::new).build());
 
+    /**
+     * Stage 4.19: the player's unlocks (Unlock & Progression Framework): granted unlockables with source and time, plus
+     * progression marks (boss defeats). Saved and copied on death; unknown ids are kept. Id and field names
+     * ({@code grants}: {@code id}, {@code source}, {@code time}; {@code marks}) are persistent.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.unlock.rules.UnlockLedger>> UNLOCKS =
+            ATTACHMENT_TYPES.register("unlocks",
+                    () -> AttachmentType.builder(com.respectcraft.unlock.rules.UnlockLedger::new)
+                            .serialize(com.respectcraft.unlock.UnlockData.CODEC).copyOnDeath().build());
+
     private ModAttachments() {}
 }

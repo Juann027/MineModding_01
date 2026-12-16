@@ -54,6 +54,8 @@ public final class RespectCraft {
                 com.respectcraft.relic.RelicPackConfig.SPEC, "respectcraft-relics-startup.toml");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
                 com.respectcraft.rifter.RifterConfig.SPEC, "respectcraft-rifter-server.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
+                com.respectcraft.unlock.UnlockConfig.SPEC, "respectcraft-unlocks-server.toml");
         LOGGER.info("RespectCraft connected to Rimulib {} (API {}, loader {})",
                 RimulibApi.version(), RimulibApi.apiVersion(), RimulibApi.loader());
         // Etapa 4.9: Madeira Retorcida (blocos em ModBlocks, itens em ModItems) e a dimensao Inverted Realm (dados).
@@ -241,6 +243,17 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onLogin);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.quest.QuestService::onServerTick);
+        // Stage 4.19: Unlock & Progression Framework (data/<ns>/unlockable, attachment respectcraft:unlocks).
+        modBus.addListener(com.respectcraft.network.UnlockNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.Unlockables::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.Unlockables::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.Unlockables::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onChangedDimension);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onQuestCompleted);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onBossDefeat);
     }
 
     public static ResourceLocation id(String path) {

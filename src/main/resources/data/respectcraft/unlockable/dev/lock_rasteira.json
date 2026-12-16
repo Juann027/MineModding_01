@@ -1,0 +1,9 @@
+{
+  "dev_only": true,
+  "description": "Dev fixture (Stage 4.19 probe): locks the rasteira finisher until the dev combo unlock is granted (chained unlock). Loaded only with [unlocks] dev_fixtures = true.",
+  "category": "finisher",
+  "target": "respectcraft:rasteira",
+  "requires": [
+    { "type": "unlock", "id": "respectcraft:dev/lock_combo" }
+  ]
+}

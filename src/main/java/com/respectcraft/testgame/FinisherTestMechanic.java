@@ -339,6 +339,15 @@ public final class FinisherTestMechanic {
                 return StartResult.refused(denial);
             }
         }
+        // Stage 4.19: a chosen (or forced) common finisher still needs the player's unlock when an unlockable locks it.
+        // Server-side, before any stage, animation or lock; mob attackers are not gated.
+        if (attacker instanceof ServerPlayer player && finisher != null) {
+            var lock = com.respectcraft.unlock.UnlockService.finisherLock(player, finisher);
+            if (lock != null) {
+                RespectCraft.LOGGER.info("Finisher {} refused for {}: locked by {}", finisher.id(), player.getGameProfile().getName(), lock.id());
+                return StartResult.refused("The " + finisher.id().getPath() + " finisher is locked (" + lock.id() + ").");
+            }
+        }
         if (attacker instanceof ServerPlayer player && target instanceof ServerPlayer victim && !victim.canHarmPlayer(player)) {
             return StartResult.refused("PvP is not allowed between you and " + name(victim) + " (server PvP setting or team rules).");
         }
@@ -416,7 +425,9 @@ public final class FinisherTestMechanic {
                         preferredFinisherOf(player),
                         com.respectcraft.profile.BirthRoulette.newRandom(),
                         // Etapa 4.12: so sorteia o que os rigs dos dois lados suportam (requisitos, clips).
-                        def -> FinisherEligibility.evaluate(def, attacker, target).eligible()).orElse(null)
+                        def -> FinisherEligibility.evaluate(def, attacker, target).eligible(),
+                        // Stage 4.19: locked common finishers are never picked for a player without the unlock.
+                        com.respectcraft.unlock.UnlockService.finisherGate(player)).orElse(null)
                 : Finishers.TAKEDOWN;
         StartResult refused = eligibility(attacker, target, finisher);
         if (refused != null) return refused;

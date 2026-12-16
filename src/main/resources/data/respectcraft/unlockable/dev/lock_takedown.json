@@ -1,0 +1,9 @@
+{
+  "dev_only": true,
+  "description": "Dev fixture (Stage 4.19 probe): locks the takedown finisher until the player is credited with a Wither defeat. Loaded only with [unlocks] dev_fixtures = true.",
+  "category": "finisher",
+  "target": "respectcraft:takedown",
+  "requires": [
+    { "type": "boss_defeat", "entity": "minecraft:wither" }
+  ]
+}

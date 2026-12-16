@@ -83,6 +83,7 @@ public final class RespectCraftClient {
             PlayerRigController.clear();
             ClientPlayerAnimations.clear();
             ProfileClientCache.clear();
+            com.respectcraft.network.UnlockClientCache.clear();
             com.respectcraft.network.ActiveSkillClientCache.clear();
             CinematicCamera.reset();
             com.respectcraft.network.RigVisualClientCache.clear();

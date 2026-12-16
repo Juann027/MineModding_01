@@ -288,6 +288,12 @@ public final class QuestService {
 
     // ================================================================================================ recompensas
 
+    /**
+     * Stage 4.19: hands out the rewards of a quest definition as a claim would, for the dev probe
+     * ({@code /respectcraft unlock probe}) only. Writes nothing to the quest log.
+     */
+    public static void grantRewardsForProbe(ServerPlayer player, QuestDef def) { grant(player, def, 0); }
+
     /** Entrega as recompensas de uma missao ja marcada como resgatada (CLAIMED gravado antes). */
     static void grant(ServerPlayer player, QuestDef def, int depth) {
         List<Component> got = new ArrayList<>();
@@ -339,6 +345,12 @@ public final class QuestService {
                     if (com.respectcraft.relic.RelicAcquisition.grantFromPool(player, r.id().orElseThrow(), false, "quest:" + def.id()).isPresent()) {
                         got.add(rewardLabel(player, r));
                     } else RespectCraft.LOGGER.warn("Quest {}: relic pool {} has no eligible relic", def.id(), r.id().get());
+                }
+                case "unlock" -> {
+                    // Stage 4.19: idempotent (a repeated claim or a repeatable quest grants nothing new)
+                    if (com.respectcraft.unlock.UnlockService.grant(player, r.id().orElseThrow().toString(), "quest:" + def.id())) {
+                        got.add(rewardLabel(player, r));
+                    }
                 }
                 case "quest" -> {
                     if (depth >= MAX_REWARD_DEPTH) break;
@@ -504,6 +516,10 @@ public final class QuestService {
                 yield Component.translatable(k + "relic", relic == null ? Component.literal(r.id().get().toString()) : Component.translatable(relic.translationKey()));
             }
             case "relic_pool" -> Component.translatable(k + "relic_pool");
+            case "unlock" -> {
+                var u = com.respectcraft.unlock.Unlockables.catalog().get(r.id().orElseThrow().toString());
+                yield Component.translatable(k + "unlock", u == null ? Component.literal(r.id().get().toString()) : com.respectcraft.unlock.UnlockService.label(u));
+            }
             case "quest" -> {
                 QuestDef other = catalog().get(r.id().orElseThrow());
                 yield other == null || other.secret() ? Component.translatable(k + "quest_secret") : Component.translatable(k + "quest", other.title());

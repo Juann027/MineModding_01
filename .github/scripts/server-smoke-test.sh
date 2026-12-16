@@ -19,11 +19,20 @@ SYN_RELICS=0; [ -d src/main/resources/data/respectcraft/relics/dev/synergy ] && 
 RELIC_CFG=run/config/respectcraft-relics-server.toml
 RELIC_CFG_SET=0
 rm -f smoke/relics-server.toml.before
+# Stage 4.19: the dev_only unlock fixtures (unlockable/dev) are OFF by default too; the smoke turns them on the same way
+# and restores the previous config on exit. Without the fixture folder the probe must say "skipped".
+UNLOCK_FIX=0; [ -d src/main/resources/data/respectcraft/unlockable/dev ] && UNLOCK_FIX=1
+UNLOCK_CFG=run/config/respectcraft-unlocks-server.toml
+UNLOCK_CFG_SET=0
+rm -f smoke/unlocks-server.toml.before
 # Ao sair, devolve o server.properties e a config de reliquias anteriores (o servidor de desenvolvimento volta ao normal).
 restore() {
   [ -f smoke/server.properties.before ] && cp smoke/server.properties.before run/server.properties
   if [ "$RELIC_CFG_SET" = 1 ]; then
     if [ -f smoke/relics-server.toml.before ]; then cp smoke/relics-server.toml.before "$RELIC_CFG"; else rm -f "$RELIC_CFG"; fi
+  fi
+  if [ "$UNLOCK_CFG_SET" = 1 ]; then
+    if [ -f smoke/unlocks-server.toml.before ]; then cp smoke/unlocks-server.toml.before "$UNLOCK_CFG"; else rm -f "$UNLOCK_CFG"; fi
   fi
   return 0
 }
@@ -44,6 +53,23 @@ if [ "$SYN_FIX" = 1 ]; then
     printf '[synergy]\n\tdev_fixtures = true\n' > "$RELIC_CFG"
   fi
   echo "Fixtures de sinergia ligadas para o smoke em $RELIC_CFG"
+fi
+if [ "$UNLOCK_FIX" = 1 ]; then
+  mkdir -p run/config
+  UNLOCK_CFG_SET=1
+  if [ -f "$UNLOCK_CFG" ]; then
+    cp "$UNLOCK_CFG" smoke/unlocks-server.toml.before
+    if grep -qE '^[[:space:]]*dev_fixtures[[:space:]]*=' "$UNLOCK_CFG"; then
+      sed -i -E 's/^([[:space:]]*dev_fixtures[[:space:]]*=[[:space:]]*).*/\1true/' "$UNLOCK_CFG"
+    elif grep -qE '^[[:space:]]*\[unlocks\]' "$UNLOCK_CFG"; then
+      sed -i -E 's/^([[:space:]]*\[unlocks\].*)$/\1\n\tdev_fixtures = true/' "$UNLOCK_CFG"
+    else
+      printf '\n[unlocks]\n\tdev_fixtures = true\n' >> "$UNLOCK_CFG"
+    fi
+  else
+    printf '[unlocks]\n\tdev_fixtures = true\n' > "$UNLOCK_CFG"
+  fi
+  echo "Unlock fixtures enabled for the smoke test in $UNLOCK_CFG"
 fi
 mkdir -p run/smoke_worlds
 [ -e "run/$WORLD" ] && { echo "::error::mundo do smoke ja existe: run/$WORLD"; exit 1; }
@@ -90,10 +116,43 @@ else
   for cmd in "respectcraft relic synergy list" "respectcraft relic synergy validate" "respectcraft relic synergy rules 300" "respectcraft relic synergy sim 4184 50 200" "respectcraft relic synergy probe" "respectcraft relic reward list"; do
     echo "$cmd" >&3; sleep 5
   done
+  # Stage 4.19: Unlock & Progression Framework, in its own batch. The probe uses fake players and the dev fixtures
+  # (quest reward, boss marks, chained unlock, admin grant/revoke, isolation, death copy, codec, sync counts). The two
+  # "stats" lines (5 s apart, nothing happening) must match: no sync is sent by itself. "probe save" writes a fake
+  # player's data to the world folder; the second server start below reads it back ("probe verify").
+  for cmd in "respectcraft unlock list" "respectcraft unlock validate" "respectcraft unlock rules 300" "respectcraft unlock probe" "respectcraft unlock stats" "respectcraft unlock stats" "respectcraft unlock probe save"; do
+    echo "$cmd" >&3; sleep 5
+  done
   echo "stop" >&3
   exec 3>&-
   for _ in $(seq 1 180); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
   kill "$pid" 2>/dev/null; wait "$pid"
+fi
+
+# Stage 4.19: restart persistence. Same world, second start: reads back the fake player data that "probe save" wrote.
+log2=smoke/second.log; fifo2=smoke/second.fifo
+if [ "$UNLOCK_FIX" = 1 ] && [ "$ready" = 1 ]; then
+  rm -f "$fifo2"; mkfifo "$fifo2"
+  ./gradlew runServer --no-daemon --no-configuration-cache --console=plain < "$fifo2" > "$log2" 2>&1 &
+  pid2=$!
+  exec 4>"$fifo2"
+  ready2=0
+  for _ in $(seq 1 900); do
+    if grep -q 'Done (' "$log2"; then ready2=1; break; fi
+    if ! kill -0 "$pid2" 2>/dev/null; then break; fi
+    sleep 1
+  done
+  if [ "$ready2" = 1 ]; then
+    for cmd in "respectcraft unlock probe verify" "respectcraft unlock stats"; do
+      echo "$cmd" >&4; sleep 5
+    done
+    echo "stop" >&4
+  else
+    fail "servidor não ficou pronto na segunda partida (persistência dos desbloqueios)"
+  fi
+  exec 4>&-
+  for _ in $(seq 1 180); do kill -0 "$pid2" 2>/dev/null || break; sleep 1; done
+  kill "$pid2" 2>/dev/null; wait "$pid2"
 fi
 
 grep -v DEBUG "$log" | grep -E 'respectcraft|RespectCraft|Inverted Realm|Exception|Error|Summon|summon|Unknown|entity' | head -60
@@ -321,6 +380,26 @@ if grep -E 'NoClassDefFoundError|ClassNotFoundException|invalid dist|RuntimeDist
 fi
 if grep -E 'Exception (in|while)|Caught exception|Failed to (load|save)' "$log" | grep -i respectcraft; then
   fail "exceção envolvendo o respectcraft"
+fi
+# Stage 4.19: Unlock & Progression Framework. The pure rules run always; the rest needs the dev fixtures.
+grep -qE 'Unlock rules: OK \([0-9]+ checks\)' "$log" || { grep 'Unlock rule failed' "$log" | head; fail "unlock rules failed on the server"; }
+grep -qE 'Unlock syncs sent: [0-9]+' "$log" || fail "/respectcraft unlock stats did not answer"
+syncs=$(grep -oE 'Unlock syncs sent: [0-9]+' "$log" | tail -2 | grep -oE '[0-9]+$' | sort -u | wc -l)
+[ "$syncs" = 1 ] || { grep 'Unlock syncs sent' "$log"; fail "unlock syncs were sent while nothing happened"; }
+if [ "$UNLOCK_FIX" = 1 ]; then
+  grep -q 'RespectCraft unlockables: 3 loaded (3 dev_only), 0 refused' "$log" || { grep 'unlockable refused' "$log"; fail "unlock fixtures did not load (dev_fixtures enabled by the smoke?)"; }
+  grep -q 'Unlockables: 3 loaded (3 dev_only), 0 refused; dev fixtures on' "$log" || fail "/respectcraft unlock list did not answer"
+  grep 'Locked finishers: ' "$log" | grep -q 'respectcraft:combo' || fail "the combo fixture does not lock the combo finisher"
+  grep -q 'Unlockables: OK (3)' "$log" || { grep 'Unlockable problem' "$log"; fail "/respectcraft unlock validate found problems"; }
+  grep -qE 'Unlock probe: OK \([0-9]+ checks\)' "$log" || { grep 'Unlock probe' "$log" | head -20; fail "unlock probe (quest reward, boss marks, chain, admin, isolation, death, codec, sync) failed"; }
+  grep -q 'Unlock probe save: wrote 4 entries' "$log" || { grep 'Unlock probe save' "$log"; fail "unlock probe save did not write the fake player data"; }
+  grep -q 'Unlock probe verify: OK (4 entries kept across restart)' "$log2" || { grep -E 'Unlock probe verify|Exception' "$log2" | head; fail "unlocks were not kept across a server restart"; }
+  if grep -E 'Exception (in|while)|Caught exception|Failed to (load|save)' "$log2" | grep -i respectcraft; then
+    fail "exceção envolvendo o respectcraft na segunda partida"
+  fi
+else
+  echo "Unlock fixtures missing in the repository: fixture checks skipped"
+  grep -q 'Unlock probe: skipped' "$log" || fail "unlock probe should be skipped without the fixtures"
 fi
 [ "$FAILED" = 0 ] && echo "Teste de fumaça do servidor dedicado: OK"
 exit "$FAILED"

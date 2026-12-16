@@ -3,6 +3,22 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Unreleased — Stage 4.19: Unlock & Progression Framework (stacked on PR #75, no release)
+
+- Data-driven unlockables in `data/<ns>/unlockable/` (category, target, requirements, `dev_only`), validated as a whole
+  catalog with field-path errors (unknown category/target, one lock per target, cycles, missing references, limits).
+- Pure rules package `unlock.rules` tested by `tools/unlock/run.sh` in CI (deterministic and property tests).
+- Per-player ledger in the attachment `respectcraft:unlocks` (grants with source and time, boss marks), kept on death,
+  synced to the client on login, respawn, dimension change, `/reload` and changes only.
+- Requirements: `skill`, `quest`, `boss_defeat`, `boss_execution` (credited player only), `unlock`, `all`, `any`.
+  New quest reward `unlock`; admin `/respectcraft unlock grant|revoke`. Grants are idempotent and permanent.
+- First consumer: finishers. A locked common finisher is never picked or started for a player who has not unlocked it.
+  No gameplay unlockables are shipped: every current finisher stays free.
+- Commands `/respectcraft unlock list|validate|check|grant|revoke|rules|stats|probe`; dev-only fixtures (off by default)
+  and a dedicated-server probe, plus a second server start in the smoke test to check persistence across a restart.
+- Guide `docs/UNLOCK_GUIDE.md`; handoff `HANDOFF_STAGE4_19_UNLOCK_PROGRESSION.md`. Stage number and the open decisions
+  (guide section 7) are pending the owner.
+
 ## Não lançado — Etapa 4.18.2: Arcane Forge (bancada física, sem release)
 
 - Bancada `respectcraft:arcane_forge` (1×1×2, GeckoLib, receita de criação: ouro, ametista, bigorna, obsidiana) com tela
