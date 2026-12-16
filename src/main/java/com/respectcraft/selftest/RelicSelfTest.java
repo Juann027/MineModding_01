@@ -67,6 +67,7 @@ final class RelicSelfTest {
         rejects(f);
         packs(f);
         RelicMasterySelfTest.run(f);
+        RelicSynergySelfTest.run(f); // Etapa 4.18.4
     }
 
     /**

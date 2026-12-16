@@ -37,6 +37,8 @@ import net.minecraft.resources.ResourceLocation;
  * @param equip           elegibilidade de encaixe (Etapa 4.18.0; vazio = padrao do {@code kind})
  * @param kind            classificacao de material (Etapa 4.18.0; padrao {@code complete})
  * @param material        ponto de extensao de criacao/fusao (Etapa 4.18.0; nada o consome ainda)
+ * @param tags            tags de GAMEPLAY (Etapa 4.18.4): lidas pelas sinergias ({@code relic_synergy}) para relacoes por
+ *                        tema/elemento/familia sem nomear reliquias no codigo. Minusculas, {@code [a-z0-9_.:/-]}.
  */
 public record RelicDefinition(ResourceLocation id, int version, RelicRarity rarity, String classification,
                               List<RelicStatDef> stats, List<RelicAbilityDef> abilities, RelicStacking stacking,
@@ -44,7 +46,8 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
                               Optional<RelicProgressionDef> progression, RelicAcquisitionDef acquisition,
                               RelicOriginDef origin, RelicCosmeticDef cosmetic, RelicVisualDef visual,
                               List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses,
-                              Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material) {
+                              Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material,
+                              List<String> tags) {
     /**
      * Estado de projeto do tipo (Etapa 4.17), mostrado com honestidade no menu K e nos comandos: {@code functional}
      * (mecanica final), {@code prototype} (mecanica real, numeros provisorios), {@code placeholder} (efeito simples
@@ -68,16 +71,17 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
                            List<RelicQuality.Band> qualityBands, List<RelicConditionalBonus> conditionalBonuses) {
         this(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies, progression,
                 acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, Design.FUNCTIONAL, Optional.empty(),
-                RelicKind.COMPLETE, RelicMaterialDef.NONE);
+                RelicKind.COMPLETE, RelicMaterialDef.NONE, List.of());
     }
 
-    /** Campos que nao cabem no primeiro grupo do Codec (limite de 16): estado de projeto e classificacao (4.18.0). */
-    private record Extra(Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material) {
+    /** Campos que nao cabem no primeiro grupo do Codec (limite de 16): estado de projeto, classificacao (4.18.0), tags (4.18.4). */
+    private record Extra(Design design, Optional<RelicEquipDef> equip, RelicKind kind, RelicMaterialDef material, List<String> tags) {
         static final com.mojang.serialization.MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Design.CODEC.optionalFieldOf("design", Design.FUNCTIONAL).forGetter(Extra::design),
                 RelicEquipDef.CODEC.optionalFieldOf("equip").forGetter(Extra::equip),
                 RelicKind.CODEC.optionalFieldOf("kind", RelicKind.COMPLETE).forGetter(Extra::kind),
-                RelicMaterialDef.CODEC.optionalFieldOf("material", RelicMaterialDef.NONE).forGetter(Extra::material)
+                RelicMaterialDef.CODEC.optionalFieldOf("material", RelicMaterialDef.NONE).forGetter(Extra::material),
+                Codec.STRING.listOf().optionalFieldOf("tags", List.of()).forGetter(Extra::tags)
         ).apply(i, Extra::new));
     }
 
@@ -102,23 +106,23 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
     ).apply(i, RelicDefinition::new));
 
     public static final Codec<RelicDefinition> CODEC = Codec.mapPair(CORE, Extra.CODEC)
-            .xmap(p -> p.getFirst().withExtra(p.getSecond()), d -> com.mojang.datafixers.util.Pair.of(d, new Extra(d.design(), d.equip(), d.kind(), d.material())))
+            .xmap(p -> p.getFirst().withExtra(p.getSecond()), d -> com.mojang.datafixers.util.Pair.of(d, new Extra(d.design(), d.equip(), d.kind(), d.material(), d.tags())))
             .codec().validate(d -> d.problem() == null ? DataResult.success(d) : DataResult.error(d::problem));
 
     public RelicDefinition withDesign(Design d) {
         return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
-                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, d, equip, kind, material);
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, d, equip, kind, material, tags);
     }
 
     private RelicDefinition withExtra(Extra e) {
         return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
-                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, e.design(), e.equip(), e.kind(), e.material());
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, e.design(), e.equip(), e.kind(), e.material(), e.tags());
     }
 
     /** Copia com outra elegibilidade/classificacao (testes e ferramentas). */
     public RelicDefinition withClassification(Optional<RelicEquipDef> nextEquip, RelicKind nextKind, RelicMaterialDef nextMaterial) {
         return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
-                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, design, nextEquip, nextKind, nextMaterial);
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, design, nextEquip, nextKind, nextMaterial, tags);
     }
 
     // ------------------------------------------------------------------ Etapa 4.18.0: encaixes e classificacao
@@ -158,7 +162,17 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
         if (equip == null) equip = Optional.empty();
         if (kind == null) kind = RelicKind.COMPLETE;
         if (material == null) material = RelicMaterialDef.NONE;
+        tags = tags == null ? List.of() : List.copyOf(tags);
     }
+
+    /** Copia com outras tags de gameplay (testes e ferramentas). */
+    public RelicDefinition withTags(List<String> next) {
+        return new RelicDefinition(id, version, rarity, classification, stats, abilities, stacking, equipConditions, synergies,
+                progression, acquisition, origin, cosmetic, visual, qualityBands, conditionalBonuses, design, equip, kind, material, next);
+    }
+
+    /** Formato de uma tag de gameplay (4.18.4). */
+    public static boolean validTag(String t) { return t != null && t.matches("[a-z0-9_.:/-]{1,64}"); }
 
     /** Coerencia entre as partes (ids unicos, stats referenciados existem...). {@code null} = ok. */
     public String problem() {
@@ -196,6 +210,12 @@ public record RelicDefinition(ResourceLocation id, int version, RelicRarity rari
         }
         for (RelicSynergy s : synergies) if (!statIds.contains(s.stat())) return "synergy: unknown stat " + s.stat();
         for (RelicConditionalBonus c : conditionalBonuses) if (!statIds.contains(c.stat())) return "conditional: unknown stat " + c.stat();
+        Set<String> tagSet = new HashSet<>();
+        for (String t : tags) {
+            if (!validTag(t)) return "tag '" + t + "' must be 1-64 chars of [a-z0-9_.:/-]";
+            if (!tagSet.add(t)) return "duplicate tag " + t;
+        }
+        if (tags.size() > 32) return "more than 32 tags";
         if (qualityBands.isEmpty() || qualityBands.stream().noneMatch(b -> b.min() <= 0)) return "quality_bands must start at 0";
         Set<String> elementIds = new HashSet<>();
         for (RelicVisualDef.Element e : visual.elements()) if (!elementIds.add(e.id())) return "duplicate visual element " + e.id();

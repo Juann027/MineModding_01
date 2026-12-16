@@ -1,0 +1,26 @@
+{
+  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): elemento: reliquia de chama equipada e Element do portador = fogo. Tambem liga uma flag lida por habilidades (condicao 'synergy').",
+  "dev_only": true,
+  "when": [
+    {
+      "type": "equipped",
+      "tag": "synergy_dev.flame"
+    },
+    {
+      "type": "element_is",
+      "id": "respectcraft:fire"
+    }
+  ],
+  "effects": [
+    {
+      "type": "attribute",
+      "attribute": "minecraft:generic.attack_speed",
+      "operation": "multiply_base",
+      "amount": 0.05
+    },
+    {
+      "type": "flag",
+      "flag": "respectcraft:dev/flame_attuned"
+    }
+  ]
+}

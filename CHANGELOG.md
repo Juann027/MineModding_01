@@ -16,6 +16,24 @@ release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda q
   (`tools/forge/make_placeholder_assets.py`, `--check` no CI). Fixtures `respectcraft:dev/forge/*`.
 - `/respectcraft forge check|recipes|journal|plan|anim`; `ArcaneForgeSelfTest`.
 
+## Não lançado — Etapa 4.18.4: Relic Synergies, condições e recompensas por dados (PR #75, sem release)
+
+- Motor de sinergias em Java puro (`relic.synergy`): condições `all`/`any`/`not`, contagem, `distinct`, par
+  primária × secundária, ficha, Element e as condições de relíquia existentes; efeitos de stat, atributo e marca;
+  empilhamento `additive`/`highest`/`multiplicative`/`diminishing` com teto suave e limites globais na config.
+- Sinergias por datapack em `data/<ns>/relic_synergy/`, recarregáveis, com erro por campo; cache por jogador; só o
+  servidor avalia; modificadores transitórios `respectcraft:relic/synergy/...`. Campo opcional `tags` nas relíquias.
+- Condição `synergy` para habilidades por evento. Regras `relic_reward` (chefe derrotado, conquista) e recompensas de
+  missão `relic`/`relic_pool`, nunca com relíquia `dev_only`. Nenhuma regra de sobrevivência incluída.
+- Fixtures `dev_only` removíveis (pacote `synergy_dev`, 9 sinergias, 2 regras de exemplo) e comandos
+  `relic synergy list|validate|inspect|rules|sim|probe`, `relic reward list|test`.
+- Correção: relíquia sem estágio visual deixava os seletores de sinergia falsos no servidor (achado pelo probe).
+- Revisão de QA (2026-12-16): tetos por atributo na config (`attribute_caps`, padrões conservadores, decisão pendente
+  do Juan) e fator multiplicativo combinado preso entre 0,1 e 1 + teto (antes chegava a 4× ou caía a 1%);
+  `max_health` sob condição de vida recusado na leitura; `dev_fixtures` desligado por padrão (o smoke liga e pula as
+  conferências sem as fixtures); probe pelos handlers reais de tick, login e respawn; mensagens com caminho do campo.
+- Guia `docs/RELIC_SYNERGY_GUIDE.md`; handoff `HANDOFF_STAGE4_18_4_RELIC_SYNERGIES.md`.
+
 ## Não lançado — Etapa 4.18.1.1: Relic Mastery Final Hardening & Consolidation (sem release)
 
 - Jogador em criativo/espectador não ganha XP de relíquia por jogo (recusa `game_mode`); override de desenvolvimento

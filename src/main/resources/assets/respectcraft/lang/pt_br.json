@@ -88,6 +88,8 @@
   "quest.respectcraft.reward.skill": "Habilidade: %s",
   "quest.respectcraft.reward.skill_points": "%s ponto(s) de habilidade",
   "quest.respectcraft.reward.quest": "Nova missão: %s",
+  "quest.respectcraft.reward.relic": "Relíquia: %s",
+  "quest.respectcraft.reward.relic_pool": "Uma relíquia",
   "quest.respectcraft.reward.quest_secret": "Uma nova missão…",
   "dimension.minecraft.overworld": "a Superfície",
   "dimension.minecraft.the_nether": "o Nether",

@@ -124,6 +124,8 @@ public final class RelicService {
         private final Map<ResourceLocation, com.respectcraft.scaling.ScaledValues> scaled = new java.util.HashMap<>();
         /** Nivel forcado para previsao ("proximo nivel"); 0 = o da copia. */
         private int levelOverride;
+        /** Etapa 4.18.4: sinergias do conjunto equipado (calculadas na primeira consulta desta avaliacao). */
+        private com.respectcraft.relic.synergy.SynergyResult synergyResult;
 
         Evaluation(ServerPlayer player) {
             this.player = player;
@@ -136,7 +138,25 @@ public final class RelicService {
             this.scaling = RelicScaling.context(attributes, com.respectcraft.scaling.ScalingConditions.flagsFor(player, null));
         }
 
-        public RelicContext context(RelicInstance self) { return new PlayerRelicContext(player, equipped, self, moving); }
+        public RelicContext context(RelicInstance self) { return new PlayerRelicContext(player, equipped, self, moving, this::synergy); }
+
+        /**
+         * Etapa 4.18.4: sinergias ativas do conjunto EQUIPADO (motor puro + cache por jogador no estado transitorio). So
+         * reliquias equipadas com definicao conhecida entram; guardadas/pendentes nunca. As condicoes externas leem o
+         * portador sem "copia propria" e nunca a condicao {@code synergy} (recusada no carregamento).
+         */
+        public com.respectcraft.relic.synergy.SynergyResult synergy() {
+            if (synergyResult == null) {
+                RelicSynergies.Active a = RelicSynergies.active();
+                if (a.catalog().size() == 0 || equipped.isEmpty()) synergyResult = com.respectcraft.relic.synergy.SynergyResult.NONE;
+                else {
+                    RelicContext ctx = new PlayerRelicContext(player, equipped, null, moving, null);
+                    synergyResult = runtime(player).synergy.get(a.catalog(), RelicSynergies.snapshot(equipped, attributes, ctx.element()),
+                            RelicSynergies.externals(a.externals(), ctx));
+                }
+            }
+            return synergyResult;
+        }
 
         public int level(RelicDefinition def, RelicInstance instance) {
             int level = RelicProgression.level(def, instance);
@@ -183,6 +203,13 @@ public final class RelicService {
                 for (RelicSynergy s : def.synergies()) {
                     if (!s.stat().equals(stat.id())) continue;
                     if (ctx.equippedWith(s.with().orElse(null), s.classification().orElse(null))) synergy += s.bonus();
+                }
+                // Etapa 4.18.4: camada das sinergias de dados (relic_synergy) neste slot; o teto do RelicMath vale para a soma
+                for (RelicRules.Equipped e : equipped) {
+                    if (e.instance().instanceId().equals(instance.instanceId())) {
+                        synergy += synergy().statBonus(e.slot(), stat.id());
+                        break;
+                    }
                 }
             }
             RelicProgression.StatProgress prog = RelicProgression.statProgress(def, stat, level(def, instance),
@@ -544,6 +571,15 @@ public final class RelicService {
                         instance.addOrUpdateTransientModifier(new AttributeModifier(id, m.amount(), m.operation()));
                     }
                 });
+        // Etapa 4.18.4: um modificador transitorio por (atributo, operacao) das sinergias ativas, ja empilhado e limitado
+        com.respectcraft.relic.synergy.SynergyResult synergy = eval.synergy();
+        for (com.respectcraft.relic.synergy.SynergyResult.AttributeChange c : synergy.attributes()) {
+            var holder = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(c.attribute()));
+            AttributeInstance instance = holder.map(player::getAttribute).orElse(null);
+            if (instance == null || !Double.isFinite(c.amount())) continue;
+            instance.addOrUpdateTransientModifier(new AttributeModifier(RelicSynergies.modifierId(c), c.amount(), RelicSynergies.operation(c.operation())));
+        }
+        runtime(player).synergyApplied = synergy;
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 
@@ -570,7 +606,17 @@ public final class RelicService {
             if (!e.def().conditionalBonuses().isEmpty()) conditional = true;
             for (RelicAbilityDef a : e.def().abilities()) if (!a.conditions().isEmpty() && a.activation() != RelicAbilityDef.Activation.REACTIVE) conditional = true;
         }
-        if (conditional) refreshModifiers(player);
+        // Etapa 4.18.4: sinergias so recolocam modificadores quando o resultado MUDA (cache: sem mudanca de equipamento/
+        // ficha e sem condicao externa, nem reavalia). O cliente so precisa saber da camada de STATS (atributos chegam pela
+        // sincronizacao vanilla): manda so os oito encaixes (EquippedSync), no maximo uma vez por segundo.
+        com.respectcraft.relic.synergy.SynergyResult synergy = eval.synergy();
+        boolean synergyChanged = !synergy.equals(rt.synergyApplied);
+        if (conditional || synergyChanged) refreshModifiers(player);
+        long now = player.level().getGameTime();
+        if (!synergy.statBonus().equals(rt.synergySynced) && (rt.synergySyncTick == Long.MIN_VALUE || now - rt.synergySyncTick >= 20)) {
+            rt.synergySyncTick = now;
+            syncEquipped(player);
+        }
         forEachActive(player, eval, a -> true, (ctx, handler) -> handler.tick(ctx));
         flush(player);
     }
@@ -1113,7 +1159,9 @@ public final class RelicService {
     /** So os oito encaixes do dono (estado atual completo deles). */
     public static void syncEquipped(ServerPlayer player) {
         RelicSyncStats.EQUIPPED.incrementAndGet();
-        PacketDistributor.sendToPlayer(player, new RelicNetworking.EquippedSync(equippedViews(evaluate(player), get(player))));
+        Evaluation eval = evaluate(player);
+        runtime(player).synergySynced = eval.synergy().statBonus();
+        PacketDistributor.sendToPlayer(player, new RelicNetworking.EquippedSync(equippedViews(eval, get(player))));
     }
 
     private static List<Optional<RelicView>> equippedViews(Evaluation eval, RelicLoadout l) {
@@ -1187,6 +1235,7 @@ public final class RelicService {
 
     public static void syncOwner(ServerPlayer player) {
         RelicSyncStats.LOADOUT.incrementAndGet();
+        runtime(player).synergySynced = evaluate(player).synergy().statBonus();
         PacketDistributor.sendToPlayer(player, loadoutPayload(player));
     }
 

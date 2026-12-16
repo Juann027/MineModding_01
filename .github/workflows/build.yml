@@ -48,6 +48,11 @@ jobs:
           python3 tools/relic/import_pack.py relic_packs/experimental --check
           python3 tools/arcane/import_kit.py --check
 
+      # Etapa 4.18.4: motor de sinergias de reliquias em Java puro (javac sem Minecraft): pureza dos imports, testes de
+      # regras deterministicos e de propriedade (semente fixa) e simulacao sem cliente.
+      - name: Sinergias de relíquias (motor puro, testes e simulação)
+        run: bash tools/relic_synergy/run.sh
+
       - name: Build with Gradle
         run: ./gradlew build
 

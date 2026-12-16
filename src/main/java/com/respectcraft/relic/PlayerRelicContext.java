@@ -18,13 +18,24 @@ final class PlayerRelicContext implements RelicContext {
     private final RelicInstance self;
     private final CharacterProfile profile;
     private final boolean moving;
+    /** Sinergias do portador (Etapa 4.18.4); {@code null} quando quem pergunta e a propria avaliacao de sinergia. */
+    private final java.util.function.Supplier<com.respectcraft.relic.synergy.SynergyResult> synergy;
 
-    PlayerRelicContext(ServerPlayer player, List<RelicRules.Equipped> equipped, RelicInstance self, boolean moving) {
+    PlayerRelicContext(ServerPlayer player, List<RelicRules.Equipped> equipped, RelicInstance self, boolean moving,
+                       java.util.function.Supplier<com.respectcraft.relic.synergy.SynergyResult> synergy) {
         this.player = player;
         this.equipped = equipped;
         this.self = self;
         this.profile = ProfileService.get(player);
         this.moving = moving;
+        this.synergy = synergy;
+    }
+
+    @Override
+    public boolean synergy(ResourceLocation id, String flag) {
+        if (synergy == null) return false; // sinergias nunca dependem de sinergias
+        var r = synergy.get();
+        return (id != null && r.isActive(id.toString())) || (flag != null && r.hasFlag(flag));
     }
 
     @Override public float healthFraction() { return player.getMaxHealth() <= 0 ? 0F : player.getHealth() / player.getMaxHealth(); }

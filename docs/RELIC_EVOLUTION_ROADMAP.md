@@ -316,6 +316,13 @@ Depende de: 4.18.0–4.18.2.
   preferência por assets e identidades originais. **Roster definitivo não decidido.** Pacote experimental continua
   removível.
 
+**Status (2026-12-12, PR rascunho #75, sem merge):** entregue só o **framework** técnico: sinergias por dados
+(condições, efeitos, empilhamento, limites, cache, autoridade do servidor), condição `synergy` para eventos e
+infraestrutura de recompensa (`relic_reward`, missões `relic`/`relic_pool`). Pela política de conteúdo do Juan, as
+relíquias de produção, fontes de sobrevivência e balanceamento **não** fazem parte: ficam com o Juan. Fixtures só
+`dev_only`. A 4.18.3 (fusão cinematográfica, PR #74) segue como etapa separada. Handoff
+`HANDOFF_STAGE4_18_4_RELIC_SYNERGIES.md`.
+
 ---
 
 ## Dependências entre etapas

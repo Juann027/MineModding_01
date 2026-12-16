@@ -1,0 +1,29 @@
+{
+  "description": "Etapa 4.18.4 fixture (dev_only, removivel, valores provisorios, nao e balanceamento): atributo: Inteligencia 6+ com reliquia de gelo; escala por ponto de Inteligencia acima do neutro (3).",
+  "dev_only": true,
+  "when": [
+    {
+      "type": "equipped",
+      "tag": "synergy_dev.frost"
+    },
+    {
+      "type": "character_attribute",
+      "attribute": "intelligence",
+      "min": 6
+    }
+  ],
+  "effects": [
+    {
+      "type": "attribute",
+      "attribute": "minecraft:generic.max_health",
+      "operation": "add",
+      "amount": 1.0,
+      "scaling": [
+        {
+          "attribute": "intelligence",
+          "per_point": 0.5
+        }
+      ]
+    }
+  ]
+}

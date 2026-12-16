@@ -1,5 +1,5 @@
 {
-  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia. Etapa 4.17: 'packs' = pacotes de conteudo (data/respectcraft/relics/packs/<id>.json, gerados por tools/relic/import_pack.py), desligaveis por respectcraft-relics-startup.toml. Etapa 4.18.0: dev/materials/* = fixtures da classificacao (material so de criacao, fragmento, catalisador, material funcional). Etapa 4.18.1: 'mastery_dev' = fixtures de progresso (escrito a mao, desligavel).",
+  "_comment": "Etapa 4.14: definicoes de reliquia deste namespace (caminhos relativos a data/respectcraft/relics/, sem .json). Prototipos de desenvolvimento: sem distribuicao em sobrevivencia. Etapa 4.17: 'packs' = pacotes de conteudo (data/respectcraft/relics/packs/<id>.json, gerados por tools/relic/import_pack.py), desligaveis por respectcraft-relics-startup.toml. Etapa 4.18.0: dev/materials/* = fixtures da classificacao (material so de criacao, fragmento, catalisador, material funcional). Etapa 4.18.1: 'mastery_dev' = fixtures de progresso (escrito a mao, desligavel). Etapa 4.18.4: 'synergy_dev' = fixtures de sinergia (escrito a mao, dev_only, desligavel).",
   "relics": [
     "dev/resonance_prism",
     "dev/kinetic_aegis",
@@ -11,6 +11,7 @@
   ],
   "packs": [
     "experimental",
-    "mastery_dev"
+    "mastery_dev",
+    "synergy_dev"
   ]
 }
