@@ -91,6 +91,8 @@ public final class RespectCraft {
         com.respectcraft.notice.NoticeFx.register();
         // Etapa 4.16: efeitos de habilidades ativas elementais no Calamidade_Awakening (lado comum).
         com.respectcraft.fx.SkillFx.register();
+        // Etapa 4.18.3: cinematica da fusao da Arcane Forge no Calamidade_Awakening (lado comum).
+        com.respectcraft.fx.ForgeFusionFx.register();
         Skills.bootstrap();
         com.respectcraft.skill.ElementalSkills.bootstrap();
         modBus.addListener(ModEntities::registerAttributes);

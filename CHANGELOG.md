@@ -3,6 +3,21 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Etapa 4.18.3: Cinematic Relic Fusion (sem release)
+
+- A fusão na Arcane Forge vira uma cena na própria bancada depois da transação: convergência, ressonância, acúmulo,
+  impacto, revelação e brilho final, mapeados nas fases FUSING/REVEALING/COMPLETED da 4.18.2 (sem máquina de estados nova).
+- Nove famílias (Arcane, Cosmic, Temporal, Divine, Demonic, Technological, Natural, Abyssal, Comedic) com movimento,
+  impacto, cores e luz próprios; três tamanhos (curta 110, padrão 142, grande 200 ticks). Receitas declaram
+  `presentation` (família/tamanho, opcional); sem declaração, a família vem das tags do resultado e dos ingredientes, e o tamanho da raridade.
+- 27 roteiros registrados no Calamidade_Awakening 0.16.9 (`fx.ForgeFusionScenes`, `fx.ForgeFusionFx`), presos à
+  bancada (somem se ela quebrar ou o chunk descarregar); modelos das relíquias desenhados pelo cliente
+  (`client.forge.ForgeFusionRenderer`).
+- Pular: botão Skip, clique direito de quem forjou ou automático; nunca muda o resultado (já gravado no acervo).
+  Preferências `forge` no `respectcraft-relics-client.toml` (cena, fechar a tela ao fundir, pular sempre).
+- `/respectcraft forge cinematic <pos> <família> <tamanho>`; `forge check` confere os 27 roteiros; casos novos no
+  `ArcaneForgeSelfTest` e no teste de fumaça.
+
 ## Não lançado — Etapa 4.18.2: Arcane Forge (bancada física, sem release)
 
 - Bancada `respectcraft:arcane_forge` (1×1×2, GeckoLib, receita de criação: ouro, ametista, bigorna, obsidiana) com tela

@@ -3,6 +3,7 @@
   "id": "respectcraft:dev/forge/starlit_synthesis",
   "mode": "create",
   "dev_only": true,
+  "presentation": { "family": "cosmic", "tier": "grand" },
   "inputs": [
     { "role": "material", "requirement": { "relic": "respectcraft:dev/materials/starlit_shard" }, "consume": true, "weight": 2 },
     { "role": "material", "requirement": { "relic": "respectcraft:dev/materials/ember_fragment" }, "consume": true, "weight": 1 },

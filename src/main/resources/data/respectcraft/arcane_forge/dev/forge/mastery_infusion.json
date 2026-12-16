@@ -3,6 +3,7 @@
   "id": "respectcraft:dev/forge/mastery_infusion",
   "mode": "evolve",
   "dev_only": true,
+  "presentation": { "family": "arcane", "tier": "short" },
   "inputs": [
     { "role": "primary", "requirement": { "relic": "respectcraft:dev/mastery/prism_path", "unprotected": false } },
     { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/prism_path" }, "consume": true, "xp": true }

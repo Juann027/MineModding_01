@@ -29,7 +29,9 @@ public final class ForgeNetworking {
     private ForgeNetworking() {}
 
     /** Intencoes. Numeros na rede: novas acoes so no fim. */
-    public static final int ACTION_REFRESH = 0, ACTION_PREVIEW = 1, ACTION_CONFIRM = 2, ACTION_CANCEL = 3;
+    public static final int ACTION_REFRESH = 0, ACTION_PREVIEW = 1, ACTION_CONFIRM = 2, ACTION_CANCEL = 3,
+            /** Etapa 4.18.3: quem confirmou pula a cinematica (so encurta a apresentacao). */
+            ACTION_SKIP = 4;
 
     private static final StreamCodec<FriendlyByteBuf, List<UUID>> IDS = StreamCodec.of((buf, list) -> {
         buf.writeVarInt(list.size());
@@ -54,14 +56,18 @@ public final class ForgeNetworking {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** {@code status}: 0 = livre, 1 = este jogador opera, 2 = outro jogador opera, 3 = apresentando um commit. */
-    public record Status(BlockPos pos, int status, int phase) implements CustomPacketPayload {
+    /**
+     * {@code status}: 0 = livre, 1 = este jogador opera, 2 = outro jogador opera, 3 = apresentando um commit.
+     * {@code skippable} (Etapa 4.18.3): este jogador pode pular a apresentacao agora (o servidor confere de novo no pedido).
+     */
+    public record Status(BlockPos pos, int status, int phase, boolean skippable) implements CustomPacketPayload {
         public static final Type<Status> TYPE = new Type<>(RespectCraft.id("forge_status"));
         public static final StreamCodec<FriendlyByteBuf, Status> STREAM_CODEC = StreamCodec.of((buf, s) -> {
             buf.writeBlockPos(s.pos);
             buf.writeVarInt(s.status);
             buf.writeVarInt(s.phase);
-        }, buf -> new Status(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt()));
+            buf.writeBoolean(s.skippable);
+        }, buf -> new Status(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
