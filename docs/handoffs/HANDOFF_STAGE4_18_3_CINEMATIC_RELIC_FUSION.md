@@ -128,8 +128,8 @@ Só `dev.calamidade_awakening.api.v1`, conferida com `javap` no jar fixado e no 
 | Teste de fumaça: `forge check` com "27 cinematics", `forge cinematic … comedic short` e `cosmic grand` com `fx alive=true`, log de registro | executado no CI (PR #74), passou (log `... (27 profiles)` e as duas cenas com `fx alive=true`) |
 | Compilação NeoForge | executada no CI, passou (a rede do Duet bloqueia os mavens aqui) |
 | Revisão independente (subagente) | feita; sem bloqueios; 3 correções e os detalhes aplicáveis corrigidos no segundo commit |
-| Revisão de QA: regras puras do pulo por clique (`clickSkips`) e da recarga (`afterLoad`, todas as fases) | no `ArcaneForgeSelfTest.cinematic`; resultado do CI na seção 11 |
-| Revisão de QA: `forge verify` (pulo, quebra, recarga, transação real) e recusa do `forge cinematic` em uso | no teste de fumaça; resultado do CI na seção 11 |
+| Revisão de QA: regras puras do pulo por clique (`clickSkips`) e da recarga (`afterLoad`, todas as fases) | executado no CI (PR #74, commit `faba0d4`), passou (`RespectCraft self-test: OK`) |
+| Revisão de QA: `forge verify` (pulo, quebra, recarga, transação real) e recusa do `forge cinematic` em uso | executado no CI (PR #74, commit `faba0d4`), passou (`is in use (fusing)` e `verify: skip, break, reload, transaction respectcraft:dev/forge/starlit_synthesis (consumed 2, retained 1) — OK`) |
 | Visual, som, dois jogadores reais, reinício real no meio | **precisa de validação manual** (seção 9); a lógica correspondente é testada pelo `forge verify` |
 
 ## 9. Procedimento manual de validação visual
@@ -201,4 +201,9 @@ Achados da revisão de QA do PR #74 e o que mudou (commits novos na mesma branch
    update tag para os jogadores por perto, junto com os ids de definição; não leva stats nem ids de cópias. Com
    `forge.closeOnFusion = true` (padrão) a tela fecha antes do botão Skip aparecer; o pulo fica pelo Shift + clique
    direito ou por `forge.autoSkip`.
+
+Resultado no CI do PR #74 (commit `faba0d4`, job `build`, servidor dedicado): self-test OK; `forge cinematic` recusado
+com a cena grandiosa em `fusing`; `forge verify` OK nas quatro partes, com a receita `starlit_synthesis` (2 consumidas,
+1 retida) escolhida pelo catálogo. A primeira tentativa (`fac762e`) falhou só porque o teste de fumaça procurava o id da
+animação em vez do nome curto da fase na mensagem de recusa; corrigido no `faba0d4`.
 
