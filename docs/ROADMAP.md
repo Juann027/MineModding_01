@@ -1,270 +1,270 @@
 # RespectCraft — Roadmap
 
-Direção futura do mod. **Nada aqui está implementado**, exceto o que está marcado como implementado (Etapa 4.12:
-seções 1 e 2, base) e nada deve ser antecipado (sem classes vazias, registries
-provisórios, assets temporários ou abstrações especulativas). A ordem e a numeração das etapas serão decididas depois,
-pelas dependências técnicas. Cada item, quando virar etapa, ganha handoff próprio em `docs/handoffs/`.
+Future direction of the mod. **Nothing here is implemented**, except what is marked as implemented (Stage 4.12:
+sections 1 and 2, base), and nothing should be done ahead of time (no empty classes, provisional
+registries, temporary assets or speculative abstractions). The order and numbering of the stages will be decided later,
+based on technical dependencies. Each item, when it becomes a stage, gets its own handoff in `docs/archive/pt/handoffs/`.
 
-Base de partida: a branch de consolidação (Etapas 4.10.1, 4.10.2, 4.11 finisher/chefes, 4.11 avisos/caça a
-recompensa e Calamidade_Awakening 0.14.0). Estado do código: `CLAUDE.md`.
+Starting point: the consolidation branch (Stages 4.10.1, 4.10.2, 4.11 finisher/bosses, 4.11 notices/bounty
+hunt and Calamidade_Awakening 0.14.0). State of the code: `CLAUDE.md`.
 
-**Trilhas paralelas** com roadmap próprio (não mudam a numeração destas etapas): evolução das relíquias
-([`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md), 4.18.1–4.18.4) e o **Dimension Rifter**
-([`DIMENSION_RIFTER_ROADMAP.md`](DIMENSION_RIFTER_ROADMAP.md): Phases 1 e 1.1 implementadas na 0.6.0; 2 progressão
-dimensional, 3 ciclo de vida procedural, 4 WorldForge, 5 ambientes, 6 cinemática do Calamidade, 7 exploração/chefes/
-endgame). Os itens de portais, invasões e progressão compartilhada abaixo conversam com as Phases 5–7 do Rifter.
+**Parallel tracks** with their own roadmap (they do not change the numbering of these stages): relic evolution
+([`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md), 4.18.1–4.18.4) and the **Dimension Rifter**
+([`DIMENSION_RIFTER_ROADMAP.md`](DIMENSION_RIFTER_ROADMAP.md): Phases 1 and 1.1 implemented in 0.6.0; 2 dimensional
+progression, 3 procedural lifecycle, 4 WorldForge, 5 environments, 6 Calamidade cinematics, 7 exploration/bosses/
+endgame). The portal, invasion and shared-progression items below tie in with Rifter Phases 5–7.
 
-## Diretrizes de arquitetura
+## Architecture guidelines
 
-- Reutilizar infraestrutura que já funciona antes de criar sistema novo; estender o dono existente (`CLAUDE.md`,
-  "Um dono por dado").
-- Separar conteúdo (dados/registros), assets, gameplay, animações, VFX e interface.
-- **Calamidade_Awakening** é o motor de efeitos cinematográficos (pontes únicas como `fx.FinisherFx`/`notice.NoticeFx`).
-- **GeckoLib 4.9.3** para geometria e animação; **Animation Manager** (`PlayerAnimationService`) e **Finisher Engine**
-  continuam os únicos donos do que já controlam — nada de segunda engine de animação.
-- Servidor autoritativo sobre gameplay; o cliente envia intenção e exibe caches.
-- Multiplayer desde o primeiro commit (login, respawn, dimensão, `StartTracking`, mudança de valor).
-- Sem sistemas redundantes; extensível para novos mobs, chefes, habilidades e conteúdos.
-- Assets produzidos **externamente no Blockbench** pelo dono; o Claude faz infraestrutura, contratos, templates
-  técnicos, validação, importação, comportamento, sincronização e integração.
-- Nada de abstração sem caso de uso real: o primeiro consumidor concreto define o formato.
+- Reuse infrastructure that already works before creating a new system; extend the existing owner (`CLAUDE.md`,
+  "One owner per piece of data").
+- Separate content (data/registries), assets, gameplay, animations, VFX and interface.
+- **Calamidade_Awakening** is the cinematic effects engine (single bridges such as `fx.FinisherFx`/`notice.NoticeFx`).
+- **GeckoLib 4.9.3** for geometry and animation; the **Animation Manager** (`PlayerAnimationService`) and the **Finisher Engine**
+  remain the sole owners of what they already control — no second animation engine.
+- Authoritative server over gameplay; the client sends intent and displays caches.
+- Multiplayer from the first commit (login, respawn, dimension, `StartTracking`, value change).
+- No redundant systems; extensible to new mobs, bosses, skills and content.
+- Assets produced **externally in Blockbench** by the owner; Claude does infrastructure, contracts, technical
+  templates, validation, import, behaviour, synchronization and integration.
+- No abstraction without a real use case: the first concrete consumer defines the format.
 
-## 1. Custom Rig Framework — **implementado na Etapa 4.12** (base)
+## 1. Custom Rig Framework — **implemented in Stage 4.12** (base)
 
-Feito (handoff `HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`): pacote `rig` com famílias por manifesto JSON
-(`RigDefinition`, `assets/<ns>/rigs/<id>.rig.json`), associação entidade → família (`RigBinding`,
-`rigs/entities/<entidade>.json`), registro `CustomRigRegistry`, capacidades (`RigCapabilities`), sockets em pose de
-repouso no servidor (`RigSockets`), partes ocultáveis/destacáveis com estado visual sincronizado e restaurado no fim da
-cena (`RigVisuals`), clips por família e requisitos de participante na `FinisherDef` (`FinisherRigs`), resolução
-explícito → override do binding → família → parado, elegibilidade única (`FinisherEligibility` +
-`FinisherTestMechanic.check`), renderer genérico (`client.rig.RigGeoRenderer`), família de referência
-`respectcraft:fruit_humanoid_v1` e dois manequins de teste (`dev_rig_mannequin_a/b`). Comando `/respectcraft rig`.
+Done (handoff `HANDOFF_STAGE4_12_CUSTOM_RIG_FRAMEWORK.md`): `rig` package with families by JSON manifest
+(`RigDefinition`, `assets/<ns>/rigs/<id>.rig.json`), entity → family association (`RigBinding`,
+`rigs/entities/<entity>.json`), registry `CustomRigRegistry`, capabilities (`RigCapabilities`), sockets in rest
+pose on the server (`RigSockets`), hideable/detachable parts with visual state synced and restored at the end of the
+scene (`RigVisuals`), per-family clips and participant requirements in `FinisherDef` (`FinisherRigs`), resolution
+explicit → binding override → family → idle, single eligibility (`FinisherEligibility` +
+`FinisherTestMechanic.check`), generic renderer (`client.rig.RigGeoRenderer`), reference family
+`respectcraft:fruit_humanoid_v1` and two test mannequins (`dev_rig_mannequin_a/b`). Command `/respectcraft rig`.
 
-Continua futuro: **sincronização temporal dos clips para observadores tardios** (quem começa a rastrear uma entidade
-no meio de uma finalização hoje recebe o clip desde o início, porque o gatilho do GeckoLib 4.9.3 não aceita
-deslocamento; o ideal é entrar no ponto certo da cena); outras famílias (quadrúpede, voadora, mecânica, serpente — o formato já aceita anatomia arbitrária),
-pose animada no servidor (o GeckoLib 4.9.3 não tem), IK, retargeting, gore/fragmentos com física, extensão por addons
-fora do jar do mod (hoje os manifestos são lidos do jar).
+Still future: **temporal sync of clips for late observers** (whoever starts tracking an entity
+in the middle of a finisher currently receives the clip from the start, because the GeckoLib 4.9.3 trigger does not accept an
+offset; ideally they would join at the right point of the scene); other families (quadruped, flying, mechanical, serpent — the format already accepts arbitrary anatomy),
+animated pose on the server (GeckoLib 4.9.3 does not have it), IK, retargeting, gore/fragments with physics, extension by addons
+outside the mod jar (today the manifests are read from the jar).
 
-## 2. Pipeline de produção externa (Blockbench) — **kit entregue na Etapa 4.12**
+## 2. External production pipeline (Blockbench) — **kit delivered in Stage 4.12**
 
-Feito: `rigkit/` (README com guia de produção no Blockbench Web e de integração, `CONTRACT.md`, template
-`.bbmodel` editável com manequim, sockets e animações compartilhadas, referência exportada, exemplo de binding,
-`BBFORGE_PROMPT.md`), gerador protegido `tools/rigkit/make_assets.py`, validador `tools/rigkit/validate_rig.py`
-(ERROR/WARN/OK/CHECK), testes `tools/rigkit/test_rigkit.py` e ZIP independente (`tools/rigkit/package_kit.py`).
-Template aberto e testado no Blockbench Web pelo dono; primeiro modelo artístico integrado na Etapa 4.13.1
-(morango). Próximo: `strawberry.animation.json` + `.bbmodel` atualizado, produzidos externamente pelo dono.
+Done: `rigkit/` (README with a production guide for Blockbench Web and an integration guide, `CONTRACT.md`, editable
+`.bbmodel` template with mannequin, sockets and shared animations, exported reference, binding example,
+`BBFORGE_PROMPT.md`), protected generator `tools/rigkit/make_assets.py`, validator `tools/rigkit/validate_rig.py`
+(ERROR/WARN/OK/CHECK), tests `tools/rigkit/test_rigkit.py` and standalone ZIP (`tools/rigkit/package_kit.py`).
+Template opened and tested in Blockbench Web by the owner; first artistic model integrated in Stage 4.13.1
+(strawberry). Next: `strawberry.animation.json` + updated `.bbmodel`, produced externally by the owner.
 
-### 2.1 Ferramenta de autoria de finishers (PlayerRig + CustomRig) — **feito na Etapa 4.13.2 (Finisher Scene Authoring Kit)**
+### 2.1 Finisher authoring tool (PlayerRig + CustomRig) — **done in Stage 4.13.2 (Finisher Scene Authoring Kit)**
 
-Uma **cena de referência do Blockbench** com o rig do jogador (`respectcraft_player_combat`) e um modelo de família
-(CustomRig, ex.: morango) lado a lado, na distância/alinhamento de palco da finalização, para animar os dois
-participantes juntos: ver contato, mãos nos sockets e tempos dos golpes; manter a mesma duração e os mesmos
-marcadores de evento (`EVENT_HIT`/`EVENT_FALL`, `rig:`/`calamidade:` no timeline) nos dois; e **exportar cada clip
-separadamente** para o destino de sempre — o do jogador para a biblioteca de combate (`tools/player_anim`, com a
-proteção por hash e o `bbsync.flip`) e o do mob para o `<entidade>.animation.json` (ou a família), com o
-`clip_overrides`/`FinisherRigs.Clip` correspondente — conferidos pelo `validate_rig.py` e pelo `bbsync.py`. Estende
-o que existe (`respectcraft_combo_scene.bbmodel`, `tools/player_anim`, `tools/rigkit`); não cria engine nem formato
-novo, e o jogo continua tocando um clip por participante pelo Finisher Engine.
+A **Blockbench reference scene** with the player rig (`respectcraft_player_combat`) and a family model
+(CustomRig, e.g. strawberry) side by side, at the finisher's staging distance/alignment, to animate both
+participants together: see contact, hands on the sockets and hit timings; keep the same duration and the same
+event markers (`EVENT_HIT`/`EVENT_FALL`, `rig:`/`calamidade:` on the timeline) on both; and **export each clip
+separately** to its usual destination — the player's to the combat library (`tools/player_anim`, with hash
+protection and `bbsync.flip`) and the mob's to `<entity>.animation.json` (or the family), with the matching
+`clip_overrides`/`FinisherRigs.Clip` — checked by `validate_rig.py` and `bbsync.py`. It extends
+what exists (`respectcraft_combo_scene.bbmodel`, `tools/player_anim`, `tools/rigkit`); it creates no new engine or
+format, and the game still plays one clip per participant through the Finisher Engine.
 
-Feito (4.13.2): `scenekit/` (templates jogador × morango e jogador × manequim da família, contrato, guias do
-Blockbench Web e do Claude no Chrome, exemplos) e `tools/scenekit/` (`compose_scene.py`, `split_scene.py`,
-`make_templates.py` protegido por hash, testes, conferência no Blockbench real no CI, ZIP). Os clips de jogador vão
-para um arquivo próprio (a biblioteca de combate continua do `export.py`). Próximo: a primeira finalização definitiva
-feita com o kit (pedido do dono), com o `clip_overrides` do morango.
+Done (4.13.2): `scenekit/` (player × strawberry and player × family mannequin templates, contract, guides for
+Blockbench Web and for Claude in Chrome, examples) and `tools/scenekit/` (`compose_scene.py`, `split_scene.py`,
+hash-protected `make_templates.py`, tests, check in real Blockbench in CI, ZIP). The player clips go
+to a file of their own (the combat library remains `export.py`'s). Next: the first definitive finisher
+made with the kit (owner's request), with the strawberry's `clip_overrides`.
 
 ## 3. AI Fruit Love Island Mobs
 
-Frutas humanoides exageradas, expressivas, dramáticas e propositalmente irritantes, inspiradas nas novelinhas de
-frutas geradas por IA (TikTok/Kwai; referência não é Italian Brainrot). Candidatas: banana, melancia, morango,
-laranja, abacaxi, outras depois. Modelos e animações GeckoLib (feitos pelo dono), personalidades, expressões, danças,
-provocações, música repetitiva espacializada presa à entidade (corte abrupto no impacto final como piada; som exato a
-definir), finalizações agressivas com destruição estilizada (casca, polpa, sementes, suco, fragmentos, partes
-destacáveis).
+Exaggerated, expressive, dramatic and deliberately annoying humanoid fruits, inspired by the AI-generated fruit
+soap-opera shorts (TikTok/Kwai; the reference is not Italian Brainrot). Candidates: banana, watermelon, strawberry,
+orange, pineapple, others later. GeckoLib models and animations (made by the owner), personalities, expressions, dances,
+taunts, repetitive spatialized music attached to the entity (abrupt cut on the final impact as a joke; exact sound to be
+defined), aggressive finishers with stylized destruction (peel, pulp, seeds, juice, fragments, detachable
+parts).
 
-Programação futura: registro das entidades, associação à família de rig, importação/validação dos assets, IA e
-comportamento, áudio ligado à entidade, partes destacáveis, destruição visual, finalizações e targeting,
-sincronização, integração com Animation Manager, Finisher Engine e Calamidade. A família "fruta" é só **uma
-implementação registrada** no Custom Rig Framework e serve de validação prática dele. Pronto desde a 4.12: o contrato
-`respectcraft:fruit_humanoid_v1` (esqueleto, sockets, partes `shell`/`core`, animações compartilhadas de referência)
-e o kit de produção. Etapa 4.13.1: morango `respectcraft:strawberry` (assets do artista, vítima). **Etapa 4.13.3:**
-o morango é NPC de gameplay completo — spawn natural (plains/savanna), IA neutra com retaliação, XP, música própria
-em loop (base reutilizável `entity.fruit.FruitMob` + `client.fruit.FruitMusicClient`, corte seco no impacto decisivo) e
-cinco finalizações exclusivas (pool próprio). Próximos (não implementar sem pedido):
+Future programming: entity registration, association with the rig family, asset import/validation, AI and
+behaviour, entity-bound audio, detachable parts, visual destruction, finishers and targeting,
+synchronization, integration with the Animation Manager, Finisher Engine and Calamidade. The "fruit" family is just **one
+registered implementation** in the Custom Rig Framework and serves as its practical validation. Ready since 4.12: the contract
+`respectcraft:fruit_humanoid_v1` (skeleton, sockets, `shell`/`core` parts, shared reference animations)
+and the production kit. Stage 4.13.1: strawberry `respectcraft:strawberry` (artist's assets, victim). **Stage 4.13.3:**
+the strawberry is a complete gameplay NPC — natural spawning (plains/savanna), neutral AI with retaliation, XP, its own looping
+music (reusable base `entity.fruit.FruitMob` + `client.fruit.FruitMusicClient`, hard cut on the decisive impact) and
+five exclusive finishers (its own pool). Next (do not implement without a request):
 
-- animações próprias de locomoção, ataque e personalidade das frutas (produzidas externamente pelo dono);
-- banana, melancia e abacaxi (estendem `FruitMob`: binding, atributos, som e pool próprios);
-- **reprodução entre frutas (decisão de design do dono, 4.13.3):** as frutas humanoides poderão se reproduzir no futuro,
-  inclusive entre espécies diferentes da família (morango × morango, morango × banana, banana × melancia, abacaxi ×
-  morango...). Espécie resultante, condições, crescimento, filhotes e híbridos ficam para uma etapa futura — nada de
-  reprodução, filhotes, híbridos ou infraestrutura especulativa antes disso;
-- **Universal Fluid & Destruction FX Framework** no Calamidade_Awakening (suco, sementes e fragmentos hoje são
-  partículas vanilla pelo `FinisherFx`);
-- destruição avançada e partes destacáveis com física (hoje as partes `extra_*` só aparecem/somem, ainda presas).
+- the fruits' own locomotion, attack and personality animations (produced externally by the owner);
+- banana, watermelon and pineapple (extend `FruitMob`: their own binding, attributes, sound and pool);
+- **breeding between fruits (owner's design decision, 4.13.3):** the humanoid fruits may breed in the future,
+  including across different species of the family (strawberry × strawberry, strawberry × banana, banana × watermelon, pineapple ×
+  strawberry...). Resulting species, conditions, growth, offspring and hybrids are left for a future stage — no
+  breeding, offspring, hybrids or speculative infrastructure before then;
+- **Universal Fluid & Destruction FX Framework** in Calamidade_Awakening (juice, seeds and fragments are currently
+  vanilla particles through `FinisherFx`);
+- advanced destruction and detachable parts with physics (currently the `extra_*` parts only appear/disappear, still attached).
 
 ## 4. Finisher Selection & Loadout
 
-Três modos: **Random** (o sorteio de hoje entre elegíveis e desbloqueadas), **Preset** (equipar antes pelo menu
-holográfico) e **Manual** (ao finalizar, carrossel/slides holográfico para escolher). Considerar previews, nome e
-descrição, raridade, requisitos, compatibilidade com o alvo, bloqueadas × desbloqueadas, exclusivas de chefes e de
-entidades/rigs (`FinisherTargeting`). O servidor revalida a elegibilidade na confirmação; abrir o seletor não pausa o
-servidor nem dá invulnerabilidade. Reutiliza o menu holográfico (`HoloMenu`/`HoloWorldInput`) e o catálogo
-`Finishers`.
+Three modes: **Random** (today's roll among eligible and unlocked ones), **Preset** (equip beforehand through the holographic
+menu) and **Manual** (when finishing, a holographic carousel/slides to choose). Consider previews, name and
+description, rarity, requirements, compatibility with the target, locked × unlocked, boss-exclusive and
+entity/rig-exclusive finishers (`FinisherTargeting`). The server revalidates eligibility on confirmation; opening the selector does not pause the
+server or grant invulnerability. Reuses the holographic menu (`HoloMenu`/`HoloWorldInput`) and the `Finishers`
+catalogue.
 
-**Política permanente de seleção (Etapa 4.13.3, `finisher.FinisherSelection`):** PLAYER = só finalizações comuns, com
-desbloqueio (o seletor Random/Preset/Manual escolhe dentro delas; exclusivas de NPC nunca entram no loadout); BOSS = só
-a exclusiva do chefe, nunca fallback; MOB/NPC = o servidor sorteia uma cena completa — pool próprio do tipo
-(`FinisherTargeting.npcExclusive`, sem desbloqueio pessoal) ou, sem pool, as comuns compatíveis com mob; nada elegível =
-recusa antes de mexer no mundo.
+**Permanent selection policy (Stage 4.13.3, `finisher.FinisherSelection`):** PLAYER = ordinary finishers only, with
+unlocking (the Random/Preset/Manual selector chooses among them; NPC-exclusive ones never enter the loadout); BOSS = only
+the boss's exclusive one, never a fallback; MOB/NPC = the server rolls a complete scene — the type's own pool
+(`FinisherTargeting.npcExclusive`, no personal unlocking) or, without a pool, the ordinary mob-compatible ones; nothing eligible =
+refusal before touching the world.
 
 ## 5. Unlock & Progression Framework
 
-Infraestrutura comum de registro, desbloqueio, requisitos, persistência e sincronização de conteúdos especiais
-(finalizações, poderes, montarias, invocações de chefes, aparências, outros). Fontes possíveis: chefes, missões, drops
-raros, conquistas, Skill Trees, eventos, segredos, progressão dimensional. Não substitui sistemas de progressão que já
-existem (ex. `SkillService`); cada categoria mantém as próprias regras de gameplay. O plano de desbloqueio da 4.10.1
-(`HANDOFF_STAGE4_10_1_TRUE_EXECUTIONS.md`) é o ponto de partida para finalizações.
+Common infrastructure for registering, unlocking, requirements, persistence and synchronization of special content
+(finishers, powers, mounts, boss summons, appearances, others). Possible sources: bosses, quests, rare
+drops, advancements, Skill Trees, events, secrets, dimensional progression. It does not replace progression systems that already
+exist (e.g. `SkillService`); each category keeps its own gameplay rules. The 4.10.1 unlock plan
+(`HANDOFF_STAGE4_10_1_TRUE_EXECUTIONS.md`) is the starting point for finishers.
 
-## 5.1 Relic Evolution (Etapas 4.18.0–4.18.4) — **planejado**
+## 5.1 Relic Evolution (Stages 4.18.0–4.18.4) — **planned**
 
-Etapa 4.17 consolidada (PR #61, `ef30e480`): inventário animado, pacotes de relíquias, Experimental Relic Collection
-(temporária, removível). Próximas etapas — 3 primárias + 5 secundárias e acervo exclusivo (4.18.0, inclui remover o
-contador de derrotas do jogador), maestria e escala por atributos (4.18.1), Arcane Forge (4.18.2), fusão cinematográfica
-(4.18.3), sinergias e conteúdo (4.18.4) — com decisões do dono, critérios de aceite e pontos de entrada em
-[`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Não implementar sem pedido. A 4.18.1 (maestria, progressão,
-especialização e escala por atributo, só framework com fixtures provisórias) foi consolidada na `main` pela 4.18.1.1
-(`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`, seção 11). A 4.18.2 (Arcane Forge) está implementada como bancada física
-(placeholders, tudo por receita; `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`); a 4.18.3 (fusão cinematográfica) não começou. A 4.18.0 está implementada; o
-marco visual Arcane Onboarding & Elemental UI veio depois dela, fora da numeração (4.18.1–4.18.4 continuam iguais).
+Stage 4.17 consolidated (PR #61, `ef30e480`): animated inventory, relic packs, Experimental Relic Collection
+(temporary, removable). Next stages — 3 primary + 5 secondary and exclusive collection (4.18.0, includes removing the
+player's defeat counter), mastery and attribute scaling (4.18.1), Arcane Forge (4.18.2), cinematic fusion
+(4.18.3), synergies and content (4.18.4) — with the owner's decisions, acceptance criteria and entry points in
+[`RELIC_EVOLUTION_ROADMAP.md`](RELIC_EVOLUTION_ROADMAP.md). Do not implement without a request. 4.18.1 (mastery, progression,
+specialization and attribute scaling, framework only with placeholder fixtures) was consolidated on `main` by 4.18.1.1
+(`HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`, section 11). 4.18.2 (Arcane Forge) is implemented as a physical workbench
+(placeholders, everything by recipe; `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`); 4.18.3 (cinematic fusion) has not started. 4.18.0 is implemented; the
+Arcane Onboarding & Elemental UI visual milestone came after it, outside the numbering (4.18.1–4.18.4 remain the same).
 
 ## 6. Active Ability System
 
-> **Relíquias (Relic Framework):** o Relic Framework já tem habilidades próprias de relíquia (ativas, reativas, passivas,
-> alternáveis; cargas, recarga, modos, condições reutilizáveis) com tecla por slot. Elas são do item equipado, não do
-> personagem; o sistema abaixo continua futuro e pode reaproveitar `relic.ability` (condições, recargas) quando chegar.
-> Pendências das relíquias: fontes de sobrevivência (loot, chefes, WorldForge), conteúdo real (há três protótipos
-> `respectcraft:dev/*` e a Experimental Relic Collection da 4.17: 20 relíquias com arte real, 6 com mecânica e 14
-> `placeholder`), mecânicas das 14 placeholder, busca por texto no cofre (o menu no mundo não captura teclado),
-> raridade/qualidade por pacote em loot, arte final e balanceamento.
+> **Relics (Relic Framework):** the Relic Framework already has its own relic skills (active, reactive, passive,
+> toggleable; charges, cooldown, modes, reusable conditions) with a key per slot. They belong to the equipped item, not to the
+> character; the system below remains future and may reuse `relic.ability` (conditions, cooldowns) when it arrives.
+> Relic to-dos: survival sources (loot, bosses, WorldForge), real content (there are three prototypes
+> `respectcraft:dev/*` and the 4.17 Experimental Relic Collection: 20 relics with real art, 6 with mechanics and 14
+> `placeholder`), mechanics for the 14 placeholders, text search in the vault (the in-world menu does not capture the keyboard),
+> rarity/quality per pack in loot, final art and balancing.
 
-Poderes usados fora de uma execução (ex.: Sword Slash, Energy Ball, área, projéteis, movimento, barreiras), ativados
-por tecla/atalho/menu holográfico e desbloqueados por missões, chefes, drops ou progressão. Prever cooldown, custo,
-targeting, requisitos, raridade, dano, animações, VFX, restrições por dimensão/situação e validação no servidor.
-Reutiliza Animation Manager e Calamidade; ciclo de vida **independente** das sessões de finalização (não são
-finalizações disfarçadas), compartilhando infraestrutura quando fizer sentido. `SkillEffect.Kind.VISUAL_FX` existe e
-continua sem uso até lá.
+Powers used outside an execution (e.g. Sword Slash, Energy Ball, area, projectiles, movement, barriers), activated
+by key/shortcut/holographic menu and unlocked through quests, bosses, drops or progression. Plan for cooldown, cost,
+targeting, requirements, rarity, damage, animations, VFX, restrictions by dimension/situation and server validation.
+Reuses the Animation Manager and Calamidade; lifecycle **independent** of finisher sessions (they are not
+disguised finishers), sharing infrastructure where it makes sense. `SkillEffect.Kind.VISUAL_FX` exists and
+remains unused until then.
 
 ## 7. Holographic Quick Menu
 
-Menu holográfico de acesso rápido (radial, carrossel, painel compacto ou outro formato no visual do mod) para escolher
-finalização, equipar/ativar poderes, invocar montarias, acessar desbloqueios e atalhos configuráveis. Reutiliza a
-renderização, entrada, navegação e interação do menu K; sem UI paralela.
+Quick-access holographic menu (radial, carousel, compact panel or another format in the mod's visual style) to choose a
+finisher, equip/activate powers, summon mounts, access unlocks and configurable shortcuts. Reuses the
+rendering, input, navigation and interaction of the K menu; no parallel UI.
 
-## 7.1 Arcane UI — **base implementada na Etapa 4.17.1**
+## 7.1 Arcane UI — **base implemented in Stage 4.17.1**
 
-Kit de pixel art (Arcane UI Asset Kit V1) integrado ao menu K: catálogo, seis famílias de tema em dados, componentes
-reutilizáveis, WORLD/SCREEN, seção Relics refeita e toques por seção (guia `docs/ARCANE_UI_GUIDE.md`). Próximos passos:
-**Arcane Forge** (o kit tem círculo ritual, ingrediente ilustrado e ressonância, mas não existe sistema de forja/fusão —
-precisa de decisão do dono sobre a mecânica no servidor antes de qualquer tela); cartões de habilidade também na árvore
-Skills; barras temáticas em Overview/Character (as linhas atuais são baixas demais para a barra de 14 px); campo de texto
-reutilizável fora da seção Relics; pacotes de tema de terceiros conferidos por um validador offline.
+Pixel art kit (Arcane UI Asset Kit V1) integrated into the K menu: catalogue, six theme families in data, reusable
+components, WORLD/SCREEN, Relics section redone and per-section touches (guide `docs/ARCANE_UI_GUIDE.md`). Next steps:
+**Arcane Forge** (the kit has a ritual circle, illustrated ingredient and resonance, but there is no forging/fusion system —
+it needs the owner's decision on the server mechanic before any screen); skill cards also in the Skills
+tree; themed bars in Overview/Character (the current rows are too short for the 14 px bar); a reusable text field
+outside the Relics section; third-party theme packs checked by an offline validator.
 
 ## 8. Mount Summoning
 
-Montarias especiais de recompensas/drops raríssimos de chefes. Desbloqueio permanente e reutilizável; cada invocação
-com duração limitada, cooldown, sumiço no fim do tempo, invocação pelo menu holográfico, entrada/saída cinematográfica.
-Considerar combate, voo, dimensões, desconexão. Balanceamento a definir. Modelos feitos externamente.
+Special mounts from rewards/very rare boss drops. Permanent, reusable unlock; each summon
+with limited duration, cooldown, disappearance when time runs out, summoning through the holographic menu, cinematic entry/exit.
+Consider combat, flight, dimensions, disconnection. Balancing to be defined. Models made externally.
 
 ## 9. Boss Summoning
 
-Invocar chefes pelo menu holográfico com requisitos (chefes anteriores, dimensão, altar, itens/recursos, progressão,
-eventos, condições individuais ou coletivas). Prever validação no servidor, sem invocação duplicada, cooldown,
-restrição de posição, eventos de mundo, avisos (`HoloNotices.bossAppeared`/`worldEvent`) e progressão. Reutiliza
-`boss.Bosses`/`BossProfile`, `BossDefeats` e os avisos. **Condição de invocar ≠ condição de executar** (`BossCondition`
-só vale para a finalização exclusiva).
+Summon bosses through the holographic menu with requirements (previous bosses, dimension, altar, items/resources, progression,
+events, individual or collective conditions). Plan for server validation, no duplicate summoning, cooldown,
+position restriction, world events, notices (`HoloNotices.bossAppeared`/`worldEvent`) and progression. Reuses
+`boss.Bosses`/`BossProfile`, `BossDefeats` and the notices. **Summon condition ≠ execution condition** (`BossCondition`
+only applies to the exclusive finisher).
 
-## 10. Holographic UI Phenomena — **MVP visual na Etapa 4.16.1**
+## 10. Holographic UI Phenomena — **visual MVP in Stage 4.16.1**
 
-Feito (só cliente, só visual): `client.holo.HoloPhenomena` registra `static`, `glitch`, `haunted`, `danger`,
-`low_power` e `time_warp` (regras puras em `ui.HoloPhenomenaRules`, no `SelfTest`), compostos com intensidade e duração,
-aplicados à janela cinematográfica, aos cartões, ao rastreador e ao menu K (WORLD e SCREEN, só por cima dos painéis).
-O Time Warp liga `time_warp` pelo estágio de exposição já sincronizado. Comando `/respectcraft notice phenomenon`.
-Contrato em `docs/HOLO_PHENOMENA.md`. Falta: chefes/eventos usarem os fenômenos (via `HoloNotice.modifiers` ou uma
-fonte ambiente como a do Time Warp), mensagens misteriosas com conteúdo próprio e uma "bateria" de verdade (gameplay,
-decidida no servidor). **Separar sempre** o fenômeno puramente estético (cliente) do efeito real de gameplay.
+Done (client only, visual only): `client.holo.HoloPhenomena` registers `static`, `glitch`, `haunted`, `danger`,
+`low_power` and `time_warp` (pure rules in `ui.HoloPhenomenaRules`, in `SelfTest`), composed with intensity and duration,
+applied to the cinematic window, the cards, the tracker and the K menu (WORLD and SCREEN, only on top of the panels).
+The Time Warp turns on `time_warp` through the already synced exposure stage. Command `/respectcraft notice phenomenon`.
+Contract in `docs/HOLO_PHENOMENA.md`. Missing: bosses/events using the phenomena (via `HoloNotice.modifiers` or an
+ambient source like the Time Warp's), mysterious messages with their own content and a real "battery" (gameplay,
+decided on the server). **Always separate** the purely aesthetic phenomenon (client) from the real gameplay effect.
 
-A interface holográfica reage a mundo, dimensões, eventos, chefes e segredos: cores temporárias, tom vermelho/escuro
-em perigo, interferência, glitches, distorção, aparência assombrada, "bateria fraca", instabilidade em certas
-dimensões, informação aparentemente corrompida, mensagens secretas, sons alterados, elementos revelados sob condição.
-Infraestrutura de modificadores visuais e comportamentais aplicada **sobre** o menu existente (sem espalhar condições de
-dimensão/chefe pelas classes da UI). Separar: efeito só estético × fenômeno que altera a informação mostrada ×
-restrição real de gameplay (esta decidida no servidor). Considerar composição, prioridade, duração, limpeza,
-performance e acessibilidade (respeitar `post.screenEffects()`/`flashAllowed()`/`motionEffects()` como os passes fx).
+The holographic interface reacts to the world, dimensions, events, bosses and secrets: temporary colours, red/dark tone
+in danger, interference, glitches, distortion, haunted look, "low battery", instability in certain
+dimensions, apparently corrupted information, secret messages, altered sounds, elements revealed under conditions.
+Infrastructure of visual and behavioural modifiers applied **on top of** the existing menu (without spreading dimension/boss
+conditions across the UI classes). Separate: purely aesthetic effect × phenomenon that alters the information shown ×
+real gameplay restriction (the latter decided on the server). Consider composition, priority, duration, cleanup,
+performance and accessibility (respect `post.screenEffects()`/`flashAllowed()`/`motionEffects()` like the fx passes).
 
 ## 11. Party System
 
-Grupos de jogadores: criar, convidar, aceitar/recusar, liderança, identificação, status e HP, marcadores,
-comunicação, fogo amigo configurável, chefes, missões cooperativas, recompensas e progressão compartilhada quando
-apropriado. Pode abrir caminho para habilidades e finalizações com vários participantes (hoje a sessão tem dois).
-Regras a definir. Interage com a caça a recompensa (ex.: membro da party como alvo/caçador) — decidir na etapa.
+Player groups: create, invite, accept/decline, leadership, identification, status and HP, markers,
+communication, configurable friendly fire, bosses, cooperative quests, rewards and shared progression where
+appropriate. It may pave the way for skills and finishers with several participants (today a session has two).
+Rules to be defined. Interacts with the bounty hunt (e.g. a party member as target/hunter) — decide in the stage.
 
-## 12. Quest Engine — **implementado na Etapa 4.14** (base)
+## 12. Quest Engine — **implemented in Stage 4.14** (base)
 
-Missões por datapack (`docs/QUESTS.md`), seção Quests e rastreador. Próximos passos registrados abaixo (13–16).
+Datapack quests (`docs/QUESTS.md`), Quests section and tracker. Next steps recorded below (13–16).
 
 ## 13. Quest Portals
 
-Algumas missões secretas permitirão **invocar fisicamente um portal pelo menu holográfico**, levando a dimensões, áreas
-especiais, estruturas ou desafios. Prever condições de ativação, acesso, duração e encerramento, validação no servidor
-e aviso `portal_available` (estilo já existe). Reutilizar `HoloNotices.portalOpened` e o Quest Engine (recompensa/
-objetivo novos por tipo registrado). Não implementar sem pedido.
+Some secret quests will allow **physically summoning a portal through the holographic menu**, leading to dimensions, special
+areas, structures or challenges. Plan for activation conditions, access, duration and closing, server validation
+and a `portal_available` notice (the style already exists). Reuse `HoloNotices.portalOpened` and the Quest Engine (new reward/
+objective by registered type). Do not implement without a request.
 
 ## 14. Multiplayer Quest Invasions
 
-Missões que outros jogadores podem invadir (inspiração: Dark Souls, Deepwoken), possivelmente ligadas à Bounty Hunt
-quando o jogador está sendo procurado. Sempre dependentes das regras da missão, do PvP/times e da configuração do
-servidor. Sem networking ou sistemas especulativos de invasão até ser pedido.
+Quests that other players can invade (inspiration: Dark Souls, Deepwoken), possibly tied to the Bounty Hunt
+when the player is wanted. Always dependent on the quest's rules, PvP/teams and the server
+configuration. No speculative invasion networking or systems until requested.
 
 ## 15. Time Warp Dimension
 
-**Base implementada na Etapa 4.15** (`HANDOFF_STAGE4_15_TIME_WARP.md`): dimensão `respectcraft:time_warp` independente
-do Inverted Realm — oceano com ≈95% de água, ilhas raras, casas e assentamentos abandonados (sem habitantes), neblina
-densa por estágio, viagem pelo relógio 3,33 : 1 com chegada segura e recuperação sem relógio, exposição individual em
-quatro estágios (nunca mata), acontecimentos sonoros/visuais raros, avisos do Sistema pela Notification HUD V2 e a
-missão secreta *Echoes of an Old World*.
+**Base implemented in Stage 4.15** (`HANDOFF_STAGE4_15_TIME_WARP.md`): dimension `respectcraft:time_warp`, independent
+of the Inverted Realm — ocean with ≈95% water, rare islands, abandoned houses and settlements (no inhabitants), dense
+fog per stage, travel via the clock 3.33 : 1 with safe arrival and recovery without a clock, individual exposure in
+four stages (never kills), rare sound/visual occurrences, System notices through Notification HUD V2 and the
+secret quest *Echoes of an Old World*.
 
-Futuro (não implementar sem pedido):
-- **Texturas antigas só no Time Warp** (Alpha/Beta): hoje é aproximação por cores de bioma, luz e neblina; trocar o
-  atlas por dimensão exige mudança no renderer (ou pacote de recursos opcional do jogador).
-- **Fenômenos holográficos** (item 10) dentro do Time Warp: feito na Etapa 4.16.1 (interferência pelo estágio de
-  exposição); falta reação a acontecimentos raros específicos.
-- **Missões secretas avançadas** usando as conquistas ocultas já existentes (`explored_settlement`, `lingered`) e
-  acontecimentos que só ocorrem em estágios altos; portais de missão (item 13) com destino ao Time Warp.
-- **Acontecimentos desconhecidos** maiores (eventos de mundo compartilhados, mudanças físicas em construções), sempre
-  sem confirmar a presença de alguém; nada de Herobrine/criatura observadora explícita sem decisão do dono.
-- Relógio próprio/artefato com modelo artístico; portal físico; invasões multiplayer (item 14) partindo do Time Warp.
+Future (do not implement without a request):
+- **Old textures only in the Time Warp** (Alpha/Beta): currently approximated through biome colours, light and fog; swapping the
+  atlas per dimension requires a renderer change (or an optional player resource pack).
+- **Holographic phenomena** (item 10) inside the Time Warp: done in Stage 4.16.1 (interference through the exposure
+  stage); reactions to specific rare occurrences are still missing.
+- **Advanced secret quests** using the existing hidden advancements (`explored_settlement`, `lingered`) and
+  occurrences that only happen at high stages; quest portals (item 13) leading to the Time Warp.
+- Larger **unknown occurrences** (shared world events, physical changes to buildings), always
+  without confirming anyone's presence; no explicit Herobrine/watching creature without the owner's decision.
+- Its own clock/artifact with an artistic model; physical portal; multiplayer invasions (item 14) starting from the Time Warp.
 
 ## 16. Advanced Progression
 
-Integração futura das missões com: desbloqueio de finishers PvP (item 4), habilidades ativas (6), invocações e
-montarias raras (8, 9), condições de aparecimento de chefes e chefes exclusivos, eventos especiais e Party System (11,
-missões cooperativas e progresso compartilhado — hoje o progresso é sempre individual).
+Future integration of quests with: PvP finisher unlocking (item 4), active skills (6), rare summons and
+mounts (8, 9), boss appearance conditions and exclusive bosses, special events and the Party System (11,
+cooperative quests and shared progress — today progress is always individual).
 
-## Decisões do dono (consolidação)
+## Owner's decisions (consolidation)
 
-- **Numeração "4.11":** mantida a histórica; as duas etapas são "4.11 (finisher)" e "4.11 (avisos)".
-- **Recompensa × crédito de morte:** mantido o crédito vanilla (`getKillCredit`) em `BountyService.onDeath`, inclusive
-  quando a morte final é `/kill` (também durante uma cena).
+- **"4.11" numbering:** the historical one is kept; the two stages are "4.11 (finisher)" and "4.11 (notices)".
+- **Reward × kill credit:** vanilla credit (`getKillCredit`) is kept in `BountyService.onDeath`, including
+  when the final death is `/kill` (also during a scene).
 
-## Habilidades elementais e addon adulto (depois do Core Rebirth, Etapa 4.14)
+## Elemental skills and adult addon (after the Core Rebirth, Stage 4.14)
 
-- **Habilidades elementais:** os 18 Elements já são sorteados e gravados (`profile.Elements`), mas não têm
-  habilidades, perks nem arte. As habilidades devem usar a infraestrutura existente (`Skills`/`SkillEffect`,
-  `SkillService`), com ícones definitivos no lugar do quadrado colorido.
-- **Addon adulto opcional:** projeto separado, que registra o próprio conteúdo pelas APIs do Core
-  (`Elements.register`, `Skills.register`, eventos). O Core nunca depende dele. Ponto de partida do código antigo:
-  commits `b05530f` (conteúdo adulto) e `581dff9` (Birth Traits, elegibilidade por corpo, Hidratação/Energia). O que
-  falta no Core para ele (registro genérico de medidores, evento de nascimento, registro público de consumíveis) está
-  em `docs/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md`; só entra no Core com pedido e sem nada adulto.
-- **Canteen e Porch Hammock** (`sobrevivencia/cantil`, `sobrevivencia/rede`) estão sem efeito desde a 4.14.1: decidir
-  efeitos novos, custo ou remoção (com reembolso).
+- **Elemental skills:** the 18 Elements are already rolled and recorded (`profile.Elements`), but they have no
+  skills, perks or art. The skills must use the existing infrastructure (`Skills`/`SkillEffect`,
+  `SkillService`), with definitive icons instead of the coloured square.
+- **Optional adult addon:** a separate project that registers its own content through the Core's APIs
+  (`Elements.register`, `Skills.register`, events). The Core never depends on it. Starting point in the old code:
+  commits `b05530f` (adult content) and `581dff9` (Birth Traits, body-based eligibility, Hydration/Energy). What
+  the Core lacks for it (generic gauge registry, birth event, public consumable registry) is
+  in `docs/archive/pt/handoffs/HANDOFF_STAGE4_14_1_FINAL_CLEANUP.md` (Portuguese, archived); it only enters the Core on request and with nothing adult.
+- **Canteen and Porch Hammock** (`sobrevivencia/cantil`, `sobrevivencia/rede`) have had no effect since 4.14.1: decide
+  new effects, a cost or removal (with a refund).

@@ -100,4 +100,4 @@ All of them are required on the server and on clients; none is bundled in the Re
 - No boss, boss reward, Arcane Forge or relic fusion exists yet.
 
 Full change history: `CHANGELOG.md` and `docs/handoffs/`. Validation matrix of this release:
-`docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`.
+`docs/archive/pt/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`.

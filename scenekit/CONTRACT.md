@@ -1,88 +1,89 @@
-# Finisher Scene Authoring Kit — contrato v1
+# Finisher Scene Authoring Kit — contract v1
 
-Um **projeto de autoria** (`.bbmodel`, GeckoLib Animated Model) com dois participantes de uma finalização do
-RespectCraft no mesmo palco. Serve só para animar os dois juntos; o jogo recebe **um clip por participante**, separados
-pelo `split_scene.py`. A geometria conjunta **nunca** vai para o jogo.
+An **authoring project** (`.bbmodel`, GeckoLib Animated Model) with the two participants of a RespectCraft finisher on
+the same stage. It is only for animating both together; the game receives **one clip per participant**, split by
+`split_scene.py`. The combined geometry **never** goes into the game.
 
-## Papéis
+## Roles
 
-| Papel | Quem | Prefixo na cena | Destino do clip |
+| Role | Who | Prefix in the scene | Clip destination |
 |---|---|---|---|
-| ATTACKER | sempre o jogador (rig oficial `respectcraft_animated_player`) | `ATK_` | arquivo de jogador do kit (ex.: `animations/player/respectcraft_authored_scenes.animation.json`), registrado como `PlayerAnimationDef` |
-| VICTIM | CustomRig de qualquer família (morango, manequim...) **ou** outro jogador (PvP) | `VIC_` | CustomRig: o `<entidade>.animation.json` + `clip_overrides` do binding; jogador: o mesmo arquivo de jogador |
+| ATTACKER | always the player (official rig `respectcraft_animated_player`) | `ATK_` | the kit's player file (e.g. `animations/player/respectcraft_authored_scenes.animation.json`), registered as a `PlayerAnimationDef` |
+| VICTIM | a CustomRig of any family (strawberry, mannequin...) **or** another player (PvP) | `VIC_` | CustomRig: the `<entity>.animation.json` + the binding's `clip_overrides`; player: the same player file |
 
-Os prefixos são temporários: o manifesto (`<cena>.scene.json`) guarda o mapa explícito `nome na cena → (papel, bone
-original)`. Renomear, criar ou apagar bones no Blockbench quebra o mapa (o split acusa `ERROR`).
+The prefixes are temporary: the manifest (`<scene>.scene.json`) stores the explicit map `name in the scene → (role,
+original bone)`. Renaming, creating or deleting bones in Blockbench breaks the map (the split reports an `ERROR`).
 
-## Palco (convenções reais do Finisher Engine)
+## Stage (real Finisher Engine conventions)
 
-* Referencial = px do rig do ATTACKER; frente `-Z`, `+X` = direita, pés em `y = 0`.
-* Jogador: o `PlayerRenderer` desenha o rig a 15/16 → 1 bloco = **17,0667 px**. CustomRig: 1 bloco = 16 / `render_scale` px.
-* VICTIM a `distance` blocos à frente e `lateral` à direita, olhando para o ATTACKER (yaw + 180 + `yaw_offset`), como
-  `FinisherTestMechanic.start` / `FinisherParticipants.stage`. Distância: `stage` da spec > `alignment` do binding >
-  da família > automática `max(1,15; (largura A + largura V)/2 + 0,25)`.
-* Grupos de palco (não são bones, `export: false`, nunca exportados):
-  * `STAGE_ATTACKER` — contém o rig do jogador sem mudança.
-  * `STAGE_VICTIM` — gira a vítima (o ponto de giro é calculado para levar os pés dela à âncora; nenhuma coordenada
-    do rig muda).
-  * `STAGE_VICTIM_SCALE` — só quando as escalas diferem (jogador × CustomRig): **um keyframe de escala constante** em
-    cada animação da cena (16/15 para `render_scale` 1). Ele é calibração: o split o reconhece e descarta. Animação
-    nova na cena? Copie esse keyframe (ou crie a animação com o `compose_scene.py`).
-* **Movimento visual × movimento real:** a sessão segura as duas entidades na âncora. Animar `STAGE_*` (a entidade
-  andando) é `ERROR`. Deslocar a raiz (`Root`/`root`) é visual e deve voltar a zero no fim (senão `WARN`: o modelo
-  "salta" de volta quando o clip acaba).
+* Frame of reference = px of the ATTACKER's rig; front `-Z`, `+X` = right, feet at `y = 0`.
+* Player: `PlayerRenderer` draws the rig at 15/16 → 1 block = **17.0667 px**. CustomRig: 1 block = 16 / `render_scale` px.
+* VICTIM at `distance` blocks in front and `lateral` to the right, facing the ATTACKER (yaw + 180 + `yaw_offset`), like
+  `FinisherTestMechanic.start` / `FinisherParticipants.stage`. Distance: the spec's `stage` > the binding's `alignment` >
+  the family's > automatic `max(1.15; (width A + width V)/2 + 0.25)`.
+* Stage groups (not bones, `export: false`, never exported):
+  * `STAGE_ATTACKER` — contains the player's rig unchanged.
+  * `STAGE_VICTIM` — rotates the victim (the rotation point is computed to bring its feet to the anchor; no rig
+    coordinate changes).
+  * `STAGE_VICTIM_SCALE` — only when the scales differ (player × CustomRig): **one constant scale keyframe** in
+    each of the scene's animations (16/15 for `render_scale` 1). It is calibration: the split recognises it and
+    discards it. New animation in the scene? Copy that keyframe (or create the animation with `compose_scene.py`).
+* **Visual movement × real movement:** the session holds both entities at the anchor. Animating `STAGE_*` (the entity
+  walking) is an `ERROR`. Offsetting the root (`Root`/`root`) is visual and must return to zero at the end (otherwise
+  `WARN`: the model "snaps" back when the clip ends).
 
-## O que é preservado
+## What is preserved
 
-Bones, hierarquia, pivôs, rotações, visibilidade, cubos (from/to/origin/rotação/inflate/box UV/mirror), sockets
-(`socket_*`), expressões (`expr_*`), partes destacáveis e extras. UUIDs são novos (determinísticos) e únicos. Os
-modelos de origem só são lidos.
+Bones, hierarchy, pivots, rotations, visibility, cubes (from/to/origin/rotation/inflate/box UV/mirror), sockets
+(`socket_*`), expressions (`expr_*`), detachable parts and extras. UUIDs are new (deterministic) and unique. The
+source models are only read.
 
-**Texturas:** padrão = **atlas** só do projeto de autoria (as texturas empilhadas 1 px = 1 UV, UVs por face e box UV
-deslocados para a região de cada uma). **O atlas é obrigatório:** no Blockbench 5.2.2 o formato GeckoLib não tem UV
-por textura (conferido no Blockbench real pelo CI), então `--textures multi` (texturas originais separadas) só serve
-de diagnóstico: o editor lê todas na resolução do projeto e as UVs da vítima ficam erradas. Texturas do jogo continuam as
-originais: nada da cena é exportado como textura.
+**Textures:** default = an **atlas** for the authoring project only (the textures stacked 1 px = 1 UV, per-face UVs and
+box UV shifted to each one's region). **The atlas is mandatory:** in Blockbench 5.2.2 the GeckoLib format has no
+per-texture UV (verified in real Blockbench by CI), so `--textures multi` (separate original textures) is only useful
+for diagnostics: the editor reads all of them at the project's resolution and the victim's UVs come out wrong. In-game
+textures remain the originals: nothing from the scene is exported as a texture.
 
-## Timeline (aba *Effects* → canal *timeline*)
+## Timeline (*Effects* tab → *timeline* channel)
 
-Uma linha = um evento, **sempre com dono**. Vários eventos no mesmo instante = várias linhas no mesmo keyframe.
+One line = one event, **always with an owner**. Several events at the same instant = several lines in the same keyframe.
 
-| Linha | Dono permitido | Vai para |
+| Line | Allowed owner | Goes to |
 |---|---|---|
-| `@attacker hit 1..3` | attacker | `Finishers.EVENT_HIT` do clip do executor (impacto; marcador dos efeitos do Calamidade) |
-| `@victim fall <força 1..3>,<recuo>` | victim | `Finishers.EVENT_FALL` do clip da vítima (poeira/baque; marcador) |
-| `@attacker shake a,t` / `@victim shake a,t` | um participante | `PlayerAnimations.EVENT_CAMERA_SHAKE` da câmera **daquele** jogador |
-| `@attacker fov m,t` / `@victim fov m,t` | um participante | `PlayerAnimations.EVENT_CAMERA_FOV` |
-| `@attacker sound <id>` (ou `@victim`) | um só | `PlayerAnimations.EVENT_SOUND` (o servidor toca para todos: nunca nos dois) |
-| `@victim rig:hide:<parte>` · `rig:show:<parte>` · `rig:reset` | participante CustomRig | keyframe de timeline do clip do mob (`RigVisuals`, servidor): expressões, rachaduras, polpa, ocultar partes |
-| `@victim calamidade:<efeito>` | participante CustomRig | keyframe de timeline do mob (`GeoFxKeyframes`, servidor) |
-| `@scene camera yaw,dist,altura,olhar,fov,roll` | scene | `CameraTrack.Key` da finalização |
-| `@scene execute` | scene | marcador do golpe final real: **só no último tick** (a execução acontece no fim da cena) |
-| `@<dono> note <tipo> <texto>` | qualquer | só relatório (`grab`, `release`, `reaction`, `contact`, `expression`, `crack`, `pulp`, `hide`, `camera`, `audio`, `vfx`, `movement`, `other`) |
+| `@attacker hit 1..3` | attacker | `Finishers.EVENT_HIT` of the executor's clip (impact; marker for Calamidade's effects) |
+| `@victim fall <strength 1..3>,<knockback>` | victim | `Finishers.EVENT_FALL` of the victim's clip (dust/thud; marker) |
+| `@attacker shake a,t` / `@victim shake a,t` | one participant | `PlayerAnimations.EVENT_CAMERA_SHAKE` of **that** player's camera |
+| `@attacker fov m,t` / `@victim fov m,t` | one participant | `PlayerAnimations.EVENT_CAMERA_FOV` |
+| `@attacker sound <id>` (or `@victim`) | only one | `PlayerAnimations.EVENT_SOUND` (the server plays it for everyone: never on both) |
+| `@victim rig:hide:<part>` · `rig:show:<part>` · `rig:reset` | CustomRig participant | timeline keyframe of the mob's clip (`RigVisuals`, server): expressions, cracks, flesh, hiding parts |
+| `@victim calamidade:<effect>` | CustomRig participant | the mob's timeline keyframe (`GeoFxKeyframes`, server) |
+| `@scene camera yaw,dist,height,look,fov,roll` | scene | the finisher's `CameraTrack.Key` |
+| `@scene execute` | scene | marker for the real final blow: **only on the last tick** (the execution happens at the end of the scene) |
+| `@<owner> note <type> <texto>` | any | report only (`grab`, `release`, `reaction`, `contact`, `expression`, `crack`, `pulp`, `hide`, `camera`, `audio`, `vfx`, `movement`, `other`) |
 
-Regras: o mesmo `hit`/`fall`/`sound`/instrução em dois donos no mesmo tick é `ERROR` (dispararia duas vezes); `rig:`/
-`calamidade:` em jogador é `ERROR` (jogador usa `hit`/`fall` e o `FinisherFxDef`); keyframe fora do tick (20 fps) é
-`ERROR`; keyframes nos canais *sound*/*particle* do Blockbench são `ERROR` (não têm dono: escreva a linha na timeline).
-Linhas começando com `//` são comentários; o `;` que o plugin acrescenta ao fim de cada linha no export é aceito. Em `rig:` use troca explícita (`hide`/`show`) no meio da cena: `rig:reset`
-devolve **todas** as partes ao padrão. A sessão restaura as partes no fim, no cancelamento e no golpe recusado.
+Rules: the same `hit`/`fall`/`sound`/instruction on two owners in the same tick is an `ERROR` (it would fire twice);
+`rig:`/`calamidade:` on a player is an `ERROR` (players use `hit`/`fall` and the `FinisherFxDef`); a keyframe off the
+tick grid (20 fps) is an `ERROR`; keyframes on Blockbench's *sound*/*particle* channels are an `ERROR` (they have no
+owner: write the line on the timeline). Lines starting with `//` are comments; the `;` the plugin appends to the end of
+each line on export is accepted. In `rig:` use an explicit swap (`hide`/`show`) in the middle of the scene: `rig:reset`
+returns **all** parts to their default. The session restores the parts at the end, on cancellation and on a refused blow.
 
-Nada é API nova: são os eventos que o Finisher Engine já entende. Eventos de jogador viram linhas Java prontas no
-relatório (`.events.txt`, `export_meta.json` → `java`) para o registro da finalização.
+None of this is new API: these are the events the Finisher Engine already understands. Player events become ready Java
+lines in the report (`.events.txt`, `export_meta.json` → `java`) for registering the finisher.
 
-## Arquivos
+## Files
 
-| Arquivo | Quem escreve | Para quê |
+| File | Who writes it | What for |
 |---|---|---|
-| `scene.spec.json` | à mão | entrada do `compose_scene.py` (modelos, prefixos, entidade, binding/contrato, larguras, palco, duração, animações, contatos) |
-| `<cena>.bbmodel` | `compose_scene.py`, depois o Blockbench | projeto de autoria |
-| `<cena>.scene.json` | `compose_scene.py` (não edite) | manifesto: mapa de bones, palco, partes, sockets, contatos |
-| `<cena>.animation.json` | *Export Animations* do plugin GeckoLib | entrada **preferida** do `split_scene.py` (mantém bezier, step, catmullrom, Molang) |
-| `<anim>.attacker/victim.animation.json`, `.export_meta.json`, `.events.txt`, `.validation.txt` | `split_scene.py` | clips separados (nomes originais dos bones), metadados (duração, palco, eventos, Java) e relatório |
+| `scene.spec.json` | by hand | input to `compose_scene.py` (models, prefixes, entity, binding/contract, widths, stage, duration, animations, contacts) |
+| `<scene>.bbmodel` | `compose_scene.py`, then Blockbench | authoring project |
+| `<scene>.scene.json` | `compose_scene.py` (do not edit) | manifest: bone map, stage, parts, sockets, contacts |
+| `<scene>.animation.json` | the GeckoLib plugin's *Export Animations* | **preferred** input to `split_scene.py` (keeps bezier, step, catmullrom, Molang) |
+| `<anim>.attacker/victim.animation.json`, `.export_meta.json`, `.events.txt`, `.validation.txt` | `split_scene.py` | split clips (original bone names), metadata (duration, stage, events, Java) and report |
 
-Nome dos clips: `<animation_prefix do participante><animação da cena sem "scene.">_<papel>`, ex.
-`animation.strawberry.scene.player_vs_strawberry_demo_victim`. Duração: a da animação da cena, igual nos dois, em
-ticks inteiros (`duration_ticks` da spec).
+Clip names: `<participant animation_prefix><scene animation without "scene.">_<role>`, e.g.
+`animation.strawberry.scene.player_vs_strawberry_demo_victim`. Duration: that of the scene animation, the same on both,
+in whole ticks (the spec's `duration_ticks`).
 
 ## Spec (`scene.spec.json`)
 
@@ -104,6 +105,6 @@ ticks inteiros (`duration_ticks` da spec).
 }
 ```
 
-PvP: `victim.kind = "player"` com o mesmo `.bbmodel` do jogador (sem grupo de escala). Qualquer CustomRig compatível
-entra pelo seu `.bbmodel` + contrato/binding (família, proporção e número de bones livres). `hitbox_width` = largura da
-caixa de colisão (`EntityType.sized`), usada na distância automática.
+PvP: `victim.kind = "player"` with the same `.bbmodel` as the player (no scale group). Any compatible CustomRig
+comes in through its `.bbmodel` + contract/binding (family, proportion and number of free bones). `hitbox_width` = width
+of the collision box (`EntityType.sized`), used in the automatic distance.

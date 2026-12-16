@@ -1,3 +1,3 @@
 # npc
 
-Espaço planejado para implementação futura. Ainda não há registros Java de npc nesta versão.
+Space reserved for a future implementation. There are no Java NPC registrations in this version yet.

@@ -1,5 +1,5 @@
 # biome
 
-Sem código Java. Desde a Etapa 4.9 os biomas do mod são **dados**: `data/respectcraft/worldgen/biome/` (hoje só
-`twisted_wilds`, o bioma do Inverted Realm) com as features em `worldgen/configured_feature` e `worldgen/placed_feature`.
-Um bioma novo entra como JSON lá; esta pasta só recebe código se um bioma precisar de lógica própria.
+No Java code. Since Stage 4.9 the mod's biomes are **data**: `data/respectcraft/worldgen/biome/` (currently only
+`twisted_wilds`, the Inverted Realm biome) with the features in `worldgen/configured_feature` and `worldgen/placed_feature`.
+A new biome goes in there as JSON; this folder only receives code if a biome needs its own logic.

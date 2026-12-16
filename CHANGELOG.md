@@ -1,214 +1,214 @@
 # Changelog
 
-Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
-release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
+Changes per stage starting from 4.17.1. Earlier history is in the handoffs (`docs/archive/pt/handoffs/README.md`, Portuguese, archived) and in the
+release notes (`.github/release-*`). The mod version (`gradle.properties`) only changes when a release is requested.
 
-## Não lançado — Etapa 4.18.2: Arcane Forge (bancada física, sem release)
+## Unreleased — Stage 4.18.2: Arcane Forge (physical workbench, no release)
 
-- Bancada `respectcraft:arcane_forge` (1×1×2, GeckoLib, receita de criação: ouro, ametista, bigorna, obsidiana) com tela
-  própria pelo clique direito; o menu K não forja.
-- Receitas em dados (`data/<ns>/arcane_forge/`): evolução/criação, consumo por ingrediente, razão de XP, herança de
-  rolagens (keep/weighted/best/new), stats faltantes, fixos, especializações; protegida nunca consumida, equipada só com
+- Workbench `respectcraft:arcane_forge` (1×1×2, GeckoLib, crafting recipe: gold, amethyst, anvil, obsidian) with its own
+  screen on right-click; the K menu does not forge.
+- Recipes in data (`data/<ns>/arcane_forge/`): evolution/creation, per-ingredient consumption, XP ratio, roll
+  inheritance (keep/weighted/best/new), missing stats, fixed stats, specializations; a protected relic is never consumed, an equipped one only with
   `allow_equipped`.
-- Prévia determinística = resultado; transação num tick com diário `respectcraft:arcane_forge` (confirmação duplicada =
-  uma saída); interrupções antes da confirmação não consomem nada.
-- Nove fases de apresentação e sete âncoras `fx_*` para a 4.18.3; modelo/animações/texturas provisórios
-  (`tools/forge/make_placeholder_assets.py`, `--check` no CI). Fixtures `respectcraft:dev/forge/*`.
+- Deterministic preview = result; single-tick transaction with the `respectcraft:arcane_forge` journal (duplicate confirmation =
+  one output); interruptions before confirmation consume nothing.
+- Nine presentation phases and seven `fx_*` anchors for 4.18.3; placeholder model/animations/textures
+  (`tools/forge/make_placeholder_assets.py`, `--check` in CI). Fixtures `respectcraft:dev/forge/*`.
 - `/respectcraft forge check|recipes|journal|plan|anim`; `ArcaneForgeSelfTest`.
 
-## Não lançado — Etapa 4.18.1.1: Relic Mastery Final Hardening & Consolidation (sem release)
+## Unreleased — Stage 4.18.1.1: Relic Mastery Final Hardening & Consolidation (no release)
 
-- Jogador em criativo/espectador não ganha XP de relíquia por jogo (recusa `game_mode`); override de desenvolvimento
-  `creative_xp` em `respectcraft-relics-server.toml` (padrão desligado).
-- Teto por alvo (`per_target_cap`) gravado no jogador (attachment novo `respectcraft:relic_xp_guard`, limitado a 64
-  entradas/uma hora), chaveado pela cópia: trocar de encaixe, relogar, reiniciar, mudar de dimensão ou morrer não o zera.
-- XP de combate sincroniza só os oito encaixes (`EquippedSync`, ~3,4 KB) em vez do acervo inteiro (13,9 KB com 36
-  guardadas); especialização manda um pacote em vez de dois. Protocolo de rede das relíquias `"4"`.
-- `/respectcraft relic netstats [reset|<jogador>]` (diagnóstico de frequência e tamanho dos pacotes).
-- Teste visual: openbox sem o atalho Alt+clique (o clique do modo cursor do menu K não chegava ao jogo); `wclick`/`wscroll`.
-- Documentação: hardening, medições e contratos da 4.18.2 no handoff 4.18.1 (seção 11); direção provisória do dono para a
-  Arcane Forge e política de placeholders no `RELIC_EVOLUTION_ROADMAP.md`.
+- A player in creative/spectator gains no relic XP from play (refusal `game_mode`); development override
+  `creative_xp` in `respectcraft-relics-server.toml` (off by default).
+- Per-target cap (`per_target_cap`) recorded on the player (new attachment `respectcraft:relic_xp_guard`, limited to 64
+  entries/one hour), keyed by the copy: changing slot, relogging, restarting, changing dimension or dying does not reset it.
+- Combat XP syncs only the eight slots (`EquippedSync`, ~3.4 KB) instead of the whole collection (13.9 KB with 36
+  stored); specialization sends one packet instead of two. Relic network protocol `"4"`.
+- `/respectcraft relic netstats [reset|<player>]` (diagnostics of packet frequency and size).
+- Visual test: openbox without the Alt+click shortcut (the K menu's cursor-mode click did not reach the game); `wclick`/`wscroll`.
+- Documentation: hardening, measurements and 4.18.2 contracts in the 4.18.1 handoff (section 11); the owner's provisional direction for the
+  Arcane Forge and the placeholder policy in `RELIC_EVOLUTION_ROADMAP.md`.
 
-## Não lançado — Etapa 4.18.1: Relic Mastery & Progression (consolidada na 4.18.1.1, sem release)
+## Unreleased — Stage 4.18.1: Relic Mastery & Progression (consolidated in 4.18.1.1, no release)
 
-Framework de progressão por cópia de relíquia, só com conteúdo provisório. Sem mudança de `mod_version`; sem dependências.
-Handoff `docs/handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`.
+Per-relic-copy progression framework, with placeholder content only. No change to `mod_version`; no dependencies.
+Handoff `docs/archive/pt/handoffs/HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md`.
 
-- **Curvas por dados:** `geometric` (padrão de antes), `linear`, `table`; `max_level` 1–100, XP total limitada,
-  `xp_multiplier`, patentes com nome, portões (`gates`: nível segurado até escolher caminho ou cumprir condições).
-- **Fontes de XP declaradas por relíquia** (só as cópias equipadas que declaram a fonte ganham): dano causado/sofrido,
-  abates, dano/abate de chefe, uso de ativa, conquista, troca de dimensão, missão concluída (`QuestCompletedEvent` novo),
-  e fontes de manipulador (`damage_prevented`, `heal_ally`, qualquer id). Anti-farm: intervalo, teto por minuto/hora/alvo,
-  spawner, AFK (3 min), si mesmo/aliados/domados, tag `respectcraft:no_relic_xp`, invulneráveis, criativo, recursão.
-- **Desbloqueio de habilidades** (`requires`: nível, patente, caminho, outra habilidade, condições, alternativas),
-  conferido no servidor em toda ativação; tecla usa as ativas liberadas.
-- **Especialização** por tiers exclusivos com requisitos/exclusões, escolha explícita (dois cliques), gravada na cópia;
-  sem economia de respec (só reset de admin).
-- **Modificadores de progresso** (contínuos, degraus, faixas, por patente/caminho, não lineares, negativos).
-- **Escala por atributo canônica:** dono `RELIC` no `ScalingRegistry`, `attribute_scaling` por stat (qualquer atributo,
-  várias fórmulas, condições, limites obrigatórios), stats inteiros com arredondamento; formato antigo igual.
-- **Camadas** (rolagem → progresso → atributos → condições → sinergias → limites) iguais no servidor, menu K, Body &
-  Status e `/respectcraft relic calc`; ativas fixam valores na ativação (`timed_buff` novo), passivas dinâmicas.
-- **Evolução visual** por estágios (elementos, tinta, emissiva, escala, giro), respeitando a visibilidade.
-- **Menu K:** aba Growth (`tab.progress`: nível, XP, patentes, portão, fontes, travas, caminhos, aparência, prévia do próximo nível);
-  linha de camadas e próximo valor na Stats; motivo da trava nas habilidades.
-- **Contratos da 4.18.2 (só leitura):** `RelicRequirement`, `RelicTransfer.plan`.
-- **Fixtures** `respectcraft:dev/mastery/*` (pacote `mastery_dev`, dev_only, assets reusados); `RelicMasterySelfTest`.
-- Comandos: `/respectcraft relic progress|level|setxp|spec|calc|snapshot|xptest|thresholds`.
+- **Data-driven curves:** `geometric` (the previous default), `linear`, `table`; `max_level` 1–100, capped total XP,
+  `xp_multiplier`, named ranks, gates (`gates`: level held until a path is chosen or conditions are met).
+- **XP sources declared per relic** (only equipped copies that declare the source gain XP): damage dealt/taken,
+  kills, boss damage/kill, active use, advancement, dimension change, quest completed (new `QuestCompletedEvent`),
+  and handler sources (`damage_prevented`, `heal_ally`, any id). Anti-farm: interval, cap per minute/hour/target,
+  spawner, AFK (3 min), self/allies/tamed, tag `respectcraft:no_relic_xp`, invulnerable targets, creative, recursion.
+- **Skill unlocking** (`requires`: level, rank, path, another skill, conditions, alternatives),
+  checked on the server on every activation; the key uses the unlocked actives.
+- **Specialization** through exclusive tiers with requirements/exclusions, explicit choice (two clicks), recorded on the copy;
+  no respec economy (admin reset only).
+- **Progress modifiers** (continuous, steps, bands, per rank/path, non-linear, negative).
+- **Canonical attribute scaling:** `RELIC` owner in `ScalingRegistry`, `attribute_scaling` per stat (any attribute,
+  several formulas, conditions, mandatory limits), integer stats with rounding; old format unchanged.
+- **Layers** (roll → progress → attributes → conditions → synergies → limits) identical on the server, K menu, Body &
+  Status and `/respectcraft relic calc`; actives fix values at activation (new `timed_buff`), passives are dynamic.
+- **Visual evolution** by stages (elements, tint, emissive, scale, spin), respecting visibility.
+- **K menu:** Growth tab (`tab.progress`: level, XP, ranks, gate, sources, locks, paths, appearance, next-level preview);
+  layers line and next value in Stats; lock reason on skills.
+- **4.18.2 contracts (read-only):** `RelicRequirement`, `RelicTransfer.plan`.
+- **Fixtures** `respectcraft:dev/mastery/*` (`mastery_dev` pack, dev_only, reused assets); `RelicMasterySelfTest`.
+- Commands: `/respectcraft relic progress|level|setxp|spec|calc|snapshot|xptest|thresholds`.
 
-## Não lançado — Dimension Rifter Phase 2.1 (na `main` pelo PR #70, sem release)
+## Unreleased — Dimension Rifter Phase 2.1 (on `main` via PR #70, no release)
 
-- **Teste de fumaça:** cada execução usa um mundo novo em `run/smoke_worlds/<data>-<pid>`; nunca reaproveita nem apaga o
-  mundo de desenvolvimento `run/world`. Desenvolvimento da Rifter pausado pelo dono; direção provisória da Phase 3 no roadmap.
+- **Smoke test:** each run uses a new world in `run/smoke_worlds/<date>-<pid>`; it never reuses or deletes the
+  development world `run/world`. Rifter development paused by the owner; provisional direction for Phase 3 in the roadmap.
 
-Endurecimento da base procedural, isolamento entre destinos e consolidação. Sem mudança de `mod_version`; gerador não
-reescrito. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
+Hardening of the procedural base, isolation between destinations and consolidation. No change to `mod_version`; generator not
+rewritten. Handoff `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE2_1.md`.
 
-- **Isolamento de destinos** (`RiftIsolation`): no nível compartilhado `rift_experimental`, cada jogador só pode estar numa
-  região alocada, não em quarentena e desbloqueada no **próprio** diário, até 900 blocos do centro. Verificação O(1) a
-  cada 10 ticks e no login, renascimento e chegada; pérola do Fim/fruta do coro para um lugar proibido são canceladas;
-  portal do Nether não acende no nível. Recuperação nunca mata nem tira itens (última posição segura em terra a 16+
-  blocos da borda → pouso da região → ponto de retorno → spawn do Overworld). Operadores em criativo/espectador isentos.
-- **Alocação atômica:** tabela de regiões com slots atômicos compartilhada entre o servidor e os workers de chunks;
-  nenhum terreno sob perfil errado ou ausente; explorar o vazio nunca reserva uma região livre (só chunks dentro da
-  pegada tocam uma região; a borda de isolamento deixa 372 blocos até o vizinho, seguro até 23 chunks de view distance).
-- **Saves robustos:** entradas lidas uma a uma; entrada ilegível guardada intacta e região em quarentena; duas entradas
-  na mesma região, região fora da grade e algoritmo de terreno desconhecido viram quarentena; regiões com chunks no disco
-  são reservadas ao carregar; arquivo inteiro ilegível é copiado para `.dat.unreadable-<ms>`. Nada é apagado sozinho.
-- **Versão do algoritmo de terreno** gravada por região (`algorithm`, v1) e conferida por impressões digitais fixas no
-  self-test, separada da versão do resolvedor; versão desconhecida = região em quarentena (nunca gera chunks novos ao lado
-  dos antigos com outro algoritmo).
-- **Resolvedor v2 (foco de ressonância):** as chances misturam pesos base e bônus dos materiais por `s = B/(B+1,5)`;
-  64 pedra + 8 obsidiana deu 86% de mundos rochosos em 64 sementes (v1: ~35%). Prévia mostra o foco. Perfis v1
-  guardados não mudam.
-- **Gerador:** cada passada de animais com semente própria (antes as passadas repetiam o mesmo grupo); minérios por
-  veios puros (`RiftTerrain.veins`, mesmo resultado em 729 chunks comparados).
-- **Diagnóstico:** `/respectcraft rifter regions [list]`, `isolation <jogador>`, `resonance survey <n> <materiais>`,
-  `resonance census <raio> <código>`; `visit` desbloqueia no diário.
-- **Corrigido (testes com clientes reais):** recuperação do isolamento devolvia o jogador colado na borda e, no passo
-  seguinte, ao pouso do outro lado da ilha; primeira recuperação não avisava nem registrava (estouro de
-  `Long.MIN_VALUE`); resumo de requisitos do portão OU ficava vermelho com o requisito cumprido.
+- **Destination isolation** (`RiftIsolation`): in the shared level `rift_experimental`, each player may only be in an
+  allocated region that is not quarantined and is unlocked in their **own** journal, up to 900 blocks from the centre. O(1) check every
+  10 ticks and on login, respawn and arrival; Ender pearls/chorus fruit to a forbidden place are cancelled;
+  Nether portals do not light in the level. Recovery never kills or takes items (last safe position on land 16+
+  blocks from the edge → the region's landing → return point → Overworld spawn). Operators in creative/spectator are exempt.
+- **Atomic allocation:** region table with atomic slots shared between the server and the chunk workers;
+  no terrain under a wrong or missing profile; exploring the void never reserves a free region (only chunks inside the
+  footprint touch a region; the isolation border leaves 372 blocks to the neighbour, safe up to a 23-chunk view distance).
+- **Robust saves:** entries read one by one; an unreadable entry is kept intact and the region quarantined; two entries
+  in the same region, a region off the grid and an unknown terrain algorithm become quarantine; regions with chunks on disk
+  are reserved on load; a wholly unreadable file is copied to `.dat.unreadable-<ms>`. Nothing is deleted automatically.
+- **Terrain algorithm version** recorded per region (`algorithm`, v1) and checked against fixed fingerprints in the
+  self-test, separate from the resolver version; unknown version = region quarantined (never generates new chunks next
+  to old ones with another algorithm).
+- **Resolver v2 (resonance focus):** the odds blend base weights and material bonuses via `s = B/(B+1.5)`;
+  64 stone + 8 obsidian gave 86% rocky worlds over 64 seeds (v1: ~35%). The preview shows the focus. Stored v1
+  profiles do not change.
+- **Generator:** each animal pass with its own seed (previously the passes repeated the same group); ores through
+  pure veins (`RiftTerrain.veins`, same result across 729 compared chunks).
+- **Diagnostics:** `/respectcraft rifter regions [list]`, `isolation <player>`, `resonance survey <n> <materials>`,
+  `resonance census <radius> <code>`; `visit` unlocks in the journal.
+- **Fixed (tests with real clients):** isolation recovery returned the player right against the border and, on the
+  next step, to the landing on the other side of the island; the first recovery neither warned nor logged (`Long.MIN_VALUE`
+  overflow); the requirements summary of an OR gate stayed red with the requirement met.
 
-## Não lançado — Dimension Rifter Phase 2 (na `main` pelo PR #70, sem release)
+## Unreleased — Dimension Rifter Phase 2 (on `main` via PR #70, no release)
 
-Base de progressão dimensional e geração procedural experimental. Sem mudança de `mod_version`.
+Base for dimensional progression and experimental procedural generation. No change to `mod_version`.
 
-- **Material Resonance:** materiais (20 exemplos), arquétipos (14; `subterranean`/`chaotic` só perfil) e famílias de
-  bioma (12) como dados de datapack; resolvedor puro e determinístico com curvas de quantidade, retornos decrescentes,
-  incompatibilidades, combinações exigidas, sinergias, garantias, restrições e sintonia de destinos autorais.
-- **Perfis de geração** imutáveis e versionados, guardados uma vez por mundo (`respectcraft_rift_profiles`); mudar os
-  dados nunca altera destinos existentes.
-- **Códigos:** `RFT-…` (referência a um perfil guardado, mesmo mundo) e `PRC-…` (semente, combinada com materiais;
-  reproduzível com os mesmos dados e versão). Prefixos reservados para dados autorais.
-- **Tela:** modo Resonance na seção Discovery (seleção virtual do inventário, prévia grátis com chances e modificadores
-  marcados como gera/registrado/reservado, semente opcional, Discover em dois cliques, último resultado), detalhes do
-  perfil no diário.
-- **Gerador experimental:** nível pré-registrado `respectcraft:rift_experimental` dividido em regiões de 2048 blocos;
-  terreno, água, ilhas flutuantes, cavernas, biomas, minérios, densidade de animais e monstros vêm do perfil. Viagem,
-  retorno e âncora funcionam lá.
-- **Autorização:** requisito `code` e portões de desenvolvimento (só código, só item, código E item, código OU item,
-  vários itens, tag, relíquia, missão).
-- Comandos `/respectcraft rifter resonance catalog|profiles|preview|probe|visit`; `ResonanceSelfTest`; teste de fumaça
-  com sondas de terreno.
-- **Corrigido:** comentário da config dizia que a pérola de preparação era paga na primeira viagem (é no desbloqueio);
-  dicas de estabilidade/perigo diziam "medido" (agora "registrado, sem efeito").
+- **Material Resonance:** materials (20 examples), archetypes (14; `subterranean`/`chaotic` profile only) and biome
+  families (12) as datapack data; pure, deterministic resolver with quantity curves, diminishing returns,
+  incompatibilities, required combinations, synergies, guarantees, restrictions and tuning toward authored destinations.
+- **Generation profiles**, immutable and versioned, stored once per world (`respectcraft_rift_profiles`); changing the
+  data never alters existing destinations.
+- **Codes:** `RFT-…` (reference to a stored profile, same world) and `PRC-…` (seed, combined with materials;
+  reproducible with the same data and version). Prefixes reserved for authored data.
+- **Screen:** Resonance mode in the Discovery section (virtual inventory selection, free preview with odds and modifiers
+  marked as generates/recorded/reserved, optional seed, Discover in two clicks, last result), profile details
+  in the journal.
+- **Experimental generator:** pre-registered level `respectcraft:rift_experimental` divided into 2048-block regions;
+  terrain, water, floating islands, caves, biomes, ores, animal and monster density come from the profile. Travel,
+  return and anchor work there.
+- **Authorization:** `code` requirement and development gates (code only, item only, code AND item, code OR item,
+  several items, tag, relic, quest).
+- Commands `/respectcraft rifter resonance catalog|profiles|preview|probe|visit`; `ResonanceSelfTest`; smoke test
+  with terrain probes.
+- **Fixed:** the config comment said the preparation pearl was paid on the first trip (it is on unlock);
+  stability/danger hints said "measured" (now "recorded, no effect").
 
-## 0.6.0 — Dimensional Awakening (pre-release de desenvolvimento)
+## 0.6.0 — Dimensional Awakening (development pre-release)
 
-Primeira release desde a v0.5.7 (2026-11-17, ainda `tupinicraft`) e a primeira com o nome RespectCraft. Reúne as Etapas
-4.4 → 4.18.0, o marco Arcane Onboarding & Elemental UI e o Dimension Rifter (Phases 1 e 1.1). Mundos/configs da v0.5.7
-não são compatíveis (mod id novo, Etapa 4.7.1). Notas completas: `.github/release-notes.md`.
+First release since v0.5.7 (2026-11-17, still `tupinicraft`) and the first under the RespectCraft name. Brings together Stages
+4.4 → 4.18.0, the Arcane Onboarding & Elemental UI milestone and the Dimension Rifter (Phases 1 and 1.1). Worlds/configs from v0.5.7
+are not compatible (new mod id, Stage 4.7.1). Full notes: `.github/release-notes.md`.
 
-### Dimension Rifter — Phase 1.1: validação e consolidação
-- **Corrigido:** tickets de chunk de duas sessões que miravam o mesmo chunk eram o mesmo ticket (vanilla funde tickets
-  iguais) e o primeiro a terminar soltava o do outro; agora o valor do ticket é o jogador da sessão.
-- **Corrigido:** quebrar a metade de **cima** à mão em Sobrevivência derrubava o item (a metade de baixo caía pela
-  atualização de vizinho, sem a checagem de ferramenta); agora só cai com ferramenta que colhe a bancada (picareta de
-  ferro ou melhor). `/respectcraft rifter verify` confere as quatro quebras por jogador.
-- **Corrigido:** o refresh automático da tela (a cada 5 s) usava o mesmo limitador das ações, e um clique logo depois
-  falhava como "too fast"; o refresh tem limitador próprio.
-- **Corrigido:** o servidor parando agora encerra as sessões (tickets soltos, fases da bancada fechadas antes do save),
-  como o guia já dizia.
-- **Corrigido (clientes reais):** com a tela aberta o inventário do cliente não era sincronizado (o menu não tem slots) e
-  os indicadores de chave/pérola ficavam velhos; o menu espelha os slots alterados do próprio jogador.
-- **Corrigido:** sem tela utilizável (bancada quebrada, fora do alcance) o motivo da falha não aparecia; agora vai para a
-  barra de ação.
-- **Corrigido:** código que resolve destino selado/procedural/não instalado mostrava "ROUTE AUTHORIZED"; agora "SIGNAL
+### Dimension Rifter — Phase 1.1: validation and consolidation
+- **Fixed:** chunk tickets from two sessions targeting the same chunk were the same ticket (vanilla merges identical
+  tickets) and the first to finish released the other's; the ticket value is now the session's player.
+- **Fixed:** breaking the **top** half by hand in Survival dropped the item (the bottom half dropped through the
+  neighbour update, without the tool check); it now only drops with a tool that harvests the workbench (iron
+  pickaxe or better). `/respectcraft rifter verify` checks the four breaks per player.
+- **Fixed:** the screen's automatic refresh (every 5 s) used the same rate limiter as actions, and a click right after it
+  failed as "too fast"; the refresh has its own limiter.
+- **Fixed:** a stopping server now ends the sessions (tickets released, workbench phases closed before the save),
+  as the guide already said.
+- **Fixed (real clients):** with the screen open the client inventory was not synced (the menu has no slots) and
+  the key/pearl indicators went stale; the menu mirrors the player's own changed slots.
+- **Fixed:** without a usable screen (workbench broken, out of reach) the failure reason did not appear; it now goes to the
+  action bar.
+- **Fixed:** a code that resolves to a sealed/procedural/not-installed destination showed "ROUTE AUTHORIZED"; now "SIGNAL
   RECORDED".
-- **Corrigido:** `Ui.wrap` colava as linhas quebradas sem o espaço na última linha com reticências (cartões de aviso:
+- **Fixed:** `Ui.wrap` joined the wrapped lines without the space on the last line with an ellipsis (notice cards:
   "isupsid…").
-- Regressões no `RifterSelfTest`; validação com clientes reais e dois jogadores (matriz em
-  `docs/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`); roadmap refeito em Phases 1–7
-  (`docs/DIMENSION_RIFTER_ROADMAP.md`); README/AGENTS/CLAUDE sem afirmações antigas (consumíveis, contador de derrotas,
-  busca de relíquias, Calamidade, acesso ao Inverted Realm).
+- Regressions in `RifterSelfTest`; validation with real clients and two players (matrix in
+  `docs/archive/pt/handoffs/HANDOFF_DIMENSION_RIFTER_PHASE1_1.md`); roadmap redone as Phases 1–7
+  (`docs/DIMENSION_RIFTER_ROADMAP.md`); README/AGENTS/CLAUDE without outdated claims (consumables, defeat counter,
+  relic search, Calamidade, access to the Inverted Realm).
 
-## Arcane Onboarding & Elemental UI (marco visual depois da 4.18.0)
+## Arcane Onboarding & Elemental UI (visual milestone after 4.18.0)
 
-Criador **Arcane Mirror**, roleta **Arcane Ritual of Origin** (roda inalterada), seção Element **Elemental Sanctum**,
-perfis visuais dos 18 Elements, selos de raridade e barras por atributo (kit `ui_kits/arcane_onboarding_v1/source/`).
-Só cliente. Handoff `docs/handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md`.
+**Arcane Mirror** creator, **Arcane Ritual of Origin** roulette (wheel unchanged), **Elemental Sanctum** Element section,
+visual profiles for the 18 Elements, rarity seals and per-attribute bars (kit `ui_kits/arcane_onboarding_v1/source/`).
+Client only. Handoff `docs/archive/pt/handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md`.
 
-## Etapa 4.18.0 — Relic Equipment Expansion
+## Stage 4.18.0 — Relic Equipment Expansion
 
-Oito encaixes (3 primários + 5 secundários), elegibilidade `equip` separada da classificação `kind`, acervo exclusivo
-(o cofre absorve relíquias do inventário; fila `pending` persistida), visibilidade por slot/categoria e modo de
-conflito, cinco teclas de habilidade, migração automática dos saves da 4.17.1; o contador de derrotas saiu do Core.
-Handoff `docs/handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`.
+Eight slots (3 primary + 5 secondary), `equip` eligibility separate from the `kind` classification, exclusive collection
+(the vault absorbs relics from the inventory; persisted `pending` queue), visibility per slot/category and conflict
+mode, five skill keys, automatic migration of 4.17.1 saves; the defeat counter was removed from the Core.
+Handoff `docs/archive/pt/handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`.
 
 ## Dimension Rifter — Phase 1: Core Foundation & Arcane GUI
 
-### Novo
-- **Dimension Rifter** (`respectcraft:dimension_rifter`): bancada 1×1×2 com o modelo GeckoLib entregue (glowmask
-  emissiva), virada para o jogador, duas metades validadas, um único block entity, um drop, sem metade órfã; nove
-  animações (`dormant`, `idle`, `interact`, `scanning`, `access_granted`, `access_denied`, `rift_opening`,
-  `rift_active`, `rift_closing`) sincronizadas pelo estado do block entity (recarga de chunk e quem entra depois).
-- **Tela própria** (clique direito; fora do menu K) com o *Arcane Dimensional UI Asset Kit V1*: Navigation, Discovery,
-  Journal e Authorization; layouts padrão 384×240 e compacto 320×240, folhas animadas com quadros fixos de movimento
-  reduzido, teclado/foco/rolagem/dicas/narrador, sem shaders.
-- **Destinos em dados** (`data/<ns>/rifter_destination/`) com provedores (datapack, assinaturas procedurais), códigos
-  normalizados e validados no servidor (procedurais `PRC-XXXX-XXXX` com dígito verificador), requisitos extensíveis
-  (item, tag, conquista, missão, relíquia, chefe reservado, all/any) e consumo transacional (`never`/`on_unlock`/
-  `on_travel`) só depois do teleporte confirmado.
-- **Diário por jogador** (`respectcraft:rifter_journal`: descoberto, desbloqueado, visitado, favorito, ponto de retorno,
-  varreduras), copiado na morte.
-- **Viagem segura**: preparação assíncrona (ticket + `getChunkNow`, tempo limite), chegada segura sem colocar blocos,
-  cancelamento em logout/morte/distância/quebra/servidor parando sem consumir nada; **Return** e **Dimensional Key**
-  (âncora de retorno de 5 s).
-- Destinos iniciais: Overworld, The Nether (1 pérola, consumida uma vez), Inverted Realm (`VRTX-7Q2M`, chave), Time Warp
-  (`W4RP-ECH5`, só registrado: a viagem continua pelo relógio) e dois de desenvolvimento (`DEVX-CA7B`, `DENY-TEST`).
-- `/respectcraft rifter` (`anim`, `check`, `codes`, `resolve`, `verify`, `journal`), `RifterSelfTest`, verificações no
-  teste de fumaça, `tools/rifter/import_assets.py --check` no CI, config `respectcraft-rifter-server.toml`.
-- Limite de apresentação `RifterPresentationEvent` (efeitos do Calamidade na Phase 6) e destino `worldforge` (só aponta
-  para dimensões já instaladas). Guia `docs/DIMENSION_RIFTER.md`, roadmap `docs/DIMENSION_RIFTER_ROADMAP.md`.
+### New
+- **Dimension Rifter** (`respectcraft:dimension_rifter`): 1×1×2 workbench with the delivered GeckoLib model (emissive
+  glowmask), facing the player, two validated halves, a single block entity, one drop, no orphan half; nine
+  animations (`dormant`, `idle`, `interact`, `scanning`, `access_granted`, `access_denied`, `rift_opening`,
+  `rift_active`, `rift_closing`) synced through the block entity's state (chunk reload and late joiners).
+- **Its own screen** (right-click; outside the K menu) with the *Arcane Dimensional UI Asset Kit V1*: Navigation, Discovery,
+  Journal and Authorization; default 384×240 and compact 320×240 layouts, animated sheets with fixed reduced-motion
+  frames, keyboard/focus/scrolling/tooltips/narrator, no shaders.
+- **Destinations in data** (`data/<ns>/rifter_destination/`) with providers (datapack, procedural signatures), codes
+  normalized and validated on the server (procedural `PRC-XXXX-XXXX` with a check digit), extensible requirements
+  (item, tag, advancement, quest, relic, reserved boss, all/any) and transactional consumption (`never`/`on_unlock`/
+  `on_travel`) only after the teleport is confirmed.
+- **Per-player journal** (`respectcraft:rifter_journal`: discovered, unlocked, visited, favourite, return point,
+  scans), copied on death.
+- **Safe travel**: asynchronous preparation (ticket + `getChunkNow`, timeout), safe arrival without placing blocks,
+  cancellation on logout/death/distance/break/server stopping without consuming anything; **Return** and **Dimensional Key**
+  (5 s return anchor).
+- Initial destinations: Overworld, The Nether (1 pearl, consumed once), Inverted Realm (`VRTX-7Q2M`, key), Time Warp
+  (`W4RP-ECH5`, recorded only: travel still goes through the clock) and two development ones (`DEVX-CA7B`, `DENY-TEST`).
+- `/respectcraft rifter` (`anim`, `check`, `codes`, `resolve`, `verify`, `journal`), `RifterSelfTest`, checks in the
+  smoke test, `tools/rifter/import_assets.py --check` in CI, config `respectcraft-rifter-server.toml`.
+- `RifterPresentationEvent` presentation boundary (Calamidade effects in Phase 6) and `worldforge` destination (only points
+  to dimensions that are already installed). Guide `docs/DIMENSION_RIFTER.md`, roadmap `docs/DIMENSION_RIFTER_ROADMAP.md`.
 
-## Etapa 4.17.1 — Arcane UI (sem mudança de versão)
+## Stage 4.17.1 — Arcane UI (no version change)
 
-Camada visual sobre a Etapa 4.17 (desenvolvida como "4.18"; a 4.18.0 mecânica — Relic Equipment Expansion — veio
-depois, na seção acima).
+Visual layer over Stage 4.17 (developed as "4.18"; the mechanical 4.18.0 — Relic Equipment Expansion — came
+later, in the section above).
 
-### Novo
-- **Arcane UI Asset Kit V1** integrado ao menu K: o kit original fica em `ui_kits/arcane_v1/source/`;
-  `tools/arcane/import_kit.py` gera 141 texturas de jogo e o catálogo `assets/respectcraft/arcane/catalog.json`
-  (`--check` no CI).
-- Seis **famílias de tema** em dados (`assets/respectcraft/arcane/themes/`), uma por seção ou uma para tudo; pacotes de
-  recursos podem acrescentar famílias.
-- Página **Arcane** no Display: liga/desliga as texturas, escolhe a família (Auto = por seção), intensidade dos
-  ornamentos e prévia ao vivo.
-- **Seção Relics refeita**: vitrine à esquerda no mundo e à direita na tela; encaixes do kit com estados (vazio, hover,
-  selecionado, bloqueado, equipado) e animação ao equipar; prateleira das favoritas; **busca por texto** (nome, id,
-  raridade, `#dígitos` da origem; no mundo abre uma captura de texto como o chat, sem pausar); vitrine com painel,
-  círculo ritual, pedestal/plataforma; botões de ação e ícone; abas; **cartões de habilidade** com estado sincronizado
-  (bloqueada, adormecida, recarga, ligada, pronta); barra de XP do tema com fluxo quando o XP muda.
-- Toques por seção: nós da árvore Skills em encaixes do kit, barra do Ancient Codex nas missões, recompensa da Bounty
-  num encaixe, ícones do kit em Alerts e Body & Status, energia do tema na gema do Element, pedestal sob o holograma do
-  Character; atmosfera, brasão e cantos ilustrados em todas as placas.
-- Campo opcional `icon` nas habilidades de relíquia (só visual).
-- `ArcaneSelfTest` no `/respectcraft selftest`: nine-slice, faixas, estados, dados do jar (tamanho de cada PNG, temas,
-  contraste), recursos ausentes, layout, busca, cartões, separação cliente/servidor.
+### New
+- **Arcane UI Asset Kit V1** integrated into the K menu: the original kit stays in `ui_kits/arcane_v1/source/`;
+  `tools/arcane/import_kit.py` generates 141 game textures and the catalogue `assets/respectcraft/arcane/catalog.json`
+  (`--check` in CI).
+- Six **theme families** in data (`assets/respectcraft/arcane/themes/`), one per section or one for everything; resource
+  packs can add families.
+- **Arcane** page in Display: turns the textures on/off, picks the family (Auto = per section), ornament intensity
+  and live preview.
+- **Relics section redone**: showcase on the left in the world and on the right on the screen; kit slots with states (empty, hover,
+  selected, locked, equipped) and an equip animation; favourites shelf; **text search** (name, id,
+  rarity, `#digits` of the origin; in the world it opens a text capture like the chat, without pausing); showcase with panel,
+  ritual circle, pedestal/platform; action buttons and icon; tabs; **skill cards** with synced state
+  (locked, dormant, cooldown, on, ready); theme XP bar with a flow when XP changes.
+- Per-section touches: Skills tree nodes in kit slots, Ancient Codex bar in quests, Bounty reward
+  in a slot, kit icons in Alerts and Body & Status, theme energy in the Element gem, pedestal under the
+  Character hologram; atmosphere, crest and illustrated corners on all panels.
+- Optional `icon` field on relic skills (visual only).
+- `ArcaneSelfTest` in `/respectcraft selftest`: nine-slice, bands, states, jar data (size of each PNG, themes,
+  contrast), missing resources, layout, search, cards, client/server separation.
 
-### Limitações
-- Arcane Forge: só componentes (não há sistema de forja/fusão no mod).
-- Overview só recebe as camadas da placa (atmosfera, brasão, cantos).
-- Encaixes e botões do kit iguais em todas as famílias; abas do Display encurtadas em GUI 3.
-- Não validado no cliente real: peças de Quests/Bounty com dados, fluxo da barra de XP, cliques no modo cursor (Alt)
-  do WORLD, movimento reduzido e alto contraste (só `SelfTest`/código). Detalhes no handoff 4.17.1.
+### Limitations
+- Arcane Forge: components only (there is no forging/fusion system in the mod).
+- Overview only gets the panel layers (atmosphere, crest, corners).
+- Kit slots and buttons are the same in all families; Display tabs shortened at GUI 3.
+- Not validated on a real client: Quests/Bounty pieces with data, XP bar flow, cursor-mode (Alt) clicks
+  in WORLD, reduced motion and high contrast (only `SelfTest`/code). Details in the 4.17.1 handoff.

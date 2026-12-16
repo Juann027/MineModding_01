@@ -1,32 +1,32 @@
-# strawberry — estados visuais sugeridos
+# strawberry — suggested visual states
 
-Complementa `strawberry.binding.json`. O schema oficial só declara partes (nome, bones, `default_visible`, `detachable`); combinações e exclusões mútuas abaixo são convenção para quem escreve as cenas. Sintaxe de timeline do contrato: `rig:hide:<parte>;rig:show:<parte>;rig:reset` (o estado anterior volta ao fim da cena).
+Complements `strawberry.binding.json`. The official schema only declares parts (name, bones, `default_visible`, `detachable`); the combinations and mutual exclusions below are a convention for whoever writes the scenes. Contract timeline syntax: `rig:hide:<part>;rig:show:<part>;rig:reset` (the previous state comes back at the end of the scene).
 
-## Visibilidade padrão
-- Visíveis: `shell` (head_shell, torso_shell), `face_normal`, `leaves`, `stem`, `top`, `earrings`.
-- Ocultas: `core` (torso_core), `eyes_wide`, `eyes_closed`, `brows_panic`, `mouth_open`, `mouth_scream`, `damage_head`, `damage_torso`.
+## Default visibility
+- Visible: `shell` (head_shell, torso_shell), `face_normal`, `leaves`, `stem`, `top`, `earrings`.
+- Hidden: `core` (torso_core), `eyes_wide`, `eyes_closed`, `brows_panic`, `mouth_open`, `mouth_scream`, `damage_head`, `damage_torso`.
 
-## Expressões (sempre ocultar `face_normal` antes, e mostrar um olho + sobrancelha + boca)
-| Estado | Timeline |
+## Expressions (always hide `face_normal` first, then show one eye + brow + mouth)
+| State | Timeline |
 |---|---|
-| Arrogante (padrão) | `rig:reset` |
-| Choque | `rig:hide:face_normal;rig:show:eyes_wide;rig:show:brows_panic;rig:show:mouth_open;` |
-| Grito | `rig:hide:face_normal;rig:show:eyes_wide;rig:show:brows_panic;rig:show:mouth_scream;` |
-| Espremida | `rig:hide:face_normal;rig:show:eyes_closed;rig:show:brows_panic;rig:show:mouth_scream;` |
+| Arrogant (default) | `rig:reset` |
+| Shock | `rig:hide:face_normal;rig:show:eyes_wide;rig:show:brows_panic;rig:show:mouth_open;` |
+| Scream | `rig:hide:face_normal;rig:show:eyes_wide;rig:show:brows_panic;rig:show:mouth_scream;` |
+| Squeezed | `rig:hide:face_normal;rig:show:eyes_closed;rig:show:brows_panic;rig:show:mouth_scream;` |
 
-Exclusões mútuas: `eyes_wide` × `eyes_closed`; `mouth_open` × `mouth_scream`. As variantes ocupam o mesmo lugar do rosto normal; mostrar uma delas sem ocultar `face_normal` causa sobreposição. A placa `face` (pele do rosto) não faz parte de nenhuma parte e fica sempre visível; as variantes se apoiam nela.
+Mutual exclusions: `eyes_wide` × `eyes_closed`; `mouth_open` × `mouth_scream`. The variants occupy the same place as the normal face; showing one of them without hiding `face_normal` causes overlap. The `face` plate (the face's skin) does not belong to any part and is always visible; the variants rest on it.
 
-## Dano e casca
-| Estado | Timeline |
+## Damage and shell
+| State | Timeline |
 |---|---|
-| Rachada | `rig:show:damage_head;rig:show:damage_torso;` (com a casca visível; as rachaduras ficam sobre a casca) |
-| Descascada | `rig:hide:shell;rig:show:core;` (esconde casca da cabeça **e** do torso; a polpa da cabeça já é o interior de `head`) |
-| Descascada + sem top | acrescente `rig:hide:top;` para expor o peito |
-| Descascada + rachada | `rig:hide:shell;rig:show:core;rig:show:damage_torso;` (a rachadura do torso fica na altura do abdome, visível na polpa) |
+| Cracked | `rig:show:damage_head;rig:show:damage_torso;` (with the shell visible; the cracks sit on top of the shell) |
+| Peeled | `rig:hide:shell;rig:show:core;` (hides the shell of the head **and** the torso; the head's flesh is already the interior of `head`) |
+| Peeled + no top | add `rig:hide:top;` to expose the chest |
+| Peeled + cracked | `rig:hide:shell;rig:show:core;rig:show:damage_torso;` (the torso crack sits at abdomen height, visible on the flesh) |
 
-Limite do schema: `shell` é uma parte única, então não dá para descascar só o torso ou só a cabeça sem uma parte nova no manifesto da família.
+Schema limit: `shell` is a single part, so you cannot peel only the torso or only the head without a new part in the family manifest.
 
-## Observações
-- Sockets: nenhum override. Todos os marcadores seguem exatamente o contrato (pivô do bone + deslocamento) e continuam sobre a geometria.
-- Não declarado de propósito: `alignment` (distância da cena é decisão de integração) e `animation_file`/`clip_overrides` (não há animações próprias).
-- Validação definitiva: durante a integração ao RespectCraft (o validador do kit não está disponível no Blockbench).
+## Notes
+- Sockets: no overrides. All markers follow the contract exactly (bone pivot + offset) and stay on top of the geometry.
+- Deliberately not declared: `alignment` (the scene distance is an integration decision) and `animation_file`/`clip_overrides` (there are no own animations).
+- Final validation: during integration into RespectCraft (the kit's validator is not available in Blockbench).
