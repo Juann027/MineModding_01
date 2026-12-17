@@ -112,6 +112,9 @@ final class HoloStyle {
             case BOUNTY -> new Theme(HoloSilhouette.Kind.WARRANT, sigil, 0.84F, 0.78F, 1.00F, 1.5F, motto);
             case QUESTS -> new Theme(HoloSilhouette.Kind.CHART, sigil, 0.80F, 0.58F, 1.00F, 1.2F, motto);
             case RELICS -> new Theme(HoloSilhouette.Kind.RELIQUARY, sigil, 0.50F, 0.55F, 1.10F, -0.6F, motto);
+            // Roadmap item 4: no sigil of its own yet (tools/holo/make_sigils.py); reuses the Bounty Hunt sigil.
+            case FINISHERS -> new Theme(HoloSilhouette.Kind.WARRANT, RespectCraft.id("textures/gui/holo/sigil_bounty.png"),
+                    0.82F, 0.70F, 1.00F, -1.0F, motto);
         };
     }
 

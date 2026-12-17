@@ -136,7 +136,7 @@ final class HoloMenu {
         this.carousel = section.ordinal();
         this.views = new HoloView[]{new OverviewView(this), new CharacterView(this), new BodyView(this),
                 new ElementView(this), new SkillsView(this), new NoticesView(this), new BountyView(this),
-                new QuestsView(this), new RelicsView(this)};
+                new QuestsView(this), new RelicsView(this), new FinishersView(this)};
         for (Section s : Section.values()) {
             plates[s.ordinal()] = new HoloPanel("plate_" + s.id, true);
             chips[s.ordinal()] = new HoloPanel("chip_" + s.id, true);

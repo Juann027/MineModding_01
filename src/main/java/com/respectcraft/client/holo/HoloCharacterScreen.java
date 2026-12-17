@@ -53,7 +53,9 @@ public final class HoloCharacterScreen extends RespectScreen {
         /** Quest Engine: missoes descobertas. */
         QUESTS("quests", "mountain", HoloStyle.VERDIGRIS, false),
         /** Relic Framework: reliquias (tres encaixes, cofre de colecao, vitrine por copia). */
-        RELICS("relics", "relic", HoloStyle.GOLD, false);
+        RELICS("relics", "relic", HoloStyle.GOLD, false),
+        /** Roadmap item 4: finisher selection mode and preset (last, so keys 1-9 keep their sections). */
+        FINISHERS("finishers", "swords", HoloStyle.RED, false);
 
         final String id;
         final ResourceLocation icon;
