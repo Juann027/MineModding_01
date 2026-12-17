@@ -29,8 +29,8 @@ import org.lwjgl.glfw.GLFW;
 public final class FinisherChoiceScreen extends RespectScreen {
     /** Ticks before Execute works (a click or key meant for the fight must not pick a finisher). */
     static final int ARM_TICKS = 6;
-    private static final int CARD_W = 148, CARD_H = 76, SPACING = 104;
-    private static final float SIDE_SCALE = 0.72F;
+    private static final int CARD_W = 176, CARD_H = 84, SPACING = 104;
+    private static final float SIDE_SCALE = 0.62F;
 
     private final FinisherLoadoutNetworking.Offer offer;
     private final List<String> options;
@@ -193,7 +193,7 @@ public final class FinisherChoiceScreen extends RespectScreen {
             }
         }
         g.disableScissor();
-        g.drawCenteredString(font, (index + 1) + " / " + options.size(), cx, cy + 44, Ui.MUTED);
+        g.drawCenteredString(font, (index + 1) + " / " + options.size(), cx, cy + CARD_H / 2 + 4, Ui.MUTED);
         float left01 = remaining / (float) Math.max(1, offer.ticks());
         Ui.bar(g, left + 12, top + panelHeight - 34, panelWidth - 24, 3, left01, left01 < 0.3F ? Ui.RED : Ui.GOLD);
     }

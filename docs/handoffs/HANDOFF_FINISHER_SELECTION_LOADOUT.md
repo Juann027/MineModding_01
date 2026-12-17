@@ -89,5 +89,6 @@ stay in the list (shown as "Not in the catalog", ignored by the pick); nothing i
 - Preset size 4 and 10 s to choose are development values.
 - The section reuses the Bounty Hunt sigil; a sigil of its own belongs in `tools/holo/make_sigils.py`.
 - The tenth section has no number key in the fallback screen (keys 1–9 keep their sections).
-- No previews (animation thumbnails) on the carousel; names and optional `finisher.<ns>.<path>.desc` text only.
+- No previews (animation thumbnails) on the carousel; names and the `finisher.<ns>.<path>.desc` text only (the four
+  common finishers have one in English and Portuguese; a finisher without it shows only its name).
 - Stage number not decided.
