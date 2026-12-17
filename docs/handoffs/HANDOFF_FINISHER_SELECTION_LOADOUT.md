@@ -1,7 +1,9 @@
 # Handoff — Finisher Selection & Loadout (roadmap item 4)
 
 Status: implemented on `claude/gifted-fermi-5e02tq`, **stacked on Stage 4.19** (PR #77, which is stacked on #75). No
-stage number yet (the owner decides it), no release, nothing merged. Real-client checks still to do (section 6).
+stage number yet (the owner decides it), no release, nothing merged. GitHub CI (build, generated-data checks, dedicated
+server smoke test with the self-test and `loadout probe`) is green on `db8caea`. Real-client checks still to do
+(section 6).
 
 ## 1. What it does
 
@@ -69,7 +71,11 @@ stay in the list (shown as "Not in the catalog", ignored by the pick); nothing i
   left to the normal draw, Manual: preset first, wrong token
   ignored, id not offered closes the offer, valid answer = invite bound to the choice, repeated answer changes nothing,
   expiry.
-- Local Gradle could not run in this cloud session (Maven Central answered 429); validation is GitHub CI.
+- Local Gradle could not run in this cloud session (Maven Central answered 429); validation is GitHub CI. The pure rules
+  and the pure half of `FinisherLoadoutSelfTest` were also compiled and run on their own with `javac` (a copy of
+  `FinisherLoadout` without the codec), which is how the one self-test bug below was reproduced and checked.
+- Test pitfall found on the way: a fresh `java.util.Random(seed)` per draw with small consecutive seeds gives the same
+  first `nextInt(2)` every time (power-of-two bounds read the high bit). Reachability checks draw from one generator.
 
 ## 6. Manual validation (needs two real clients; not done)
 
