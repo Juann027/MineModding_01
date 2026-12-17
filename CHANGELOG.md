@@ -3,6 +3,18 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Unreleased — Finisher Selection & Loadout (roadmap item 4, stacked on Stage 4.19, no release)
+
+- Each player picks how their finisher is chosen against another player: Random (the old pick, default), Preset (up to
+  four finishers; random when none fits the target) or Manual (a carousel before the invite; the game does not pause).
+- The loadout only chooses inside what the selection policy, the 4.19 unlock gate, skills, Element and rigs already
+  allow. Mobs, NPC pools and bosses keep the server's choice; NPC-exclusive finishers never enter a preset.
+- Manual answers are checked on the server (one per offer, 10 s, offered and still allowed), bound to the invite and
+  checked again at accept.
+- K menu section 10 "Finishers" (mode, preset, status per finisher); `/respectcraft loadout` commands; attachment
+  `respectcraft:finisher_loadout` (kept on death); self-test and a dedicated-server probe in the smoke test.
+- Handoff `HANDOFF_FINISHER_SELECTION_LOADOUT.md`. Stage number and the open decisions (handoff section 7) are the owner's.
+
 ## Unreleased — Stage 4.19: Unlock & Progression Framework (stacked on PR #75, no release)
 
 - Data-driven unlockables in `data/<ns>/unlockable/` (category, target, requirements, `dev_only`), validated as a whole

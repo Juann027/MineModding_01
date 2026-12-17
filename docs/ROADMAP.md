@@ -104,6 +104,11 @@ cinco finalizações exclusivas (pool próprio). Próximos (não implementar sem
 
 ## 4. Finisher Selection & Loadout
 
+**Status (branch `claude/gifted-fermi-5e02tq`, stacked on Stage 4.19, no stage number yet):** Random, Preset (up to 4)
+and Manual (carousel before the invite, server re-checks the answer) implemented for finishers against players, with the
+K-menu section "Finishers". Handoff `HANDOFF_FINISHER_SELECTION_LOADOUT.md`. Not yet: previews on the carousel,
+real-client validation.
+
 Três modos: **Random** (o sorteio de hoje entre elegíveis e desbloqueadas), **Preset** (equipar antes pelo menu
 holográfico) e **Manual** (ao finalizar, carrossel/slides holográfico para escolher). Considerar previews, nome e
 descrição, raridade, requisitos, compatibilidade com o alvo, bloqueadas × desbloqueadas, exclusivas de chefes e de
