@@ -82,7 +82,8 @@ public final class FinisherTestMechanic {
     private static final String ANIMATION_KEY = "test_hold";
 
     private record Pair(UUID attacker, UUID victim) {}
-    private record Invite(UUID attacker, long until) {}
+    /** Roadmap item 4: {@code finisher} = the attacker's Manual choice bound to this invite (null = picked at accept). */
+    private record Invite(UUID attacker, long until, net.minecraft.resources.ResourceLocation finisher) {}
     private record Incapacitated(Vec3 anchor, long until, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {}
 
     private static final class Session {
@@ -190,26 +191,82 @@ public final class FinisherTestMechanic {
     }
 
     private static void invite(ServerPlayer attacker, ServerPlayer victim) {
+        if (!inviteAllowed(attacker, victim)) return;
+        FinisherDef chosen = null;
+        // Roadmap item 4 (Finisher Selection & Loadout): in Manual mode the attacker chooses BEFORE the invite. The
+        // server keeps the offer (never saved) and re-checks the answer; choosing pauses nothing and protects no one.
+        if (com.respectcraft.finisher.loadout.FinisherLoadoutService.mode(attacker)
+                == com.respectcraft.finisher.loadout.FinisherLoadout.Mode.MANUAL) {
+            var decision = com.respectcraft.finisher.loadout.FinisherLoadoutService.manual(attacker, victim);
+            switch (decision.kind()) {
+                case NONE -> {
+                    message(attacker, "None of your finishers can execute " + name(victim) + ".");
+                    return;
+                }
+                case ASK -> {
+                    com.respectcraft.finisher.loadout.FinisherLoadoutService.offer(attacker, victim, decision.options());
+                    message(attacker, "Choose a finisher for " + name(victim) + " ("
+                            + com.respectcraft.finisher.loadout.FinisherLoadoutRules.CHOICE_TICKS / 20 + "s).");
+                    return;
+                }
+                case PICK -> chosen = decision.pick();
+            }
+        }
+        sendInvite(attacker, victim, chosen);
+    }
+
+    /**
+     * Roadmap item 4: the attacker's Manual answer, already checked by {@code FinisherLoadoutService.choice} (offered,
+     * in time, still allowed). The fight went on while choosing, so every invite condition is checked again here.
+     */
+    public static void inviteChosen(ServerPlayer attacker, ServerPlayer victim, FinisherDef chosen) {
+        if (!attacker.isAlive() || attacker.isSpectator() || !victim.isAlive() || victim.isSpectator() || victim.isCreative()
+                || attacker.level() != victim.level() || attacker.distanceToSqr(victim) > RANGE_SQUARED) {
+            message(attacker, "The finisher can no longer start (distance or target state).");
+            return;
+        }
+        if (!FinisherRules.isVulnerable(victim.getHealth(), victim.getMaxHealth())) {
+            message(attacker, "The player must be below 25% health.");
+            return;
+        }
+        if (!inviteAllowed(attacker, victim)) return;
+        sendInvite(attacker, victim, chosen);
+    }
+
+    private static boolean inviteAllowed(ServerPlayer attacker, ServerPlayer victim) {
         if (!available(attacker, victim)) {
             message(attacker, "Finisher unavailable (cooldown, active session or distance).");
-            return;
+            return false;
         }
         if (!victim.canHarmPlayer(attacker)) {
             // Etapa 4.10.1: a finalizacao termina com dano real; sem PvP (servidor ou times), nem convida.
             message(attacker, "PvP is not allowed between you and " + name(victim) + " (server PvP setting or team rules).");
-            return;
+            return false;
         }
-        long now = victim.level().getGameTime();
         Invite old = PENDING.get(victim.getUUID());
-        if (old != null && now < old.until()) {
+        if (old != null && victim.level().getGameTime() < old.until()) {
             message(attacker, "That player already has an invite.");
-            return;
+            return false;
         }
-        PENDING.put(victim.getUUID(), new Invite(attacker.getUUID(), now + FinisherRules.INVITE_TICKS));
+        return true;
+    }
+
+    private static void sendInvite(ServerPlayer attacker, ServerPlayer victim, FinisherDef chosen) {
+        long now = victim.level().getGameTime();
+        PENDING.put(victim.getUUID(), new Invite(attacker.getUUID(), now + FinisherRules.INVITE_TICKS, chosen == null ? null : chosen.id()));
         message(attacker, "COMBAT finisher invite sent. Waiting for consent.");
         message(victim, attacker.getGameProfile().getName() + " requested a non-explicit test finisher. "
                 + "/respectcraft test finisher accept or /respectcraft test finisher deny (15s). "
                 + "To cancel during the action: /stopitstopnow or Shift.");
+    }
+
+    /**
+     * Roadmap item 4 (diagnostics/probe): the invite waiting for this victim — null when there is none, "" when the
+     * finisher is picked at accept, otherwise the id of the attacker's Manual choice.
+     */
+    public static String pendingInvite(UUID victim) {
+        Invite invite = PENDING.get(victim);
+        return invite == null ? null : invite.finisher() == null ? "" : invite.finisher().toString();
     }
 
     public static int accept(ServerPlayer victim) {
@@ -219,8 +276,12 @@ public final class FinisherTestMechanic {
             return 0;
         }
         ServerPlayer attacker = victim.server.getPlayerList().getPlayer(invite.attacker());
+        // Roadmap item 4: a Manual choice bound to the invite is checked again now (unlocks, skills, Element, rigs).
+        FinisherDef chosen = invite.finisher() == null ? null : Finishers.get(invite.finisher());
         StartResult result = attacker == null ? StartResult.refused("The finisher can no longer start.")
-                : start(attacker, victim, null, false);
+                : invite.finisher() != null && !com.respectcraft.finisher.loadout.FinisherLoadoutService.stillAllowed(attacker, victim, chosen)
+                ? StartResult.refused("The chosen finisher can no longer execute " + name(victim) + ".")
+                : start(attacker, victim, chosen, false);
         if (!result.started()) {
             message(victim, result.message());
             if (attacker != null) message(attacker, result.message());
@@ -419,7 +480,13 @@ public final class FinisherTestMechanic {
         // Etapa 4.10.1: a finalizacao e escolhida ANTES das travas, entre as que podem executar este alvo (chefe sem
         // exclusiva liberada = nenhuma), e a regra de alvos/PvP recusa antes de qualquer palco, animacao ou trava.
         FinisherDef finisher = chosen != null ? chosen : attacker instanceof ServerPlayer player
-                ? Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
+                // Roadmap item 4: Preset mode against a PLAYER victim picks inside the preset (Random when none fits).
+                ? com.respectcraft.finisher.loadout.FinisherLoadoutService.applies(target)
+                        && com.respectcraft.finisher.loadout.FinisherLoadoutService.mode(player)
+                        == com.respectcraft.finisher.loadout.FinisherLoadout.Mode.PRESET
+                ? com.respectcraft.finisher.loadout.FinisherLoadoutService.pickPreset(player, target,
+                        com.respectcraft.profile.BirthRoulette.newRandom()).orElse(null)
+                : Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
                         skill -> ProfileService.get(player).hasSkill(skill.toString()),
                         ProfileService.get(player)::hasElement,
                         preferredFinisherOf(player),

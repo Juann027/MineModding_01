@@ -157,5 +157,19 @@ public final class ModAttachments {
                     () -> AttachmentType.builder(com.respectcraft.unlock.rules.UnlockLedger::new)
                             .serialize(com.respectcraft.unlock.UnlockData.CODEC).copyOnDeath().build());
 
+    /**
+     * Finisher Selection &amp; Loadout (roadmap item 4): mode (random/preset/manual) and preset ids, kept on death. Field
+     * names {@code mode} and {@code preset} are persistent.
+     */
+    public static final Supplier<AttachmentType<com.respectcraft.finisher.loadout.FinisherLoadout>> FINISHER_LOADOUT =
+            ATTACHMENT_TYPES.register("finisher_loadout",
+                    () -> AttachmentType.builder(() -> com.respectcraft.finisher.loadout.FinisherLoadout.DEFAULT)
+                            .serialize(com.respectcraft.finisher.loadout.FinisherLoadout.CODEC).copyOnDeath().build());
+
+    /** Open Manual offer and request limiter of the finisher loadout (transient: never saved). */
+    public static final Supplier<AttachmentType<com.respectcraft.finisher.loadout.FinisherLoadoutService.Session>> FINISHER_CHOICE =
+            ATTACHMENT_TYPES.register("finisher_choice",
+                    () -> AttachmentType.builder(com.respectcraft.finisher.loadout.FinisherLoadoutService.Session::new).build());
+
     private ModAttachments() {}
 }

@@ -53,6 +53,7 @@ public final class SelfTest {
             StatusSelfTest.run(f);
             skills(f);
             finishers(f);
+            FinisherLoadoutSelfTest.run(f);
             codecs(f);
             sequences(f);
             defeats(f);

@@ -303,12 +303,10 @@ public final class Finishers {
                                                 Predicate<FinisherDef> unlocked) {
         // Etapa 4.13.3: a politica por categoria de vitima (PLAYER/BOSS/MOB, pools de NPC) mora em FinisherSelection;
         // por cima dela, o Element exigido pelas finalizacoes elementais (4.16) e a preferida do jogador.
-        List<FinisherDef> options = new ArrayList<>();
+        List<FinisherDef> options = options(catalog, victimKind, victimType, hasSkill, hasElement, supported, unlocked);
         int total = 0;
-        for (FinisherDef def : FinisherSelection.candidates(catalog, victimKind, victimType, hasSkill, supported, unlocked)) {
-            if (def.isElemental() && !hasElement.test(def.requiredElement())) continue;
+        for (FinisherDef def : options) {
             if (preferredFinisherId != null && preferredFinisherId.equals(def.id())) return Optional.of(def);
-            options.add(def);
             total += def.weight();
         }
         if (options.isEmpty()) return Optional.empty();
@@ -318,6 +316,24 @@ public final class Finishers {
             if (roll < 0) return Optional.of(def);
         }
         return Optional.of(options.get(0));
+    }
+
+    /**
+     * Finisher Selection &amp; Loadout (roadmap item 4): every finisher this executor may use against this target, in
+     * catalog order — the selection policy ({@link FinisherSelection}, unlock gate included) plus the Element of
+     * elemental finishers. The same list {@link #pickFor} draws from; the loadout ({@code finisher.loadout}) only chooses
+     * inside it.
+     */
+    public static List<FinisherDef> options(Collection<FinisherDef> catalog, FinisherParticipants.Kind victimKind,
+                                            ResourceLocation victimType, Predicate<ResourceLocation> hasSkill,
+                                            Predicate<String> hasElement, Predicate<FinisherDef> supported,
+                                            Predicate<FinisherDef> unlocked) {
+        List<FinisherDef> out = new ArrayList<>();
+        for (FinisherDef def : FinisherSelection.candidates(catalog, victimKind, victimType, hasSkill, supported, unlocked)) {
+            if (def.isElemental() && !hasElement.test(def.requiredElement())) continue;
+            out.add(def);
+        }
+        return out;
     }
 
     /** Inicia o catalogo (comuns acima + pools de NPC, Etapa 4.13.3). Chamado no construtor do mod. */

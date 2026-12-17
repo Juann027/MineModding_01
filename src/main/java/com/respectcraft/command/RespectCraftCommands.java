@@ -146,6 +146,8 @@ public final class RespectCraftCommands {
                 .then(com.respectcraft.relic.forge.ForgeCommands.node())
                 // Stage 4.19: Unlock & Progression Framework (catalog, admin grants, integration probe).
                 .then(com.respectcraft.unlock.UnlockCommands.node())
+                // Roadmap item 4: Finisher Selection & Loadout (own loadout; probe for the smoke test).
+                .then(com.respectcraft.finisher.loadout.FinisherLoadoutCommands.node())
                 // Dimension Rifter (Phase 1): preview, catalog check, codes, journal, placement check.
                 .then(com.respectcraft.rifter.RifterCommands.node()));
     }
