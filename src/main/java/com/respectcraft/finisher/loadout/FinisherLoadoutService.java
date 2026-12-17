@@ -166,7 +166,10 @@ public final class FinisherLoadoutService {
         return FinisherParticipants.kindOf(target) == FinisherParticipants.Kind.PLAYER;
     }
 
-    /** Preset pick against a player victim (falls back to Random among the allowed ones); empty = nothing allowed. */
+    /**
+     * Preset pick against a player victim, only among the preset entries allowed now. Empty = nothing in the preset fits
+     * (or nothing is allowed at all): the start then runs the normal draw, so the fallback is exactly Random mode.
+     */
     public static Optional<FinisherDef> pickPreset(ServerPlayer attacker, LivingEntity target, RandomGenerator random) {
         FinisherLoadoutRules.Decision<FinisherDef> d = FinisherLoadoutRules.decide(get(attacker).withMode(FinisherLoadout.Mode.PRESET),
                 candidates(attacker, target), def -> def.id().toString(), FinisherDef::weight, random);

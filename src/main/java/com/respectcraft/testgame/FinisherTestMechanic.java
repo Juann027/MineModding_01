@@ -210,6 +210,7 @@ public final class FinisherTestMechanic {
                     return;
                 }
                 case PICK -> chosen = decision.pick();
+                case RANDOM -> { } // not used by Manual; the invite would then use the normal draw at accept
             }
         }
         sendInvite(attacker, victim, chosen);
@@ -479,23 +480,30 @@ public final class FinisherTestMechanic {
         }
         // Etapa 4.10.1: a finalizacao e escolhida ANTES das travas, entre as que podem executar este alvo (chefe sem
         // exclusiva liberada = nenhuma), e a regra de alvos/PvP recusa antes de qualquer palco, animacao ou trava.
-        FinisherDef finisher = chosen != null ? chosen : attacker instanceof ServerPlayer player
-                // Roadmap item 4: Preset mode against a PLAYER victim picks inside the preset (Random when none fits).
-                ? com.respectcraft.finisher.loadout.FinisherLoadoutService.applies(target)
-                        && com.respectcraft.finisher.loadout.FinisherLoadoutService.mode(player)
-                        == com.respectcraft.finisher.loadout.FinisherLoadout.Mode.PRESET
-                ? com.respectcraft.finisher.loadout.FinisherLoadoutService.pickPreset(player, target,
-                        com.respectcraft.profile.BirthRoulette.newRandom()).orElse(null)
-                : Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
+        FinisherDef finisher = chosen;
+        if (finisher == null && attacker instanceof ServerPlayer player) {
+            java.util.random.RandomGenerator random = com.respectcraft.profile.BirthRoulette.newRandom();
+            // Roadmap item 4: Preset mode against a PLAYER victim picks inside the preset; nothing there that fits = the
+            // normal draw below (exactly Random mode, the Element's preferred finisher included).
+            if (com.respectcraft.finisher.loadout.FinisherLoadoutService.applies(target)
+                    && com.respectcraft.finisher.loadout.FinisherLoadoutService.mode(player)
+                    == com.respectcraft.finisher.loadout.FinisherLoadout.Mode.PRESET) {
+                finisher = com.respectcraft.finisher.loadout.FinisherLoadoutService.pickPreset(player, target, random).orElse(null);
+            }
+            if (finisher == null) {
+                finisher = Finishers.pickFor(Finishers.all(), FinisherParticipants.kindOf(target), FinisherParticipants.typeId(target),
                         skill -> ProfileService.get(player).hasSkill(skill.toString()),
                         ProfileService.get(player)::hasElement,
                         preferredFinisherOf(player),
-                        com.respectcraft.profile.BirthRoulette.newRandom(),
+                        random,
                         // Etapa 4.12: so sorteia o que os rigs dos dois lados suportam (requisitos, clips).
                         def -> FinisherEligibility.evaluate(def, attacker, target).eligible(),
                         // Stage 4.19: locked common finishers are never picked for a player without the unlock.
-                        com.respectcraft.unlock.UnlockService.finisherGate(player)).orElse(null)
-                : Finishers.TAKEDOWN;
+                        com.respectcraft.unlock.UnlockService.finisherGate(player)).orElse(null);
+            }
+        } else if (finisher == null) {
+            finisher = Finishers.TAKEDOWN;
+        }
         StartResult refused = eligibility(attacker, target, finisher);
         if (refused != null) return refused;
         if (force ? !stageable(attacker, target) : !available(attacker, target)) {

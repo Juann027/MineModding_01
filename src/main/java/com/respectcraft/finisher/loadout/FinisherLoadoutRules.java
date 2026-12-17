@@ -21,17 +21,24 @@ public final class FinisherLoadoutRules {
     /** Most options one Manual offer carries. */
     public static final int MAX_OPTIONS = 12;
 
-    public enum Kind { PICK, ASK, NONE }
+    /**
+     * {@code PICK}: use this finisher. {@code ASK}: Manual with two or more options. {@code RANDOM}: the loadout does not
+     * choose, the caller runs the normal draw ({@code Finishers.pickFor}, the Element's preferred finisher included), so
+     * Random mode and a Preset with nothing allowed in it are exactly the draw of before. {@code NONE}: nothing allowed.
+     */
+    public enum Kind { PICK, ASK, RANDOM, NONE }
 
     /** Where a pick came from (logs, messages and the self-test). */
     public enum Source { RANDOM, PRESET, PRESET_FALLBACK, MANUAL_SINGLE, MANUAL }
 
     /**
      * Outcome of {@link #decide}: a finisher to use now ({@code PICK}), options for the attacker ({@code ASK}, Manual
-     * with two or more), or nothing allowed ({@code NONE}, refuse before touching the world).
+     * with two or more), the normal draw ({@code RANDOM}) or nothing allowed ({@code NONE}, refuse before touching the
+     * world).
      */
     public record Decision<T>(Kind kind, T pick, List<T> options, Source source) {
         static <T> Decision<T> none() { return new Decision<>(Kind.NONE, null, List.of(), null); }
+        static <T> Decision<T> random(Source source) { return new Decision<>(Kind.RANDOM, null, List.of(), source); }
         static <T> Decision<T> pick(T def, Source source) { return new Decision<>(Kind.PICK, def, List.of(), source); }
         static <T> Decision<T> ask(List<T> options) { return new Decision<>(Kind.ASK, null, List.copyOf(options), Source.MANUAL); }
     }
@@ -41,10 +48,10 @@ public final class FinisherLoadoutRules {
         if (candidates == null || candidates.isEmpty()) return Decision.none();
         FinisherLoadout l = loadout == null ? FinisherLoadout.DEFAULT : loadout;
         return switch (l.mode()) {
-            case RANDOM -> Decision.pick(weighted(candidates, weight, random), Source.RANDOM);
+            case RANDOM -> Decision.random(Source.RANDOM);
             case PRESET -> {
                 List<T> chosen = inPreset(l, candidates, id);
-                yield chosen.isEmpty() ? Decision.pick(weighted(candidates, weight, random), Source.PRESET_FALLBACK)
+                yield chosen.isEmpty() ? Decision.random(Source.PRESET_FALLBACK)
                         : Decision.pick(weighted(chosen, weight, random), Source.PRESET);
             }
             case MANUAL -> {

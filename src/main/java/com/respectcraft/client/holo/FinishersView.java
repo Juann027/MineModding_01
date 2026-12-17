@@ -21,9 +21,20 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class FinishersView extends HoloView {
     FinishersView(HoloMenu menu) { super(menu, HoloCharacterScreen.Section.FINISHERS); }
 
+    // the statuses depend on unlocks, skills and the Element: when one of those changes while the section is shown, the
+    // server is asked again (once per change, never per frame)
+    private int unlockRevision = -1;
+    private long profileRevision = -1;
+
     @Override
     void onEnter() {
         super.onEnter();
+        refresh();
+    }
+
+    private void refresh() {
+        unlockRevision = com.respectcraft.network.UnlockClientCache.revision();
+        profileRevision = com.respectcraft.network.ProfileClientCache.revision();
         send(FinisherLoadoutNetworking.ACTION_REFRESH, 0, "");
     }
 
@@ -33,6 +44,10 @@ final class FinishersView extends HoloView {
 
     @Override
     float body(HoloCanvas c, float w, float viewportHeight, float since) {
+        if (unlockRevision != com.respectcraft.network.UnlockClientCache.revision()
+                || profileRevision != com.respectcraft.network.ProfileClientCache.revision()) {
+            refresh();
+        }
         float x = 10F, iw = w - 20F, y = 3F;
         int stage = 1;
         FinisherLoadout.Mode mode = FinisherLoadoutClientCache.mode();
@@ -87,9 +102,13 @@ final class FinishersView extends HoloView {
             if (in) c.rhombus(x + 7F, y + rowH / 2F, 2.5F, 3.5F, Ui.alpha(accent(), 0.95F), 0);
             String name = FinisherChoiceClient.name(e.id()).getString();
             float bw2 = 44F;
-            c.text(Ui.fit(c.font, name, (int) (iw - bw2 - 90F)), x + 14F, y + 4F, in ? c.text() : c.muted(), true);
-            c.text(Ui.fit(c.font, statusLabel(e.status()), (int) (iw - bw2 - 20F)), x + 14F, y + 13F, Ui.alpha(col, 0.95F), false);
-            boolean canAdd = e.status() == FinisherLoadoutNetworking.STATUS_AVAILABLE && preset.size() < FinisherLoadout.MAX_PRESET;
+            // text column: from the marker to the button, with a small gap (the tooltip has the whole name)
+            int textW = (int) (iw - bw2 - 26F);
+            c.text(Ui.fit(c.font, name, textW), x + 14F, y + 4F, in ? c.text() : c.muted(), true);
+            c.text(Ui.fit(c.font, statusLabel(e.status()), textW), x + 14F, y + 13F, Ui.alpha(col, 0.95F), false);
+            // Same rule as the server (FinisherLoadoutRules.toggle): any loadout finisher may wait in the preset; the
+            // pick only ever uses the ones allowed at that moment. Ids the catalog lost can only be removed.
+            boolean canAdd = e.status() >= 0 && preset.size() < FinisherLoadout.MAX_PRESET;
             c.button("finishers.toggle." + e.id(), tr(in ? "gui.respectcraft.holo.finishers.remove" : "gui.respectcraft.holo.finishers.add"),
                     x + iw - bw2 - 4F, y + 4F, bw2, 14F, null, in ? HoloStyle.RED : HoloStyle.GREEN, in || canAdd, false, "", () -> {
                         send(FinisherLoadoutNetworking.ACTION_TOGGLE, 0, e.id());
@@ -101,6 +120,9 @@ final class FinishersView extends HoloView {
                 tip.add(Component.literal(e.id()).withStyle(ChatFormatting.DARK_GRAY));
                 Component desc = FinisherChoiceClient.description(e.id());
                 if (!desc.getString().isEmpty()) tip.add(desc.copy().withStyle(ChatFormatting.GRAY));
+                if (e.status() > FinisherLoadoutNetworking.STATUS_AVAILABLE) {
+                    tip.add(Component.translatable("gui.respectcraft.holo.finishers.later").withStyle(ChatFormatting.DARK_AQUA));
+                }
                 c.tooltip(tip);
             }
             y += rowH + 3F;

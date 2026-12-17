@@ -156,6 +156,7 @@
   "finisher_loadout.respectcraft.choice.expired": "O tempo da escolha acabou.",
   "finisher_loadout.respectcraft.choice.gone": "O alvo não está mais aqui.",
   "finisher_loadout.respectcraft.choice.unavailable": "Essa finalização não pode mais ser usada contra esse alvo.",
+  "finisher_loadout.respectcraft.choice.waiting": "Escolha de finalização pronta: feche esta tela para escolher.",
   "gui.respectcraft.finisher_choice.title": "Escolha a finalização: %s",
   "gui.respectcraft.finisher_choice.execute": "Executar",
   "gui.respectcraft.finisher_choice.preset": "No seu preset",
@@ -177,6 +178,7 @@
   "gui.respectcraft.holo.finishers.status.locked": "Bloqueada",
   "gui.respectcraft.holo.finishers.status.skill": "Precisa da habilidade",
   "gui.respectcraft.holo.finishers.status.element": "Precisa do Element",
+  "gui.respectcraft.holo.finishers.later": "Ela pode esperar no seu preset: entra em uso quando ficar disponível.",
   "gui.respectcraft.holo.finishers.missing": "Fora do catálogo (ignorada)",
   "gui.respectcraft.holo.finishers.empty": "Nenhuma finalização pode entrar num loadout ainda."
 }

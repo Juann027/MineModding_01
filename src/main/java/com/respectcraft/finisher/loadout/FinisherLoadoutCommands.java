@@ -231,8 +231,8 @@ public final class FinisherLoadoutCommands {
         FinisherLoadoutService.clearPreset(a);
         a.setData(ModAttachments.FINISHER_LOADOUT, FinisherLoadoutService.get(a).withPreset(List.of("other:gone")));
         boolean fallback = true;
-        for (long seed = 0; seed < 64; seed++) fallback &= candidates.contains(FinisherLoadoutService.pickPreset(a, b, new Random(seed)).orElse(null));
-        check(fallback, "preset without an allowed entry falls back to random among the allowed", problems, checks);
+        for (long seed = 0; seed < 64; seed++) fallback &= FinisherLoadoutService.pickPreset(a, b, new Random(seed)).isEmpty();
+        check(fallback, "preset without an allowed entry leaves the pick to the normal draw", problems, checks);
 
         // 5) Manual: offer, wrong token, id not offered, valid answer bound to the invite, repeated answer, expiry
         a.setData(ModAttachments.FINISHER_LOADOUT, new FinisherLoadout(FinisherLoadout.Mode.MANUAL, List.of(wanted.id().toString())));

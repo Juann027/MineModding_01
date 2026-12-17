@@ -76,6 +76,8 @@ public final class RespectCraftClient {
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onClientTick);
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onTimedEvent);
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onComputeFov);
+        // Roadmap item 4: a Manual finisher offer that arrived with another screen open waits for it to close.
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.client.finisher.FinisherChoiceClient::onClientTick);
         modBus.addListener(RespectCraftClient::registerGuiLayers);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             CharacterAppearanceClientCache.clear();

@@ -10,7 +10,7 @@ A player chooses **how** their finisher is selected when the victim is **another
 | Mode | When the finisher is decided | Rule |
 |---|---|---|
 | **Random** (default) | at accept, as before | exactly the pick from before this stage (`Finishers.pickFor`, elemental preference included) |
-| **Preset** | at accept | weighted pick among the preset entries that can execute this target; none fits = Random among the allowed ones |
+| **Preset** | at accept | weighted pick among the preset entries that can execute this target; none fits = the Random draw itself (same `pickFor`, elemental preference included) |
 | **Manual** | before the invite | a carousel on the attacker's screen; the answer is checked on the server and bound to the invite |
 
 The loadout never widens what is allowed. It only chooses inside the list the permanent policy already gives
@@ -23,14 +23,14 @@ finishers can never enter a preset (`FinisherSelection.pvpLoadoutAllowed`).
 | Piece | File | Role |
 |---|---|---|
 | Data | `finisher.loadout.FinisherLoadout` | record `mode` + `preset` (≤ 4 ids), Codec; unknown mode = random |
-| Pure rules | `finisher.loadout.FinisherLoadoutRules` | `decide` (PICK/ASK/NONE + source), preset order, Manual options (preset first, ≤ 12), weighted pick, `acceptChoice`, expiry, `toggle`, `sanitize` |
+| Pure rules | `finisher.loadout.FinisherLoadoutRules` | `decide` (PICK/ASK/RANDOM/NONE + source; RANDOM = "run the normal draw", so Random is never re-implemented), preset order, Manual options (preset first, ≤ 12), weighted pick, `acceptChoice`, expiry, `toggle`, `sanitize` |
 | Owner | `finisher.loadout.FinisherLoadoutService` | editing, sync, `candidates(attacker, target)` (same checks as the start), `pickPreset`, `manual`, `offer`, `choice`, `stillAllowed` |
 | Hook | `testgame.FinisherTestMechanic` | `invite` (Manual asks first), `inviteChosen` (re-checks distance, health ≤ 25 %, cooldowns, PvP/teams), `Invite.finisher`, `accept` (re-checks the bound choice), `start` (Preset against players), `pendingInvite` (probe) |
 | Shared list | `finisher.Finishers.options` | what `pickFor` draws from (also used by the loadout) |
 | Attachments | `registry.ModAttachments` | `respectcraft:finisher_loadout` (saved, copied on death); `respectcraft:finisher_choice` (transient: open offer + limiter) |
 | Network | `network.FinisherLoadoutNetworking` (`"1"`) + `FinisherLoadoutClientCache` | `Sync` (mode, preset, status per loadout finisher), `Request` (refresh/mode/toggle/clear), `Offer`, `Choice` |
-| Client | `client.finisher.FinisherChoiceScreen`, `FinisherChoiceClient` | non-pausing carousel (←/→, A/D, wheel; Enter/Space executes; Esc cancels; timer bar; closes on expiry) |
-| K menu | `client.holo.FinishersView` (section 10 `FINISHERS`) | mode buttons, scope note, preset with Add/Remove, status per finisher; refresh on enter |
+| Client | `client.finisher.FinisherChoiceScreen`, `FinisherChoiceClient` | non-pausing carousel over a light veil (←/→ or the player's own strafe keys, wheel, click on a side card; Enter or Execute; Esc cancels; timer bar; closes on expiry). Combat input never answers: keys held when it opens are ignored until released and Execute is armed after 6 ticks. Another open screen (chat, inventory, container) is never replaced: the offer waits and opens when it closes, with the time left |
+| K menu | `client.holo.FinishersView` (section 10 `FINISHERS`) | mode buttons, scope note, preset with Add/Remove, status per finisher; refresh on enter and when unlocks or the profile change |
 | Commands | `finisher.loadout.FinisherLoadoutCommands` | `/respectcraft loadout [mode <m>|preset <id>|clear|choose <id|cancel>]`; permission 2: `show <player>`, `probe` |
 | Tests | `selftest.FinisherLoadoutSelfTest`, `loadout probe` | pure rules in `/respectcraft selftest`; fake players on the dedicated server (smoke test) |
 
@@ -65,7 +65,8 @@ stay in the list (shown as "Not in the catalog", ignored by the pick); nothing i
 - `/respectcraft loadout probe` (smoke test, fake players, run **before** the 4.19 unlock batch so its "stats" lines are
   untouched): default mode, codec round trip and odd input, preset editing (unknown, NPC exclusive, full, clear), unlock
   gate with the 4.19 dev fixtures (locked = never a candidate and listed as locked; the probe then grants the locks to its
-  own fake attacker and clears them after), Preset pick over 64 seeds and its fallback, Manual: preset first, wrong token
+  own fake attacker and clears them after), Preset pick over 64 seeds and, with nothing allowed in the preset, the pick
+  left to the normal draw, Manual: preset first, wrong token
   ignored, id not offered closes the offer, valid answer = invite bound to the choice, repeated answer changes nothing,
   expiry.
 - Local Gradle could not run in this cloud session (Maven Central answered 429); validation is GitHub CI.
@@ -73,7 +74,8 @@ stay in the list (shown as "Not in the catalog", ignored by the pick); nothing i
 ## 6. Manual validation (needs two real clients; not done)
 
 1. K → section X "Finishers": the three modes switch and show their rule; Add/Remove fill the preset to 4; "Clear".
-   With the 4.19 dev fixtures on, the three common finishers show "Locked" and cannot be added.
+   With the 4.19 dev fixtures on, the three common finishers show "Locked"; they can still wait in the preset (same rule
+   as the server and the command) and the pick ignores them until they are unlocked.
 2. Preset with only Leg sweep: finish the second player (accept the invite): always Leg sweep.
 3. Manual: shift + right-click the second player at low health: the carousel opens (game keeps running), pick one,
    the invite goes out; accept: that finisher plays. Esc = no invite; wait 10 s = "expired".

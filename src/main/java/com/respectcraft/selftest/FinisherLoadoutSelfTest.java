@@ -37,24 +37,24 @@ final class FinisherLoadoutSelfTest {
                     "no candidate = none (" + m.id() + ")");
         }
 
-        // RANDOM: always a candidate; every candidate reachable
-        List<String> seen = new ArrayList<>();
-        for (long seed = 0; seed < 400; seed++) {
-            Decision<String> d = FinisherLoadoutRules.decide(FinisherLoadout.DEFAULT, cands, ID, W, new Random(seed));
-            check(f, d.kind() == Kind.PICK && cands.contains(d.pick()) && d.source() == Source.RANDOM, "random picks a candidate");
-            if (!seen.contains(d.pick())) seen.add(d.pick());
-        }
-        check(f, seen.size() == cands.size(), "random reaches every candidate");
+        // RANDOM: the loadout does not choose; the caller runs the normal draw (the same pickFor as before)
+        Decision<String> random = FinisherLoadoutRules.decide(FinisherLoadout.DEFAULT, cands, ID, W, null);
+        check(f, random.kind() == Kind.RANDOM && random.pick() == null && random.source() == Source.RANDOM, "random = the normal draw");
 
-        // PRESET: only preset entries that are candidates; unknown entries ignored; none fits = random fallback
+        // PRESET: only preset entries that are candidates (every one reachable); unknown entries ignored; none fits =
+        // the normal draw
         FinisherLoadout preset = new FinisherLoadout(FinisherLoadout.Mode.PRESET, List.of("zz", "d", "b"));
+        List<String> seen = new ArrayList<>();
         for (long seed = 0; seed < 200; seed++) {
             Decision<String> d = FinisherLoadoutRules.decide(preset, cands, ID, W, new Random(seed));
-            check(f, d.source() == Source.PRESET && (d.pick().equals("d") || d.pick().equals("b")), "preset stays inside the preset");
+            check(f, d.kind() == Kind.PICK && d.source() == Source.PRESET && (d.pick().equals("d") || d.pick().equals("b")),
+                    "preset stays inside the preset");
+            if (d.pick() != null && !seen.contains(d.pick())) seen.add(d.pick());
         }
+        check(f, seen.size() == 2, "preset reaches every allowed entry");
         FinisherLoadout stale = new FinisherLoadout(FinisherLoadout.Mode.PRESET, List.of("zz", "yy"));
         Decision<String> fb = FinisherLoadoutRules.decide(stale, cands, ID, W, new Random(3));
-        check(f, fb.kind() == Kind.PICK && fb.source() == Source.PRESET_FALLBACK && cands.contains(fb.pick()), "preset fallback to random");
+        check(f, fb.kind() == Kind.RANDOM && fb.source() == Source.PRESET_FALLBACK, "preset with nothing allowed = the normal draw");
         check(f, FinisherLoadoutRules.inPreset(preset, cands, ID).equals(List.of("d", "b")), "preset order kept");
 
         // weights: zero/negative weights count as 1, heavier entries win more often
