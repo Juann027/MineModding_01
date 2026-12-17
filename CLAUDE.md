@@ -286,8 +286,10 @@ sistema em que vai mexer; veja o fim deste arquivo).
 - **Finisher Selection & Loadout (roadmap item 4, stacked on 4.19, no stage number yet):** só contra vítima
   **jogador** (política permanente da 4.13.3; mobs, pools de NPC e chefes continuam com o sorteio do servidor). O loadout
   só escolhe **dentro** de `Finishers.options` (= o que `pickFor` sorteia: `FinisherSelection` + trava da 4.19 + skill +
-  Element + rigs); nunca amplia. Random = o sorteio de antes, sem mudança. Preset sorteia entre as do preset que servem
-  (nenhuma = Random). Manual pergunta **antes** do convite (tela que não pausa nem protege ninguém); o servidor aceita uma
+  Element + rigs); nunca amplia. Random = o sorteio de antes, sem mudança (as regras devolvem `Kind.RANDOM` e o
+  `start` chama o próprio `pickFor`, com a preferida do Element; nunca reimplemente o sorteio). Preset sorteia entre as do
+  preset que servem (nenhuma = esse mesmo Random). Manual pergunta **antes** do convite (tela que não pausa nem protege
+  ninguém, nunca substitui outra tela aberta, ignora teclas seguradas na abertura); o servidor aceita uma
   resposta por oferta (token, prazo de 200 ticks, id oferecido **e** ainda permitido), confere o convite de novo
   (`inviteChosen`) e o `accept` revalida a escolha ligada ao convite. Ids do preset fora do catálogo ficam (ignorados).
 - **Arcane Forge (Etapa 4.18.2, bancada física):** bloco 1×2 `respectcraft:arcane_forge` (padrão da Rifter, sem

@@ -25,9 +25,9 @@ public record FinisherLoadout(Mode mode, List<String> preset) {
     public static final FinisherLoadout DEFAULT = new FinisherLoadout(Mode.RANDOM, List.of());
 
     public enum Mode {
-        /** Server weighted pick among every allowed finisher (the behaviour before this stage). */
+        /** The server's own draw ({@code Finishers.pickFor}, the Element's preferred finisher included): as before. */
         RANDOM,
-        /** Weighted pick among the preset entries that can execute this target; none = Random. */
+        /** Weighted pick among the preset entries that can execute this target; none = that same Random draw. */
         PRESET,
         /** The attacker chooses on a holographic carousel before the invite goes out; the server re-checks the choice. */
         MANUAL;

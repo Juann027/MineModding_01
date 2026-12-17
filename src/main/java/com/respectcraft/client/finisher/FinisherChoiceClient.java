@@ -39,7 +39,8 @@ public final class FinisherChoiceClient {
         if (waiting == null) return;
         Minecraft mc = Minecraft.getInstance();
         int left = waiting.ticks() - ++waited;
-        if (mc.player == null || left <= 0) {
+        // dead (the death screen took over) or out of time: the choice is gone, it never pops up after a respawn
+        if (mc.player == null || !mc.player.isAlive() || left <= 0) {
             waiting = null;
             return;
         }

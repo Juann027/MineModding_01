@@ -45,8 +45,11 @@ final class FinisherLoadoutSelfTest {
         // the normal draw
         FinisherLoadout preset = new FinisherLoadout(FinisherLoadout.Mode.PRESET, List.of("zz", "d", "b"));
         List<String> seen = new ArrayList<>();
-        for (long seed = 0; seed < 200; seed++) {
-            Decision<String> d = FinisherLoadoutRules.decide(preset, cands, ID, W, new Random(seed));
+        // one generator for every draw: the first nextInt(2) of a fresh java.util.Random is the same for small
+        // consecutive seeds, so a new Random(seed) per draw would never reach the second entry
+        Random draws = new Random(20261217L);
+        for (int i = 0; i < 200; i++) {
+            Decision<String> d = FinisherLoadoutRules.decide(preset, cands, ID, W, draws);
             check(f, d.kind() == Kind.PICK && d.source() == Source.PRESET && (d.pick().equals("d") || d.pick().equals("b")),
                     "preset stays inside the preset");
             if (d.pick() != null && !seen.contains(d.pick())) seen.add(d.pick());
