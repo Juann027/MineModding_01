@@ -254,6 +254,10 @@ public final class RespectCraft {
         NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onChangedDimension);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onQuestCompleted);
         NeoForge.EVENT_BUS.addListener(com.respectcraft.unlock.UnlockService::onBossDefeat);
+        // Roadmap item 4: Finisher Selection & Loadout (attachment respectcraft:finisher_loadout, Random/Preset/Manual).
+        modBus.addListener(com.respectcraft.network.FinisherLoadoutNetworking::register);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.finisher.loadout.FinisherLoadoutService::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.respectcraft.finisher.loadout.FinisherLoadoutService::onRespawn);
     }
 
     public static ResourceLocation id(String path) {

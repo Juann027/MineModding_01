@@ -116,6 +116,9 @@ else
   for cmd in "respectcraft relic synergy list" "respectcraft relic synergy validate" "respectcraft relic synergy rules 300" "respectcraft relic synergy sim 4184 50 200" "respectcraft relic synergy probe" "respectcraft relic reward list"; do
     echo "$cmd" >&3; sleep 5
   done
+  # Roadmap item 4 (Finisher Selection & Loadout), before the unlock batch so its "stats" lines stay equal: fake players
+  # check the codec, preset editing, the unlock gate, Preset picks, Manual offers/answers/expiry and the invite binding.
+  echo "respectcraft loadout probe" >&3; sleep 5
   # Stage 4.19: Unlock & Progression Framework, in its own batch. The probe uses fake players and the dev fixtures
   # (quest reward, boss marks, chained unlock, admin grant/revoke, isolation, death copy, codec, sync counts). The two
   # "stats" lines (5 s apart, nothing happening) must match: no sync is sent by itself. "probe save" writes a fake
@@ -401,5 +404,6 @@ else
   echo "Unlock fixtures missing in the repository: fixture checks skipped"
   grep -q 'Unlock probe: skipped' "$log" || fail "unlock probe should be skipped without the fixtures"
 fi
+grep -qE 'Finisher loadout probe: OK \([0-9]+ checks\)' "$log" || { grep 'Finisher loadout probe' "$log" | head -20; fail "finisher loadout probe (codec, preset, unlock gate, preset pick, manual offer/answer/expiry) failed"; }
 [ "$FAILED" = 0 ] && echo "Teste de fumaça do servidor dedicado: OK"
 exit "$FAILED"

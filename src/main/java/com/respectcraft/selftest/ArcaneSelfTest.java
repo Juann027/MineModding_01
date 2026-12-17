@@ -32,7 +32,7 @@ import java.util.Map;
 final class ArcaneSelfTest {
     private ArcaneSelfTest() {}
 
-    static final List<String> SECTIONS = List.of("overview", "character", "body", "element", "skills", "alerts", "bounty", "quests", "relics");
+    static final List<String> SECTIONS = List.of("overview", "character", "body", "element", "skills", "alerts", "bounty", "quests", "relics", "finishers");
 
     static void run(List<String> f) {
         nineSlice(f);

@@ -124,6 +124,9 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
 - **Unlock & Progression (Stage 4.19):** package `unlock` (pure rules in `unlock.rules`, data `data/<ns>/unlockable/`,
   attachment `respectcraft:unlocks`, `UnlockService` is the single owner). Finishers are the first consumer; no gameplay
   unlockables are shipped. Guide `docs/UNLOCK_GUIDE.md`, handoff `docs/handoffs/HANDOFF_STAGE4_19_UNLOCK_PROGRESSION.md`.
+- **Finisher Selection & Loadout (roadmap item 4, stacked on 4.19):** package `finisher.loadout` (`FinisherLoadoutService`
+  is the single owner; attachment `respectcraft:finisher_loadout`). Random/Preset/Manual only against player victims.
+  Handoff `docs/handoffs/HANDOFF_FINISHER_SELECTION_LOADOUT.md`.
 - **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
   `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
   `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só

@@ -86,6 +86,7 @@ sistema em que vai mexer; veja o fim deste arquivo).
 | `selftest` | `SelfTest` (+ `RigSelfTest`, `QuestSelfTest`, `RelicSelfTest`, `ArcaneForgeSelfTest`, `ArcaneSelfTest`, `RifterSelfTest`): regras puras, rodado por `/respectcraft selftest` (teste de fumaça). |
 | `biome`, `npc` | Só `LEIA-ME.md`: sem código (biomas são dados desde a 4.9). |
 | `unlock`, `unlock.rules` | **Unlock & Progression Framework** (Stage 4.19). Pure rules `unlock.rules` (only `java.*`, tested by `tools/unlock/run.sh` in CI): `UnlockRequirement`/`Unlockable`/`UnlockLedger`/`UnlockCatalog`/`UnlockRules`/`UnlockRulesCheck`. Data `data/<ns>/unlockable/` read by `Unlockables`; `UnlockService` is the single owner (grants, revokes, evaluation, events, sync); attachment `respectcraft:unlocks`; config `UnlockConfig`; commands `UnlockCommands` (`/respectcraft unlock`). Network `network.UnlockNetworking` + `UnlockClientCache`. Guide `docs/UNLOCK_GUIDE.md`. |
+| `finisher.loadout`, `client.finisher`, `client.holo.FinishersView` | **Finisher Selection & Loadout** (roadmap item 4, stacked on 4.19): `FinisherLoadout` (mode `random`/`preset`/`manual` + preset ≤ 4, attachment `respectcraft:finisher_loadout`), pure `FinisherLoadoutRules` (in the `SelfTest`), single owner `FinisherLoadoutService` (editing, sync, candidates, Preset pick, Manual offer/answer; transient `respectcraft:finisher_choice`), `FinisherLoadoutCommands` (`/respectcraft loadout`, `probe` in the smoke). Rede `network.FinisherLoadoutNetworking` + `FinisherLoadoutClientCache`; carrossel `client.finisher.FinisherChoiceScreen`; seção 10 do menu K `FinishersView`. Handoff `docs/handoffs/HANDOFF_FINISHER_SELECTION_LOADOUT.md`. |
 | `relic.synergy`, `relic.RelicSynergies`, `relic.RelicRewards` | **Relic Synergies** (Etapa 4.18.4). Motor **puro** `relic.synergy` (só `java.*`, testado por `tools/relic_synergy/run.sh` no CI): `SynergyDefinition`/`SynergyCondition`/`MemberSelector`/`SynergyEffect`/`StackingRule`/`SynergyLimits`/`SynergyCatalog`/`SynergyCache`/`SynergyEngine`. Dados `data/<ns>/relic_synergy/` lidos por `RelicSynergies` (condições de relíquia viram folhas externas); recompensas `data/<ns>/relic_reward/` por `RelicRewards` + `RelicAcquisition.grant`. Comandos `RelicSynergyCommands`; testes no jogo `selftest.RelicSynergySelfTest` + `relic synergy probe`. Guia `docs/RELIC_SYNERGY_GUIDE.md`. |
 
 ## Regras importantes
@@ -282,6 +283,15 @@ sistema em que vai mexer; veja o fim deste arquivo).
   unlockables are shipped: locking content, sources and balance are Juan's. Fixtures `respectcraft:dev/lock_*` are
   `dev_only` and off by default (`[unlocks] dev_fixtures`); no game logic knows their ids. Grants are idempotent and
   permanent (admin revoke only). Handoff `HANDOFF_STAGE4_19_UNLOCK_PROGRESSION.md`.
+- **Finisher Selection & Loadout (roadmap item 4, stacked on 4.19, no stage number yet):** só contra vítima
+  **jogador** (política permanente da 4.13.3; mobs, pools de NPC e chefes continuam com o sorteio do servidor). O loadout
+  só escolhe **dentro** de `Finishers.options` (= o que `pickFor` sorteia: `FinisherSelection` + trava da 4.19 + skill +
+  Element + rigs); nunca amplia. Random = o sorteio de antes, sem mudança (as regras devolvem `Kind.RANDOM` e o
+  `start` chama o próprio `pickFor`, com a preferida do Element; nunca reimplemente o sorteio). Preset sorteia entre as do
+  preset que servem (nenhuma = esse mesmo Random). Manual pergunta **antes** do convite (tela que não pausa nem protege
+  ninguém, nunca substitui outra tela aberta, ignora teclas seguradas na abertura); o servidor aceita uma
+  resposta por oferta (token, prazo de 200 ticks, id oferecido **e** ainda permitido), confere o convite de novo
+  (`inviteChosen`) e o `accept` revalida a escolha ligada ao convite. Ids do preset fora do catálogo ficam (ignorados).
 - **Arcane Forge (Etapa 4.18.2, bancada física):** bloco 1×2 `respectcraft:arcane_forge` (padrão da Rifter, sem
   acoplamento). O block entity é só **apresentação** (fase `ForgePhase`, `serial`, operador transitório): nunca guarda
   relíquias, progresso nem seleção. Receitas = dados `data/<ns>/arcane_forge/` (`index.json`); nada universal (razão de XP,
@@ -457,9 +467,9 @@ sistema em que vai mexer; veja o fim deste arquivo).
   `AppearanceDraft` e da roleta só em `RouletteSession`/`RouletteMachine` (as telas de reserva usam os mesmos): não
   duplique pedido, `requestId`, erro ou timeout da 4.8.2. Novo giro e Continuar com giro sobrando pedem segundo clique.
   As telas antigas saem na 4.8.5.
-- **Seções do menu K (Etapas 4.11, 4.14.3 e Relic Framework):** nove — Overview, Character, Body & Status, Element,
-  Skills, **Alerts**, **Bounty Hunt**, **Quests** e **Relics** (`HoloCharacterScreen.Section`, ids/ordem fazem parte das
-  teclas 1–9 da tela de reserva). Seção nova = valor no enum + `HoloView` no array de `HoloMenu` (o arco, os chips e as teclas se ajustam ao número de seções; chip
+- **Seções do menu K (Etapas 4.11, 4.14.3 e Relic Framework):** dez — Overview, Character, Body & Status, Element,
+  Skills, **Alerts**, **Bounty Hunt**, **Quests**, **Relics** e **Finishers** (roadmap item 4, a décima, sem tecla numérica)
+  (`HoloCharacterScreen.Section`, ids/ordem fazem parte das teclas 1–9 da tela de reserva). Seção nova = valor no enum + `HoloView` no array de `HoloMenu` (o arco, os chips e as teclas se ajustam ao número de seções; chip
   estreito vira só ícone com a dica). Ponto aceso no chip por `HoloNav.badge`; a fita tem o botão ✉ (não lidos).
 - **Avisos holográficos (Etapa 4.11):** só `notice.HoloNotices` manda aviso (nunca mande o pacote direto) e só
   `notice.NoticeFx` acende farol de aviso no Calamidade (pilar + anel + luz no local, sem `film`/`shake`/câmera;
@@ -580,6 +590,7 @@ compatibilidade com mundos, saves e configs anteriores. A partir dela, estes ids
 | bloco/item/block entity/menu `respectcraft:dimension_rifter` (NBT `format`, `phase`, `phase_start`, `hold`, `serial`, `preview`; ordinal de `RifterPhase`), item `respectcraft:dimensional_key`, attachment `respectcraft:rifter_journal` (campos `format`, `entries`, `return_point`, `scans` e de cada entrada `discovered_at`, `unlocked_at`, `first_visit_at`, `last_visit_at`, `visits`, `favorite`, `note`), ids de destino (`respectcraft:overworld`, `the_nether`, `inverted_realm`, `time_warp`, `dev/*`, `procedural/<código>`) e seus códigos | registries, chunks e jogador (Dimension Rifter Phase 1); o attachment `respectcraft:rifter_session` não é salvo |
 | nível/tipo de dimensão `respectcraft:rift_experimental`, bioma `respectcraft:rift_void`, codecs de gerador/fonte de biomas `respectcraft:rift`, SavedData `respectcraft_rift_profiles` (campos `format`, `profiles` (`profile`, `region`, `created`), `touched` e os do Codec de `GenerationProfile`: `version`, `seed`, `origin`, `archetype`, `materials`, `properties`, `biomes`, `blocks`, `provider`, `fingerprint`, `preset`), ids `respectcraft:rift/<código RFT>`, campos `resonances` e `coded_at` do diário (formato 2), ids de materiais/arquétipos/famílias (`respectcraft:<id>`) gravados nos perfis | pasta do mundo, chunks, SavedData e jogador (Dimension Rifter Phase 2) |
 | attachment `respectcraft:unlocks` (fields `grants` with `id`/`source`/`time`, `marks`; mark prefixes `boss_defeat/`, `boss_execution/`; sources `requirements`, `quest:<id>`, `admin`), data directory `unlockable` (JSON fields), quest reward `unlock`, config `respectcraft-unlocks-server.toml` (`[unlocks] dev_fixtures`), packet `respectcraft:unlock_sync`, fixture ids `respectcraft:dev/lock_*` | player / data / config (Stage 4.19) |
+| attachment `respectcraft:finisher_loadout` (fields `mode` = `random`/`preset`/`manual`, `preset`), payloads `respectcraft:finisher_loadout_sync`/`finisher_loadout_request`/`finisher_choice_offer`/`finisher_choice` | jogador (roadmap item 4); `respectcraft:finisher_choice` não é salvo |
 | diretórios de dados `relic_synergy` e `relic_reward` (campos dos JSON), campo `tags` das relíquias, condição de relíquia `synergy`, recompensas de missão `relic`/`relic_pool`, seção `synergy` da config, prefixo de modificador `respectcraft:relic/synergy/`, pacote `respectcraft:synergy_dev`, pool `respectcraft:synergy_dev`, ids `respectcraft:dev/synergy/*` e `respectcraft:dev/*` de sinergia/recompensa | dados / config (Etapa 4.18.4); nada novo é salvo no jogador |
 | dimensão `respectcraft:inverted_realm`, bioma `respectcraft:twisted_wilds`, `WoodType`/`BlockSetType` e `Boat.Type` `respectcraft:twisted` (enum `RESPECTCRAFT_TWISTED`) | pasta do mundo, chunks e NBT de barcos (Etapa 4.9) |
 
