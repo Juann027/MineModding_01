@@ -75,7 +75,6 @@ public final class RespectCraftClient {
         // Finisher Engine: camera dinamica, tremor e FOV dos participantes.
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onClientTick);
         NeoForge.EVENT_BUS.addListener(CinematicCamera::onTimedEvent);
-        NeoForge.EVENT_BUS.addListener(CinematicCamera::onComputeFov);
         modBus.addListener(RespectCraftClient::registerGuiLayers);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             CharacterAppearanceClientCache.clear();
@@ -103,8 +102,7 @@ public final class RespectCraftClient {
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         // Etapa 4.16.1: o orbe da Emocao (acima da hotbar) e o painel Body & Status ao lado do inventario sairam; o
         // HUD e o inventario sao os vanilla. O estado mecanico do personagem fica na secao Body & Status do menu K.
-        event.registerAboveAll(RespectCraft.id("cinematic_letterbox"),
-                (graphics, deltaTracker) -> CinematicCamera.renderLetterbox(graphics, deltaTracker.getGameTimeDeltaPartialTick(false)));
+        // As faixas de cinema das finalizacoes sao do Calamidade (ActionDirector) desde a 0.22.0.
     }
 
     private static void registerPlayerLayers(EntityRenderersEvent.AddLayers event) {
