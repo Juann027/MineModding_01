@@ -2,6 +2,10 @@ name: Build
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,6 +51,25 @@ jobs:
           python3 tools/relic/make_relic_assets.py --check
           python3 tools/relic/import_pack.py relic_packs/experimental --check
           python3 tools/arcane/import_kit.py --check
+
+      # Calamidade 0.22.0 ainda sem release: o jar vem do artefato do CI do Calamidade (run fixado aqui) e vai para libs/;
+      # a tarefa baixarCalamidade confere o SHA-256 de gradle.properties e nao baixa de novo. Quando sair o release,
+      # apague estes dois passos (o build volta ao endereco do release).
+      - name: Calamidade 0.22.0 (artefato do CI do Calamidade)
+        uses: actions/download-artifact@v4
+        with:
+          repository: Juann027/Calamidade_Awakening-Mod-1.21.1
+          run-id: '50434609545'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: calamidade-0.22.0-*
+          merge-multiple: true
+          path: calamidade-ci
+
+      - name: Calamidade para libs/
+        run: |
+          mkdir -p libs
+          cp calamidade-ci/calamidade_awakening-0.22.0.jar libs/
+          sha256sum libs/calamidade_awakening-0.22.0.jar
 
       - name: Build with Gradle
         run: ./gradlew build
