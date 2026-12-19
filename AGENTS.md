@@ -6,8 +6,9 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   comando único `/respectcraft` (ramos `anim`, `test`, `realm`, `warp`, `relic`, `rifter`…), configs `respectcraft-*-server.toml`. O nome antigo só fica em
   handoffs históricos; não o reintroduza nem como alias. Mundos anteriores à 4.7.1 não são compatíveis.
 - **Stack:** Minecraft 1.21.1, NeoForge 21.1.x (só APIs 21.1), Java 21, GeckoLib 4.9.3, SmartBrainLib 1.16.11 (sem uso no código desde a 4.9.1),
-  Rimulib 1.3.0 (Etapa 4.8; CurseMaven, não embutido; `mc1211.client.api` só em `client`), Calamidade_Awakening 0.16.9
-  (Etapa 4.10; aceita `[0.16.9,0.17.0)`; obrigatório, jar fixado por commit (`calamidade_url`) em `libs/` com SHA-256, não embutido; `api.v1.client` só em `client`).
+  Rimulib 1.3.0 (Etapa 4.8; CurseMaven, não embutido; `mc1211.client.api` só em `client`), Calamidade_Awakening 0.22.0
+  (Etapa 4.10; aceita `[0.22.0,0.23.0)`; obrigatório, jar em `libs/` com SHA-256, não embutido; sem release ainda: o CI pega o
+  artefato do CI do Calamidade; `api.v1.client` só em `client`).
   Sem UI Lib/Architectury e sem dependências novas sem pedido.
 - **Comece por** `README.md`, `CLAUDE.md` e só os arquivos do pedido. Não faça auditorias gerais. Handoffs em
   `docs/handoffs/` (índice no `README.md` de lá): leia só o do sistema que a tarefa toca.
@@ -50,7 +51,9 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   de finalização com mob usam zumbis vanilla; o `SelfTest` usa o id fictício `respectcraft:test_rig_mob`.
 - **Efeitos de finalização (Etapa 4.10):** pacote `fx`; `FinisherFx` é o único dono (HERO da cena, golpes e quedas nos
   marcadores, atmosfera de chefe, stop no abort/release no fim). `FinisherDef.fx()` opcional (sem ele, partículas
-  vanilla). Câmera e tremor continuam só da `CinematicCamera` (nada de `film`/`shake` do Calamidade). Shaders e
+  vanilla). Câmera e tremor das cenas: a `CinematicCamera` calcula a pose da `CameraTrack` e entrega ao `ActionDirector`
+  do Calamidade 0.22.0 (prioridade `FINISHER`; ele cuida de terceira pessoa, colisão, tremor, FOV, faixas e devolução);
+  nada de `film`/`post.shake` do Calamidade. Shaders e
   `AddonLayers` só em `client.fx`. Gancho GeckoLib `calamidade:<efeito>` (`GeoFxKeyframes`, servidor) e
   `SkillEffect.VISUAL_FX` são só infraestrutura.
 - **Avisos e caça a recompensa (Etapa 4.11):** `notice.HoloNotices` é o único caminho de um aviso holográfico

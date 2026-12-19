@@ -143,9 +143,9 @@ veja [Estado e limitações](#estado-e-limitações)).
 1. NeoForge **21.1.265 ou mais novo (21.1.x)** para Minecraft 1.21.1, com **Java 21**.
 2. Na pasta `mods`, **cinco jars**: `respectcraft-<versão>.jar`, **GeckoLib 4.9.3** (não a 5), **SmartBrainLib 1.16.11**,
    **Rimulib 1.3.0** para NeoForge ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/rimulib/files/9676532)) e
-   **Calamidade_Awakening 0.16.9** (`calamidade_awakening-0.16.9.jar`; a 0.16.9 não tem release próprio: o jar é o do
-   `dist/` da branch dela, fixado por commit e SHA-256 em `gradle.properties`; aceita `[0.16.9,0.17.0)` — a 0.14 do
-   release v0.14.0 e a 0.17.x **não** carregam).
+   **Calamidade_Awakening 0.22.0** (`calamidade_awakening-0.22.0.jar`; a 0.22.0 ainda não tem release: o jar é o do
+   artefato do CI da branch `dev/action-camera-0.22` do Calamidade, conferido por SHA-256 em `gradle.properties`; aceita
+   `[0.22.0,0.23.0)` — versões anteriores **não** carregam).
 3. Multiplayer: os mesmos cinco jars no servidor dedicado e em cada cliente, com **a mesma versão do Calamidade** nos
    dois lados (o protocolo de rede dele muda entre versões menores).
 

@@ -27,7 +27,7 @@ Rifter**.
 | GeckoLib | 4.9.3 or newer 4.x (not 5) |
 | SmartBrainLib | 1.16.11 or newer |
 | Rimulib | 1.3.0 (CurseForge) |
-| Calamidade_Awakening | 0.16.9 (accepted range `[0.16.9,0.17.0)`) — no GitHub release yet; the pinned jar is `dist/calamidade_awakening-0.16.9.jar` at commit `92010fb` of `Juann027/Calamidade_Awakening-Mod-1.21.1` |
+| Calamidade_Awakening | 0.22.0 (accepted range `[0.22.0,0.23.0)`) — no GitHub release yet; the jar comes from the CI artifact of branch `dev/action-camera-0.22` of `Juann027/Calamidade_Awakening-Mod-1.21.1` |
 
 All of them are required on the server and on clients; none is bundled in the RespectCraft jar.
 

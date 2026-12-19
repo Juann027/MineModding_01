@@ -3,6 +3,15 @@
 Mudanças por etapa a partir da 4.17.1. O histórico anterior está nos handoffs (`docs/handoffs/README.md`) e nas notas de
 release (`.github/release-*`). A versão do mod (`gradle.properties`) só muda quando uma release é pedida.
 
+## Não lançado — Câmera das finalizações no Calamidade 0.22.0 (sem release)
+
+- Calamidade_Awakening 0.22.0 (`[0.22.0,0.23.0)`), ainda sem release: o CI copia o jar do artefato do CI do Calamidade
+  para `libs/`, e o build confere o SHA-256 de `gradle.properties`. Servidor e clientes precisam da mesma versão.
+- A `CinematicCamera` continua calculando a pose da `CameraTrack` pelo relógio da animação, mas quem aplica é o
+  `ActionDirector` do Calamidade (prioridade `FINISHER`): terceira pessoa, colisão com paredes, tremor, pulso de FOV,
+  faixas de cinema e devolução da perspectiva saíram do RespectCraft. Uma finalização ganha de qualquer filme de efeito
+  do Calamidade, e o tremor passa a seguir a opção de efeitos de tela do jogador.
+
 ## Não lançado — Etapa 4.18.2: Arcane Forge (bancada física, sem release)
 
 - Bancada `respectcraft:arcane_forge` (1×1×2, GeckoLib, receita de criação: ouro, ametista, bigorna, obsidiana) com tela
