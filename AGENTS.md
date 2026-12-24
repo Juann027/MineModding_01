@@ -119,8 +119,11 @@ As regras completas estão no [`CLAUDE.md`](CLAUDE.md); este arquivo é o resumo
   `respectcraft:dev/mastery/*`) foi consolidada na `main` pela 4.18.1.1 (criativo sem XP, teto por alvo gravado por cópia,
   `EquippedSync`), sem release: handoff `HANDOFF_STAGE4_18_1_RELIC_MASTERY_PROGRESSION.md` (seção 11).
   A 4.18.2 (Arcane Forge: bancada física 1×2, receitas em dados, prévia determinística, transação num tick com diário,
-  placeholders) está implementada: handoff `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`. As próximas (4.18.3 fusão
-  cinematográfica, 4.18.4 sinergias) são só plano em `docs/RELIC_EVOLUTION_ROADMAP.md`.
+  placeholders) está implementada: handoff `HANDOFF_STAGE4_18_2_ARCANE_FORGE.md`. A 4.18.3 (Cinematic Relic Fusion:
+  perfis de fusão por família em `assets/respectcraft/arcane_forge/fusion_profiles.json`, linha do tempo e coreografia
+  puras em `relic.forge.fusion`, cena no mundo pelo `client.forge.FusionSceneRenderer`, luz do impacto só pelo
+  `fx.ForgeFusionFx`) está implementada: handoff `HANDOFF_STAGE4_18_3_CINEMATIC_RELIC_FUSION.md`. A próxima (4.18.4
+  sinergias) é só plano em `docs/RELIC_EVOLUTION_ROADMAP.md`.
 - **Dimension Rifter (Phase 1):** pacote `rifter` (bloco 1×2 + block entity com a fase da animação, destinos em dados
   `data/<ns>/rifter_destination/`, códigos `DestinationCodes`, requisitos extensíveis `RifterRequirement`, diário
   `respectcraft:rifter_journal`), `RifterService` é o único dono (viagem, varredura, autorização, retorno, consumo só

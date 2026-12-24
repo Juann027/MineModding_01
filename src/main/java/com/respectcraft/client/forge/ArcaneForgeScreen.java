@@ -54,7 +54,7 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
     private long bannerUntil;
     private int lastRelicVersion = -1;
 
-    private RespectButton confirm, clear, close;
+    private RespectButton confirm, clear, close, skip;
     private int colRecipesX, colSlotsX, colCandX, colTop, colBottom, colRecipesW, colSlotsW, colCandW, previewTop;
 
     public ArcaneForgeScreen(ArcaneForgeMenu menu, Inventory inventory, Component title) {
@@ -86,6 +86,10 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
                 Component.translatable("forge.respectcraft.ui.confirm"), b -> pressConfirm()));
         clear = addRenderableWidget(new RespectButton(left + panelWidth - 8 - 60 - 6 - 96 - 6 - 60, by, 60, 18,
                 Component.translatable("forge.respectcraft.ui.clear"), b -> clearSelection(true)));
+        // Etapa 4.18.3: pular a cena de fusao desta bancada (so para este jogador; o resultado ja esta no acervo)
+        skip = addRenderableWidget(new RespectButton(left + 8, by, 84, 18, Component.translatable("forge.respectcraft.ui.skip_scene"),
+                b -> FusionScenes.skip(menu.pos())));
+        skip.visible = FusionScenes.active(menu.pos());
         if (recipeIndex < 0 && !recipes.isEmpty()) selectRecipe(0);
         send(ForgeNetworking.ACTION_REFRESH, 0L);
     }
@@ -185,6 +189,7 @@ public final class ArcaneForgeScreen extends RespectScreen implements MenuAccess
         confirm.setMessage(Component.translatable(armedUntil > System.currentTimeMillis() ? "forge.respectcraft.ui.confirm_again"
                 : "forge.respectcraft.ui.confirm"));
         clear.active = selection.length > 0 && Arrays.stream(selection).anyMatch(id -> id != null);
+        skip.visible = FusionScenes.active(menu.pos());
     }
 
     @Override

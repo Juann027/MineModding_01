@@ -2,7 +2,8 @@
 
 Documento de planejamento da evolução do Relic Framework depois da Etapa 4.17. **A Etapa 4.18.0 está implementada**
 (seção 1, handoff [`HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md`](handoffs/HANDOFF_STAGE4_18_0_RELIC_EQUIPMENT.md)); as
-Etapas 4.18.1–4.18.4 continuam só planejadas. O marco visual **Arcane Onboarding & Elemental UI** (depois da 4.18.0,
+Etapas 4.18.1 (maestria), 4.18.2 (Arcane Forge) e 4.18.3 (fusão cinematográfica) estão implementadas (handoffs próprios);
+a 4.18.4 continua só planejada. O marco visual **Arcane Onboarding & Elemental UI** (depois da 4.18.0,
 só cliente, handoff [`HANDOFF_VISUAL_ARCANE_ONBOARDING.md`](handoffs/HANDOFF_VISUAL_ARCANE_ONBOARDING.md)) não é uma
 etapa desta sequência e não renumera nada. Visão geral do projeto: [`ROADMAP.md`](ROADMAP.md) (este arquivo não a substitui). Estado do código:
 `CLAUDE.md`. Autoria de relíquias hoje: [`RELIC_DEVELOPMENT_GUIDE.md`](RELIC_DEVELOPMENT_GUIDE.md).
@@ -276,6 +277,12 @@ mudar dados mecânicos (definição → `visual`/`icon_texture`/`showcase`; rola
 ---
 
 ## 4. Etapa 4.18.3 — Cinematic Relic Fusion
+
+> **Implementada** (sem release). Handoff `docs/handoffs/HANDOFF_STAGE4_18_3_CINEMATIC_RELIC_FUSION.md`. Nove perfis
+> (uma coreografia por família: anel, constelação, relojoaria, ascensão, vórtice, grade, flor, afundar, quique) em
+> `assets/respectcraft/arcane_forge/fusion_profiles.json`; receita escolhe `presentation.profile`/`scale`; cena no
+> mundo sobre a bancada (não no menu K), vista por quem acompanha o chunk; luz do impacto pelo Calamidade
+> (`fx.ForgeFusionFx`); movimento reduzido, clarão, qualidade, sons e pular. O texto abaixo é o plano original.
 
 Depende de: 4.18.2 (transação concluída antes de qualquer efeito). Qualidade audiovisual é requisito primário do dono.
 

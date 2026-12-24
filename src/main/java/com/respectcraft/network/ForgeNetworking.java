@@ -110,12 +110,24 @@ public final class ForgeNetworking {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /**
+     * Etapa 4.18.3: cena de uma fusao ja aplicada, para quem acompanha o chunk da bancada. So apresentacao (o cliente
+     * nunca decide nada com ela).
+     */
+    public record Scene(com.respectcraft.relic.forge.fusion.FusionScene scene) implements CustomPacketPayload {
+        public static final Type<Scene> TYPE = new Type<>(RespectCraft.id("forge_scene"));
+        public static final StreamCodec<FriendlyByteBuf, Scene> STREAM_CODEC = com.respectcraft.relic.forge.fusion.FusionScene.CODEC
+                .map(Scene::new, Scene::scene);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         // Lambdas (nunca method reference) para o servidor dedicado nao carregar classes de cliente.
         registrar.playToClient(Status.TYPE, Status.STREAM_CODEC, (payload, context) -> ForgeClientCache.status(payload));
         registrar.playToClient(Preview.TYPE, Preview.STREAM_CODEC, (payload, context) -> ForgeClientCache.preview(payload));
         registrar.playToClient(Result.TYPE, Result.STREAM_CODEC, (payload, context) -> ForgeClientCache.result(payload));
+        registrar.playToClient(Scene.TYPE, Scene.STREAM_CODEC, (payload, context) -> ForgeClientCache.scene(payload));
         registrar.playToServer(Request.TYPE, Request.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) ForgeService.handle(player, payload);
         });

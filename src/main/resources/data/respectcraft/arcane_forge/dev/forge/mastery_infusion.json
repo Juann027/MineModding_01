@@ -7,5 +7,6 @@
     { "role": "primary", "requirement": { "relic": "respectcraft:dev/mastery/prism_path", "unprotected": false } },
     { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/prism_path" }, "consume": true, "xp": true }
   ],
-  "output": { "xp_ratio": 0.5, "rolls": "keep", "specializations": "keep" }
+  "output": { "xp_ratio": 0.5, "rolls": "keep", "specializations": "keep" },
+  "presentation": { "profile": "respectcraft:arcane", "scale": 1.0 }
 }

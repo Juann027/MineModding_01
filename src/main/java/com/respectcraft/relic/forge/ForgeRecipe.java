@@ -34,9 +34,12 @@ import net.minecraft.resources.ResourceLocation;
  * rolagens {@code weighted}; 0 = nao contribui); {@code specializations} (contribui caminhos no modo {@code union}).
  * Regras fixas de seguranca (nao configuraveis): copia protegida nunca e consumida; equipada nunca e consumida sem
  * {@code allow_equipped}; a mesma copia nao entra duas vezes.
+ *
+ * <p><b>Apresentacao</b> (Etapa 4.18.3, opcional): {@code "presentation": { "profile": "respectcraft:cosmic", "scale": 1.6 }}
+ * escolhe o perfil da cena de fusao e o tamanho dela ({@link Presentation}). Nao muda nada da transacao.
  */
 public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Output output, boolean devOnly, boolean allowEquipped,
-                          String name) {
+                          String name, Presentation presentation) {
     public static final int MAX_INPUTS = 6;
 
     public enum Mode {
@@ -117,6 +120,22 @@ public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Ou
         });
     }
 
+    /**
+     * Apresentacao da fusao (Etapa 4.18.3): perfil de {@code arcane_forge/fusion_profiles.json} e escala do tempo da cena
+     * (0.5 = receita simples e curta ... 3 = fusao excepcional e longa). <b>So visual</b>: o resultado ja esta gravado
+     * antes da cena; perfil desconhecido cai no padrao.
+     */
+    public record Presentation(ResourceLocation profile, double scale) {
+        public static final Presentation DEFAULT = new Presentation(com.respectcraft.relic.forge.fusion.FusionProfiles.DEFAULT, 1.0);
+        public static final Codec<Presentation> CODEC = RecordCodecBuilder.<Presentation>create(i -> i.group(
+                ResourceLocation.CODEC.optionalFieldOf("profile", DEFAULT.profile()).forGetter(Presentation::profile),
+                Codec.DOUBLE.optionalFieldOf("scale", 1.0).forGetter(Presentation::scale)
+        ).apply(i, Presentation::new)).validate(p -> Double.isFinite(p.scale())
+                && p.scale() >= com.respectcraft.relic.forge.fusion.FusionTimeline.MIN_SCALE
+                && p.scale() <= com.respectcraft.relic.forge.fusion.FusionTimeline.MAX_SCALE
+                ? DataResult.success(p) : DataResult.error(() -> "forge presentation scale must be in [0.5, 3]"));
+    }
+
     public static final Codec<ForgeRecipe> CODEC = RecordCodecBuilder.<ForgeRecipe>create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("id").forGetter(ForgeRecipe::id),
             Mode.CODEC.fieldOf("mode").forGetter(ForgeRecipe::mode),
@@ -124,7 +143,8 @@ public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Ou
             Output.CODEC.optionalFieldOf("output", Output.DEFAULT).forGetter(ForgeRecipe::output),
             Codec.BOOL.optionalFieldOf("dev_only", false).forGetter(ForgeRecipe::devOnly),
             Codec.BOOL.optionalFieldOf("allow_equipped", false).forGetter(ForgeRecipe::allowEquipped),
-            Codec.STRING.optionalFieldOf("name", "").forGetter(ForgeRecipe::name)
+            Codec.STRING.optionalFieldOf("name", "").forGetter(ForgeRecipe::name),
+            Presentation.CODEC.optionalFieldOf("presentation", Presentation.DEFAULT).forGetter(ForgeRecipe::presentation)
     ).apply(i, ForgeRecipe::new)).validate(r -> {
         String problem = r.problem();
         return problem == null ? DataResult.success(r) : DataResult.error(() -> r.id() + ": " + problem);
@@ -133,6 +153,7 @@ public record ForgeRecipe(ResourceLocation id, Mode mode, List<Input> inputs, Ou
     public ForgeRecipe {
         inputs = List.copyOf(inputs);
         if (name == null) name = "";
+        if (presentation == null) presentation = Presentation.DEFAULT;
     }
 
     /** Primeiro problema estrutural (null = valida). Conferido no Codec e no self-test. */

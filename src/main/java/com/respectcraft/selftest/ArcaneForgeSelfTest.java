@@ -18,6 +18,11 @@ import com.respectcraft.relic.forge.ForgePlanner.Refusal;
 import com.respectcraft.relic.forge.ForgePlanner.Slot;
 import com.respectcraft.relic.forge.ForgeRecipe;
 import com.respectcraft.relic.forge.ForgeRecipes;
+import com.respectcraft.relic.forge.fusion.FusionChoreography;
+import com.respectcraft.relic.forge.fusion.FusionProfile;
+import com.respectcraft.relic.forge.fusion.FusionProfiles;
+import com.respectcraft.relic.forge.fusion.FusionScene;
+import com.respectcraft.relic.forge.fusion.FusionTimeline;
 import io.netty.buffer.Unpooled;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -53,6 +58,7 @@ final class ArcaneForgeSelfTest {
         journal(f);
         network(f);
         presentation(f);
+        fusion(f);
     }
 
     private static void check(List<String> f, boolean ok, String what) {
@@ -357,6 +363,135 @@ final class ArcaneForgeSelfTest {
         var p = ForgeAnchors.point("fx_ingredient_origin", net.minecraft.core.Direction.SOUTH);
         var n = ForgeAnchors.point("fx_ingredient_origin", net.minecraft.core.Direction.NORTH);
         check(f, p != null && n != null && Math.abs((p.z - 0.5) + (n.z - 0.5)) < 1e-9 && Math.abs(p.y - n.y) < 1e-9, "ancora girada pela frente");
+    }
+
+    // ------------------------------------------------------------------------------------------------ 4.18.3: fusao
+
+    /** Etapa 4.18.3: perfis de fusao (dados, ids vanilla), linha do tempo, coreografia, receitas e pacote da cena. */
+    private static void fusion(List<String> f) {
+        check(f, FusionProfiles.problems().isEmpty(), "perfis de fusao sem erro de leitura: " + FusionProfiles.problems());
+        for (FusionProfile.Family fam : FusionProfile.Family.values()) {
+            ResourceLocation id = RespectCraft.id(fam.id());
+            check(f, FusionProfiles.has(id) && FusionProfiles.get(id).family() == fam, "perfil da familia " + fam.id());
+        }
+        check(f, FusionProfiles.get(RespectCraft.id("nao_existe")).id().equals(FusionProfiles.DEFAULT), "perfil desconhecido = padrao");
+        Set<FusionProfile.Pattern> patterns = new HashSet<>();
+        for (FusionProfile p : FusionProfiles.values()) {
+            patterns.add(p.pattern());
+            for (FusionProfile.Sound snd : p.sounds().values()) {
+                check(f, net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(snd.id()), p.id() + ": som " + snd.id());
+            }
+            for (String part : List.of(p.particle(), p.particleAccent())) {
+                ResourceLocation pid = ResourceLocation.tryParse(part);
+                var type = pid == null ? null : net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.get(pid);
+                check(f, type instanceof net.minecraft.core.particles.SimpleParticleType, p.id() + ": particula simples " + part);
+            }
+            check(f, p.sounds().keySet().containsAll(List.of(FusionProfile.Beat.PRESENT, FusionProfile.Beat.IMPACT, FusionProfile.Beat.REVEAL)),
+                    p.id() + ": sons de apresentacao, impacto e revelacao");
+            choreography(f, p);
+        }
+        check(f, patterns.size() == FusionProfile.Pattern.values().length, "toda coreografia usada por alguma familia");
+
+        // linha do tempo: soma, impacto, escalas e teto
+        FusionProfile arcane = FusionProfiles.get(RespectCraft.id("arcane"));
+        FusionTimeline one = FusionTimeline.of(arcane, 1.0, 1);
+        check(f, one.total() == arcane.total() && one.impactAt() == 16 + 30 + 24 && one.fusingTicks() + one.revealTicks() + one.lingerTicks()
+                == one.total(), "linha do tempo arcana (16+30+24 ate o impacto)");
+        check(f, FusionTimeline.of(arcane, 1.0, 3).converge() == one.converge() + 2 * FusionTimeline.PER_INGREDIENT, "convergencia por ingrediente");
+        FusionTimeline small = FusionTimeline.of(arcane, 0.5, 2), big = FusionTimeline.of(arcane, 2.0, 2);
+        check(f, small.total() < FusionTimeline.of(arcane, 1.0, 2).total() && big.total() > FusionTimeline.of(arcane, 1.0, 2).total(),
+                "receita simples curta, excepcional longa");
+        check(f, small.impact() == big.impact(), "o impacto nao se alonga");
+        for (FusionProfile p : FusionProfiles.values()) {
+            check(f, FusionTimeline.of(p, FusionTimeline.MAX_SCALE, 6).total() <= FusionTimeline.MAX_TOTAL, p.id() + ": teto de 30 s");
+        }
+        check(f, one.beatAt(0) == FusionProfile.Beat.PRESENT && one.beatAt(one.impactAt()) == FusionProfile.Beat.IMPACT
+                && one.beatAt(one.impactAt() - 0.01) == FusionProfile.Beat.RESONATE && one.beatAt(one.total() + 5) == FusionProfile.Beat.LINGER,
+                "momento por tick");
+        check(f, FusionTimeline.clampScale(Double.NaN) == 1.0 && FusionTimeline.clampScale(9) == FusionTimeline.MAX_SCALE, "escala limitada");
+        check(f, FusionChoreography.core(one, one.impactAt()) == 1.0 && FusionChoreography.core(one, one.total()) == 0
+                && FusionChoreography.shock(one, one.impactAt() - 1) < 0 && FusionChoreography.shock(one, one.impactAt() + 1) >= 0,
+                "nucleo e onda de choque no impacto");
+
+        // parse: familia nova traz a coreografia dela; valores fora do limite sao recusados
+        JsonObject fam = JsonParser.parseString("{\"family\":\"comedic\",\"radius\":1.2}").getAsJsonObject();
+        FusionProfile parsed = FusionProfile.parse(RespectCraft.id("t"), fam, FusionProfile.neutral(RespectCraft.id("t")));
+        check(f, parsed.pattern() == FusionProfile.Pattern.BOUNCE && parsed.sigil() == FusionProfile.Family.COMEDIC.sigil
+                && Math.abs(parsed.radius() - 1.2) < 1e-9, "familia no parse traz padrao e sigilo");
+        boolean refused;
+        try {
+            FusionProfile.parse(RespectCraft.id("t"), JsonParser.parseString("{\"beats\":{\"impact\":0}}").getAsJsonObject(),
+                    FusionProfile.neutral(RespectCraft.id("t")));
+            refused = false;
+        } catch (IllegalArgumentException e) {
+            refused = true;
+        }
+        check(f, refused, "tempo zero recusado");
+
+        // receitas: presentation com padrao e perfis existentes
+        JsonObject bare = JsonParser.parseString("{\"id\":\"respectcraft:t\",\"mode\":\"create\",\"inputs\":[{\"role\":\"material\"}],"
+                + "\"output\":{\"relic\":\"respectcraft:dev/resonance_prism\"}}").getAsJsonObject();
+        var decoded = ForgeRecipe.CODEC.parse(JsonOps.INSTANCE, bare).result();
+        check(f, decoded.isPresent() && decoded.get().presentation().equals(ForgeRecipe.Presentation.DEFAULT), "receita sem presentation = padrao");
+        bare.add("presentation", JsonParser.parseString("{\"profile\":\"respectcraft:cosmic\",\"scale\":9}"));
+        check(f, ForgeRecipe.CODEC.parse(JsonOps.INSTANCE, bare).result().isEmpty(), "escala da apresentacao fora do limite recusada");
+        for (ForgeRecipe r : ForgeRecipes.all()) {
+            check(f, FusionProfiles.has(r.presentation().profile()), r.id() + ": perfil de fusao " + r.presentation().profile());
+        }
+
+        // pacote da cena
+        FusionScene scene = new FusionScene(new BlockPos(3, 70, -9), RespectCraft.id("cosmic"), 1.6, 12345L,
+                FusionTimeline.of(FusionProfiles.get(RespectCraft.id("cosmic")), 1.6, 3), FusionScene.phaseOf(0x1234_5678_9ABCL),
+                List.of(new FusionScene.Part(RespectCraft.id("dev/materials/starlit_shard"), 7L, 0.4F, -1, true),
+                        new FusionScene.Part(RespectCraft.id("dev/materials/binding_catalyst"), -3L, 0.9F, 2, false)),
+                new FusionScene.Part(RespectCraft.id("dev/resonance_prism"), 99L, 0.61F, 1, false), 1, false);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        FusionScene.CODEC.encode(buf, scene);
+        FusionScene back = FusionScene.CODEC.decode(buf);
+        check(f, back.equals(scene) && buf.readableBytes() == 0, "pacote da cena ida e volta");
+        check(f, FusionScene.phaseOf(1L) >= 0 && FusionScene.phaseOf(-1L) < Math.PI * 2, "fase da cena em [0, 2pi)");
+    }
+
+    /** Coreografia de um perfil: comeca na origem, termina na convergencia (consumidas) ou na origem (retidas), sem NaN. */
+    private static void choreography(List<String> f, FusionProfile p) {
+        FusionChoreography.Frame fr = FusionChoreography.forgeFrame();
+        int n = 3;
+        FusionTimeline tl = FusionTimeline.of(p, 1.0, n);
+        for (double motion : new double[]{0, 1}) {
+            for (int i = 0; i < n; i++) {
+                boolean consumed = i < 2;
+                FusionChoreography.Pose start = FusionChoreography.ingredient(p, tl, fr, i, n, consumed, 0, motion, 0.3);
+                check(f, dist(start, fr.origin()) < 1e-6, p.id() + ": ingrediente nasce na origem");
+                for (double t = 0; t <= tl.total(); t += 0.5) {
+                    FusionChoreography.Pose q = FusionChoreography.ingredient(p, tl, fr, i, n, consumed, t, motion, 0.3);
+                    if (!(Double.isFinite(q.x()) && Double.isFinite(q.y()) && Double.isFinite(q.z()) && Double.isFinite(q.scale())
+                            && q.alpha() >= 0 && q.alpha() <= 1 && Math.abs(q.x()) < 4 && q.y() > -2 && q.y() < 5 && Math.abs(q.z()) < 4)) {
+                        f.add("arcane forge: " + p.id() + ": pose fora do palco em t=" + t);
+                        return;
+                    }
+                }
+                double justBefore = tl.end(FusionProfile.Beat.IMPACT) - 0.01;
+                FusionChoreography.Pose atImpact = FusionChoreography.ingredient(p, tl, fr, i, n, consumed, justBefore, motion, 0.3);
+                if (consumed) {
+                    check(f, dist(atImpact, fr.convergence()) < 0.02, p.id() + ": consumida chega a convergencia");
+                    check(f, !FusionChoreography.ingredient(p, tl, fr, i, n, true, tl.end(FusionProfile.Beat.IMPACT), motion, 0.3).visible(),
+                            p.id() + ": consumida some depois do impacto");
+                } else {
+                    check(f, !FusionChoreography.ingredient(p, tl, fr, i, n, false, tl.total(), motion, 0.3).visible(),
+                            p.id() + ": retida some no fim");
+                }
+            }
+            check(f, !FusionChoreography.result(p, tl, fr, tl.impactAt() - 1, motion).visible()
+                    && FusionChoreography.result(p, tl, fr, tl.start(FusionProfile.Beat.LINGER), motion).visible()
+                    && !FusionChoreography.result(p, tl, fr, tl.total(), motion).visible(), p.id() + ": resultado so depois do impacto");
+            FusionChoreography.Pose shown = FusionChoreography.result(p, tl, fr, tl.start(FusionProfile.Beat.LINGER), motion);
+            check(f, dist(shown, fr.result()) < 0.05, p.id() + ": resultado em fx_result");
+        }
+    }
+
+    private static double dist(FusionChoreography.Pose p, double[] at) {
+        double dx = p.x() - at[0], dy = p.y() - at[1], dz = p.z() - at[2];
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     private static JsonObject resource(String path) {
