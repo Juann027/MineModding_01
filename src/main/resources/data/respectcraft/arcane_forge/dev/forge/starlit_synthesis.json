@@ -8,5 +8,6 @@
     { "role": "material", "requirement": { "relic": "respectcraft:dev/materials/ember_fragment" }, "consume": true, "weight": 1 },
     { "role": "catalyst", "requirement": { "relic": "respectcraft:dev/materials/binding_catalyst", "unprotected": false } }
   ],
-  "output": { "relic": "respectcraft:dev/resonance_prism", "rolls": "weighted", "missing": "new", "specializations": "none" }
+  "output": { "relic": "respectcraft:dev/resonance_prism", "rolls": "weighted", "missing": "new", "specializations": "none" },
+  "presentation": { "profile": "respectcraft:cosmic", "scale": 1.6 }
 }

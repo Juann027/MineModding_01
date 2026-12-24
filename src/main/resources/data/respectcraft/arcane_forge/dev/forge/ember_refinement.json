@@ -8,5 +8,6 @@
     { "role": "donor", "requirement": { "relic": "respectcraft:dev/mastery/ember_focus" }, "consume": true, "xp": true, "weight": 1 },
     { "role": "catalyst", "requirement": { "relic": "respectcraft:dev/materials/binding_catalyst" }, "consume": true }
   ],
-  "output": { "xp_ratio": 0.25, "rolls": "best", "specializations": "keep" }
+  "output": { "xp_ratio": 0.25, "rolls": "best", "specializations": "keep" },
+  "presentation": { "profile": "respectcraft:demonic", "scale": 0.8 }
 }
