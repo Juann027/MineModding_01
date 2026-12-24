@@ -4,7 +4,9 @@ import com.respectcraft.RespectCraft;
 import com.respectcraft.relic.forge.ArcaneForge;
 import com.respectcraft.relic.forge.block.ArcaneForgeBlockEntity;
 import com.respectcraft.relic.forge.block.ArcaneForgeItem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
@@ -30,7 +32,17 @@ public final class ArcaneForgeRenderer extends GeoBlockRenderer<ArcaneForgeBlock
     @Override
     public AABB getRenderBoundingBox(ArcaneForgeBlockEntity be) {
         var p = be.getBlockPos();
+        // Etapa 4.18.3: durante uma cena de fusao a caixa cresce ate o sigilo do chao, as orbitas e o resultado
+        if (FusionScenes.active(p)) return new AABB(p.getX() - 2.5, p.getY() - 0.5, p.getZ() - 2.5, p.getX() + 3.5, p.getY() + 4.5, p.getZ() + 3.5);
         return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + TOP, p.getZ() + 1);
+    }
+
+    /** Bancada (GeckoLib) e, por cima, a cena de fusao em curso (Etapa 4.18.3; nada sem cena). */
+    @Override
+    public void render(ArcaneForgeBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                       int packedOverlay) {
+        super.render(be, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
+        FusionSceneRenderer.render(be, partialTick, poseStack, bufferSource);
     }
 
     @Override

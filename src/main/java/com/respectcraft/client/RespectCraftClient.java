@@ -58,6 +58,9 @@ public final class RespectCraftClient {
         com.respectcraft.client.relic.RelicClient.register(modBus, container);
         com.respectcraft.client.rifter.RifterClient.register(modBus);
         com.respectcraft.client.forge.ForgeClient.register(modBus);
+        // Etapa 4.18.3: cenas de fusao da Arcane Forge (qualidade, clarao, sons, assistir, rotulo).
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,
+                com.respectcraft.client.forge.ForgeClientConfig.SPEC, "respectcraft-forge-client.toml");
         modBus.addListener(CharacterCreatorKeybinds::register);
         modBus.addListener(com.respectcraft.client.skill.ActiveSkillKeybinds::register);
         modBus.addListener(PlayerRigController::registerKeys);
