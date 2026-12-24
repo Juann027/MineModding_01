@@ -24,7 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * {@code /respectcraft forge} (permissao 2; Etapa 4.18.2): diagnostico da Arcane Forge. {@code check} (catalogo, ancoras;
  * usado no teste de fumaca), {@code recipes}, {@code plan <jogador> <receita> <ids...>} (o MESMO plano da tela, so leitura:
- * nada e consumido), {@code journal <jogador>} e {@code anim <pos> <fase>} (ver cada clip placeholder). Nao ha comando
+ * nada e consumido), {@code journal <jogador>}, {@code anim <pos> <fase>} (ver cada clip placeholder) e
+ * {@code scene <pos> <perfil> [n] [escala]} (4.18.3: cena de fusao de demonstracao, so apresentacao). Nao ha comando
  * que aplique uma receita: o commit so passa pela bancada.
  */
 public final class ForgeCommands {
@@ -48,15 +49,72 @@ public final class ForgeCommands {
                                 .then(Commands.argument("phase", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(
                                                 java.util.Arrays.stream(ForgePhase.values()).map(ForgePhase::clip), b))
-                                        .executes(ForgeCommands::anim))));
+                                        .executes(ForgeCommands::anim))))
+                // Etapa 4.18.3: toca uma cena de fusao de DEMONSTRACAO (so apresentacao: nenhuma copia e lida, criada ou consumida).
+                .then(Commands.literal("scene")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .then(Commands.argument("profile", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggestResource(
+                                                com.respectcraft.relic.forge.fusion.FusionProfiles.all().keySet(), b))
+                                        .executes(c -> scene(c, 3, 1.0))
+                                        .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, ForgeRecipe.MAX_INPUTS))
+                                                .executes(c -> scene(c, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"), 1.0))
+                                                .then(Commands.argument("scale", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(
+                                                                com.respectcraft.relic.forge.fusion.FusionTimeline.MIN_SCALE,
+                                                                com.respectcraft.relic.forge.fusion.FusionTimeline.MAX_SCALE))
+                                                        .executes(c -> scene(c, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"),
+                                                                com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(c, "scale"))))))));
+    }
+
+    /** Definicoes de desenvolvimento usadas pela cena de demonstracao (na ordem; a ultima de 3+ fica retida, como um catalisador). */
+    private static final List<String> DEMO_PARTS = List.of("dev/materials/starlit_shard", "dev/materials/ember_fragment",
+            "dev/materials/volt_coil", "dev/stride_band", "dev/kinetic_aegis", "dev/materials/binding_catalyst");
+
+    private static int scene(CommandContext<CommandSourceStack> c, int count, double scale) throws CommandSyntaxException {
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
+        ResourceLocation profileId = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "profile");
+        if (!(c.getSource().getLevel().getBlockEntity(pos) instanceof ArcaneForgeBlockEntity be)) {
+            c.getSource().sendFailure(Component.literal("No Arcane Forge (lower half) at " + pos.toShortString()));
+            return 0;
+        }
+        if (be.operator() != null || be.phase().presenting()) {
+            c.getSource().sendFailure(Component.literal("This Arcane Forge is busy"));
+            return 0;
+        }
+        if (!com.respectcraft.relic.forge.fusion.FusionProfiles.has(profileId)) {
+            c.getSource().sendFailure(Component.literal("Unknown fusion profile " + profileId));
+            return 0;
+        }
+        var profile = com.respectcraft.relic.forge.fusion.FusionProfiles.get(profileId);
+        List<com.respectcraft.relic.forge.fusion.FusionScene.Part> parts = new ArrayList<>();
+        for (int k = 0; k < count; k++) {
+            String path = k == count - 1 && count >= 3 ? DEMO_PARTS.get(DEMO_PARTS.size() - 1) : DEMO_PARTS.get(k % (DEMO_PARTS.size() - 1));
+            parts.add(new com.respectcraft.relic.forge.fusion.FusionScene.Part(com.respectcraft.RespectCraft.id(path), 0x5EEDL * (k + 1),
+                    0.35F + 0.1F * k, -1, !(k == count - 1 && count >= 3)));
+        }
+        var timeline = com.respectcraft.relic.forge.fusion.FusionTimeline.of(profile, scale, parts.size());
+        long now = c.getSource().getLevel().getGameTime();
+        var scene = new com.respectcraft.relic.forge.fusion.FusionScene(pos, profile.id(), scale, now, timeline,
+                com.respectcraft.relic.forge.fusion.FusionScene.phaseOf(now * 31 + count), parts,
+                new com.respectcraft.relic.forge.fusion.FusionScene.Part(com.respectcraft.RespectCraft.id("dev/resonance_prism"), 0xC0FFEEL,
+                        0.61F, -1, false), 1, false);
+        be.beginFusion(timeline, profile.id());
+        be.setPhase(ForgePhase.FUSING);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(c.getSource().getLevel(),
+                new net.minecraft.world.level.ChunkPos(pos), new com.respectcraft.network.ForgeNetworking.Scene(scene));
+        c.getSource().sendSuccess(() -> Component.literal("Arcane Forge fusion scene " + profile.id() + " at " + pos.toShortString() + ": "
+                + parts.size() + " relics, " + timeline.total() + " ticks (impact at " + timeline.impactAt() + ")"), false);
+        return 1;
     }
 
     private static int check(CommandContext<CommandSourceStack> c) {
         List<String> problems = new ArrayList<>(ForgeRecipes.problems());
+        problems.addAll(com.respectcraft.relic.forge.fusion.FusionProfiles.problems());
         for (String a : ForgeAnchors.REQUIRED) if (ForgeAnchors.get(a) == null) problems.add("anchor " + a + " missing");
         int n = ForgeRecipes.all().size();
         c.getSource().sendSuccess(() -> Component.literal("Arcane Forge: " + n + " recipes, " + ForgeAnchors.all().size() + " anchors, "
-                + ForgePhase.values().length + " phases" + (problems.isEmpty() ? " — OK" : " — problems: " + problems)), false);
+                + ForgePhase.values().length + " phases, " + com.respectcraft.relic.forge.fusion.FusionProfiles.all().size()
+                + " fusion profiles" + (problems.isEmpty() ? " — OK" : " — problems: " + problems)), false);
         return problems.isEmpty() ? 1 : 0;
     }
 

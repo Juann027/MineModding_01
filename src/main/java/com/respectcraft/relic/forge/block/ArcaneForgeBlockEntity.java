@@ -44,6 +44,12 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
 
     @Nullable private UUID operator;
     private boolean checkedAfterLoad;
+    /**
+     * Etapa 4.18.3: tempos da cena de fusao em curso ({@code fusing}, {@code revealing}, {@code completed}; 0 = tempo da
+     * fase) e o perfil dela. Transitorios: uma recarga no meio da apresentacao ja leva a {@code completed}.
+     */
+    private final int[] fusionTicks = new int[3];
+    @Nullable private net.minecraft.resources.ResourceLocation fusionProfile;
 
     private int seenSerial = Integer.MIN_VALUE;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -55,6 +61,29 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
     public ForgePhase phase() { return phase; }
     public long phaseStart() { return phaseStart; }
     public int serial() { return serial; }
+    @Nullable public net.minecraft.resources.ResourceLocation fusionProfile() { return fusionProfile; }
+
+    /**
+     * Etapa 4.18.3: a apresentacao do commit segue a linha do tempo da cena (so tempo: o resultado ja esta gravado).
+     * Chamado pelo {@code ForgeService} logo antes de {@code FUSING}.
+     */
+    public void beginFusion(com.respectcraft.relic.forge.fusion.FusionTimeline timeline, net.minecraft.resources.ResourceLocation profile) {
+        fusionTicks[0] = timeline.fusingTicks();
+        fusionTicks[1] = timeline.revealTicks();
+        fusionTicks[2] = timeline.lingerTicks();
+        fusionProfile = profile;
+    }
+
+    /** Duracao da fase atual (ticks; -1 = sem fim): a da cena para as fases de apresentacao, senao a do clip. */
+    private int phaseLength() {
+        int k = switch (phase) {
+            case FUSING -> 0;
+            case REVEALING -> 1;
+            case COMPLETED -> 2;
+            default -> -1;
+        };
+        return k >= 0 && fusionTicks[k] > 0 ? fusionTicks[k] : phase.ticks();
+    }
     @Nullable public UUID operator() { return operator; }
 
     /** Ocupada por outro jogador (operador diferente) ou apresentando um commit. */
@@ -79,13 +108,22 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public void setPhase(ForgePhase next) {
         if (level == null || level.isClientSide) return;
+        ForgePhase from = phase;
+        if (!next.presenting()) {
+            java.util.Arrays.fill(fusionTicks, 0);
+            fusionProfile = null;
+        }
         phase = next;
         phaseStart = level.getGameTime();
         serial++;
         setChanged();
         BlockState state = getBlockState();
         level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
-        if (level instanceof ServerLevel server) ForgeService.phaseChanged(server, this);
+        if (level instanceof ServerLevel server) {
+            ForgeService.phaseChanged(server, this);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.respectcraft.relic.forge.ForgePresentationEvent.PhaseChanged(
+                    server, this, from, next));
+        }
     }
 
     void serverTick() {
@@ -101,7 +139,7 @@ public class ArcaneForgeBlockEntity extends BlockEntity implements GeoBlockEntit
             operator = null;
             if (phase.needsOwner()) setPhase(ForgePhase.CANCELLED);
         }
-        int length = phase.ticks();
+        int length = phaseLength();
         // Previa animada sem operador (so pelo comando de desenvolvimento): um ciclo e fecha.
         if (length < 0 && phase.needsOwner() && operator == null) length = 40;
         if (length >= 0 && now - phaseStart >= length) {

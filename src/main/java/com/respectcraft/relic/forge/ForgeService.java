@@ -12,6 +12,10 @@ import com.respectcraft.relic.RelicService;
 import com.respectcraft.relic.Relics;
 import com.respectcraft.relic.forge.block.ArcaneForgeBlockEntity;
 import com.respectcraft.relic.forge.block.ArcaneForgeMenu;
+import com.respectcraft.relic.forge.fusion.FusionProfile;
+import com.respectcraft.relic.forge.fusion.FusionProfiles;
+import com.respectcraft.relic.forge.fusion.FusionScene;
+import com.respectcraft.relic.forge.fusion.FusionTimeline;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -191,6 +195,8 @@ public final class ForgeService {
                     result.specializations());
         }
         UUID primary = evolve ? request.inputs().get(recipe.primaryIndex()) : null;
+        // 4.18.3: a aparencia dos ingredientes e lida ANTES do commit (as consumidas saem do acervo nele).
+        List<FusionScene.Part> parts = sceneParts(player, request.inputs(), plan.consumed(), primary);
         RelicRules.Result applied = RelicService.applyForge(player, primary, evolve ? result : null, plan.consumed(), evolve ? null : result);
         if (!applied.ok()) {
             be.release(player.getUUID(), true);
@@ -199,7 +205,11 @@ public final class ForgeService {
         }
         journal.record(new ForgeJournal.Entry(plan.digest(), recipe.id(), result.instanceId(), plan.consumed(), now));
         be.release(player.getUUID(), false);
+        FusionProfile profile = FusionProfiles.get(recipe.presentation().profile());
+        FusionTimeline timeline = FusionTimeline.of(profile, recipe.presentation().scale(), parts.size());
+        be.beginFusion(timeline, profile.id());
         be.setPhase(ForgePhase.FUSING);
+        presentFusion(player, be, recipe, profile, timeline, parts, result, plan, evolve, now);
         RelicDefinition def = Relics.get(result.definition());
         Component name = def == null ? Component.literal(result.definition().toString()) : Component.translatable(def.translationKey());
         RespectCraft.LOGGER.info("Arcane Forge: {} applied {} at {} -> {} #{} (consumed {}, retained {})", player.getGameProfile().getName(),
@@ -207,6 +217,44 @@ public final class ForgeService {
         reply(player, pos, true, Component.translatable(evolve ? "forge.respectcraft.msg.evolved" : "forge.respectcraft.msg.created", name),
                 result.instanceId());
         sendStatus(player, be);
+    }
+
+    // ------------------------------------------------------------------ 4.18.3: cena da fusao (so apresentacao)
+
+    /** Aparencia dos ingredientes, na ordem da receita. Evolucao: o primario tambem "entra" na convergencia (vira o resultado). */
+    private static List<FusionScene.Part> sceneParts(ServerPlayer player, List<UUID> inputs, List<UUID> consumed, @Nullable UUID primary) {
+        RelicLoadout l = RelicService.get(player);
+        RelicService.Evaluation eval = RelicService.evaluate(player);
+        List<FusionScene.Part> out = new ArrayList<>(inputs.size());
+        for (UUID id : inputs) {
+            RelicInstance inst = RelicItems.instance(RelicService.stackOf(l, id));
+            if (inst == null) continue;
+            out.add(part(eval, inst, consumed.contains(id) || id.equals(primary)));
+        }
+        return out;
+    }
+
+    private static FusionScene.Part part(RelicService.Evaluation eval, RelicInstance inst, boolean consumed) {
+        com.respectcraft.network.RelicNetworking.RelicView v = RelicService.view(eval, inst);
+        return new FusionScene.Part(inst.definition(), inst.cosmeticSeed(), v.quality(), v.visualStage(), consumed);
+    }
+
+    /**
+     * Depois do commit: manda a cena a quem acompanha o chunk da bancada (todos veem a mesma fusao; nada vai por tick) e
+     * publica {@link ForgePresentationEvent.FusionStarted}. Nada aqui muda o acervo.
+     */
+    private static void presentFusion(ServerPlayer player, ArcaneForgeBlockEntity be, ForgeRecipe recipe, FusionProfile profile,
+                                      FusionTimeline timeline, List<FusionScene.Part> parts, RelicInstance result, ForgePlanner.Plan plan,
+                                      boolean evolve, long now) {
+        RelicService.Evaluation eval = RelicService.evaluate(player);
+        com.respectcraft.network.RelicNetworking.RelicView view = RelicService.view(eval, result);
+        FusionScene scene = new FusionScene(be.getBlockPos(), profile.id(), recipe.presentation().scale(), now, timeline,
+                FusionScene.phaseOf(plan.digest()), parts, new FusionScene.Part(result.definition(), result.cosmeticSeed(), view.quality(),
+                view.visualStage(), false), view.level(), evolve);
+        PacketDistributor.sendToPlayersTrackingChunk(player.serverLevel(), new net.minecraft.world.level.ChunkPos(be.getBlockPos()),
+                new ForgeNetworking.Scene(scene));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new ForgePresentationEvent.FusionStarted(player.serverLevel(), be, player,
+                recipe, profile, scene));
     }
 
     // ------------------------------------------------------------------ respostas

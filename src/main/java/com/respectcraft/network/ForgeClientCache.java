@@ -19,6 +19,22 @@ public final class ForgeClientCache {
     public static synchronized void preview(ForgeNetworking.Preview p) { preview = p; version++; }
     public static synchronized void result(ForgeNetworking.Result r) { result = r; version++; }
 
+    /**
+     * Etapa 4.18.3: cena de fusao recebida. Entregue ao tocador do cliente por um gancho registrado pelo lado do cliente
+     * ({@code client.forge.FusionScenes}); no servidor dedicado o gancho nunca e registrado e o pacote nem chega.
+     */
+    private static java.util.function.Consumer<com.respectcraft.relic.forge.fusion.FusionScene> sceneSink = s -> { };
+
+    public static synchronized void sceneSink(java.util.function.Consumer<com.respectcraft.relic.forge.fusion.FusionScene> sink) {
+        sceneSink = sink;
+    }
+
+    public static void scene(ForgeNetworking.Scene s) {
+        java.util.function.Consumer<com.respectcraft.relic.forge.fusion.FusionScene> sink;
+        synchronized (ForgeClientCache.class) { sink = sceneSink; }
+        sink.accept(s.scene());
+    }
+
     public static synchronized Optional<ForgeNetworking.Status> status(BlockPos pos) {
         return status != null && status.pos().equals(pos) ? Optional.of(status) : Optional.empty();
     }
